@@ -1,7 +1,9 @@
 from datetime import datetime
+from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from plataforma.contratos.dicionario import DicionarioResposta
 from plataforma.contratos.enums import (
     Canal,
     CodigoServico,
@@ -45,6 +47,20 @@ class SolicitacaoResumo(BaseModel):
 class SolicitacaoDetalhe(SolicitacaoResumo):
     texto_original: str
     historico: list[EventoHistorico]
+    dicionario: DicionarioResposta | None = None
+
+
+class DecisaoRevisao(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    decisao: Literal["aprovada", "reprovada", "em_correcao", "aguardando_complementacao"]
+    justificativa: str | None = Field(default=None, max_length=2000)
+
+    @model_validator(mode="after")
+    def _justifica(self) -> Self:
+        if self.decisao != "aprovada" and not (self.justificativa or "").strip():
+            raise ValueError("só a aprovação dispensa justificativa")
+        return self
 
 
 class SolicitacaoRegistrada(BaseModel):
@@ -80,6 +96,10 @@ class AndamentoPublico(BaseModel):
     situacao: SituacaoSolicitacao
     criada_em: datetime
     etapas: list[EtapaAndamento] = Field(validation_alias="historico")
+    # De `DicionarioResposta.resposta_publica`: a resposta só depois da aprovação.
+    resposta: str | None = None
+    fontes: list[str] = Field(default_factory=list)
+    pendencias: list[str] = Field(default_factory=list)
 
 
 class Credenciais(BaseModel):

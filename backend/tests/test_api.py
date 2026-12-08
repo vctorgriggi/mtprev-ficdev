@@ -96,7 +96,16 @@ async def test_andamento_publico_nao_expoe_texto_nem_quem_mexeu(cliente: AsyncCl
     protocolo = criada["protocolo"]
     await iniciar_processamento({}, protocolo)
     andamento = (await consultar(cliente, protocolo, criada["codigo_acompanhamento"])).json()
-    assert set(andamento) == {"protocolo", "servico_codigo", "situacao", "criada_em", "etapas"}
+    assert set(andamento) == {
+        "protocolo",
+        "servico_codigo",
+        "situacao",
+        "criada_em",
+        "etapas",
+        "resposta",
+        "fontes",
+        "pendencias",
+    }
     assert [e["situacao"] for e in andamento["etapas"]] == ["recebida", "em_processamento"]
     assert set(andamento["etapas"][0]) == {"situacao", "em"}
 

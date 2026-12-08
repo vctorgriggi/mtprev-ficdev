@@ -5,6 +5,8 @@ import type {
   Andamento,
   Ator,
   Canal,
+  Decisao,
+  Minuta,
   Situacao,
   SolicitacaoDetalhe,
   SolicitacaoResumo,
@@ -17,11 +19,41 @@ export type AndamentoCru = Esquemas['AndamentoPublico'];
 export type NovaSolicitacaoCru = Esquemas['NovaSolicitacao'];
 export type RegistradaCru = Esquemas['SolicitacaoRegistrada'];
 export type ConsultaCru = Esquemas['ConsultaAndamento'];
+export type DecisaoCru = Esquemas['DecisaoRevisao'];
+type DicionarioCru = Esquemas['DicionarioResposta'];
 
 // Falham no typecheck se a API mudar a lista; os rótulos são Record e acompanham.
 const _situacoes: Igual<Esquemas['SituacaoSolicitacao'], Situacao> = true;
 const _canais: Igual<Esquemas['Canal'], Canal> = true;
 const _atores: Igual<Esquemas['TipoAtor'], Ator> = true;
+const _decisoes: Igual<DecisaoCru['decisao'], Decisao> = true;
+
+export const paraMinuta = (cru: DicionarioCru): Minuta => ({
+  versao: cru.versao,
+  texto: cru.minuta_resposta ?? null,
+  conclusao: cru.resultado_proposto?.conclusao ?? null,
+  fontes: (cru.fontes ?? []).map((f) => ({
+    documento: f.documento_id,
+    titulo: f.titulo,
+    versao: f.versao ?? null,
+    pagina: f.pagina ?? null,
+    trecho: f.trecho,
+  })),
+  verificacoes: (cru.verificacoes ?? []).map((v) => ({
+    regra: v.regra,
+    resultado: v.resultado,
+    detalhe: v.detalhe ?? '',
+  })),
+  pendencias: (cru.pendencias ?? []).map((p) => p.descricao),
+  revisao: cru.revisao
+    ? {
+        decisao: cru.revisao.decisao,
+        responsavel: cru.revisao.responsavel_id,
+        em: cru.revisao.em,
+        justificativa: cru.revisao.justificativa ?? null,
+      }
+    : null,
+});
 
 export const paraResumo = (cru: ResumoCru): SolicitacaoResumo => ({
   protocolo: cru.protocolo,
@@ -43,6 +75,7 @@ export const paraDetalhe = (cru: DetalheCru): SolicitacaoDetalhe => ({
     justificativa: h.justificativa,
     em: h.em,
   })),
+  minuta: cru.dicionario ? paraMinuta(cru.dicionario) : null,
 });
 
 export const paraAndamento = (cru: AndamentoCru): Andamento => ({
@@ -51,4 +84,7 @@ export const paraAndamento = (cru: AndamentoCru): Andamento => ({
   situacao: cru.situacao,
   criadaEm: cru.criada_em,
   etapas: cru.etapas.map((e) => ({ situacao: e.situacao, em: e.em })),
+  resposta: cru.resposta ?? null,
+  fontes: cru.fontes ?? [],
+  pendencias: cru.pendencias ?? [],
 });

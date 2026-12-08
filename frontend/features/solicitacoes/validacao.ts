@@ -1,6 +1,7 @@
 import { ehCodigoServico } from '@/features/servicos/tipos';
 
 import {
+  type Decisao,
   type NovaSolicitacao,
   type PedidoRegistrado,
   PROTOCOLO,
@@ -62,4 +63,16 @@ export function validarConsulta(
     ok: true,
     dados: { protocolo, codigo: `${codigo.slice(0, 4)}-${codigo.slice(4)}` },
   };
+}
+
+/** A API exige justificativa em toda decisão que não seja aprovar; ela fica no histórico. */
+export function erroNaJustificativa(
+  decisao: Decisao,
+  justificativa: string,
+): string | null {
+  const texto = justificativa.trim();
+  if (decisao !== 'aprovada' && !texto)
+    return 'Explique o motivo. Ele fica no histórico da solicitação.';
+  if (texto.length > 2000) return 'Use no máximo 2.000 caracteres.';
+  return null;
 }

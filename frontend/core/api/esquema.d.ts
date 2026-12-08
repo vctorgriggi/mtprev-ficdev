@@ -231,6 +231,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/solicitacoes/{protocolo}/revisao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revisar Minuta */
+        post: operations["revisar_minuta_solicitacoes__protocolo__revisao_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -259,6 +276,18 @@ export interface components {
             criada_em: string;
             /** Etapas */
             etapas: components["schemas"]["EtapaAndamento"][];
+            /** Resposta */
+            resposta?: string | null;
+            /** Fontes */
+            fontes?: string[];
+            /** Pendencias */
+            pendencias?: string[];
+        };
+        /** CampoExtraido */
+        CampoExtraido: {
+            /** Valor */
+            valor: string | number | boolean | null;
+            origem: components["schemas"]["Origem"];
         };
         /**
          * Canal
@@ -309,6 +338,48 @@ export interface components {
             /** Senha */
             senha: string;
         };
+        /** DecisaoRevisao */
+        DecisaoRevisao: {
+            /**
+             * Decisao
+             * @enum {string}
+             */
+            decisao: "aprovada" | "reprovada" | "em_correcao" | "aguardando_complementacao";
+            /** Justificativa */
+            justificativa?: string | null;
+        };
+        /** DicionarioResposta */
+        DicionarioResposta: {
+            /**
+             * Esquema Versao
+             * @default 1
+             * @constant
+             */
+            esquema_versao: 1;
+            /** Protocolo */
+            protocolo: string;
+            categoria: components["schemas"]["CodigoServico"];
+            /** Dados Extraidos */
+            dados_extraidos?: {
+                [key: string]: components["schemas"]["CampoExtraido"];
+            };
+            /** Verificacoes */
+            verificacoes?: components["schemas"]["Verificacao"][];
+            /** Fontes */
+            fontes?: components["schemas"]["FonteCitada"][];
+            /** Pendencias */
+            pendencias?: components["schemas"]["Pendencia"][];
+            resultado_proposto?: components["schemas"]["ResultadoProposto"] | null;
+            /** Minuta Resposta */
+            minuta_resposta?: string | null;
+            /**
+             * Versao
+             * @default 1
+             */
+            versao: number;
+            situacao: components["schemas"]["SituacaoSolicitacao"];
+            revisao?: components["schemas"]["Revisao"] | null;
+        };
         /** EtapaAndamento */
         EtapaAndamento: {
             situacao: components["schemas"]["SituacaoSolicitacao"];
@@ -332,10 +403,30 @@ export interface components {
              */
             em: string;
         };
+        /** FonteCitada */
+        FonteCitada: {
+            /** Documento Id */
+            documento_id: string;
+            /** Titulo */
+            titulo: string;
+            /** Versao */
+            versao?: string | null;
+            /** Pagina */
+            pagina?: number | null;
+            /** Trecho */
+            trecho: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** LeituraDivergente */
+        LeituraDivergente: {
+            /** Documento Id */
+            documento_id: string;
+            /** Leitura */
+            leitura: string;
         };
         /** NovaConta */
         NovaConta: {
@@ -360,11 +451,63 @@ export interface components {
             /** Nome */
             nome: string;
         };
+        /** Origem */
+        Origem: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "texto_solicitacao" | "anexo" | "base_segurado" | "base_solicitacao";
+            /** Arquivo Sha256 */
+            arquivo_sha256?: string | null;
+            /** Pagina */
+            pagina?: number | null;
+            /** Linha */
+            linha?: number | null;
+            /** Trecho */
+            trecho?: string | null;
+        };
+        /** Pendencia */
+        Pendencia: {
+            /** Descricao */
+            descricao: string;
+            /** Campo */
+            campo?: string | null;
+        };
         /**
          * Perfil
          * @enum {string}
          */
         Perfil: "atendente" | "analista_beneficios" | "analista_gestao" | "gestor" | "curador_acervo" | "auditor" | "admin";
+        /** ResultadoProposto */
+        ResultadoProposto: {
+            /** Conclusao */
+            conclusao: string;
+            /** Fundamentos */
+            fundamentos?: string[];
+            /** Leituras Divergentes */
+            leituras_divergentes?: components["schemas"]["LeituraDivergente"][];
+        };
+        /** Revisao */
+        Revisao: {
+            /**
+             * Decisao
+             * @enum {string}
+             */
+            decisao: "aprovada" | "reprovada" | "em_correcao" | "aguardando_complementacao";
+            /** Responsavel Id */
+            responsavel_id: string;
+            perfil: components["schemas"]["Perfil"];
+            /**
+             * Em
+             * Format: date-time
+             */
+            em: string;
+            /** Versao Revisada */
+            versao_revisada: number;
+            /** Justificativa */
+            justificativa?: string | null;
+        };
         /** SenhaTemporaria */
         SenhaTemporaria: {
             /** Senha Temporaria */
@@ -442,6 +585,7 @@ export interface components {
             texto_original: string;
             /** Historico */
             historico: components["schemas"]["EventoHistorico"][];
+            dicionario?: components["schemas"]["DicionarioResposta"] | null;
         };
         /**
          * SolicitacaoRegistrada
@@ -511,6 +655,21 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** Verificacao */
+        Verificacao: {
+            /** Regra */
+            regra: string;
+            /**
+             * Resultado
+             * @enum {string}
+             */
+            resultado: "ok" | "falhou" | "inconclusivo";
+            /**
+             * Detalhe
+             * @default
+             */
+            detalhe: string;
         };
     };
     responses: never;
@@ -968,6 +1127,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SolicitacaoDetalhe"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revisar_minuta_solicitacoes__protocolo__revisao_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                protocolo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisaoRevisao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

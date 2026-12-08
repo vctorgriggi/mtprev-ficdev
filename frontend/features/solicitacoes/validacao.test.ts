@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { validarConsulta, validarPedido } from './validacao';
+import {
+  erroNaJustificativa,
+  validarConsulta,
+  validarPedido,
+} from './validacao';
 
 describe('validarPedido', () => {
   it('aceita e normaliza', () => {
@@ -54,5 +58,20 @@ describe('validarConsulta', () => {
       'codigo',
       'protocolo',
     ]);
+  });
+});
+
+describe('erroNaJustificativa', () => {
+  it('aprovar dispensa justificativa', () => {
+    expect(erroNaJustificativa('aprovada', '  ')).toBeNull();
+  });
+
+  it('as outras decisões exigem justificativa', () => {
+    expect(erroNaJustificativa('reprovada', '   ')).toMatch(/motivo/);
+    expect(erroNaJustificativa('em_correcao', 'Fonte errada.')).toBeNull();
+  });
+
+  it('limita o tamanho', () => {
+    expect(erroNaJustificativa('reprovada', 'x'.repeat(2001))).toMatch(/2.000/);
   });
 });

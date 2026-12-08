@@ -45,6 +45,45 @@ describe('mapper de solicitações', () => {
     });
   });
 
+  it('o painel recebe a minuta com fontes e revisão', () => {
+    const detalhe = paraDetalhe({
+      ...cru,
+      dicionario: {
+        esquema_versao: 1,
+        protocolo: cru.protocolo,
+        categoria: 'MTP03',
+        versao: 2,
+        situacao: 'reprovada',
+        minuta_resposta: 'Texto da minuta',
+        fontes: [
+          {
+            documento_id: 'MTPREV-DOC-03',
+            titulo: 'Ficha da pensão',
+            pagina: 2,
+            trecho: 'certidão de óbito',
+          },
+        ],
+        pendencias: [{ descricao: 'Falta a certidão' }],
+        revisao: {
+          decisao: 'reprovada',
+          responsavel_id: 'analista',
+          perfil: 'analista_beneficios',
+          em: '2026-12-08T14:00:00Z',
+          versao_revisada: 2,
+          justificativa: 'Fonte errada',
+        },
+      },
+    });
+    expect(detalhe.minuta).toMatchObject({
+      versao: 2,
+      texto: 'Texto da minuta',
+      fontes: [{ documento: 'MTPREV-DOC-03', versao: null, pagina: 2 }],
+      pendencias: ['Falta a certidão'],
+      revisao: { decisao: 'reprovada', justificativa: 'Fonte errada' },
+    });
+    expect(paraDetalhe(cru).minuta).toBeNull();
+  });
+
   it('o andamento público vira etapas com situação e data', () => {
     const andamentoCru: AndamentoCru = {
       protocolo: cru.protocolo,

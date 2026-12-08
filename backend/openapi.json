@@ -675,6 +675,56 @@
           }
         }
       }
+    },
+    "/solicitacoes/{protocolo}/revisao": {
+      "post": {
+        "tags": [
+          "solicitacoes"
+        ],
+        "summary": "Revisar Minuta",
+        "operationId": "revisar_minuta_solicitacoes__protocolo__revisao_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "protocolo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Protocolo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisaoRevisao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -743,6 +793,31 @@
             },
             "type": "array",
             "title": "Etapas"
+          },
+          "resposta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resposta"
+          },
+          "fontes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fontes"
+          },
+          "pendencias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pendencias"
           }
         },
         "type": "object",
@@ -755,6 +830,40 @@
         ],
         "title": "AndamentoPublico",
         "description": "O que o cidadão vê com protocolo e código: sem texto, sem quem mexeu, sem justificativa."
+      },
+      "CampoExtraido": {
+        "properties": {
+          "valor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          },
+          "origem": {
+            "$ref": "#/components/schemas/Origem"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "valor",
+          "origem"
+        ],
+        "title": "CampoExtraido"
       },
       "Canal": {
         "type": "string",
@@ -896,6 +1005,132 @@
         ],
         "title": "Credenciais"
       },
+      "DecisaoRevisao": {
+        "properties": {
+          "decisao": {
+            "type": "string",
+            "enum": [
+              "aprovada",
+              "reprovada",
+              "em_correcao",
+              "aguardando_complementacao"
+            ],
+            "title": "Decisao"
+          },
+          "justificativa": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Justificativa"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decisao"
+        ],
+        "title": "DecisaoRevisao"
+      },
+      "DicionarioResposta": {
+        "properties": {
+          "esquema_versao": {
+            "type": "integer",
+            "const": 1,
+            "title": "Esquema Versao",
+            "default": 1
+          },
+          "protocolo": {
+            "type": "string",
+            "pattern": "^MTP-\\d{4}-\\d{6}$",
+            "title": "Protocolo"
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/CodigoServico"
+          },
+          "dados_extraidos": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CampoExtraido"
+            },
+            "type": "object",
+            "title": "Dados Extraidos"
+          },
+          "verificacoes": {
+            "items": {
+              "$ref": "#/components/schemas/Verificacao"
+            },
+            "type": "array",
+            "title": "Verificacoes"
+          },
+          "fontes": {
+            "items": {
+              "$ref": "#/components/schemas/FonteCitada"
+            },
+            "type": "array",
+            "title": "Fontes"
+          },
+          "pendencias": {
+            "items": {
+              "$ref": "#/components/schemas/Pendencia"
+            },
+            "type": "array",
+            "title": "Pendencias"
+          },
+          "resultado_proposto": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultadoProposto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minuta_resposta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minuta Resposta"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Versao",
+            "default": 1
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoSolicitacao"
+          },
+          "revisao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Revisao"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "protocolo",
+          "categoria",
+          "situacao"
+        ],
+        "title": "DicionarioResposta"
+      },
       "EtapaAndamento": {
         "properties": {
           "situacao": {
@@ -970,6 +1205,55 @@
         ],
         "title": "EventoHistorico"
       },
+      "FonteCitada": {
+        "properties": {
+          "documento_id": {
+            "type": "string",
+            "pattern": "^MTPREV-DOC-\\d{2,}$",
+            "title": "Documento Id"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "versao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao"
+          },
+          "pagina": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagina"
+          },
+          "trecho": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Trecho"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "documento_id",
+          "titulo",
+          "trecho"
+        ],
+        "title": "FonteCitada"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -982,6 +1266,27 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "LeituraDivergente": {
+        "properties": {
+          "documento_id": {
+            "type": "string",
+            "pattern": "^MTPREV-DOC-\\d{2,}$",
+            "title": "Documento Id"
+          },
+          "leitura": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Leitura"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "documento_id",
+          "leitura"
+        ],
+        "title": "LeituraDivergente"
       },
       "NovaConta": {
         "properties": {
@@ -1061,6 +1366,99 @@
         ],
         "title": "NovoNome"
       },
+      "Origem": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "texto_solicitacao",
+              "anexo",
+              "base_segurado",
+              "base_solicitacao"
+            ],
+            "title": "Tipo"
+          },
+          "arquivo_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arquivo Sha256"
+          },
+          "pagina": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagina"
+          },
+          "linha": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linha"
+          },
+          "trecho": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trecho"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tipo"
+        ],
+        "title": "Origem"
+      },
+      "Pendencia": {
+        "properties": {
+          "descricao": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Descricao"
+          },
+          "campo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "descricao"
+        ],
+        "title": "Pendencia"
+      },
       "Perfil": {
         "type": "string",
         "enum": [
@@ -1073,6 +1471,88 @@
           "admin"
         ],
         "title": "Perfil"
+      },
+      "ResultadoProposto": {
+        "properties": {
+          "conclusao": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Conclusao"
+          },
+          "fundamentos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fundamentos"
+          },
+          "leituras_divergentes": {
+            "items": {
+              "$ref": "#/components/schemas/LeituraDivergente"
+            },
+            "type": "array",
+            "title": "Leituras Divergentes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "conclusao"
+        ],
+        "title": "ResultadoProposto"
+      },
+      "Revisao": {
+        "properties": {
+          "decisao": {
+            "type": "string",
+            "enum": [
+              "aprovada",
+              "reprovada",
+              "em_correcao",
+              "aguardando_complementacao"
+            ],
+            "title": "Decisao"
+          },
+          "responsavel_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Responsavel Id"
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/Perfil"
+          },
+          "em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Em"
+          },
+          "versao_revisada": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Versao Revisada"
+          },
+          "justificativa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Justificativa"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decisao",
+          "responsavel_id",
+          "perfil",
+          "em",
+          "versao_revisada"
+        ],
+        "title": "Revisao"
       },
       "SenhaTemporaria": {
         "properties": {
@@ -1268,6 +1748,16 @@
             },
             "type": "array",
             "title": "Historico"
+          },
+          "dicionario": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DicionarioResposta"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1448,6 +1938,36 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Verificacao": {
+        "properties": {
+          "regra": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Regra"
+          },
+          "resultado": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "falhou",
+              "inconclusivo"
+            ],
+            "title": "Resultado"
+          },
+          "detalhe": {
+            "type": "string",
+            "title": "Detalhe",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "regra",
+          "resultado"
+        ],
+        "title": "Verificacao"
       }
     },
     "securitySchemes": {

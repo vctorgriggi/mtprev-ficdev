@@ -1,4 +1,6 @@
+import Alert from '@mui/material/Alert';
 import Chip from '@mui/material/Chip';
+import Divider from '@mui/material/Divider';
 import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
@@ -15,14 +17,159 @@ import {
   ValorRotulado,
 } from '@/core/painel/textos';
 import { COR_DO_TOM } from '@/core/painel/tom';
+import { usuarioAtual } from '@/features/autenticacao/api';
 import { nomesDosServicos } from '@/features/servicos/api';
 import { obterSolicitacao } from '@/features/solicitacoes/api';
 import {
+  DECISOES_DO_PERFIL,
+  type Minuta,
   ROTULO_ATOR,
   ROTULO_CANAL,
   ROTULO_SITUACAO,
   TOM_SITUACAO,
 } from '@/features/solicitacoes/tipos';
+
+import { RevisaoMinuta } from './_componentes/revisao-minuta';
+
+const COR_VERIFICACAO = {
+  ok: 'success',
+  falhou: 'error',
+  inconclusivo: 'warning',
+} as const;
+
+const ROTULO_VERIFICACAO = {
+  ok: 'OK',
+  falhou: 'Falhou',
+  inconclusivo: 'Inconclusiva',
+} as const;
+
+function onde(f: Minuta['fontes'][number]): string {
+  return [
+    f.documento,
+    f.versao && `versão ${f.versao}`,
+    f.pagina && `p. ${f.pagina}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function SecaoMinuta({ minuta }: { minuta: Minuta }) {
+  return (
+    <Paper variant="outlined" sx={{ p: 3 }}>
+      <TituloSecao>{`Minuta da resposta (versão ${minuta.versao})`}</TituloSecao>
+      {minuta.texto ? (
+        <Typography sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
+          {minuta.texto}
+        </Typography>
+      ) : (
+        <Typography color="text.secondary">
+          O agente não redigiu minuta para esta solicitação.
+        </Typography>
+      )}
+      {minuta.conclusao && (
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+          Conclusão proposta: {minuta.conclusao}
+        </Typography>
+      )}
+
+      <Divider sx={{ my: 3 }} />
+      <Typography component="h3" sx={{ fontWeight: 600, mb: 1 }}>
+        Fontes citadas
+      </Typography>
+      {minuta.fontes.length === 0 ? (
+        <Typography variant="body2" color="text.secondary">
+          Nenhuma fonte citada.
+        </Typography>
+      ) : (
+        <Stack component="ul" spacing={2} sx={{ m: 0, pl: 2.5 }}>
+          {minuta.fontes.map((f, i) => (
+            <li key={`${f.documento}-${i}`}>
+              <Typography sx={{ fontWeight: 600 }}>{f.titulo}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {onde(f)}
+              </Typography>
+              <Typography
+                variant="body2"
+                component="blockquote"
+                sx={{
+                  m: 0,
+                  mt: 0.5,
+                  pl: 1.5,
+                  borderLeft: 2,
+                  borderColor: 'divider',
+                }}
+              >
+                {f.trecho}
+              </Typography>
+            </li>
+          ))}
+        </Stack>
+      )}
+
+      {minuta.verificacoes.length > 0 && (
+        <>
+          <Divider sx={{ my: 3 }} />
+          <Typography component="h3" sx={{ fontWeight: 600, mb: 1 }}>
+            Verificações
+          </Typography>
+          <Stack
+            component="ul"
+            spacing={1}
+            sx={{ m: 0, pl: 0, listStyle: 'none' }}
+          >
+            {minuta.verificacoes.map((v, i) => (
+              <Stack
+                component="li"
+                key={`${v.regra}-${i}`}
+                direction="row"
+                spacing={1}
+                sx={{ alignItems: 'baseline' }}
+              >
+                <Chip
+                  size="small"
+                  variant="outlined"
+                  color={COR_VERIFICACAO[v.resultado]}
+                  label={ROTULO_VERIFICACAO[v.resultado]}
+                />
+                <Typography variant="body2">
+                  {v.regra}
+                  {v.detalhe && ` — ${v.detalhe}`}
+                </Typography>
+              </Stack>
+            ))}
+          </Stack>
+        </>
+      )}
+
+      {minuta.pendencias.length > 0 && (
+        <>
+          <Divider sx={{ my: 3 }} />
+          <Typography component="h3" sx={{ fontWeight: 600, mb: 1 }}>
+            Pendências
+          </Typography>
+          <Stack component="ul" spacing={0.5} sx={{ m: 0, pl: 2.5 }}>
+            {minuta.pendencias.map((p, i) => (
+              <Typography component="li" variant="body2" key={`${p}-${i}`}>
+                {p}
+              </Typography>
+            ))}
+          </Stack>
+        </>
+      )}
+
+      {minuta.revisao && (
+        <Alert
+          severity={minuta.revisao.decisao === 'aprovada' ? 'success' : 'info'}
+          sx={{ mt: 3 }}
+        >
+          {ROTULO_SITUACAO[minuta.revisao.decisao]} por{' '}
+          {minuta.revisao.responsavel} em {dataHora(minuta.revisao.em)}
+          {minuta.revisao.justificativa && `: ${minuta.revisao.justificativa}`}
+        </Alert>
+      )}
+    </Paper>
+  );
+}
 
 async function Ficha({
   params,
@@ -30,15 +177,20 @@ async function Ficha({
   params: PageProps<'/painel/solicitacoes/[protocolo]'>['params'];
 }) {
   const { protocolo } = await params;
-  const [r, nomes] = await Promise.all([
+  const [r, nomes, eu] = await Promise.all([
     obterSolicitacao(protocolo),
     nomesDosServicos(),
+    usuarioAtual(),
   ]);
   if (!r.ok) {
     if (r.falha.tipo === 'nao_encontrado') notFound();
     return <EstadoErro mensagem={r.falha.mensagem} />;
   }
   const s = r.dados;
+  const decisoes =
+    s.situacao === 'aguardando_revisao' && s.minuta && eu.ok
+      ? (DECISOES_DO_PERFIL[eu.dados.perfil] ?? [])
+      : [];
   const situacao = (
     <Chip
       size="small"
@@ -79,6 +231,13 @@ async function Ficha({
           {s.texto}
         </Typography>
       </Paper>
+      {s.minuta && <SecaoMinuta minuta={s.minuta} />}
+      {decisoes.length > 0 && (
+        <Paper variant="outlined" sx={{ p: 3 }}>
+          <TituloSecao>Revisão</TituloSecao>
+          <RevisaoMinuta protocolo={s.protocolo} decisoes={decisoes} />
+        </Paper>
+      )}
       <Paper variant="outlined" sx={{ p: 3 }}>
         <TituloSecao>Histórico</TituloSecao>
         <Stack component="ol" spacing={2} sx={{ m: 0, pl: 2.5 }}>

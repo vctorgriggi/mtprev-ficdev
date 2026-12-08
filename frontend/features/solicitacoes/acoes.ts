@@ -1,12 +1,19 @@
 'use server';
 
+import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { apagarConsulta, gravarConsulta } from './acompanhamento';
-import { consultarAndamento, enviarSolicitacao } from './api';
+import {
+  consultarAndamento,
+  enviarSolicitacao,
+  revisarSolicitacao,
+} from './api';
+import { type Decisao, DECISOES } from './tipos';
 import {
   type CamposConsulta,
   type CamposPedido,
+  erroNaJustificativa,
   type ErrosConsulta,
   type ErrosPedido,
   validarConsulta,
@@ -80,4 +87,23 @@ export async function consultarPedido(
 export async function consultarOutroPedido() {
   await apagarConsulta();
   redirect('/acompanhar');
+}
+
+export async function revisarMinuta(
+  protocolo: string,
+  decisao: Decisao,
+  justificativa: string,
+): Promise<{ ok: true } | { ok: false; erro: string }> {
+  if (!DECISOES.includes(decisao))
+    return { ok: false, erro: 'Decisão inválida.' };
+  const erro = erroNaJustificativa(decisao, justificativa);
+  if (erro) return { ok: false, erro };
+  const r = await revisarSolicitacao(
+    protocolo,
+    decisao,
+    justificativa.trim() || null,
+  );
+  if (!r.ok) return { ok: false, erro: r.falha.mensagem };
+  refresh();
+  return { ok: true };
 }

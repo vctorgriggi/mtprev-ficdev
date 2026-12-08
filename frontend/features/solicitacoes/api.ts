@@ -10,6 +10,7 @@ import { falha, type Resultado, sucesso } from '@/core/lib/resultado';
 import {
   type AndamentoCru,
   type ConsultaCru,
+  type DecisaoCru,
   type DetalheCru,
   type NovaSolicitacaoCru,
   paraAndamento,
@@ -20,6 +21,7 @@ import {
 } from './mapper';
 import {
   type Andamento,
+  type Decisao,
   type NovaSolicitacao,
   type PedidoRegistrado,
   PROTOCOLO,
@@ -44,6 +46,31 @@ export async function obterSolicitacao(
   if (!PROTOCOLO.test(protocolo)) return falha(falhaPorStatus(404));
   const r = await chamarApiDoPainel<DetalheCru>(`/solicitacoes/${protocolo}`);
   return r.ok ? sucesso(paraDetalhe(r.dados)) : r;
+}
+
+export async function revisarSolicitacao(
+  protocolo: string,
+  decisao: Decisao,
+  justificativa: string | null,
+): Promise<Resultado<void>> {
+  if (!PROTOCOLO.test(protocolo)) return falha(falhaPorStatus(404));
+  const corpo: DecisaoCru = { decisao, justificativa };
+  const r = await chamarApiDoPainel<void>(
+    `/solicitacoes/${protocolo}/revisao`,
+    {
+      method: 'POST',
+      body: JSON.stringify(corpo),
+    },
+  );
+  if (r.ok) return r;
+  // A tela só oferece a cada perfil o que a API aceita: 409 e 403 são a ficha desatualizada.
+  if (r.falha.tipo === 'conflito' || r.falha.tipo === 'sem_permissao')
+    return falha({
+      tipo: r.falha.tipo,
+      mensagem:
+        'Esta solicitação mudou desde que você abriu a ficha. Atualize a página.',
+    });
+  return r;
 }
 
 /** O andamento, se o código bate com o protocolo; a API entrega sem texto nem quem mexeu. */

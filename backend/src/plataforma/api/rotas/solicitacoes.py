@@ -2,25 +2,32 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
 from sqlalchemy import select
+from sqlalchemy.orm.exc import StaleDataError
 
 from plataforma.api.dependencias import Sessao, exigir_perfil, obter_fila
 from plataforma.api.esquemas import (
     AndamentoPublico,
     ConsultaAndamento,
+    DecisaoRevisao,
     NovaSolicitacao,
     SolicitacaoDetalhe,
     SolicitacaoRegistrada,
     SolicitacaoResumo,
 )
 from plataforma.api.fila import Fila
-from plataforma.aplicacao import limites, solicitacoes
+from plataforma.aplicacao import limites, revisao, solicitacoes
 from plataforma.contratos.enums import CodigoServico, Perfil, SituacaoSolicitacao
-from plataforma.persistencia.modelos import SolicitacaoModelo
+from plataforma.nucleo.estados import TransicaoInvalida
+from plataforma.persistencia.modelos import SolicitacaoModelo, UsuarioModelo
 
 roteador = APIRouter(prefix="/solicitacoes", tags=["solicitacoes"])
 
 # Quem trabalha a fila de solicitações individuais (plano do produto §2).
 LEEM_SOLICITACOES = exigir_perfil(Perfil.ATENDENTE, Perfil.ANALISTA_BENEFICIOS, Perfil.AUDITOR)
+# A tabela de transições decide qual decisão cada um pode tomar.
+Revisor = Annotated[
+    UsuarioModelo, Depends(exigir_perfil(Perfil.ATENDENTE, Perfil.ANALISTA_BENEFICIOS))
+]
 
 
 @roteador.post("", status_code=status.HTTP_201_CREATED)
@@ -80,7 +87,18 @@ async def consultar_andamento(consulta: ConsultaAndamento, sessao: Sessao) -> An
         ) from None
     if solicitacao is None:
         raise HTTPException(404, "protocolo ou código não conferem")
-    return AndamentoPublico.model_validate(solicitacao)
+    andamento = AndamentoPublico.model_validate(solicitacao)
+    dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
+    if dicionario is None:
+        return andamento
+    publica = dicionario.resposta_publica()
+    return andamento.model_copy(
+        update={
+            "resposta": publica.resposta,
+            "fontes": publica.fontes,
+            "pendencias": publica.pendencias,
+        }
+    )
 
 
 @roteador.get("/{protocolo}", dependencies=[Depends(LEEM_SOLICITACOES)])
@@ -88,4 +106,31 @@ async def obter_solicitacao(protocolo: str, sessao: Sessao) -> SolicitacaoDetalh
     solicitacao = await solicitacoes.buscar(sessao, protocolo)
     if solicitacao is None:
         raise HTTPException(404, "protocolo não encontrado")
-    return SolicitacaoDetalhe.model_validate(solicitacao)
+    detalhe = SolicitacaoDetalhe.model_validate(solicitacao)
+    detalhe.dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
+    return detalhe
+
+
+@roteador.post("/{protocolo}/revisao", status_code=status.HTTP_204_NO_CONTENT)
+async def revisar_minuta(
+    protocolo: str,
+    decisao: DecisaoRevisao,
+    revisor: Revisor,
+    sessao: Sessao,
+    fila: Annotated[Fila, Depends(obter_fila)],
+) -> None:
+    solicitacao = await solicitacoes.buscar(sessao, protocolo)
+    if solicitacao is None:
+        raise HTTPException(404, "protocolo não encontrado")
+    try:
+        await revisao.revisar(sessao, solicitacao, revisor, decisao.decisao, decisao.justificativa)
+    except revisao.ForaDaRevisao:
+        raise HTTPException(409, "a solicitação não está aguardando revisão") from None
+    except revisao.SemMinuta:
+        raise HTTPException(409, "não há minuta para aprovar") from None
+    except StaleDataError:
+        raise HTTPException(409, "a solicitação mudou enquanto você revisava") from None
+    except TransicaoInvalida:
+        raise HTTPException(403, "seu perfil não toma essa decisão") from None
+    if decisao.decisao == "aprovada":
+        await fila.entregar(protocolo)

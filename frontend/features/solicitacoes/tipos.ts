@@ -1,4 +1,5 @@
 import type { Tom } from '@/core/lib/tipos';
+import type { Perfil } from '@/features/autenticacao/tipos';
 import type { CodigoServico } from '@/features/servicos/tipos';
 
 export const SITUACOES = [
@@ -92,9 +93,61 @@ export interface EventoHistorico {
   em: string;
 }
 
+export const DECISOES = [
+  'aprovada',
+  'em_correcao',
+  'aguardando_complementacao',
+  'reprovada',
+] as const;
+export type Decisao = (typeof DECISOES)[number];
+
+export const ROTULO_DECISAO: Record<Decisao, string> = {
+  aprovada: 'Aprovar e enviar',
+  em_correcao: 'Devolver para correção',
+  aguardando_complementacao: 'Pedir complementação',
+  reprovada: 'Reprovar',
+};
+
+/** Espelha a tabela de transições da API (`nucleo/estados.py`), que é quem decide. */
+export const DECISOES_DO_PERFIL: Partial<Record<Perfil, readonly Decisao[]>> = {
+  analista_beneficios: DECISOES,
+  atendente: ['aguardando_complementacao'],
+};
+
+export interface FonteCitada {
+  documento: string;
+  titulo: string;
+  versao: string | null;
+  pagina: number | null;
+  trecho: string;
+}
+
+export interface Verificacao {
+  regra: string;
+  resultado: 'ok' | 'falhou' | 'inconclusivo';
+  detalhe: string;
+}
+
+/** O dicionário de resposta (Final §9) na versão que o painel revisa. */
+export interface Minuta {
+  versao: number;
+  texto: string | null;
+  conclusao: string | null;
+  fontes: FonteCitada[];
+  verificacoes: Verificacao[];
+  pendencias: string[];
+  revisao: {
+    decisao: Decisao;
+    responsavel: string;
+    em: string;
+    justificativa: string | null;
+  } | null;
+}
+
 export interface SolicitacaoDetalhe extends SolicitacaoResumo {
   texto: string;
   historico: EventoHistorico[];
+  minuta: Minuta | null;
 }
 
 /** O que o cidadão vê com protocolo e código: sem o texto, sem quem mexeu, sem justificativa interna. */
@@ -104,6 +157,10 @@ export interface Andamento {
   situacao: Situacao;
   criadaEm: string;
   etapas: { situacao: Situacao; em: string }[];
+  /** Só depois da aprovação de um analista. */
+  resposta: string | null;
+  fontes: string[];
+  pendencias: string[];
 }
 
 export interface NovaSolicitacao {

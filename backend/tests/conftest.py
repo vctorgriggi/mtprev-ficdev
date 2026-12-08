@@ -45,9 +45,13 @@ def banco_migrado() -> Iterator[None]:
 class FilaFalsa:
     def __init__(self) -> None:
         self.protocolos: list[str] = []
+        self.entregas: list[str] = []
 
     async def processar(self, protocolo: str) -> None:
         self.protocolos.append(protocolo)
+
+    async def entregar(self, protocolo: str) -> None:
+        self.entregas.append(protocolo)
 
 
 @pytest.fixture
