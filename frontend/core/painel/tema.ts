@@ -8,8 +8,8 @@ import type {} from '@mui/material/themeCssVarsAugmentation';
 import type {} from '@mui/x-data-grid/themeAugmentation';
 
 /**
- * A "assinatura azul" (barra do topo e cabeçalho das tabelas) é um token à parte do `primary`:
- * no escuro o primary clareia para virar texto legível, e a barra continua no azul de MT.
+ * A cor de marca (cabeçalho das tabelas) é um token à parte do `primary`: no escuro o primary
+ * clareia para virar texto legível, e a marca continua no petróleo.
  */
 declare module '@mui/material/styles' {
   interface Palette {
@@ -20,25 +20,25 @@ declare module '@mui/material/styles' {
   }
 }
 
-// Os azuis do portal.mt.gov.br, os mesmos do site público.
-const AZUL_MT = '#0048b6';
-const AZUL_MT_CLARO = '#7ea9ff';
+// O petróleo da logo do MTPrev e o azul claro do link escuro, os mesmos do site público.
+const PETROLEO = '#004868';
+const AZUL_CLARO = '#6cc6ec';
 
-/** Contraste: #0048b6 sobre branco ≈ 8,6:1; #7ea9ff sobre o fundo escuro do MUI ≈ 8:1. */
+/** Contraste: #004868 sobre #f3f5f9 ≈ 9:1; #6cc6ec sobre o fundo escuro do MUI ≈ 9,7:1. */
 const colorSchemes: CssVarsThemeOptions['colorSchemes'] = {
   light: {
     palette: {
-      primary: { main: AZUL_MT },
+      primary: { main: PETROLEO },
       // O `dark` padrão do warning dá 3,79:1 sobre branco; é a cor do texto do chip.
       warning: { main: '#ed6c02', dark: '#a84300' },
-      marca: { main: AZUL_MT, contrastText: '#ffffff' },
+      marca: { main: PETROLEO, contrastText: '#ffffff' },
       background: { default: '#f3f5f9', paper: '#ffffff' },
     },
   },
   dark: {
     palette: {
-      primary: { main: AZUL_MT_CLARO },
-      marca: { main: AZUL_MT, contrastText: '#ffffff' },
+      primary: { main: AZUL_CLARO },
+      marca: { main: PETROLEO, contrastText: '#ffffff' },
     },
   },
 };
@@ -63,11 +63,12 @@ const components: Components<Theme> = {
   MuiCssBaseline: {
     styleOverrides: {
       '@media (prefers-reduced-motion: reduce)': {
-        '*, *::before, *::after': {
-          animationDuration: '0.01ms !important',
-          transitionDuration: '0.01ms !important',
-          scrollBehavior: 'auto !important',
-        },
+        '*, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*)':
+          {
+            animationDuration: '0.01ms !important',
+            transitionDuration: '0.01ms !important',
+            scrollBehavior: 'auto !important',
+          },
       },
     },
   },

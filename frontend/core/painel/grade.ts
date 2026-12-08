@@ -5,14 +5,14 @@ import { ANEL_NA_MARCA, FOCO_NA_MARCA } from './tema';
 
 /** Larguras por TIPO de coluna; as telas fazem spread em vez de escolher número. */
 export const COLUNAS = {
-  nome: { flex: 1, minWidth: 220 },
+  nome: { flex: 1, minWidth: 180 },
   codigo: { width: 170 },
-  tipo: { width: 180 },
-  situacao: { width: 230 },
-  dataHora: { width: 170 },
+  tipo: { width: 130 },
+  situacao: { width: 200 },
+  dataHora: { width: 150 },
 } as const;
 
-/** Os padrões de toda tabela do painel: cabeçalho na assinatura azul, sem menu de coluna, em pt-BR. */
+/** Os padrões de toda tabela do painel: cabeçalho na cor de marca, sem menu de coluna, em pt-BR. */
 export const GRADE_PADRAO = {
   disableRowSelectionOnClick: true,
   disableColumnMenu: true,

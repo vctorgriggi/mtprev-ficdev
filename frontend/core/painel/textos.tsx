@@ -8,7 +8,7 @@ import { ouTraco } from '@/core/lib/formatos';
 
 import { ESCALA_TITULOS } from './tema';
 
-/** O título da PÁGINA, o único h1; a barra azul é só o nome da aplicação. */
+/** O título da PÁGINA, o único h1; a barra do topo só leva a marca. */
 export function CabecalhoPagina({
   titulo,
   descricao,

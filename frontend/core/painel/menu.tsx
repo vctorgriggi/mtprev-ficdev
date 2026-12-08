@@ -14,7 +14,6 @@ import ListSubheader from '@mui/material/ListSubheader';
 import { type CSSObject, styled, type Theme } from '@mui/material/styles';
 import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
-import Typography from '@mui/material/Typography';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense } from 'react';
@@ -212,22 +211,11 @@ export function Menu({
           sx={{
             display: 'flex',
             alignItems: 'center',
-            justifyContent: abertoNoDesktop ? 'space-between' : 'flex-end',
+            justifyContent: 'flex-end',
             pl: 2.5,
             pr: 1,
           }}
         >
-          {abertoNoDesktop && (
-            <Typography
-              sx={{
-                fontWeight: 700,
-                color: 'primary.main',
-                letterSpacing: '-0.01em',
-              }}
-            >
-              MTPrev
-            </Typography>
-          )}
           <IconButton
             onClick={aoRecolher}
             aria-label="Recolher navegação"

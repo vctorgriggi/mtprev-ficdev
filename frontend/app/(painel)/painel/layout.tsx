@@ -9,7 +9,7 @@ import { ProvedorTema } from '@/core/painel/provedor-tema';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Painel · Atendimento MTPrev',
+    default: 'Painel · MTPrev',
     template: '%s · Painel MTPrev',
   },
   // Painel interno: nunca em busca.

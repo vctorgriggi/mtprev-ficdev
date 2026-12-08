@@ -4,31 +4,30 @@ import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import MuiAppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
+import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
-import { alpha, styled } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
-import { type ReactNode, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { type ReactNode, useState, ViewTransition } from 'react';
+
+import { MARCA_CLARA, MARCA_ESCURA } from '@/core/marca';
 
 import { LARGURA_MENU, Menu } from './menu';
 import { SeletorTema } from './seletor-tema';
-import { FOCO_NA_MARCA } from './tema';
 
-// A barra é a assinatura azul nos dois esquemas; `enableColorOnDark` impede o MUI de trocá-la pelo cinza.
+// Barra na superfície, como o cabeçalho do site: a logo colorida pede fundo claro (ou o escuro do tema).
 const Barra = styled(MuiAppBar, { shouldForwardProp: (p) => p !== 'open' })<{
   open?: boolean;
 }>(({ theme, open }) => ({
   zIndex: theme.zIndex.drawer + 1,
-  backgroundColor: theme.vars.palette.marca.main,
-  color: theme.vars.palette.marca.contrastText,
+  backgroundColor: theme.vars.palette.background.paper,
+  color: theme.vars.palette.text.primary,
   backgroundImage: 'none',
-  borderBottom: `1px solid ${alpha('#fff', 0.12)}`,
-  '& .MuiIconButton-root': {
-    color: '#fff',
-    '&:hover': { backgroundColor: alpha('#fff', 0.12) },
-  },
-  '& .MuiButtonBase-root, & a': FOCO_NA_MARCA,
+  borderBottom: `1px solid ${theme.vars.palette.divider}`,
   [theme.breakpoints.up('md')]: {
     ...(open && {
       marginLeft: LARGURA_MENU,
@@ -43,12 +42,7 @@ export function MolduraPainel({ children }: { children: ReactNode }) {
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
-      <Barra
-        position="fixed"
-        open={abertoNoDesktop}
-        elevation={0}
-        enableColorOnDark
-      >
+      <Barra position="fixed" open={abertoNoDesktop} elevation={0}>
         <Toolbar sx={{ gap: 1 }}>
           <IconButton
             edge="start"
@@ -70,15 +64,51 @@ export function MolduraPainel({ children }: { children: ReactNode }) {
           >
             <MenuRoundedIcon />
           </IconButton>
+          <Box
+            component={Link}
+            href="/painel"
+            aria-label="MTPrev, painel de atendimento"
+            sx={{ display: 'flex', ml: 0.5, borderRadius: 1 }}
+          >
+            <Box
+              sx={[
+                { display: 'flex' },
+                (t) => t.applyStyles('dark', { display: 'none' }),
+              ]}
+            >
+              <Image
+                src={MARCA_CLARA}
+                alt="MTPrev"
+                preload
+                style={{ height: 36, width: 'auto' }}
+              />
+            </Box>
+            <Box
+              sx={[
+                { display: 'none' },
+                (t) => t.applyStyles('dark', { display: 'flex' }),
+              ]}
+            >
+              <Image
+                src={MARCA_ESCURA}
+                alt="MTPrev"
+                style={{ height: 36, width: 'auto' }}
+              />
+            </Box>
+          </Box>
+          <Divider
+            orientation="vertical"
+            flexItem
+            sx={{ mx: 1.5, my: 2, display: { xs: 'none', sm: 'block' } }}
+          />
           <Typography
             sx={{
-              color: '#fff',
+              display: { xs: 'none', sm: 'block' },
+              color: 'text.secondary',
               fontWeight: 600,
-              ml: 0.5,
-              fontSize: { xs: '1.0625rem', sm: '1.25rem' },
             }}
           >
-            Atendimento MTPrev
+            Painel de atendimento
           </Typography>
           <Box sx={{ flexGrow: 1 }} />
           <SeletorTema />
@@ -104,7 +134,9 @@ export function MolduraPainel({ children }: { children: ReactNode }) {
           maxWidth="xl"
           sx={{ my: { xs: 2, sm: 4 }, px: { xs: 2, sm: 3 } }}
         >
-          <Stack spacing={3}>{children}</Stack>
+          <ViewTransition>
+            <Stack spacing={3}>{children}</Stack>
+          </ViewTransition>
         </Container>
       </Box>
     </Box>
