@@ -31,6 +31,7 @@ backend/src/plataforma/
   nucleo/          # regra pura; só importa o que tests/test_fronteiras.py permite
   aplicacao/       # quem lê e grava; único caminho para mudar situação
   contratos/       # Pydantic; origem do openapi.json e dos tipos do front
+  camadas/         # bronze → silver → gold dos dados do dashboard; a base operacional fica fora
 frontend/
   app/(publico)/   # site, Tailwind; nunca importa MUI nem core/painel
   app/(painel)/    # painel interno, MUI
@@ -62,6 +63,8 @@ Dono de cada pasta: `.github/CODEOWNERS`.
   `python -m plataforma.api.exportar_openapi` e, no `frontend/` do host, `pnpm contrato` (o
   contêiner `web` não monta o `backend/`). Um teste falha se o `openapi.json` estiver
   desatualizado; o typecheck acusa o que mudou no front.
+- Dados do dashboard e do relatório: entram pela `bronze` e são lidos só da `gold`
+  (`python -m plataforma.camadas`); conjunto novo segue o roteiro de `camadas/__init__.py`.
 - Banco: mudou modelo, `alembic revision --autogenerate`. Um teste falha se modelo e migração
   divergirem.
 - Front e API: só o servidor do Next fala com a API (`frontend/core/api/cliente.ts`); o
