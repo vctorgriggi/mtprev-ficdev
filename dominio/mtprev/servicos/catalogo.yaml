@@ -1,0 +1,190 @@
+# Catálogo MTP01–MTP10. Fonte de cada dado: pesquisa/mtprev-servicos-e-acervo.md (acesso 2026-12-08).
+# Texto entre aspas é citação da fonte oficial. Validado por plataforma.contratos.servico.ServicoCatalogo.
+versao: 1
+servicos:
+  - codigo: MTP01
+    nome: Aposentadoria
+    pergunta_exemplo: Quais são os requisitos para minha aposentadoria?
+    quem_pode: "Servidores públicos estaduais, civis ou militares. Nomeados efetivos ou declarados estáveis."
+    documentos:
+      - Requerimento assinado digitalmente pelo interessado
+      - Fotocópia de RG, CPF, comprovante de endereço e certidão de casamento, se for o caso
+      - Declaração de não acúmulo ilegal de cargo
+      - Na voluntária, o órgão de origem junta a Vida Funcional e a Declaração Negativa de Férias e Licença-Prêmio
+    como_pedir:
+      - Portal do Servidor > Previdência > Sistema MT Prev > Agendamento Aposentadoria
+      - Desde 01/12/2026, a Vida Funcional para aposentadoria voluntária é pedida no Portal do Segurado
+      - Compulsória (75 anos) é aberta de ofício pelo MTPrev
+    prazo: "120 dias corridos"
+    canais: [Portal do Servidor, Portal do Segurado, Telefone e WhatsApp (65) 3363-5300]
+    documentos_acervo: [MTPREV-DOC-02, MTPREV-DOC-15]
+    urls:
+      - https://www.mtprev.mt.gov.br/aposentadoria-voluntaria
+      - https://portal.mt.gov.br/v1/catalog/solicitar-aposentadoria-reserva-reforma/pdf
+    cobertura: completa
+
+  - codigo: MTP02
+    nome: Simulação previdenciária
+    pergunta_exemplo: Considerando minha idade e meu tempo de contribuição, quais regras de aposentadoria poderão ser aplicáveis?
+    quem_pode: null
+    documentos: []
+    como_pedir:
+      - "A simulação pode ser feita no simulador online do MTPrev"
+      - Há um simulador para o Poder Executivo e outro para os demais Poderes
+    prazo: null
+    canais: [Simulador online]
+    documentos_acervo: [MTPREV-DOC-08, MTPREV-DOC-15]
+    urls:
+      - https://www.mtprev.mt.gov.br/simuladores-de-aposentadoria
+    cobertura: parcial
+    lacunas: [Não há ficha de serviço de simulação na Carta, Quem pode pedir não está explícito]
+
+  - codigo: MTP03
+    nome: Pensão por morte
+    pergunta_exemplo: Quais documentos são necessários para solicitar pensão por morte?
+    quem_pode: "Dependentes de servidor(a) efetivo(a) do Estado de Mato Grosso falecido(a)"
+    documentos:
+      - Requerimento de pensão por morte
+      - Do falecido, certidão de óbito, RG e CPF
+      - Do requerente, RG, CPF e comprovante de endereço
+      - Conforme o dependente, certidão de casamento com averbação, sentença de união estável, declaração de não emancipação, laudo pericial se inválido
+      - Declaração de acúmulo ou não acúmulo
+    como_pedir:
+      - A Carta tem checklist por tipo de requerente (cônjuge, companheiro, filho, pai ou mãe, irmão)
+      - Desde 01/12/2026 a pensão está temporariamente indisponível no Portal do Segurado; o pedido vai por e-mail ou é presencial
+    prazo: "Até 30 dias corridos"
+    canais: [E-mail gpa@mtprev.mt.gov.br, Presencial com agendamento, App MT Cidadão]
+    documentos_acervo: [MTPREV-DOC-03, MTPREV-DOC-12, MTPREV-DOC-13, MTPREV-DOC-15]
+    urls:
+      - https://portal.mt.gov.br/v1/catalog/solicitar-beneficio-de-pensao-por-morte/pdf
+      - https://www.mtprev.mt.gov.br/-/5939591-regras-de-pensao-por-morte
+    cobertura: completa
+
+  - codigo: MTP04
+    nome: Averbação de tempo de contribuição
+    pergunta_exemplo: Como solicitar a averbação do meu tempo de contribuição?
+    quem_pode: "Servidores efetivos"
+    documentos:
+      - 'Certidão de Tempo de Contribuição original, destinada ao MTPrev ou ao Estado de MT, com remunerações desde 07/1994'
+      - Requerimento de averbação
+      - Termo de ciência LGPD
+    como_pedir:
+      - Desde 01/12/2026, pelo Portal do Segurado
+      - Ao final, a Portaria de Averbação é publicada no DOE
+    prazo: null
+    canais: [Portal do Segurado, E-mail gvf@mtprev.mt.gov.br, WhatsApp (65) 3363-5300]
+    urls:
+      - https://www.mtprev.mt.gov.br/-/5939380-averbacao-de-tempo-de-contribuicao
+    cobertura: parcial
+    lacunas: [Prazo não localizado, Não há ficha de averbação na Carta]
+
+  - codigo: MTP05
+    nome: Certidão de Tempo de Contribuição (CTC)
+    pergunta_exemplo: Como solicitar uma certidão de tempo de contribuição relativa ao regime próprio estadual?
+    quem_pode: Ex-servidores contribuintes, cartorários até 2014, comissionados exclusivos, servidores municipais que recolheram ao IPEMAT e aposentados (só período não utilizado)
+    documentos:
+      - Documento com foto e CPF
+      - PIS/PASEP/NIT e Carteira de Trabalho
+      - Comprovante de residência de até 90 dias
+      - Comprovantes do período trabalhado
+      - Requerimento CTC com período, finalidade e outros vínculos
+    como_pedir:
+      - Portal do Segurado > Novo Pedido > Outros Serviços
+      - App MT Cidadão ou presencial
+    prazo: "Até 30 dias corridos (ex-servidor); 60 dias corridos (aposentados); de 15 a 30 dias (2ª via)"
+    canais: [Portal do Segurado, App MT Cidadão, Presencial]
+    documentos_acervo: [MTPREV-DOC-04]
+    urls:
+      - https://portal.mt.gov.br/v1/catalog/solicitar-certidao-de-tempo-de-contribuicao-ex-servidor-civil/pdf
+      - https://www.mtprev.mt.gov.br/servicos?c=5939160&e=5939328
+    cobertura: completa
+
+  - codigo: MTP06
+    nome: Prova de vida
+    pergunta_exemplo: Como realizar minha prova de vida?
+    quem_pode: Aposentados e pensionistas do RPPS/MT, militares da reserva e reformados e pensionistas do SPSM/MT, e representantes legais
+    documentos:
+      - Documento de identificação (RG, CNH, CIN ou documento profissional), no presencial
+    como_pedir:
+      - Reconhecimento facial pelo app gov.br
+      - Visita técnica, consulta ao SIRC ou presencial na sede
+      - Quem não cumprir fica em pendência cadastral e o pagamento pode ser suspenso cautelarmente
+    prazo: null
+    canais: [App gov.br, Presencial, Visita técnica]
+    urls:
+      - https://www.mtprev.mt.gov.br/documents/5342163/80623717/Portaria+n%C2%BA+476+2026+MTPREV+%28Disciplina+a+Prova+de+Vida%29.pdf/2b91a239-0140-2e7a-8b98-3f624e788b5c?t=1786028621952
+    cobertura: parcial
+    lacunas: [Calendário não localizado; a Portaria 476/2026 remete a ato normativo específico]
+
+  - codigo: MTP07
+    nome: Censo previdenciário
+    pergunta_exemplo: Quais informações devo apresentar para atualização cadastral?
+    quem_pode: Servidores ativos, aposentados, pensionistas, militares e pensionistas do SPSM, de todos os Poderes e órgãos autônomos
+    documentos:
+      - Foto 3x4 (opcional)
+      - Documento pessoal e comprovante de endereço, somente se houver alteração
+      - Laudo médico ou declaração da instituição, para visita técnica
+    como_pedir:
+      - "Em 2027, no mês de aniversário do titular do benefício previdenciário"
+      - Online, com login MT Cidadão ou Nota MT; etapas de LGPD, dados pessoais, documentos, endereço, dependentes e vínculos
+      - Presencial só com agendamento pelo (65) 3363-5300
+    prazo: "No máximo 30 minutos"
+    canais: [Online (SEPLAG), Presencial com agendamento]
+    documentos_acervo: [MTPREV-DOC-06]
+    urls:
+      - https://www.mtprev.mt.gov.br/censo-previdenci%C3%A1rio-2027
+      - https://portal.mt.gov.br/v1/catalog/realizar-censo-previdenciario/pdf
+    cobertura: completa
+    lacunas: [Datas exatas de 2027 não publicadas]
+
+  - codigo: MTP08
+    nome: Revisão de benefício
+    pergunta_exemplo: Como solicitar a revisão do meu benefício previdenciário?
+    quem_pode: "Aposentados; Pensionistas; Advogado com procuração do aposentado ou pensionista"
+    documentos:
+      - Requerimento detalhado e assinado
+      - Cópia de RG, CPF e título de eleitor
+      - Comprovante de residência
+    como_pedir:
+      - Desde 01/12/2026 a revisão está temporariamente indisponível online; o pedido vai por e-mail ou é presencial
+      - Para contestar ato já assinado, cabe Reconsideração em até 15 dias úteis, com fato novo
+    prazo: null
+    canais: [E-mail gpa@mtprev.mt.gov.br, Presencial, Correios]
+    documentos_acervo: [MTPREV-DOC-07]
+    urls:
+      - https://www.mtprev.mt.gov.br/servicos?c=5939159&e=5939656
+    cobertura: parcial
+    lacunas: [Prazo da revisão não localizado]
+
+  - codigo: MTP09
+    nome: Documentação previdenciária
+    pergunta_exemplo: Quais documentos estão faltando para instruir meu pedido de aposentadoria?
+    quem_pode: Varia por documento
+    documentos: []
+    como_pedir:
+      - Declaração de Dependentes Previdenciários, "Até 05 (cinco) dias úteis"
+      - Declaração de Tempo de Contribuição Intra-Regime (DTCI), "De 15 a 30 dias"
+      - Declaração de Tempo de Contribuição para o INSS, "60 dias corridos"
+      - Certidão de Vínculo Previdenciário, emissão online pela SEPLAG
+      - Cópia de processo e juntada de documentos, por e-mail ou presencial
+    prazo: null
+    canais: [Portal do Segurado, E-mail, Presencial]
+    documentos_acervo: [MTPREV-DOC-05]
+    urls:
+      - https://www.mtprev.mt.gov.br/requerimentos-de-protocolo
+    cobertura: completa
+
+  - codigo: MTP10
+    nome: Andamento de solicitação
+    pergunta_exemplo: Qual é a situação do meu pedido de aposentadoria?
+    quem_pode: null
+    documentos: []
+    como_pedir:
+      - Aberto a partir de 01/12/2026, Portal do Segurado em "Meus Processos"
+      - "Informe o número do protocolo ou o CPF e verifique o andamento no campo 'Histórico'."
+    prazo: null
+    canais: [Portal do Segurado, WhatsApp (65) 3363-5300]
+    urls:
+      - https://www.mtprev.mt.gov.br/consultadeprocessos
+    cobertura: parcial
+    lacunas: [Quem pode consultar não está explícito]
