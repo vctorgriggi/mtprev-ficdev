@@ -1,0 +1,31 @@
+export type Papel = 'cidadao' | 'assistente';
+
+export interface Turno {
+  papel: Papel;
+  texto: string;
+}
+
+export type SituacaoOrientacao =
+  'respondida' | 'sem_base' | 'andamento' | 'fora_do_escopo';
+
+/** Um documento citado, com os lugares dele (página ou seção) que sustentam a resposta. */
+export interface FonteOrientacao {
+  documento: string;
+  titulo: string;
+  versao: string | null;
+  url: string;
+  lugares: string[];
+}
+
+export interface Orientacao {
+  situacao: SituacaoOrientacao;
+  texto: string;
+  fontes: FonteOrientacao[];
+  servico: { codigo: string; nome: string } | null;
+}
+
+// Os mesmos limites de `ConsultaOrientacao` na API.
+export const PERGUNTA_MINIMO = 2;
+export const PERGUNTA_MAXIMO = 600;
+export const TURNO_MAXIMO = 2000;
+export const MAXIMO_DE_TURNOS = 6;

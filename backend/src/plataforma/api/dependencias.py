@@ -5,6 +5,8 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from plataforma.agente.contratos import Orientador
+from plataforma.api.cota import Cota
 from plataforma.api.fila import Fila
 from plataforma.aplicacao import autenticacao
 from plataforma.contratos.enums import Perfil
@@ -17,6 +19,17 @@ Portador = Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(aut
 
 def obter_fila(request: Request) -> Fila:
     return cast(Fila, request.app.state.fila)
+
+
+def obter_cota(request: Request) -> Cota:
+    return cast(Cota, request.app.state.cota)
+
+
+def obter_orientador(request: Request) -> Orientador:
+    orientador = cast(Orientador | None, getattr(request.app.state, "orientador", None))
+    if orientador is None:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "chatbot sem modelo configurado")
+    return orientador
 
 
 async def usuario_atual(credencial: Portador, sessao: Sessao) -> UsuarioModelo:

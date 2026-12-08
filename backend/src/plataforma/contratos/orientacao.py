@@ -1,0 +1,54 @@
+"""O chatbot de orientação (RF06): o que o portal manda e o que recebe."""
+
+from enum import StrEnum
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+
+from plataforma.contratos.enums import CodigoServico
+
+MAXIMO_DE_TURNOS = 6
+
+
+class TurnoConversa(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    papel: Literal["cidadao", "assistente"]
+    texto: str = Field(min_length=1, max_length=2000)
+
+
+class ConsultaOrientacao(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    pergunta: str = Field(min_length=2, max_length=600)
+    # Vem do navegador: o código não confia no que o "assistente" teria dito.
+    historico: list[TurnoConversa] = Field(default_factory=list, max_length=MAXIMO_DE_TURNOS)
+
+
+class SituacaoOrientacao(StrEnum):
+    RESPONDIDA = "respondida"  # resposta do modelo, conferida pela barreira
+    SEM_BASE = "sem_base"  # nada nos documentos sustenta uma resposta
+    ANDAMENTO = "andamento"  # pergunta sobre um pedido: o chatbot não consulta pedidos
+    FORA_DO_ESCOPO = "fora_do_escopo"
+
+
+class FonteOrientacao(BaseModel):
+    documento_id: str
+    titulo: str
+    versao: str | None
+    pagina: int | None
+    secao: str | None
+    url: HttpUrl
+    trecho: str
+
+
+class ServicoIndicado(BaseModel):
+    codigo: CodigoServico
+    nome: str
+
+
+class RespostaOrientacao(BaseModel):
+    situacao: SituacaoOrientacao
+    resposta: str
+    fontes: list[FonteOrientacao]
+    servico: ServicoIndicado | None

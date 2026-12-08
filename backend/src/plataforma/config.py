@@ -22,6 +22,10 @@ class Configuracao(BaseSettings):
     modelo_agente: str = "gpt-6-luna"
     esforco_agente: Esforco | None = None
     modelo_embedding: str = "text-embedding-3-large"
+    # Chatbot público: perguntas por cliente na janela e no dia, somados todos os clientes.
+    orientacao_por_cliente: int = 20
+    orientacao_janela_s: int = 600
+    orientacao_por_dia: int = 1000
 
 
 @lru_cache

@@ -776,6 +776,66 @@
           }
         }
       }
+    },
+    "/orientacao": {
+      "post": {
+        "tags": [
+          "orientacao"
+        ],
+        "summary": "Orientar",
+        "operationId": "orientar_orientacao_post",
+        "parameters": [
+          {
+            "name": "x-forwarded-for",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forwarded-For"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultaOrientacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaOrientacao"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -964,6 +1024,30 @@
           "codigo"
         ],
         "title": "ConsultaAndamento"
+      },
+      "ConsultaOrientacao": {
+        "properties": {
+          "pergunta": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 2,
+            "title": "Pergunta"
+          },
+          "historico": {
+            "items": {
+              "$ref": "#/components/schemas/TurnoConversa"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Historico"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pergunta"
+        ],
+        "title": "ConsultaOrientacao"
       },
       "ContaCriada": {
         "properties": {
@@ -1384,6 +1468,73 @@
         ],
         "title": "FonteCitada"
       },
+      "FonteOrientacao": {
+        "properties": {
+          "documento_id": {
+            "type": "string",
+            "title": "Documento Id"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "versao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao"
+          },
+          "pagina": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagina"
+          },
+          "secao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secao"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url"
+          },
+          "trecho": {
+            "type": "string",
+            "title": "Trecho"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento_id",
+          "titulo",
+          "versao",
+          "pagina",
+          "secao",
+          "url",
+          "trecho"
+        ],
+        "title": "FonteOrientacao"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1602,6 +1753,42 @@
         ],
         "title": "Perfil"
       },
+      "RespostaOrientacao": {
+        "properties": {
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoOrientacao"
+          },
+          "resposta": {
+            "type": "string",
+            "title": "Resposta"
+          },
+          "fontes": {
+            "items": {
+              "$ref": "#/components/schemas/FonteOrientacao"
+            },
+            "type": "array",
+            "title": "Fontes"
+          },
+          "servico": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServicoIndicado"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "situacao",
+          "resposta",
+          "fontes",
+          "servico"
+        ],
+        "title": "RespostaOrientacao"
+      },
       "ResultadoProposto": {
         "properties": {
           "conclusao": {
@@ -1805,6 +1992,23 @@
         "title": "ServicoCatalogo",
         "description": "Ficha de serviço do portal; todo texto vem de fonte oficial citada em `urls`."
       },
+      "ServicoIndicado": {
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/CodigoServico"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "nome"
+        ],
+        "title": "ServicoIndicado"
+      },
       "SessaoAberta": {
         "properties": {
           "token": {
@@ -1827,6 +2031,16 @@
           "usuario"
         ],
         "title": "SessaoAberta"
+      },
+      "SituacaoOrientacao": {
+        "type": "string",
+        "enum": [
+          "respondida",
+          "sem_base",
+          "andamento",
+          "fora_do_escopo"
+        ],
+        "title": "SituacaoOrientacao"
       },
       "SituacaoSolicitacao": {
         "type": "string",
@@ -2001,6 +2215,31 @@
           "nova"
         ],
         "title": "TrocaSenha"
+      },
+      "TurnoConversa": {
+        "properties": {
+          "papel": {
+            "type": "string",
+            "enum": [
+              "cidadao",
+              "assistente"
+            ],
+            "title": "Papel"
+          },
+          "texto": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Texto"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "papel",
+          "texto"
+        ],
+        "title": "TurnoConversa"
       },
       "UsuarioLogado": {
         "properties": {

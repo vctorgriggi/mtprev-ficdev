@@ -5,15 +5,33 @@ from arq import create_pool
 from arq.connections import RedisSettings
 from fastapi import FastAPI
 
+from plataforma.agente.modelo import orientador_configurado
+from plataforma.api.cota import CotaRedis
 from plataforma.api.fila import FilaArq
-from plataforma.api.rotas import autenticacao, contas, saude, servicos, solicitacoes
+from plataforma.api.rotas import (
+    autenticacao,
+    contas,
+    orientacao,
+    saude,
+    servicos,
+    solicitacoes,
+)
 from plataforma.config import configuracao
 
 
 @asynccontextmanager
 async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
-    redis = await create_pool(RedisSettings.from_dsn(configuracao().redis_url))
+    cfg = configuracao()
+    redis = await create_pool(RedisSettings.from_dsn(cfg.redis_url))
     app.state.fila = FilaArq(redis)
+    app.state.cota = CotaRedis(
+        redis,
+        por_cliente=cfg.orientacao_por_cliente,
+        janela_s=cfg.orientacao_janela_s,
+        por_dia=cfg.orientacao_por_dia,
+    )
+    # Sem chave da OpenAI a API sobe do mesmo jeito; só o chatbot responde 503.
+    app.state.orientador = orientador_configurado() if cfg.openai_api_key else None
     yield
     await redis.aclose()
 
@@ -29,6 +47,7 @@ def criar_app(ciclo: bool = True) -> FastAPI:
     app.include_router(contas.roteador)
     app.include_router(servicos.roteador)
     app.include_router(solicitacoes.roteador)
+    app.include_router(orientacao.roteador)
     return app
 
 

@@ -8,7 +8,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.acervo.manifesto import carregar_manifesto
 from plataforma.agente.contratos import Entrada, Proponente, Proposicao, ServicoListado
-from plataforma.agente.ferramentas import consultar_servico, verificar_documentacao
+from plataforma.agente.ferramentas import (
+    consultar_servico,
+    trecho_citado,
+    verificar_documentacao,
+)
 from plataforma.aplicacao import revisao
 from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.contratos.dicionario import (
@@ -41,11 +45,6 @@ def montar_entrada(solicitacao: SolicitacaoModelo) -> Entrada:
     )
 
 
-def _trecho(texto: str) -> str:
-    # O modelo copia a linha de lista da ficha com o hífen, que não é do documento.
-    return texto.strip().removeprefix("- ").strip()
-
-
 def montar_dicionario(
     solicitacao: SolicitacaoModelo, proposicao: Proposicao, anexos: int
 ) -> DicionarioResposta:
@@ -60,7 +59,7 @@ def montar_dicionario(
         p.minuta,
         solicitacao=f"{solicitacao.protocolo}\n{solicitacao.texto_original}",
         evidencias=evidencias,
-        citacoes=[barreira.Citacao(f.documento_id, _trecho(f.trecho)) for f in p.fontes],
+        citacoes=[barreira.Citacao(f.documento_id, trecho_citado(f.trecho)) for f in p.fontes],
         campos=[barreira.CampoLido(c.nome, c.trecho) for c in p.campos],
     )
     fontes = []
@@ -69,7 +68,8 @@ def montar_dicionario(
         if documento is None:
             problemas.append(f"{f.documento_id}: não está no manifesto do acervo")
             continue
-        lida = barreira.origem(barreira.Citacao(f.documento_id, _trecho(f.trecho)), evidencias)
+        citacao = barreira.Citacao(f.documento_id, trecho_citado(f.trecho))
+        lida = barreira.origem(citacao, evidencias)
         fontes.append(
             FonteCitada(
                 documento_id=documento.identificador,
@@ -77,7 +77,7 @@ def montar_dicionario(
                 versao=documento.versao,
                 pagina=lida.pagina if lida else None,
                 secao=lida.secao if lida and lida.pagina is None else None,
-                trecho=_trecho(f.trecho),
+                trecho=trecho_citado(f.trecho),
             )
         )
 

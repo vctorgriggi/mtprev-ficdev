@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from plataforma.contratos.enums import Canal, CodigoServico
+from plataforma.contratos.orientacao import TurnoConversa
 from plataforma.nucleo.barreira import Evidencia
 
 
@@ -75,3 +76,30 @@ class Proposicao:
 
 
 Proponente = Callable[[Entrada], Awaitable[Proposicao]]
+
+
+class Consulta(BaseModel):
+    """A pergunta do chatbot, já mascarada: sem CPF, contato nem número de documento."""
+
+    pergunta: str
+    historico: list[TurnoConversa]
+    servicos: list[ServicoListado]
+
+
+class Orientacao(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    assunto: Literal["orientacao", "andamento", "fora_do_escopo"]
+    servico: CodigoServico | None = Field(description="O serviço de que a pergunta trata, se algum")
+    resposta: str | None = Field(description="null quando os documentos não sustentam a resposta")
+    fontes: list[TrechoCitado]
+
+
+@dataclass
+class Orientada:
+    orientacao: Orientacao
+    evidencias: list[Evidencia] = field(default_factory=list)
+    metricas: Metricas | None = None
+
+
+Orientador = Callable[[Consulta], Awaitable[Orientada]]

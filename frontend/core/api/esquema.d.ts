@@ -268,6 +268,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orientacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Orientar */
+        post: operations["orientar_orientacao_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -325,6 +342,13 @@ export interface components {
             protocolo: string;
             /** Codigo */
             codigo: string;
+        };
+        /** ConsultaOrientacao */
+        ConsultaOrientacao: {
+            /** Pergunta */
+            pergunta: string;
+            /** Historico */
+            historico?: components["schemas"]["TurnoConversa"][];
         };
         /** ContaCriada */
         ContaCriada: {
@@ -471,6 +495,26 @@ export interface components {
             /** Trecho */
             trecho: string;
         };
+        /** FonteOrientacao */
+        FonteOrientacao: {
+            /** Documento Id */
+            documento_id: string;
+            /** Titulo */
+            titulo: string;
+            /** Versao */
+            versao: string | null;
+            /** Pagina */
+            pagina: number | null;
+            /** Secao */
+            secao: string | null;
+            /**
+             * Url
+             * Format: uri
+             */
+            url: string;
+            /** Trecho */
+            trecho: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -534,6 +578,15 @@ export interface components {
          * @enum {string}
          */
         Perfil: "atendente" | "analista_beneficios" | "analista_gestao" | "gestor" | "curador_acervo" | "auditor" | "admin";
+        /** RespostaOrientacao */
+        RespostaOrientacao: {
+            situacao: components["schemas"]["SituacaoOrientacao"];
+            /** Resposta */
+            resposta: string;
+            /** Fontes */
+            fontes: components["schemas"]["FonteOrientacao"][];
+            servico: components["schemas"]["ServicoIndicado"] | null;
+        };
         /** ResultadoProposto */
         ResultadoProposto: {
             /** Conclusao */
@@ -603,6 +656,12 @@ export interface components {
             /** Lacunas */
             lacunas?: string[];
         };
+        /** ServicoIndicado */
+        ServicoIndicado: {
+            codigo: components["schemas"]["CodigoServico"];
+            /** Nome */
+            nome: string;
+        };
         /** SessaoAberta */
         SessaoAberta: {
             /** Token */
@@ -614,6 +673,11 @@ export interface components {
             expira_em: string;
             usuario: components["schemas"]["UsuarioLogado"];
         };
+        /**
+         * SituacaoOrientacao
+         * @enum {string}
+         */
+        SituacaoOrientacao: "respondida" | "sem_base" | "andamento" | "fora_do_escopo";
         /**
          * SituacaoSolicitacao
          * @enum {string}
@@ -687,6 +751,16 @@ export interface components {
             atual: string;
             /** Nova */
             nova: string;
+        };
+        /** TurnoConversa */
+        TurnoConversa: {
+            /**
+             * Papel
+             * @enum {string}
+             */
+            papel: "cidadao" | "assistente";
+            /** Texto */
+            texto: string;
         };
         /** UsuarioLogado */
         UsuarioLogado: {
@@ -1248,6 +1322,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    orientar_orientacao_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-forwarded-for"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsultaOrientacao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespostaOrientacao"];
+                };
             };
             /** @description Validation Error */
             422: {

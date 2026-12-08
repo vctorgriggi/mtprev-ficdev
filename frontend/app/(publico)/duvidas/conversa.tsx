@@ -1,0 +1,244 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useRef, useState, useTransition } from 'react';
+
+import { LinkExterno } from '@/core/publico/blocos';
+import { classeBotao, CONTROLE, DICA, ROTULO } from '@/core/publico/estilos';
+import { Icone } from '@/core/publico/icone';
+import { perguntar } from '@/features/orientacao/acoes';
+import {
+  MAXIMO_DE_TURNOS,
+  type Orientacao,
+  PERGUNTA_MAXIMO,
+  type Turno,
+} from '@/features/orientacao/tipos';
+import { erroNaPergunta } from '@/features/orientacao/validacao';
+
+type Mensagem =
+  | { id: number; papel: 'cidadao'; texto: string }
+  | { id: number; papel: 'assistente'; orientacao: Orientacao };
+
+const SUGESTOES = [
+  'Quais documentos preciso para pedir pensão por morte?',
+  'Como peço a certidão de tempo de contribuição?',
+  'Até que idade o filho recebe pensão?',
+];
+
+const turno = (m: Mensagem): Turno =>
+  m.papel === 'cidadao'
+    ? { papel: 'cidadao', texto: m.texto }
+    : { papel: 'assistente', texto: m.orientacao.texto };
+
+function Fontes({ orientacao }: { orientacao: Orientacao }) {
+  if (orientacao.fontes.length === 0) return null;
+  return (
+    <div className="mt-4 border-t border-border pt-3">
+      <p className="text-sm font-semibold text-text-muted">Com base em</p>
+      <ul className="mt-1 space-y-1 text-sm">
+        {orientacao.fontes.map((f) => (
+          <li key={f.documento}>
+            <LinkExterno href={f.url}>{f.titulo}</LinkExterno>
+            {f.lugares.length > 0 && (
+              <span className="text-text-muted"> · {f.lugares.join(', ')}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Caminhos({ orientacao }: { orientacao: Orientacao }) {
+  const { situacao, servico } = orientacao;
+  if (situacao === 'andamento')
+    return (
+      <Link href="/acompanhar" className={classeBotao('ghost')}>
+        Acompanhar pedido
+      </Link>
+    );
+  if (situacao === 'fora_do_escopo') return null;
+  return (
+    <>
+      {servico && (
+        <Link
+          href={`/solicitar?servico=${servico.codigo}`}
+          className={classeBotao('ghost')}
+        >
+          Pedir: {servico.nome}
+        </Link>
+      )}
+      {!servico && situacao === 'sem_base' && (
+        <Link href="/solicitar" className={classeBotao('ghost')}>
+          Fazer um pedido
+        </Link>
+      )}
+    </>
+  );
+}
+
+function Resposta({ orientacao }: { orientacao: Orientacao }) {
+  return (
+    <div className="max-w-prose rounded-card border border-border bg-surface p-5 shadow-card">
+      <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-text-muted">
+        <Icone nome="conversa" className="size-4" />
+        Assistente virtual
+      </p>
+      <p className="whitespace-pre-line text-text-strong">{orientacao.texto}</p>
+      <Fontes orientacao={orientacao} />
+      <div className="mt-4 flex flex-wrap gap-3 empty:hidden">
+        <Caminhos orientacao={orientacao} />
+      </div>
+    </div>
+  );
+}
+
+export function Conversa() {
+  const [mensagens, setMensagens] = useState<Mensagem[]>([]);
+  const [pergunta, setPergunta] = useState('');
+  const [erro, setErro] = useState<string | null>(null);
+  const [pensando, iniciar] = useTransition();
+  const proximoId = useRef(0);
+  const fim = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (mensagens.length === 0) return;
+    fim.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [mensagens, pensando]);
+
+  function enviar(texto: string) {
+    const limpo = texto.trim();
+    const invalida = erroNaPergunta(limpo);
+    if (invalida) return setErro(invalida);
+    if (pensando) return;
+
+    const historico = mensagens.slice(-MAXIMO_DE_TURNOS).map(turno);
+    setErro(null);
+    setPergunta('');
+    setMensagens((atual) => [
+      ...atual,
+      { id: proximoId.current++, papel: 'cidadao', texto: limpo },
+    ]);
+    iniciar(async () => {
+      const r = await perguntar(limpo, historico);
+      if (!r.ok) {
+        setErro(r.erro);
+        setPergunta(limpo);
+        // A pergunta volta para a caixa; some da conversa para não ir no histórico sem resposta.
+        setMensagens((atual) => atual.slice(0, -1));
+        return;
+      }
+      setMensagens((atual) => [
+        ...atual,
+        {
+          id: proximoId.current++,
+          papel: 'assistente',
+          orientacao: r.orientacao,
+        },
+      ]);
+    });
+  }
+
+  return (
+    <div className="max-w-3xl">
+      <div
+        role="log"
+        aria-live="polite"
+        aria-label="Conversa com o assistente virtual"
+        className="space-y-4"
+      >
+        {mensagens.map((m) =>
+          m.papel === 'cidadao' ? (
+            <div key={m.id} className="flex justify-end">
+              <p className="max-w-prose rounded-card bg-primary-tint px-4 py-3 whitespace-pre-line text-text-strong">
+                <span className="sr-only">Você: </span>
+                {m.texto}
+              </p>
+            </div>
+          ) : (
+            <Resposta key={m.id} orientacao={m.orientacao} />
+          ),
+        )}
+        {pensando && (
+          <p className="text-sm text-text-muted" aria-busy="true">
+            O assistente está consultando os documentos…
+          </p>
+        )}
+      </div>
+      <div ref={fim} />
+
+      {mensagens.length === 0 && (
+        <div className="mb-6">
+          <p className={ROTULO}>Experimente perguntar</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {SUGESTOES.map((s) => (
+              <li key={s}>
+                <button
+                  type="button"
+                  onClick={() => enviar(s)}
+                  className="rounded-pill border border-border bg-surface px-3 py-1.5 text-left text-sm text-text-strong hover:border-primary"
+                >
+                  {s}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <form
+        className="mt-6"
+        onSubmit={(e) => {
+          e.preventDefault();
+          enviar(pergunta);
+        }}
+      >
+        <label htmlFor="pergunta" className={ROTULO}>
+          Sua pergunta
+        </label>
+        <p id="pergunta-dica" className={DICA}>
+          Não informe CPF, telefone nem outros dados pessoais: para tirar
+          dúvidas, eles não são necessários.
+        </p>
+        <textarea
+          id="pergunta"
+          rows={3}
+          maxLength={PERGUNTA_MAXIMO}
+          value={pergunta}
+          onChange={(e) => setPergunta(e.target.value)}
+          onKeyDown={(e) => {
+            if (
+              e.key === 'Enter' &&
+              !e.shiftKey &&
+              !e.nativeEvent.isComposing
+            ) {
+              e.preventDefault();
+              enviar(pergunta);
+            }
+          }}
+          aria-invalid={Boolean(erro)}
+          aria-describedby={
+            erro ? 'pergunta-dica pergunta-erro' : 'pergunta-dica'
+          }
+          className={`mt-1.5 ${CONTROLE}`}
+        />
+        {erro && (
+          <p
+            id="pergunta-erro"
+            role="alert"
+            className="mt-1.5 text-sm font-semibold text-danger"
+          >
+            {erro}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={pensando}
+          className={`mt-3 ${classeBotao()}`}
+        >
+          {pensando ? 'Aguarde…' : 'Perguntar'}
+        </button>
+      </form>
+    </div>
+  );
+}

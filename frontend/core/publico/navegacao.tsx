@@ -6,6 +6,7 @@ import { Suspense } from 'react';
 
 const LINKS = [
   { href: '/servicos', rotulo: 'Serviços' },
+  { href: '/duvidas', rotulo: 'Tire dúvidas' },
   { href: '/acompanhar', rotulo: 'Acompanhar pedido' },
 ];
 

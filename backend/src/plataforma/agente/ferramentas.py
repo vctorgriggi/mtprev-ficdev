@@ -38,6 +38,11 @@ def _texto(s: ServicoCatalogo) -> str:
     return "\n".join(linhas)
 
 
+def trecho_citado(texto: str) -> str:
+    # O modelo copia a linha de lista da ficha com o hífen, que não é do documento.
+    return texto.strip().removeprefix("- ").strip()
+
+
 def consultar_servico(codigo: CodigoServico) -> FichaServico | None:
     """A ficha do serviço no catálogo do domínio, com os documentos do acervo de onde ela vem."""
     servico = carregar_catalogo().por_codigo(codigo)
