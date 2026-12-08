@@ -33,7 +33,7 @@ mtprev/
 └── docs/                                      # D (consolida); cada trilha escreve a sua parte
 ```
 
-`main` é protegida e tudo entra por PR pequeno, com revisão de uma pessoa de outra trilha. O arquivo `CODEOWNERS` aplica a tabela acima.
+Tudo entra na `main` por PR pequeno, com revisão de uma pessoa de outra trilha. O arquivo `CODEOWNERS` aplica a tabela acima.
 
 ## Trilhas
 

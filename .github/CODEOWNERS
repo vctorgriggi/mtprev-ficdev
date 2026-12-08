@@ -1,18 +1,17 @@
-# Dono de cada área, conforme planejamento/divisao-de-tarefas.md.
-# Troque cada @a-definir-* pelo usuário do GitHub antes de ativar a proteção da branch main.
+# Dono de cada área, conforme docs/planejamento/divisao-de-tarefas.md.
 
 *                                         @vctorgriggi
 
-/backend/src/plataforma/ingestao/         @a-definir-trilha-b
-/backend/src/plataforma/acervo/           @a-definir-trilha-b
-/dominio/mtprev/acervo/                   @a-definir-trilha-b
-/dados/geradores/                         @a-definir-trilha-b
+/backend/src/plataforma/ingestao/         @vinyuji
+/backend/src/plataforma/acervo/           @vinyuji
+/dominio/mtprev/acervo/                   @vinyuji
+/dados/geradores/                         @vinyuji
 
-/backend/src/plataforma/indicadores/      @a-definir-trilha-c
-/backend/src/plataforma/relatorios/       @a-definir-trilha-c
-/backend/src/plataforma/canais/           @a-definir-trilha-c
-/backend/src/plataforma/auditoria/        @a-definir-trilha-c
+/backend/src/plataforma/indicadores/      @DevTulioDantas
+/backend/src/plataforma/relatorios/       @DevTulioDantas
+/backend/src/plataforma/canais/           @DevTulioDantas
+/backend/src/plataforma/auditoria/        @DevTulioDantas
 
-/dominio/mtprev/servicos/                 @a-definir-trilha-d
-/dados/avaliacao/                         @a-definir-trilha-d
-/docs/                                    @a-definir-trilha-d
+/dominio/mtprev/servicos/                 @libia-alves
+/dados/avaliacao/                         @libia-alves
+/docs/                                    @libia-alves

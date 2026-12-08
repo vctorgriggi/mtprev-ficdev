@@ -54,7 +54,8 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 
 ## Convenções
 
-- Fluxo: todo trabalho entra na `main` por PR pequeno, revisado por alguém de outra trilha.
+- Fluxo: todo trabalho entra na `main` por PR pequeno, revisado por alguém de outra trilha. É
+  convenção: o GitHub não protege branch de repositório privado no plano gratuito.
 - Contratos: mudou rota ou esquema da API, o mesmo PR roda
   `python -m plataforma.api.exportar_openapi` e, no `frontend/`, `pnpm contrato`. Um teste
   falha se o `openapi.json` estiver desatualizado; o typecheck acusa o que mudou no front.
@@ -94,12 +95,8 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 - [ ] Agente no worker (`iniciar_processamento`) — solicitação chega a `aguardando_revisao`
   com minuta.
 - [ ] Segurados fictícios e acervo indexado (trilha B) — `docker compose up` sobe com dados.
-- [ ] Usuários reais no `.github/CODEOWNERS` no lugar de `@a-definir-*`.
 
 ## Decisões em aberto
 
 - [ ] **Modelos da OpenAI** — o plano cita `text-embedding-3-small` e `gpt-5.6-luna`, a
   confirmar na conta antes do agente.
-- [ ] **Proteção da `main`** — o GitHub recusa proteção de branch e rulesets em repositório
-  privado no plano gratuito; opções: tornar o repositório público, GitHub Pro, ou ficar só na
-  convenção de PR.

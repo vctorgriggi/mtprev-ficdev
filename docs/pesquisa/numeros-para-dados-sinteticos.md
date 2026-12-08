@@ -433,7 +433,7 @@ As páginas de documentação https://faker.readthedocs.io/en/master/locales/pt_
 
 | Provider pt_BR | Métodos e atributos conferidos no código | Uso no gerador |
 |---|---|---|
-| `ssn` | `ssn()` (11 dígitos com DV válido), `cpf()` (formato `000.000.000-00`), `cin()` (igual a `cpf()`), `rg()` | CPF fictício com dígito verificador válido |
+| `ssn` | `ssn()` (11 dígitos com DV válido), `cpf()` (formato `000.000.000-00`), `cin()` (igual a `cpf()`), `rg()` | Não usar para CPF: o DV sai válido e o contrato `Segurado` recusa; o gerador monta 11 dígitos com DV inválido de propósito |
 | `person` | atributos `formats_female` e `formats_male`, `first_names_female` e `first_names_male`, `last_names`, `prefixes_female` (`Srta.`, `Sra.`, `Dra.`) e `prefixes_male` (`Sr.`, `Dr.`) | Nome por sexo. Os métodos de geração (`name`, `first_name_female` etc.) vêm do provider base, que não foi aberto nesta sessão |
 | `phone_number` | `cellphone_number()`, `service_phone_number()`; atributos `formats`, `cellphone_formats` e `msisdn_formats` incluem os DDD 65 e 66 de MT (ex.: `+55 65 9####-####`, `66 9####-####`) | Telefone. Para forçar DDD de MT, sortear do padrão `+55 6[56] 9####-####` em vez de usar `cellphone_number()`, que sorteia qualquer DDD |
 | `address` | `street_prefix()`, `estado()`, `estado_nome()`, `estado_sigla()`, `bairro()`, `postcode(formatted=True)`, `neighborhood()`, `administrative_unit()` (alias `state`), `state_abbr()`; `estados` contém `("MT", "Mato Grosso")` | Logradouro e bairro. `city()` gera nome fictício: usar a lista do IBGE |
@@ -652,7 +652,7 @@ telefone:                           # fonte: S9 phone_number/pt_BR (DDD 65 e 66 
 
 faker:                              # fonte: S9
   locale: pt_BR
-  cpf: "fake.cpf()"
+  cpf: "11 dígitos sem pontuação, DV inválido de propósito (não usar fake.cpf())"
   rg: "fake.rg()"
   logradouro: "fake.street_prefix() + nome + número (formatos do provider address)"
   bairro: "fake.bairro()"
