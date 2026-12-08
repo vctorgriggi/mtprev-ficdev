@@ -21,6 +21,7 @@ class Evidencia:
 
     texto: str
     documentos: frozenset[str] = frozenset()
+    pagina: int | None = None  # quando é um trecho do acervo com página
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,19 @@ def _sem_pontuacao_final(valor: str) -> str:
     return valor.rstrip(".,;:")
 
 
+def origem(citacao: Citacao, evidencias: Sequence[Evidencia]) -> Evidencia | None:
+    """A evidência do documento citado que contém o trecho, literal a menos de espaços."""
+    trecho = _normal(citacao.trecho)
+    return next(
+        (
+            e
+            for e in evidencias
+            if citacao.documento_id in e.documentos and trecho in _normal(e.texto)
+        ),
+        None,
+    )
+
+
 def verificar(
     minuta: str | None,
     *,
@@ -65,10 +79,9 @@ def verificar(
             problemas.append(f"campo {campo.nome}: o trecho não está no texto do solicitante")
 
     for c in citacoes:
-        fontes = [e for e in evidencias if c.documento_id in e.documentos]
-        if not fontes:
+        if not any(c.documento_id in e.documentos for e in evidencias):
             problemas.append(f"{c.documento_id}: nenhuma ferramenta devolveu este documento")
-        elif not any(_normal(c.trecho) in _normal(e.texto) for e in fontes):
+        elif origem(c, evidencias) is None:
             problemas.append(f"{c.documento_id}: o trecho citado não está no texto devolvido")
 
     if minuta:

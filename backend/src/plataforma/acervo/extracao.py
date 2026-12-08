@@ -1,0 +1,169 @@
+"""Extração do texto por página e limpeza. A página é a do PDF (1 = primeira); HTML e JSON não
+têm página, e a seção (ficha da Carta, pergunta do FAQ) faz o papel dela na citação."""
+
+import json
+import re
+import unicodedata
+from collections import Counter
+from dataclasses import dataclass, replace
+from io import BytesIO
+from pathlib import Path
+
+from bs4 import BeautifulSoup
+from pypdf import PdfReader
+
+from plataforma.acervo.curadoria import Ajuste, FonteEspecial, Recorte
+
+_FORA_DO_TEXTO = ("script", "style", "noscript", "nav", "header", "footer", "button")
+_BLOCOS = ("p", "div", "li", "tr", "table", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6")
+_ESPACOS = re.compile(r"[ \t\u00a0\u2000-\u200b\u202f]+")
+_DIGITOS = re.compile(r"\d+")
+# Marca de começo e fim de ato no PDF do Diário Oficial de MT.
+_MARCA_DOE = re.compile(r"<(?:BEGIN|END):[^>]*>|<#E\.G\.B#[^>]*>")
+# "ﬁ" de PDF: o modelo copia "fi" e a citação literal deixaria de bater.
+_LIGADURAS = {c: unicodedata.normalize("NFKC", chr(c)) for c in range(0xFB00, 0xFB07)}
+# Cabeçalho e rodapé: linha curta que se repete na maioria das páginas ("Página 3 de 5").
+_LINHA_CURTA = 120
+_BORDA = 2
+_FRACAO_REPETIDA = 0.6
+
+
+@dataclass(frozen=True)
+class Pagina:
+    numero: int | None
+    secao: str | None
+    texto: str
+
+
+class RecorteFalhou(Exception):
+    pass
+
+
+def texto_de_html(html: str | bytes) -> str:
+    """Quebra de linha só onde o HTML quebra: separador em todo elemento partiria `<b>x</b>,`
+    em duas linhas, e o trecho que o modelo copia literalmente deixaria de bater."""
+    sopa = BeautifulSoup(html, "html.parser")
+    for tag in sopa(_FORA_DO_TEXTO):
+        tag.decompose()
+    for tag in sopa("br"):
+        tag.replace_with("\n")
+    for tag in sopa(_BLOCOS):
+        tag.append("\n")
+    for tag in sopa(("td", "th")):
+        tag.append(" ")
+    return sopa.get_text().strip()
+
+
+def de_pdf(conteudo: bytes) -> list[Pagina]:
+    leitor = PdfReader(BytesIO(conteudo))
+    return [Pagina(i, None, p.extract_text() or "") for i, p in enumerate(leitor.pages, start=1)]
+
+
+def de_html(conteudo: bytes) -> list[Pagina]:
+    return [Pagina(None, None, texto_de_html(conteudo))]
+
+
+def de_carta(conteudo: bytes) -> list[Pagina]:
+    paginas = []
+    for ficha in json.loads(conteudo):
+        partes = [ficha["descricao"]]
+        partes += [f"{i['titulo']}\n{texto_de_html(i['html'])}" for i in ficha["informacoes"]]
+        partes += [f"{e['canal']}\n{texto_de_html(e['html'])}" for e in ficha["etapas"]]
+        paginas.append(Pagina(None, ficha["nome"].strip(), "\n\n".join(partes)))
+    return paginas
+
+
+def de_faq(conteudo: bytes) -> list[Pagina]:
+    return [
+        Pagina(
+            None,
+            p["pergunta"].strip(),
+            f"Pergunta: {p['pergunta'].strip()}\nResposta: {texto_de_html(p['resposta_html'])}",
+        )
+        for p in json.loads(conteudo)
+    ]
+
+
+def _padrao(marcador: str) -> re.Pattern[str]:
+    return re.compile(r"\s+".join(map(re.escape, marcador.split())))
+
+
+def recortar(paginas: list[Pagina], recorte: Recorte) -> list[Pagina]:
+    """Do marcador de início ao de fim, exclusive; sem `fim`, até a próxima marca de ato do
+    Diário Oficial. Marcador que não aparece é erro: o documento mudou e indexá-lo inteiro
+    traria os outros atos."""
+    abre = _padrao(recorte.inicio)
+    fecha = _padrao(recorte.fim) if recorte.fim else _MARCA_DOE
+    saida: list[Pagina] = []
+    for pagina in paginas:
+        texto, desde = pagina.texto, 0
+        if not saida:
+            achado = abre.search(texto)
+            if achado is None:
+                continue
+            texto, desde = texto[achado.start() :], len(achado.group())
+        fim = fecha.search(texto, desde)
+        saida.append(replace(pagina, texto=texto[: fim.start()] if fim else texto))
+        if fim:
+            return saida
+    if not saida:
+        raise RecorteFalhou(f"início não encontrado: {recorte.inicio!r}")
+    if recorte.fim:
+        raise RecorteFalhou(f"fim não encontrado: {recorte.fim!r}")
+    return saida
+
+
+def _linhas(texto: str) -> list[str]:
+    texto = unicodedata.normalize("NFC", _MARCA_DOE.sub("", texto)).translate(_LIGADURAS)
+    return [_ESPACOS.sub(" ", linha).strip() for linha in texto.splitlines()]
+
+
+def _assinatura(linha: str) -> str:
+    return _DIGITOS.sub("#", linha.lower())
+
+
+def _bordas(linhas: list[str]) -> set[int]:
+    cheias = [i for i, x in enumerate(linhas) if x]
+    return set(cheias[:_BORDA] + cheias[-_BORDA:])
+
+
+def limpar(paginas: list[Pagina]) -> list[Pagina]:
+    """Espaços normalizados, um parágrafo por linha em branco, sem cabeçalho e rodapé repetidos
+    e sem página vazia. Só a borda da página conta como cabeçalho: no corpo, "Parágrafo único."
+    se repete em toda página de lei e é texto."""
+    linhas = [_linhas(p.texto) for p in paginas]
+    bordas = [_bordas(ls) for ls in linhas]
+    repetidas: set[str] = set()
+    # Seção (ficha, pergunta) não tem cabeçalho; o que se repete entre fichas é conteúdo.
+    if len(paginas) >= 3 and all(p.numero is not None for p in paginas):
+        contagem = Counter(
+            a
+            for ls, bs in zip(linhas, bordas, strict=True)
+            for a in {_assinatura(ls[i]) for i in bs if len(ls[i]) <= _LINHA_CURTA}
+        )
+        repetidas = {a for a, n in contagem.items() if n >= _FRACAO_REPETIDA * len(paginas)}
+
+    limpas = []
+    for pagina, ls, bs in zip(paginas, linhas, bordas, strict=True):
+        texto = "\n".join(
+            x for i, x in enumerate(ls) if i not in bs or _assinatura(x) not in repetidas
+        )
+        texto = re.sub(r"\n{3,}", "\n\n", texto).strip()
+        if texto:
+            limpas.append(replace(pagina, texto=texto))
+    return limpas
+
+
+def extrair(caminho: Path, ajuste: Ajuste) -> list[Pagina]:
+    conteudo = caminho.read_bytes()
+    if ajuste.fonte is FonteEspecial.PORTAL_CARTA:
+        paginas = de_carta(conteudo)
+    elif ajuste.fonte is FonteEspecial.PORTAL_FAQ:
+        paginas = de_faq(conteudo)
+    elif caminho.suffix == ".pdf":
+        paginas = de_pdf(conteudo)
+    else:
+        paginas = de_html(conteudo)
+    if ajuste.recorte:
+        paginas = recortar(paginas, ajuste.recorte)
+    return limpar(paginas)

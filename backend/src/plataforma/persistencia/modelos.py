@@ -2,6 +2,7 @@ from datetime import date, datetime
 from enum import StrEnum
 from typing import Any
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     CHAR,
     Boolean,
@@ -9,6 +10,7 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    Index,
     Integer,
     MetaData,
     String,
@@ -21,6 +23,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
+from plataforma.contratos.acervo import SituacaoAcervo
 from plataforma.contratos.enums import (
     Canal,
     CodigoServico,
@@ -182,3 +185,50 @@ class TentativaFalhaModelo(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     chave: Mapped[str] = mapped_column(String(160), index=True)
     em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+DIMENSOES_EMBEDDING = 1536
+
+
+class AcervoDocumentoModelo(Base):
+    """Estado de cada documento do manifesto no índice. O arquivo fica no volume, fora do git."""
+
+    __tablename__ = "acervo_documentos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    identificador: Mapped[str] = mapped_column(String(20), unique=True)
+    situacao: Mapped[SituacaoAcervo] = mapped_column(_enum(SituacaoAcervo, "situacao"))
+    motivo: Mapped[str | None] = mapped_column(Text)
+    # Do texto extraído, não do arquivo: mudança de recorte ou de extração também reindexa.
+    sha256_texto: Mapped[str | None] = mapped_column(CHAR(64))
+    paginas: Mapped[int] = mapped_column(Integer, server_default="0")
+    trechos: Mapped[int] = mapped_column(Integer, server_default="0")
+    modelo_embedding: Mapped[str | None] = mapped_column(String(80))
+    parametros: Mapped[str | None] = mapped_column(String(80))
+    coletado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    indexado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AcervoTrechoModelo(Base):
+    __tablename__ = "acervo_trechos"
+    __table_args__ = (
+        UniqueConstraint("documento_id", "ordem"),
+        Index(
+            "ix_acervo_trechos_embedding",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    documento_id: Mapped[int] = mapped_column(
+        ForeignKey("acervo_documentos.id", ondelete="CASCADE"), index=True
+    )
+    ordem: Mapped[int] = mapped_column(Integer)
+    pagina: Mapped[int | None] = mapped_column(Integer)
+    secao: Mapped[str | None] = mapped_column(Text)
+    texto: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float]] = mapped_column(Vector(DIMENSOES_EMBEDDING))
+
+    documento: Mapped[AcervoDocumentoModelo] = relationship()

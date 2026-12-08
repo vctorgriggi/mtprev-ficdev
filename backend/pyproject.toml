@@ -16,6 +16,8 @@ dependencies = [
     "pyyaml>=6.0.4",
     "agno>=3.3.1",
     "openai>=3.66.0",
+    "pypdf>=6",
+    "beautifulsoup4>=4.13",
 ]
 
 [dependency-groups]

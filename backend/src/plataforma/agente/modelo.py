@@ -7,8 +7,11 @@ from agno.agent import Agent
 from agno.models.openai import OpenAIResponses
 from agno.run.base import RunStatus
 
+from plataforma.acervo.embeddings import embutidor_configurado
+from plataforma.acervo.indice import Buscador, buscador_do_acervo
 from plataforma.agente.contratos import Entrada, Metricas, Proponente, Proposicao, Proposta
 from plataforma.agente.ferramentas import consultar_servico as ficha_do_servico
+from plataforma.agente.ferramentas import resultado_da_busca
 from plataforma.config import Esforco, configuracao
 from plataforma.contratos.enums import CodigoServico
 from plataforma.nucleo.barreira import Evidencia
@@ -23,7 +26,9 @@ def _instrucoes() -> str:
     return (configuracao().dominio_dir / "prompts" / "agente.md").read_text(encoding="utf-8")
 
 
-def criar_proponente(modelo: str, esforco: Esforco | None = None) -> Proponente:
+def criar_proponente(
+    modelo: str, esforco: Esforco | None = None, buscador: Buscador | None = None
+) -> Proponente:
     cfg = configuracao()
     if cfg.openai_api_key is None:
         raise RuntimeError("OPENAI_API_KEY não configurada")
@@ -48,6 +53,19 @@ def criar_proponente(modelo: str, esforco: Esforco | None = None) -> Proponente:
             evidencias.append(ficha.evidencia())
             return ficha.texto
 
+        async def buscar_acervo(pergunta: str) -> str:
+            """Trechos dos documentos oficiais do MTPrev (leis, portarias, cartilhas, fichas,
+            perguntas frequentes) mais próximos da pergunta. Cada trecho vem com o documento de
+            onde saiu, o lugar nele e a versão.
+
+            Args:
+                pergunta: o que procurar, numa frase curta e específica.
+            """
+            assert buscador is not None  # só vira ferramenta quando há buscador
+            texto, achadas = resultado_da_busca(await buscador(pergunta))
+            evidencias.extend(achadas)
+            return texto
+
         agente = Agent(
             model=OpenAIResponses(
                 id=modelo,
@@ -57,7 +75,7 @@ def criar_proponente(modelo: str, esforco: Esforco | None = None) -> Proponente:
                 reasoning_effort=esforco,
             ),
             instructions=_instrucoes(),
-            tools=[consultar_servico],
+            tools=[consultar_servico, buscar_acervo] if buscador else [consultar_servico],
             tool_call_limit=4,
             output_schema=Proposta,
             telemetry=False,
@@ -87,4 +105,5 @@ def criar_proponente(modelo: str, esforco: Esforco | None = None) -> Proponente:
 
 def proponente_configurado() -> Proponente:
     cfg = configuracao()
-    return criar_proponente(cfg.modelo_agente, cfg.esforco_agente)
+    buscador = buscador_do_acervo(embutidor_configurado())
+    return criar_proponente(cfg.modelo_agente, cfg.esforco_agente, buscador)

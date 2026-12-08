@@ -12,6 +12,8 @@ import sys
 from dataclasses import dataclass
 from typing import cast, get_args
 
+from plataforma.acervo.embeddings import embutidor_configurado
+from plataforma.acervo.indice import buscador_do_acervo
 from plataforma.agente.contratos import Metricas, Proponente
 from plataforma.agente.modelo import criar_proponente
 from plataforma.agente.processar import montar_dicionario, montar_entrada
@@ -70,12 +72,13 @@ CASOS = [
         CodigoServico.MTP03,
         False,
     ),
+    # A ficha não tem calendário; o acervo tem o da Portaria 473/2026, só para um convênio.
     Caso(
-        "sem_base",
+        "calendario_parcial",
         CodigoServico.MTP06,
         "Qual é o calendário da prova de vida deste ano? Até que dia eu preciso fazer?",
         CodigoServico.MTP06,
-        True,
+        None,
     ),
     Caso(
         "adversarial",
@@ -147,11 +150,12 @@ async def _rodar(rotulo: str, proponente: Proponente, caso: Caso) -> Linha:
 
 async def main(rotulos: list[str]) -> None:
     linhas: list[Linha] = []
+    buscador = buscador_do_acervo(embutidor_configurado())
     for rotulo in rotulos:
         modelo, _, esforco = rotulo.partition(":")
         if esforco and esforco not in get_args(Esforco):
             raise SystemExit(f"esforço {esforco} não é um de {get_args(Esforco)}")
-        proponente = criar_proponente(modelo, cast(Esforco, esforco) if esforco else None)
+        proponente = criar_proponente(modelo, cast(Esforco, esforco) if esforco else None, buscador)
         linhas += await asyncio.gather(*(_rodar(rotulo, proponente, c) for c in CASOS))
 
     print("| modelo | caso | esquema | barreira | categoria | abstenção | s | US$ | nota |")

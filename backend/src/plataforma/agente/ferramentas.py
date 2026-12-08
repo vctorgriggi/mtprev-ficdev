@@ -2,6 +2,7 @@
 
 from pydantic import BaseModel
 
+from plataforma.acervo.indice import TrechoEncontrado
 from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.contratos.dicionario import Verificacao
 from plataforma.contratos.enums import CodigoServico
@@ -71,3 +72,18 @@ def verificar_documentacao(codigo: CodigoServico, anexos: int) -> list[Verificac
             detalhe=f"{anexos} anexo(s) recebido(s); a conferência item a item vem com a extração",
         )
     ]
+
+
+def resultado_da_busca(achados: list[TrechoEncontrado]) -> tuple[str, list[Evidencia]]:
+    """O texto que o modelo lê e a evidência de cada trecho, presa ao documento de onde veio."""
+    if not achados:
+        return "Nenhum trecho do acervo encontrado para esta pergunta.", []
+    blocos = []
+    for a in achados:
+        versao = f", versão: {a.versao}" if a.versao else ""
+        blocos.append(f"[{a.documento_id}, {a.lugar} — {a.titulo}{versao}]\n{a.texto}")
+    evidencias = [
+        Evidencia(texto=a.texto, documentos=frozenset({a.documento_id}), pagina=a.pagina)
+        for a in achados
+    ]
+    return "\n\n".join(blocos), evidencias

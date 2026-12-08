@@ -18,6 +18,13 @@ class FormatoDocumento(StrEnum):
     OUTRO = "outro"
 
 
+class SituacaoAcervo(StrEnum):
+    PENDENTE = "pendente"  # sem texto utilizável ainda: bloqueado, sem coleta ou à espera de OCR
+    COLETADO = "coletado"
+    INDEXADO = "indexado"
+    DESAUTORIZADO = "desautorizado"  # saiu do manifesto; a busca não devolve mais
+
+
 class DocumentoAcervo(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

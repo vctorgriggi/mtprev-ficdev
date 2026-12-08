@@ -1,0 +1,48 @@
+# Ajustes por documento entre a coleta e o índice. Documento ausente daqui: baixa da URL do
+# manifesto e indexa todas as páginas. Validado por plataforma.acervo.curadoria.
+#   fonte: portal_carta | portal_faq — a página do manifesto é uma SPA; o texto vem da API
+#          pública do Portal de Serviços MT (docs/pesquisa/mtprev-servicos-e-acervo.md).
+#   recorte: {inicio, fim} — extrato do Diário Oficial traz outros atos, com dado pessoal, na
+#          mesma página: só o texto do marcador `inicio` até `fim` (exclusive) ou, sem `fim`,
+#          até a próxima marca de ato do Diário entra no índice.
+#   pendente: motivo — não coleta nem indexa; a busca não devolve o documento.
+versao: 1
+documentos:
+  MTPREV-DOC-01:
+    fonte: portal_carta
+  MTPREV-DOC-08:
+    fonte: portal_faq
+  MTPREV-DOC-16:
+    recorte:
+      inicio: Dispõe sobre a Estrutura Organizacional da Fundação Mato Grosso Previdência
+  MTPREV-DOC-17:
+    recorte:
+      inicio: DECRETO Nº 2.328, DE 25 DE NOVEMBRO DE 2026
+  MTPREV-DOC-21:
+    recorte:
+      inicio: INSTRUÇÃO NORMATIVA MTPREV Nº 04, 18 DE AGOSTO DE 2022
+  MTPREV-DOC-22:
+    recorte:
+      inicio: INSTRUÇÃO NORMATIVA MTPREV Nº 01 DE 01 DE JULHO DE 2021
+  MTPREV-DOC-25:
+    recorte:
+      inicio: PORTARIA Nº 476/2026/MTPREV
+  MTPREV-DOC-26:
+    # O Anexo I lista aposentados e pensionistas com nome e CPF.
+    recorte:
+      inicio: PORTARIA Nº 473/2026/MTPREV
+      fim: ANEXO I RELAÇÃO DE APOSENTADOS
+  MTPREV-DOC-27:
+    recorte:
+      inicio: Institui a Política Estadual de Recenseamento
+      fim: Protocolo 1525982
+  MTPREV-DOC-28:
+    recorte:
+      inicio: INSTRUÇÃO NORMATIVA Nº 04/2023/MTPREV
+  MTPREV-DOC-29:
+    recorte:
+      inicio: PORTARIA Nº 326/2023/MTPREV
+  MTPREV-DOC-32:
+    pendente: PDF sem camada de texto; aguarda o OCR da trilha B
+  MTPREV-DOC-39:
+    pendente: imagem JPEG; aguarda o OCR da trilha B

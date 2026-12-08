@@ -21,6 +21,7 @@ class Configuracao(BaseSettings):
     openai_api_key: SecretStr | None = None
     modelo_agente: str = "gpt-6-luna"
     esforco_agente: Esforco | None = None
+    modelo_embedding: str = "text-embedding-3-small"
 
 
 @lru_cache

@@ -69,11 +69,13 @@ def montar_dicionario(
         if documento is None:
             problemas.append(f"{f.documento_id}: não está no manifesto do acervo")
             continue
+        lida = barreira.origem(barreira.Citacao(f.documento_id, _trecho(f.trecho)), evidencias)
         fontes.append(
             FonteCitada(
                 documento_id=documento.identificador,
                 titulo=documento.titulo,
                 versao=documento.versao,
+                pagina=lida.pagina if lida else None,
                 trecho=_trecho(f.trecho),
             )
         )
