@@ -48,6 +48,34 @@ export function falhaPorStatus(status: number | null): Falha {
   return { tipo, mensagem: FRASES[tipo] };
 }
 
+async function buscar(
+  caminho: `/${string}`,
+  init?: RequestInit,
+): Promise<Response | null> {
+  // Com FormData, quem escreve o content-type é o fetch: ele leva o separador das partes.
+  const json: Record<string, string> =
+    init?.body instanceof FormData
+      ? {}
+      : { 'content-type': 'application/json' };
+  try {
+    return await fetch(`${API_URL}${caminho}`, {
+      ...init,
+      headers: { ...json, ...init?.headers },
+      cache: 'no-store',
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function corpoDoErro(resposta: Response): Promise<unknown> {
+  try {
+    return ((await resposta.json()) as { detail?: unknown }).detail;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Chama a API e devolve `Resultado`. O tipo `T` é o formato CRU (do esquema gerado):
  * quem chama é o api.ts da feature, que o passa ao mapper.
@@ -56,19 +84,27 @@ export async function chamarApi<T>(
   caminho: `/${string}`,
   init?: RequestInit,
 ): Promise<Resultado<T>> {
-  let resposta: Response;
-  try {
-    resposta = await fetch(`${API_URL}${caminho}`, {
-      ...init,
-      headers: { 'content-type': 'application/json', ...init?.headers },
-      cache: 'no-store',
+  const resposta = await buscar(caminho, init);
+  if (!resposta) return falha(falhaPorStatus(null));
+  if (resposta.status === 422)
+    return falha({
+      ...falhaPorStatus(422),
+      detalhe: await corpoDoErro(resposta),
     });
-  } catch {
-    return falha(falhaPorStatus(null));
-  }
   if (!resposta.ok) return falha(falhaPorStatus(resposta.status));
   if (resposta.status === 204) return sucesso(undefined as T);
   return sucesso((await resposta.json()) as T);
+}
+
+async function token(): Promise<{ authorization: string }> {
+  const t = await lerToken();
+  if (!t) redirect(ENTRAR_NO_PAINEL);
+  return { authorization: `Bearer ${t}` };
+}
+
+function seSessaoRecusada(f: Falha): void {
+  if (f.tipo === 'nao_autenticado') redirect(ENTRAR_NO_PAINEL);
+  if (f.tipo === 'senha_pendente') redirect(TROCAR_SENHA);
 }
 
 /**
@@ -79,13 +115,24 @@ export async function chamarApiDoPainel<T>(
   caminho: `/${string}`,
   init?: RequestInit,
 ): Promise<Resultado<T>> {
-  const token = await lerToken();
-  if (!token) redirect(ENTRAR_NO_PAINEL);
   const r = await chamarApi<T>(caminho, {
     ...init,
-    headers: { ...init?.headers, authorization: `Bearer ${token}` },
+    headers: { ...init?.headers, ...(await token()) },
   });
-  if (!r.ok && r.falha.tipo === 'nao_autenticado') redirect(ENTRAR_NO_PAINEL);
-  if (!r.ok && r.falha.tipo === 'senha_pendente') redirect(TROCAR_SENHA);
+  if (!r.ok) seSessaoRecusada(r.falha);
   return r;
+}
+
+/** Arquivo do painel, sem ler o corpo: quem chama o repassa ao navegador como veio. */
+export async function baixarDoPainel(
+  caminho: `/${string}`,
+): Promise<Resultado<Response>> {
+  const resposta = await buscar(caminho, { headers: await token() });
+  if (!resposta) return falha(falhaPorStatus(null));
+  if (!resposta.ok) {
+    const f = falhaPorStatus(resposta.status);
+    seSessaoRecusada(f);
+    return falha(f);
+  }
+  return sucesso(resposta);
 }

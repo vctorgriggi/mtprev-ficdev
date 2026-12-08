@@ -104,6 +104,7 @@ class SolicitacaoModelo(Base):
     historico: Mapped[list[HistoricoSituacaoModelo]] = relationship(
         back_populates="solicitacao", order_by="HistoricoSituacaoModelo.id"
     )
+    arquivos: Mapped[list[ArquivoModelo]] = relationship(order_by="ArquivoModelo.id")
 
     __mapper_args__ = {"version_id_col": versao_registro}
 

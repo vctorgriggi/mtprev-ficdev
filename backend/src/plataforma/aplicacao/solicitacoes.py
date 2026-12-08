@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import secrets
+from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from sqlalchemy import select, text
@@ -11,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from plataforma.aplicacao import limites
+from plataforma.aplicacao.anexos import AnexoGuardado
 from plataforma.contratos.enums import (
     Canal,
     CodigoServico,
@@ -20,6 +22,7 @@ from plataforma.contratos.enums import (
 )
 from plataforma.nucleo.estados import validar_transicao
 from plataforma.persistencia.modelos import (
+    ArquivoModelo,
     HistoricoSituacaoModelo,
     SeguradoModelo,
     SolicitacaoModelo,
@@ -48,7 +51,9 @@ async def buscar(sessao: AsyncSession, protocolo: str) -> SolicitacaoModelo | No
     consulta = (
         select(SolicitacaoModelo)
         .where(SolicitacaoModelo.protocolo == protocolo)
-        .options(selectinload(SolicitacaoModelo.historico))
+        .options(
+            selectinload(SolicitacaoModelo.historico), selectinload(SolicitacaoModelo.arquivos)
+        )
     )
     return (await sessao.execute(consulta)).scalar_one_or_none()
 
@@ -61,6 +66,7 @@ async def criar(
     canal: Canal,
     cpf: str | None,
     chave_idempotencia: str | None,
+    anexos: Sequence[AnexoGuardado] = (),
 ) -> tuple[SolicitacaoModelo, bool, str]:
     """Devolve (solicitação, criada_agora, código de acompanhamento).
 
@@ -104,6 +110,13 @@ async def criar(
             de=None, para=SituacaoSolicitacao.RECEBIDA, ator_tipo=TipoAtor.SOLICITANTE
         )
     )
+    # Na mesma transação: não sobra solicitação sem os anexos com que foi aberta.
+    solicitacao.arquivos.extend(
+        ArquivoModelo(
+            sha256=a.sha256, nome_original=a.nome, tipo_mime=a.tipo_mime, tamanho_bytes=a.tamanho
+        )
+        for a in anexos
+    )
     sessao.add(solicitacao)
     try:
         await sessao.commit()
@@ -119,6 +132,7 @@ async def criar(
             canal=canal,
             cpf=cpf,
             chave_idempotencia=chave_idempotencia,
+            anexos=anexos,
         )
     criada = await buscar(sessao, solicitacao.protocolo)
     assert criada is not None

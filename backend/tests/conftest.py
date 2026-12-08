@@ -20,8 +20,9 @@ from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
 from plataforma.api.app import criar_app  # noqa: E402
-from plataforma.api.dependencias import obter_fila  # noqa: E402
+from plataforma.api.dependencias import obter_armazenamento, obter_fila  # noqa: E402
 from plataforma.aplicacao.autenticacao import gravar_usuario  # noqa: E402
+from plataforma.armazenamento import ArmazenamentoLocal  # noqa: E402
 from plataforma.contratos.enums import Perfil  # noqa: E402
 from plataforma.persistencia.sessao import fabrica_sessoes  # noqa: E402
 
@@ -73,9 +74,17 @@ def fila() -> FilaFalsa:
 
 
 @pytest.fixture
-async def cliente(sessao: AsyncSession, fila: FilaFalsa) -> AsyncIterator[AsyncClient]:
+def armazenamento(tmp_path: Path) -> ArmazenamentoLocal:
+    return ArmazenamentoLocal(tmp_path / "anexos")
+
+
+@pytest.fixture
+async def cliente(
+    sessao: AsyncSession, fila: FilaFalsa, armazenamento: ArmazenamentoLocal
+) -> AsyncIterator[AsyncClient]:
     app = criar_app(ciclo=False)
     app.dependency_overrides[obter_fila] = lambda: fila
+    app.dependency_overrides[obter_armazenamento] = lambda: armazenamento
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://teste") as c:
         yield c
 

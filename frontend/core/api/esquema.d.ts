@@ -231,6 +231,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/solicitacoes/{protocolo}/arquivos/{arquivo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Baixar Arquivo */
+        get: operations["baixar_arquivo_solicitacoes__protocolo__arquivos__arquivo_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/solicitacoes/{protocolo}/revisao": {
         parameters: {
             query?: never;
@@ -319,6 +336,30 @@ export interface components {
             fontes?: string[];
             /** Pendencias */
             pendencias?: string[];
+        };
+        /** AnexoRecusado */
+        AnexoRecusado: {
+            /** Indice */
+            indice: number;
+            /** Nome */
+            nome: string;
+            motivo: components["schemas"]["MotivoRecusa"];
+        };
+        /** AnexoResumo */
+        AnexoResumo: {
+            /** Id */
+            id: number;
+            /** Nome Original */
+            nome_original: string;
+            /** Tipo Mime */
+            tipo_mime: string;
+            /** Tamanho Bytes */
+            tamanho_bytes: number;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
         };
         /** CampoExtraido */
         CampoExtraido: {
@@ -454,6 +495,10 @@ export interface components {
              */
             versao: number;
         };
+        /** ErroDeAnexos */
+        ErroDeAnexos: {
+            detail: components["schemas"]["RecusaDeAnexos"];
+        };
         /** EtapaAndamento */
         EtapaAndamento: {
             situacao: components["schemas"]["SituacaoSolicitacao"];
@@ -527,6 +572,12 @@ export interface components {
             /** Leitura */
             leitura: string;
         };
+        /**
+         * MotivoRecusa
+         * @description Código, não frase: a tela escolhe o texto (convenção do front).
+         * @enum {string}
+         */
+        MotivoRecusa: "formato_nao_aceito" | "extensao_nao_confere" | "vazio" | "grande_demais" | "corrompido" | "protegido_por_senha" | "muitos_arquivos";
         /** NovaConta */
         NovaConta: {
             /** Login */
@@ -544,6 +595,11 @@ export interface components {
             canal: components["schemas"]["Canal"];
             /** Cpf */
             cpf?: string | null;
+            /**
+             * Arquivos
+             * @description PDF, DOCX, XLSX, CSV, JSON ou áudio
+             */
+            arquivos?: string[];
         };
         /** NovoNome */
         NovoNome: {
@@ -578,6 +634,14 @@ export interface components {
          * @enum {string}
          */
         Perfil: "atendente" | "analista_beneficios" | "analista_gestao" | "gestor" | "curador_acervo" | "auditor" | "admin";
+        /**
+         * RecusaDeAnexos
+         * @description Corpo do 422 quando algum arquivo é recusado: nada é gravado, nem a solicitação.
+         */
+        RecusaDeAnexos: {
+            /** Arquivos */
+            arquivos: components["schemas"]["AnexoRecusado"][];
+        };
         /** RespostaOrientacao */
         RespostaOrientacao: {
             situacao: components["schemas"]["SituacaoOrientacao"];
@@ -704,6 +768,8 @@ export interface components {
             texto_original: string;
             /** Historico */
             historico: components["schemas"]["EventoHistorico"][];
+            /** Arquivos */
+            arquivos: components["schemas"]["AnexoResumo"][];
             dicionario?: components["schemas"]["DicionarioResposta"] | null;
         };
         /**
@@ -1180,7 +1246,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NovaSolicitacao"];
+                "multipart/form-data": components["schemas"]["NovaSolicitacao"];
             };
         };
         responses: {
@@ -1193,13 +1259,13 @@ export interface operations {
                     "application/json": components["schemas"]["SolicitacaoRegistrada"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Anexo recusado, com o motivo de cada um */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErroDeAnexos"];
                 };
             };
         };
@@ -1255,6 +1321,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SolicitacaoDetalhe"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    baixar_arquivo_solicitacoes__protocolo__arquivos__arquivo_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                protocolo: string;
+                arquivo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
                 };
             };
             /** @description Validation Error */

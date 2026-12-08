@@ -151,9 +151,17 @@ export interface Minuta {
   edicao: { responsavel: string; em: string } | null;
 }
 
+export interface Anexo {
+  id: number;
+  nome: string;
+  tipo: string;
+  tamanho: number;
+}
+
 export interface SolicitacaoDetalhe extends SolicitacaoResumo {
   texto: string;
   historico: EventoHistorico[];
+  anexos: Anexo[];
   minuta: Minuta | null;
 }
 
@@ -174,4 +182,5 @@ export interface NovaSolicitacao {
   servico: CodigoServico;
   texto: string;
   cpf: string | null;
+  anexos: File[];
 }

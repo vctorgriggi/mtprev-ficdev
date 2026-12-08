@@ -473,7 +473,7 @@
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/NovaSolicitacao"
               }
@@ -492,11 +492,11 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Anexo recusado, com o motivo de cada um",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErroDeAnexos"
                 }
               }
             }
@@ -661,6 +661,58 @@
                   "$ref": "#/components/schemas/SolicitacaoDetalhe"
                 }
               }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/solicitacoes/{protocolo}/arquivos/{arquivo_id}": {
+      "get": {
+        "tags": [
+          "solicitacoes"
+        ],
+        "summary": "Baixar Arquivo",
+        "operationId": "baixar_arquivo_solicitacoes__protocolo__arquivos__arquivo_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "protocolo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Protocolo"
+            }
+          },
+          {
+            "name": "arquivo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Arquivo Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/octet-stream": {}
             }
           },
           "422": {
@@ -941,6 +993,62 @@
         ],
         "title": "AndamentoPublico",
         "description": "O que o cidadão vê com protocolo e código: sem texto, sem quem mexeu, sem justificativa."
+      },
+      "AnexoRecusado": {
+        "properties": {
+          "indice": {
+            "type": "integer",
+            "title": "Indice"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "motivo": {
+            "$ref": "#/components/schemas/MotivoRecusa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "indice",
+          "nome",
+          "motivo"
+        ],
+        "title": "AnexoRecusado"
+      },
+      "AnexoResumo": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nome_original": {
+            "type": "string",
+            "title": "Nome Original"
+          },
+          "tipo_mime": {
+            "type": "string",
+            "title": "Tipo Mime"
+          },
+          "tamanho_bytes": {
+            "type": "integer",
+            "title": "Tamanho Bytes"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome_original",
+          "tipo_mime",
+          "tamanho_bytes",
+          "criado_em"
+        ],
+        "title": "AnexoResumo"
       },
       "CampoExtraido": {
         "properties": {
@@ -1332,6 +1440,18 @@
         ],
         "title": "EdicaoMinuta"
       },
+      "ErroDeAnexos": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/RecusaDeAnexos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErroDeAnexos"
+      },
       "EtapaAndamento": {
         "properties": {
           "situacao": {
@@ -1569,6 +1689,20 @@
         ],
         "title": "LeituraDivergente"
       },
+      "MotivoRecusa": {
+        "type": "string",
+        "enum": [
+          "formato_nao_aceito",
+          "extensao_nao_confere",
+          "vazio",
+          "grande_demais",
+          "corrompido",
+          "protegido_por_senha",
+          "muitos_arquivos"
+        ],
+        "title": "MotivoRecusa",
+        "description": "Código, não frase: a tela escolhe o texto (convenção do front)."
+      },
       "NovaConta": {
         "properties": {
           "login": {
@@ -1621,6 +1755,16 @@
               }
             ],
             "title": "Cpf"
+          },
+          "arquivos": {
+            "items": {
+              "type": "string",
+              "format": "binary",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Arquivos",
+            "description": "PDF, DOCX, XLSX, CSV, JSON ou áudio"
           }
         },
         "additionalProperties": false,
@@ -1752,6 +1896,23 @@
           "admin"
         ],
         "title": "Perfil"
+      },
+      "RecusaDeAnexos": {
+        "properties": {
+          "arquivos": {
+            "items": {
+              "$ref": "#/components/schemas/AnexoRecusado"
+            },
+            "type": "array",
+            "title": "Arquivos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivos"
+        ],
+        "title": "RecusaDeAnexos",
+        "description": "Corpo do 422 quando algum arquivo é recusado: nada é gravado, nem a solicitação."
       },
       "RespostaOrientacao": {
         "properties": {
@@ -2094,6 +2255,13 @@
             "type": "array",
             "title": "Historico"
           },
+          "arquivos": {
+            "items": {
+              "$ref": "#/components/schemas/AnexoResumo"
+            },
+            "type": "array",
+            "title": "Arquivos"
+          },
           "dicionario": {
             "anyOf": [
               {
@@ -2114,7 +2282,8 @@
           "criada_em",
           "atualizada_em",
           "texto_original",
-          "historico"
+          "historico",
+          "arquivos"
         ],
         "title": "SolicitacaoDetalhe"
       },

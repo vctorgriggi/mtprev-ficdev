@@ -28,6 +28,9 @@ class Configuracao(BaseSettings):
     orientacao_por_cliente: int = 20
     orientacao_janela_s: int = 600
     orientacao_por_dia: int = 1000
+    # Anexos de uma solicitação; o Next tem de aceitar o corpo (`next.config.ts`).
+    anexo_max_bytes: int = 10 * 1024 * 1024
+    anexos_por_solicitacao: int = 5
 
 
 @lru_cache

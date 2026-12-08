@@ -10,6 +10,8 @@ export type Falha = {
     | 'senha_pendente'
     | 'indisponivel';
   mensagem: string;
+  /** O corpo de um 422, para o mapper da feature ler códigos; nunca vai para a tela. */
+  detalhe?: unknown;
 };
 
 /** O que toda leitura da API devolve: a página decide o que mostrar, nada é lançado. */

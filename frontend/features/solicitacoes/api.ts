@@ -1,12 +1,14 @@
 import 'server-only';
 
 import {
+  baixarDoPainel,
   chamarApi,
   chamarApiDoPainel,
   falhaPorStatus,
 } from '@/core/api/cliente';
 import { falha, type Resultado, sucesso } from '@/core/lib/resultado';
 
+import type { AnexoRecusado } from './anexos';
 import {
   type AndamentoCru,
   type ConsultaCru,
@@ -16,6 +18,7 @@ import {
   type NovaSolicitacaoCru,
   paraAndamento,
   paraDetalhe,
+  paraRecusas,
   paraResumo,
   type RegistradaCru,
   type ResumoCru,
@@ -104,20 +107,56 @@ export async function consultarAndamento(
   return r.ok ? sucesso(paraAndamento(r.dados)) : r;
 }
 
+export type FalhaNoEnvio =
+  | { tipo: 'anexos'; recusas: AnexoRecusado[] }
+  | { tipo: 'outra'; mensagem: string };
+
 export async function enviarSolicitacao(
   nova: NovaSolicitacao,
   chaveIdempotencia: string,
-): Promise<Resultado<PedidoRegistrado>> {
-  const corpo: NovaSolicitacaoCru = { ...nova, canal: 'portal' };
+): Promise<
+  { ok: true; dados: PedidoRegistrado } | { ok: false; falha: FalhaNoEnvio }
+> {
+  const campos: Omit<NovaSolicitacaoCru, 'arquivos'> = {
+    servico: nova.servico,
+    texto: nova.texto,
+    cpf: nova.cpf,
+    canal: 'portal',
+  };
+  const corpo = new FormData();
+  for (const [nome, valor] of Object.entries(campos))
+    if (valor != null) corpo.append(nome, valor);
+  for (const anexo of nova.anexos) corpo.append('arquivos', anexo, anexo.name);
+
   const r = await chamarApi<RegistradaCru>('/solicitacoes', {
     method: 'POST',
-    body: JSON.stringify(corpo),
+    body: corpo,
     headers: { 'chave-idempotencia': chaveIdempotencia },
   });
-  return r.ok
-    ? sucesso({
+  if (r.ok)
+    return {
+      ok: true,
+      dados: {
         protocolo: r.dados.protocolo,
         codigo: r.dados.codigo_acompanhamento,
-      })
-    : r;
+      },
+    };
+  const recusas =
+    r.falha.tipo === 'invalido' ? paraRecusas(r.falha.detalhe) : null;
+  return {
+    ok: false,
+    falha: recusas
+      ? { tipo: 'anexos', recusas }
+      : { tipo: 'outra', mensagem: r.falha.mensagem },
+  };
+}
+
+/** O original de um anexo, para o painel repassar ao navegador. */
+export async function baixarAnexo(
+  protocolo: string,
+  id: string,
+): Promise<Resultado<Response>> {
+  if (!PROTOCOLO.test(protocolo) || !/^\d+$/.test(id))
+    return falha(falhaPorStatus(404));
+  return baixarDoPainel(`/solicitacoes/${protocolo}/arquivos/${id}`);
 }

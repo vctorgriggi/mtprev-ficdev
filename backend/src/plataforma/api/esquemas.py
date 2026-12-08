@@ -1,8 +1,10 @@
 from datetime import datetime
 from typing import Literal, Self
 
+from fastapi import UploadFile
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from plataforma.contratos.anexos import AnexoResumo
 from plataforma.contratos.dicionario import DicionarioResposta
 from plataforma.contratos.enums import (
     Canal,
@@ -20,6 +22,9 @@ class NovaSolicitacao(BaseModel):
     texto: str = Field(min_length=3, max_length=5000)
     canal: Canal = Canal.PORTAL
     cpf: str | None = Field(default=None, pattern=r"^\d{11}$")
+    arquivos: list[UploadFile] = Field(
+        default_factory=list, description="PDF, DOCX, XLSX, CSV, JSON ou áudio"
+    )
 
 
 class EventoHistorico(BaseModel):
@@ -47,6 +52,7 @@ class SolicitacaoResumo(BaseModel):
 class SolicitacaoDetalhe(SolicitacaoResumo):
     texto_original: str
     historico: list[EventoHistorico]
+    arquivos: list[AnexoResumo]
     dicionario: DicionarioResposta | None = None
 
 

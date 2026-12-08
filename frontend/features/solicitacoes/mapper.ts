@@ -1,6 +1,11 @@
 import type { components } from '@/core/api/esquema';
 import type { Igual } from '@/core/lib/tipos';
 
+import {
+  type AnexoRecusado,
+  type MotivoRecusa,
+  MOTIVOS_RECUSA,
+} from './anexos';
 import type {
   Andamento,
   Ator,
@@ -22,12 +27,15 @@ export type ConsultaCru = Esquemas['ConsultaAndamento'];
 export type DecisaoCru = Esquemas['DecisaoRevisao'];
 export type EdicaoCru = Esquemas['EdicaoMinuta'];
 type DicionarioCru = Esquemas['DicionarioResposta'];
+type RecusaCru = Esquemas['RecusaDeAnexos'];
 
 // Falham no typecheck se a API mudar a lista; os rótulos são Record e acompanham.
 const _situacoes: Igual<Esquemas['SituacaoSolicitacao'], Situacao> = true;
 const _canais: Igual<Esquemas['Canal'], Canal> = true;
 const _atores: Igual<Esquemas['TipoAtor'], Ator> = true;
 const _decisoes: Igual<DecisaoCru['decisao'], Decisao> = true;
+const _motivos: Igual<RecusaCru['arquivos'][number]['motivo'], MotivoRecusa> =
+  true;
 
 export const paraMinuta = (cru: DicionarioCru): Minuta => ({
   versao: cru.versao,
@@ -81,7 +89,29 @@ export const paraDetalhe = (cru: DetalheCru): SolicitacaoDetalhe => ({
     em: h.em,
   })),
   minuta: cru.dicionario ? paraMinuta(cru.dicionario) : null,
+  anexos: cru.arquivos.map((a) => ({
+    id: a.id,
+    nome: a.nome_original,
+    tipo: a.tipo_mime,
+    tamanho: a.tamanho_bytes,
+  })),
 });
+
+const ehMotivo = (valor: unknown): valor is MotivoRecusa =>
+  (MOTIVOS_RECUSA as readonly unknown[]).includes(valor);
+
+/** Os anexos recusados de um 422; `null` quando o 422 é de outra coisa. */
+export function paraRecusas(detalhe: unknown): AnexoRecusado[] | null {
+  const arquivos = (detalhe as Partial<RecusaCru> | null)?.arquivos;
+  if (!Array.isArray(arquivos)) return null;
+  const recusas = arquivos.flatMap((a: unknown) => {
+    const { nome, motivo } = (a ?? {}) as Record<string, unknown>;
+    return typeof nome === 'string' && ehMotivo(motivo)
+      ? [{ nome, motivo }]
+      : [];
+  });
+  return recusas.length > 0 ? recusas : null;
+}
 
 export const paraAndamento = (cru: AndamentoCru): Andamento => ({
   protocolo: cru.protocolo,

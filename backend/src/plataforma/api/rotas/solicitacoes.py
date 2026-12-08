@@ -1,10 +1,23 @@
+import asyncio
 from typing import Annotated
+from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    Form,
+    Header,
+    HTTPException,
+    Query,
+    Response,
+    UploadFile,
+    status,
+)
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm.exc import StaleDataError
 
-from plataforma.api.dependencias import Sessao, exigir_perfil, obter_fila
+from plataforma.api.dependencias import Sessao, exigir_perfil, obter_armazenamento, obter_fila
 from plataforma.api.esquemas import (
     AndamentoPublico,
     ConsultaAndamento,
@@ -16,10 +29,13 @@ from plataforma.api.esquemas import (
     SolicitacaoResumo,
 )
 from plataforma.api.fila import Fila
-from plataforma.aplicacao import limites, revisao, solicitacoes
+from plataforma.aplicacao import anexos, limites, revisao, solicitacoes
+from plataforma.armazenamento import Armazenamento
+from plataforma.config import configuracao
+from plataforma.contratos.anexos import AnexoRecusado, MotivoRecusa, RecusaDeAnexos
 from plataforma.contratos.enums import CodigoServico, Perfil, SituacaoSolicitacao
 from plataforma.nucleo.estados import TransicaoInvalida
-from plataforma.persistencia.modelos import SolicitacaoModelo, UsuarioModelo
+from plataforma.persistencia.modelos import ArquivoModelo, SolicitacaoModelo, UsuarioModelo
 
 roteador = APIRouter(prefix="/solicitacoes", tags=["solicitacoes"])
 
@@ -32,14 +48,63 @@ Revisor = Annotated[
 ]
 
 
-@roteador.post("", status_code=status.HTTP_201_CREATED)
+class ErroDeAnexos(BaseModel):
+    detail: RecusaDeAnexos
+
+
+async def _receber(arquivos: list[UploadFile]) -> list[anexos.Anexo]:
+    """Todos aceitos ou nenhum: com um arquivo recusado, nada é gravado e a resposta diz qual e
+    por quê, para cada um."""
+    cfg = configuracao()
+    aceitos: list[anexos.Anexo] = []
+    recusas: list[AnexoRecusado] = []
+    for indice, arquivo in enumerate(arquivos):
+        nome = anexos.nome_seguro(arquivo.filename or "")
+        try:
+            if indice >= cfg.anexos_por_solicitacao:
+                raise anexos.Recusado(MotivoRecusa.MUITOS_ARQUIVOS)
+            # Um byte além do limite basta para saber que passou: o resto nem é lido.
+            conteudo = await arquivo.read(cfg.anexo_max_bytes + 1)
+            aceitos.append(
+                await asyncio.to_thread(anexos.validar, nome, conteudo, cfg.anexo_max_bytes)
+            )
+        except anexos.Recusado as recusa:
+            recusas.append(AnexoRecusado(indice=indice, nome=nome, motivo=recusa.motivo))
+    if recusas:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, RecusaDeAnexos(arquivos=recusas).model_dump()
+        )
+    return aceitos
+
+
+# O Starlette grava o corpo inteiro em arquivo temporário antes de a rota ver os anexos: o teto
+# vem antes. Um pouco acima do permitido, para o excedente ser recusado arquivo a arquivo.
+_LIMITE_DO_CORPO = (configuracao().anexos_por_solicitacao + 1) * configuracao().anexo_max_bytes
+
+
+@roteador.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    max_body_size=_LIMITE_DO_CORPO,
+    form_limits={"max_files": 20, "max_fields": 20},
+    responses={
+        422: {"model": ErroDeAnexos, "description": "Anexo recusado, com o motivo de cada um"}
+    },
+)
 async def criar_solicitacao(
-    dados: NovaSolicitacao,
+    dados: Annotated[NovaSolicitacao, Form(media_type="multipart/form-data")],
     sessao: Sessao,
     fila: Annotated[Fila, Depends(obter_fila)],
+    armazenamento: Annotated[Armazenamento, Depends(obter_armazenamento)],
     resposta: Response,
     chave_idempotencia: Annotated[str | None, Header(max_length=80)] = None,
 ) -> SolicitacaoRegistrada:
+    recebidos = await _receber(dados.arquivos)
+    # O mesmo arquivo duas vezes é um anexo só: o original é endereçado pelo conteúdo.
+    guardados: dict[str, anexos.AnexoGuardado] = {}
+    for anexo in recebidos:
+        guardado = await anexos.guardar(armazenamento, anexo)
+        guardados.setdefault(guardado.sha256, guardado)
     solicitacao, criada, codigo = await solicitacoes.criar(
         sessao,
         servico=dados.servico,
@@ -47,6 +112,7 @@ async def criar_solicitacao(
         canal=dados.canal,
         cpf=dados.cpf,
         chave_idempotencia=chave_idempotencia,
+        anexos=list(guardados.values()),
     )
     if criada:
         await fila.processar(solicitacao.protocolo)
@@ -111,6 +177,38 @@ async def obter_solicitacao(protocolo: str, sessao: Sessao) -> SolicitacaoDetalh
     detalhe = SolicitacaoDetalhe.model_validate(solicitacao)
     detalhe.dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
     return detalhe
+
+
+@roteador.get(
+    "/{protocolo}/arquivos/{arquivo_id}",
+    dependencies=[Depends(LEEM_SOLICITACOES)],
+    response_class=Response,
+    responses={200: {"content": {"application/octet-stream": {}}}},
+)
+async def baixar_arquivo(
+    protocolo: str,
+    arquivo_id: int,
+    sessao: Sessao,
+    armazenamento: Annotated[Armazenamento, Depends(obter_armazenamento)],
+) -> Response:
+    arquivo = await sessao.scalar(
+        select(ArquivoModelo)
+        .join(SolicitacaoModelo, SolicitacaoModelo.id == ArquivoModelo.solicitacao_id)
+        .where(SolicitacaoModelo.protocolo == protocolo, ArquivoModelo.id == arquivo_id)
+    )
+    if arquivo is None:
+        raise HTTPException(404, "anexo não encontrado")
+    conteudo = await anexos.ler(armazenamento, arquivo.sha256)
+    # O nome veio do cidadão: só em `filename*`, codificado, e sempre como download.
+    return Response(
+        conteudo,
+        media_type=arquivo.tipo_mime,
+        headers={
+            "Content-Disposition": f"attachment; filename*=UTF-8''{quote(arquivo.nome_original)}",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @roteador.post("/{protocolo}/revisao", status_code=status.HTTP_204_NO_CONTENT)

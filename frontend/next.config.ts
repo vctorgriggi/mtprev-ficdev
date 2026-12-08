@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   experimental: {
     globalNotFound: true,
+    // O pedido leva até 5 anexos de 10 MB (`config.py` da API), mais o texto e as bordas
+    // do multipart.
+    serverActions: { bodySizeLimit: '51mb' },
   },
   turbopack: {
     rules: {

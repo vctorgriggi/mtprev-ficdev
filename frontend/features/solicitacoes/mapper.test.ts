@@ -5,6 +5,7 @@ import {
   type DetalheCru,
   paraAndamento,
   paraDetalhe,
+  paraRecusas,
 } from './mapper';
 
 const cru: DetalheCru = {
@@ -33,6 +34,15 @@ const cru: DetalheCru = {
       em: '2026-12-08T13:00:00Z',
     },
   ],
+  arquivos: [
+    {
+      id: 7,
+      nome_original: 'certidao.pdf',
+      tipo_mime: 'application/pdf',
+      tamanho_bytes: 2048,
+      criado_em: '2026-12-08T12:00:00Z',
+    },
+  ],
 };
 
 describe('mapper de solicitações', () => {
@@ -43,6 +53,9 @@ describe('mapper de solicitações', () => {
       ator: 'humano',
       justificativa: 'Nota interna',
     });
+    expect(detalhe.anexos).toEqual([
+      { id: 7, nome: 'certidao.pdf', tipo: 'application/pdf', tamanho: 2048 },
+    ]);
   });
 
   it('o painel recebe a minuta com fontes e revisão', () => {
@@ -122,5 +135,27 @@ describe('mapper de solicitações', () => {
       paraAndamento({ ...base, situacao: 'aguardando_complementacao' })
         .pendencias,
     ).toEqual(['Falta a certidão']);
+  });
+});
+
+describe('paraRecusas', () => {
+  it('lê os anexos recusados do 422', () => {
+    expect(
+      paraRecusas({
+        arquivos: [
+          { indice: 1, nome: 'foto.pdf', motivo: 'extensao_nao_confere' },
+        ],
+      }),
+    ).toEqual([{ nome: 'foto.pdf', motivo: 'extensao_nao_confere' }]);
+  });
+
+  it('422 de outra coisa não vira recusa de anexo', () => {
+    expect(
+      paraRecusas([{ type: 'missing', loc: ['body', 'texto'] }]),
+    ).toBeNull();
+    expect(paraRecusas(undefined)).toBeNull();
+    expect(
+      paraRecusas({ arquivos: [{ nome: 'x.pdf', motivo: 'inventado' }] }),
+    ).toBeNull();
   });
 });

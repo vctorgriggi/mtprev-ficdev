@@ -57,7 +57,7 @@ async def _rodar(
     falso: Falso,
     pedido: dict[str, str] = PEDIDO,
 ) -> tuple[str, Any]:
-    protocolo = (await cliente.post("/solicitacoes", json=pedido)).json()["protocolo"]
+    protocolo = (await cliente.post("/solicitacoes", data=pedido)).json()["protocolo"]
     resultado = await iniciar_processamento({"proponente": falso, "job_try": 1}, protocolo)
     solicitacao = await solicitacoes.buscar(sessao, protocolo)
     assert solicitacao is not None
@@ -128,7 +128,7 @@ async def test_abstencao_e_servico_divergente_ficam_para_o_revisor(
 async def test_falha_do_modelo_tenta_de_novo_e_depois_vira_erro(
     cliente: AsyncClient, sessao: AsyncSession
 ) -> None:
-    protocolo = (await cliente.post("/solicitacoes", json=PEDIDO)).json()["protocolo"]
+    protocolo = (await cliente.post("/solicitacoes", data=PEDIDO)).json()["protocolo"]
     falso = Falso(erro=True)
     with pytest.raises(Retry):
         await iniciar_processamento({"proponente": falso, "job_try": 1}, protocolo)

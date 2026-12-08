@@ -17,7 +17,9 @@ export type ErrosPedido = Partial<Record<keyof CamposPedido, string>>;
 /** As mesmas regras da API (`NovaSolicitacao`), com a frase de cada campo para a tela. */
 export function validarPedido(
   campos: CamposPedido,
-): { ok: true; dados: NovaSolicitacao } | { ok: false; erros: ErrosPedido } {
+):
+  | { ok: true; dados: Omit<NovaSolicitacao, 'anexos'> }
+  | { ok: false; erros: ErrosPedido } {
   const erros: ErrosPedido = {};
   const texto = campos.texto.trim();
   const cpf = campos.cpf.replace(/\D/g, '');

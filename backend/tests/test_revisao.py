@@ -27,7 +27,7 @@ async def _aguardando_revisao(
     pendencias: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     """Faz o papel do agente: grava o dicionário e propõe a revisão."""
-    criada = (await cliente.post("/solicitacoes", json=NOVA)).json()
+    criada = (await cliente.post("/solicitacoes", data=NOVA)).json()
     protocolo = criada["protocolo"]
     await iniciar_processamento({}, protocolo)
     solicitacao = await solicitacoes.buscar(sessao, protocolo)
@@ -199,7 +199,7 @@ async def test_reprovar_exige_justificativa_e_nao_libera_resposta(
 async def test_so_revisa_o_que_aguarda_revisao(
     cliente: AsyncClient, entrar_como: EntrarComo
 ) -> None:
-    protocolo = (await cliente.post("/solicitacoes", json=NOVA)).json()["protocolo"]
+    protocolo = (await cliente.post("/solicitacoes", data=NOVA)).json()["protocolo"]
     analista = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
     assert await _revisar(cliente, analista, protocolo, decisao="aprovada") == 409
     assert await _revisar(cliente, analista, "MTP-2026-999999", decisao="aprovada") == 404
@@ -279,5 +279,5 @@ async def test_so_analista_edita_e_so_em_revisao(
     assert await _editar(cliente, atendente, protocolo, 1, "Texto.") == 403
     analista = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
     assert await _editar(cliente, analista, protocolo, 1, "   ") == 422
-    novo = (await cliente.post("/solicitacoes", json=NOVA)).json()["protocolo"]
+    novo = (await cliente.post("/solicitacoes", data=NOVA)).json()["protocolo"]
     assert await _editar(cliente, analista, novo, 1, "Texto.") == 409

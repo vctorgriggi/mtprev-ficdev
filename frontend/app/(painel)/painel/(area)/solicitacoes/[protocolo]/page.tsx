@@ -1,6 +1,7 @@
 import Alert from '@mui/material/Alert';
 import Chip from '@mui/material/Chip';
 import Divider from '@mui/material/Divider';
+import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
@@ -19,6 +20,7 @@ import {
 import { COR_DO_TOM } from '@/core/painel/tom';
 import { usuarioAtual } from '@/features/autenticacao/api';
 import { nomesDosServicos } from '@/features/servicos/api';
+import { tamanhoLegivel } from '@/features/solicitacoes/anexos';
 import { obterSolicitacao } from '@/features/solicitacoes/api';
 import {
   DECISOES_DO_PERFIL,
@@ -249,6 +251,35 @@ async function Ficha({
         <Typography sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
           {s.texto}
         </Typography>
+      </Paper>
+      <Paper variant="outlined" sx={{ p: 3 }}>
+        <TituloSecao>Anexos</TituloSecao>
+        {s.anexos.length === 0 ? (
+          <Typography color="text.secondary">
+            O solicitante não enviou arquivos.
+          </Typography>
+        ) : (
+          <Stack component="ul" spacing={1} sx={{ m: 0, pl: 2.5 }}>
+            {s.anexos.map((a) => (
+              <li key={a.id}>
+                <Link
+                  href={`/painel/solicitacoes/${s.protocolo}/anexos/${a.id}`}
+                  download={a.nome}
+                  sx={{ overflowWrap: 'anywhere' }}
+                >
+                  {a.nome}
+                </Link>
+                <Typography
+                  component="span"
+                  variant="body2"
+                  color="text.secondary"
+                >
+                  {` · ${a.tipo} · ${tamanhoLegivel(a.tamanho)}`}
+                </Typography>
+              </li>
+            ))}
+          </Stack>
+        )}
       </Paper>
       {s.minuta && <SecaoMinuta minuta={s.minuta} />}
       {decisoes.length > 0 && (

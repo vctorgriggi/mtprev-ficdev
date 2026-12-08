@@ -9,6 +9,8 @@ from plataforma.agente.contratos import Orientador
 from plataforma.api.cota import Cota
 from plataforma.api.fila import Fila
 from plataforma.aplicacao import autenticacao
+from plataforma.armazenamento import Armazenamento, ArmazenamentoLocal
+from plataforma.config import configuracao
 from plataforma.contratos.enums import Perfil
 from plataforma.persistencia.modelos import UsuarioModelo
 from plataforma.persistencia.sessao import obter_sessao
@@ -19,6 +21,10 @@ Portador = Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(aut
 
 def obter_fila(request: Request) -> Fila:
     return cast(Fila, request.app.state.fila)
+
+
+def obter_armazenamento() -> Armazenamento:
+    return ArmazenamentoLocal(configuracao().arquivos_dir / "anexos")
 
 
 def obter_cota(request: Request) -> Cota:

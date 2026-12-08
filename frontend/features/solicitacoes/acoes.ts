@@ -4,6 +4,7 @@ import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { apagarConsulta, gravarConsulta } from './acompanhamento';
+import { fraseDaRecusa, recusasNaEscolha } from './anexos';
 import {
   consultarAndamento,
   editarMinuta,
@@ -25,10 +26,18 @@ import {
 export interface EstadoPedido {
   erros?: ErrosPedido;
   erro?: string;
+  /** Uma frase por arquivo recusado; o navegador limpa a escolha, o cidadão escolhe de novo. */
+  recusas?: string[];
   campos?: CamposPedido;
 }
 
 const texto = (form: FormData, nome: string) => String(form.get(nome) ?? '');
+
+// Campo de arquivo sem escolha chega como um File vazio e sem nome.
+const anexos = (form: FormData): File[] =>
+  form
+    .getAll('arquivos')
+    .filter((a): a is File => a instanceof File && a.name !== '');
 
 export async function registrarPedido(
   _anterior: EstadoPedido,
@@ -40,15 +49,25 @@ export async function registrarPedido(
     cpf: texto(form, 'cpf'),
   };
   const validado = validarPedido(campos);
-  if (!validado.ok) return { erros: validado.erros, campos };
+  const escolhidos = anexos(form);
+  const recusados = recusasNaEscolha(escolhidos);
+  if (!validado.ok || recusados.length > 0)
+    return {
+      erros: validado.ok ? undefined : validado.erros,
+      recusas: recusados.length > 0 ? recusados.map(fraseDaRecusa) : undefined,
+      campos,
+    };
 
   // A chave nasce com o formulário: reenviar o mesmo formulário não cria um segundo pedido.
   const chave = texto(form, 'chave').slice(0, 80);
   const r = await enviarSolicitacao(
-    validado.dados,
+    { ...validado.dados, anexos: escolhidos },
     chave || crypto.randomUUID(),
   );
-  if (!r.ok) return { erro: r.falha.mensagem, campos };
+  if (!r.ok)
+    return r.falha.tipo === 'anexos'
+      ? { recusas: r.falha.recusas.map(fraseDaRecusa), campos }
+      : { erro: r.falha.mensagem, campos };
 
   await gravarConsulta(r.dados);
   redirect('/acompanhar?novo=1');

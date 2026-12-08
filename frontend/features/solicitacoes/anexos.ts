@@ -1,0 +1,82 @@
+/**
+ * Os limites da API (`anexo_max_bytes`, `anexos_por_solicitacao` em `config.py`) e a frase de
+ * cada recusa. A tela confere antes de enviar; quem decide é a API, que lê o conteúdo.
+ */
+export const ANEXOS_POR_PEDIDO = 5;
+export const ANEXO_MAX_BYTES = 10 * 1024 * 1024;
+
+export const EXTENSOES_ACEITAS = [
+  '.pdf',
+  '.docx',
+  '.xlsx',
+  '.csv',
+  '.json',
+  '.ogg',
+  '.oga',
+  '.opus',
+  '.mp3',
+  '.wav',
+  '.m4a',
+  '.webm',
+] as const;
+
+export const MOTIVOS_RECUSA = [
+  'formato_nao_aceito',
+  'extensao_nao_confere',
+  'vazio',
+  'grande_demais',
+  'corrompido',
+  'protegido_por_senha',
+  'muitos_arquivos',
+] as const;
+export type MotivoRecusa = (typeof MOTIVOS_RECUSA)[number];
+
+const FRASE_MOTIVO: Record<MotivoRecusa, string> = {
+  formato_nao_aceito:
+    'formato não aceito. Envie PDF, Word (.docx), Excel (.xlsx), CSV, JSON ou áudio.',
+  extensao_nao_confere:
+    'o conteúdo não é do tipo que o nome indica. Salve de novo no formato certo.',
+  vazio: 'o arquivo está vazio.',
+  grande_demais: 'passa de 10 MB.',
+  corrompido: 'não foi possível abrir o arquivo. Ele pode estar corrompido.',
+  protegido_por_senha: 'o arquivo tem senha. Envie uma cópia sem senha.',
+  muitos_arquivos: `passa do limite de ${ANEXOS_POR_PEDIDO} arquivos por pedido.`,
+};
+
+export interface AnexoRecusado {
+  nome: string;
+  motivo: MotivoRecusa;
+}
+
+export const fraseDaRecusa = (r: AnexoRecusado): string =>
+  `${r.nome}: ${FRASE_MOTIVO[r.motivo]}`;
+
+const extensao = (nome: string): string => {
+  const ponto = nome.lastIndexOf('.');
+  return ponto < 0 ? '' : nome.slice(ponto).toLowerCase();
+};
+
+/** O que dá para saber sem abrir o arquivo: quantidade, tamanho e extensão. */
+export function recusasNaEscolha(
+  arquivos: readonly { name: string; size: number }[],
+): AnexoRecusado[] {
+  return arquivos.flatMap((a, i): AnexoRecusado[] => {
+    const motivo: MotivoRecusa | null =
+      i >= ANEXOS_POR_PEDIDO
+        ? 'muitos_arquivos'
+        : !(EXTENSOES_ACEITAS as readonly string[]).includes(extensao(a.name))
+          ? 'formato_nao_aceito'
+          : a.size === 0
+            ? 'vazio'
+            : a.size > ANEXO_MAX_BYTES
+              ? 'grande_demais'
+              : null;
+    return motivo ? [{ nome: a.name, motivo }] : [];
+  });
+}
+
+export function tamanhoLegivel(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`;
+}
