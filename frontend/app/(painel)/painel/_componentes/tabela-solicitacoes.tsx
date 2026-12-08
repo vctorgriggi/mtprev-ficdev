@@ -1,5 +1,6 @@
 'use client';
 
+import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Link from '@mui/material/Link';
 import MenuItem from '@mui/material/MenuItem';
@@ -43,6 +44,25 @@ const colunasCom = (nomes: NomesServico): GridColDef<SolicitacaoResumo>[] => [
     headerName: 'Serviço',
     ...COLUNAS.nome,
     valueGetter: (_v, row) => nomes[row.servico] ?? row.servico,
+    // Nome longo quebra em até duas linhas, que cabem na altura da linha, em vez de cortar.
+    renderCell: ({ value }) => (
+      <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
+        <Box
+          component="span"
+          title={value}
+          sx={{
+            whiteSpace: 'normal',
+            lineHeight: 1.35,
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+          }}
+        >
+          {value}
+        </Box>
+      </Box>
+    ),
   },
   {
     field: 'situacao',
