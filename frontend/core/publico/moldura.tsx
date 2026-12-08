@@ -1,8 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { type ReactNode, ViewTransition } from 'react';
 
+import { rawline } from '@/core/fontes/rawline';
 import { CHAVE_TEMA } from '@/core/lib/preferencias';
 import { MARCA_CLARA, MARCA_ESCURA } from '@/core/marca';
+import { BarraProgresso } from '@/core/navegacao/barra-progresso';
 
 import { Acessibilidade } from './acessibilidade';
 import { classeBotao } from './estilos';
@@ -13,7 +16,7 @@ import { NavegacaoPrincipal } from './navegacao';
  * Roda no <head>, antes da 1ª pintura: aplica tema e tamanho de texto salvos, sem piscar.
  * Script clássico, sem import: vai como texto para a página.
  */
-export const SCRIPT_PREFERENCIAS = `try{var t=localStorage.getItem('${CHAVE_TEMA}');document.documentElement.classList.toggle('dark',t==='dark'||((!t||t==='system')&&matchMedia('(prefers-color-scheme: dark)').matches));var f=localStorage.getItem('fonte');if(f&&['-2','-1','1','2','3'].indexOf(f)>=0)document.documentElement.dataset.fonte=f}catch(e){}`;
+const SCRIPT_PREFERENCIAS = `try{var t=localStorage.getItem('${CHAVE_TEMA}');document.documentElement.classList.toggle('dark',t==='dark'||((!t||t==='system')&&matchMedia('(prefers-color-scheme: dark)').matches));var f=localStorage.getItem('fonte');if(f&&['-2','-1','1','2','3'].indexOf(f)>=0)document.documentElement.dataset.fonte=f}catch(e){}`;
 
 /** As duas versões vão no HTML; a classe `.dark`, aplicada antes da pintura, escolhe qual aparece. */
 function Marca({
@@ -53,7 +56,7 @@ const SITES_OFICIAIS = [
   },
 ];
 
-export function BarraTopo() {
+function BarraTopo() {
   return (
     <header id="topo">
       <div className="bg-primary text-primary-fg [&_:is(a,button):focus-visible]:outline-primary-fg">
@@ -113,7 +116,7 @@ const LINK_RODAPE = 'underline-offset-4 hover:text-link hover:underline';
 const LINK_BARRA =
   'inline-flex items-center gap-1 text-primary-fg/85 underline-offset-2 hover:text-primary-fg hover:underline focus-visible:outline-primary-fg';
 
-export function Rodape() {
+function Rodape() {
   return (
     <footer className="border-t border-border bg-footer-bg text-footer-fg">
       <div className="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
@@ -191,5 +194,27 @@ export function Rodape() {
         </div>
       </div>
     </footer>
+  );
+}
+
+/** O documento inteiro do site: serve ao layout público e à 404 global, que não passa por layout. */
+export function DocumentoPublico({ children }: { children: ReactNode }) {
+  return (
+    <html lang="pt-BR" className={rawline.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_PREFERENCIAS }} />
+      </head>
+      <body className="flex min-h-screen flex-col font-sans antialiased">
+        <BarraProgresso />
+        <a className="skip-link" href="#conteudo">
+          Pular para o conteúdo
+        </a>
+        <BarraTopo />
+        <main id="conteudo" tabIndex={-1} className="flex-1">
+          <ViewTransition>{children}</ViewTransition>
+        </main>
+        <Rodape />
+      </body>
+    </html>
   );
 }
