@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import Script from 'next/script';
 import { type ReactNode, ViewTransition } from 'react';
 
 import { rawline } from '@/core/fontes/rawline';
@@ -214,6 +215,10 @@ export function DocumentoPublico({ children }: { children: ReactNode }) {
           <ViewTransition>{children}</ViewTransition>
         </main>
         <Rodape />
+        <Script
+          src="https://vlibras.gov.br/app/vlibras-plugin.js"
+          strategy="lazyOnload"
+        />
       </body>
     </html>
   );

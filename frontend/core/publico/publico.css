@@ -173,6 +173,10 @@
   [tabindex='-1']:focus-visible {
     outline: none;
   }
+  /* O botão do VLibras vive numa shadow root; só herda o foco por estas variáveis. */
+  :root {
+    --vlibras-btn-focus-visible-shadow: 0 0 0 4px var(--focus);
+  }
 }
 
 @layer components {
