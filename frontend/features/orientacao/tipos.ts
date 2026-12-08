@@ -1,4 +1,4 @@
-export type Papel = 'cidadao' | 'assistente';
+type Papel = 'cidadao' | 'assistente';
 
 export interface Turno {
   papel: Papel;

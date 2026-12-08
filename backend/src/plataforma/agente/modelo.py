@@ -100,6 +100,7 @@ async def executar[T: BaseModel](
             # Não guardar a conversa na OpenAI: cada execução manda o contexto inteiro.
             store=False,
             reasoning_effort=esforco,
+            timeout=configuracao().tempo_limite_modelo_s,
         ),
         instructions=instrucoes,
         tools=ferramentas,

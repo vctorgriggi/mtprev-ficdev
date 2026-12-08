@@ -35,6 +35,23 @@ async def _rejeicoes(sessao: AsyncSession) -> dict[int, str]:
     return dict(linhas.all())
 
 
+async def test_bronze_quebra_so_no_fim_de_linha_e_ignora_o_bom(sessao: AsyncSession) -> None:
+    valido = (
+        '{"identificador": "ATD-2026-000001", "data": "2026-01-05", "canal": "presencial", '
+        '"assunto": "ctc"}'
+    )
+    # U+2028 é texto válido dentro de uma string JSON, não fim de registro.
+    separador = '{"identificador": "ATD-2026-000002", "assunto": "a\u2028b"}'
+    conteudo = "\ufeff".encode() + f"{valido}\r\n{separador}\n".encode()
+    carga = await _carregar(sessao, conteudo)
+    assert carga.registros == 2
+    guardados = (
+        await sessao.scalars(select(RegistroBronzeModelo.conteudo).order_by("linha"))
+    ).all()
+    assert guardados == [valido, separador]
+    assert await silver.refinar(sessao, ATENDIMENTOS) == silver.Refino(aceitos=1, rejeitados=1)
+
+
 async def test_bronze_guarda_cada_linha_como_chegou_e_nao_repete_o_arquivo(
     sessao: AsyncSession,
 ) -> None:

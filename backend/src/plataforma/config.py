@@ -21,6 +21,8 @@ class Configuracao(BaseSettings):
     openai_api_key: SecretStr | None = None
     modelo_agente: str = "gpt-6-luna"
     esforco_agente: Esforco | None = None
+    # Por requisição ao modelo: sem limite, uma chamada travada segura o cidadão e o worker.
+    tempo_limite_modelo_s: float = 60
     modelo_embedding: str = "text-embedding-3-large"
     # Chatbot público: perguntas por cliente na janela e no dia, somados todos os clientes.
     orientacao_por_cliente: int = 20

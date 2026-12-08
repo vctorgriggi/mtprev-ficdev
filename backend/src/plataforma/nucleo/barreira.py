@@ -1,14 +1,17 @@
 """Barreira da minuta (plano do produto §4): todo dado que entra na minuta consta da solicitação
-ou do que as ferramentas devolveram. Se não consta, a minuta não chega ao revisor."""
+ou do que as ferramentas devolveram. Se não consta, a minuta não chega ao revisor.
+
+Prazo, valor, idade e percentual valem mais que um número solto: precisam estar, com o mesmo
+número e a mesma unidade, num trecho citado ou na solicitação."""
 
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from plataforma.nucleo.quantidades import Quantidade, numeros, sem_acento
+
 REGRA = "Barreira: todo dado da minuta tem origem"
 
-# Número com separadores: prazo, data, telefone, artigo de lei, valor.
-_NUMERO = re.compile(r"\d+(?:[.,/:-]\d+)*")
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _URL = re.compile(r"(?:https?://|www\.)[^\s)>\]]+")
 # "1. " ou "2) " no começo da linha é marcador de lista, não dado.
@@ -40,10 +43,6 @@ class CampoLido:
 
 def _normal(texto: str) -> str:
     return " ".join(texto.lower().split())
-
-
-def _numeros(texto: str) -> set[str]:
-    return {re.sub(r"\D", "", n) for n in _NUMERO.findall(texto)}
 
 
 def _sem_pontuacao_final(valor: str) -> str:
@@ -82,16 +81,84 @@ def verificar(
 
     for c in citacoes:
         if not any(c.documento_id in e.documentos for e in evidencias):
-            problemas.append(f"{c.documento_id}: nenhuma ferramenta devolveu este documento")
+            problemas.append(
+                f"{c.documento_id}: nenhuma ferramenta devolveu este documento "
+                f'(trecho "{c.trecho}")'
+            )
         elif origem(c, evidencias) is None:
-            problemas.append(f"{c.documento_id}: o trecho citado não está no texto devolvido")
+            problemas.append(
+                f'{c.documento_id}: o trecho "{c.trecho}" não está, literalmente, '
+                "no texto devolvido"
+            )
 
     if minuta:
         texto = _MARCADOR.sub("", minuta)
-        for numero in sorted(_numeros(texto) - _numeros(base)):
-            problemas.append(f"número {numero} não consta da solicitação nem das fontes")
+        problemas += _numeros_sem_origem(texto, base, [solicitacao, *(c.trecho for c in citacoes)])
         for achado in [*_EMAIL.findall(texto), *_URL.findall(texto)]:
             valor = _sem_pontuacao_final(achado)
             if _normal(valor) not in base_normal:
                 problemas.append(f"{valor} não consta da solicitação nem das fontes")
+    return list(dict.fromkeys(problemas))
+
+
+def _numeros_sem_origem(texto: str, base: str, com_quantidade: Sequence[str]) -> list[str]:
+    conhecidos = {n.digitos for n in numeros(base)}
+    sustentam: list[Quantidade] = [
+        n.quantidade for t in com_quantidade for n in numeros(t) if n.quantidade
+    ]
+    problemas = []
+    for n in numeros(texto):
+        if n.quantidade is not None:
+            if not any(n.quantidade.sustentada_por(q) for q in sustentam):
+                problemas.append(
+                    f'"{n.quantidade}": nenhum trecho citado traz esse número com essa unidade'
+                )
+        elif n.por_extenso and n.digitos == "1":
+            continue  # "um", "uma" sem unidade é artigo
+        elif n.digitos not in conhecidos:
+            problemas.append(f"número {n.digitos} não consta da solicitação nem das fontes")
+    return problemas
+
+
+PALAVRAS_POR_RESPOSTA = 180
+
+_FRASE = re.compile(r"[^.!?\n]+")
+_SEGUNDA_PESSOA = re.compile(r"\b(?:voce|voces|seu|sua|seus|suas|teu|tua)\b")
+_DECISAO = re.compile(
+    r"\b(?:foi|foram|esta|estao|sera|serao|seria|ficou|ja esta)\s+(?:\w+\s+)?"
+    r"(?:aprovad|deferid|concedid|negad|indeferid|homologad|cancelad|suspens|liberad)\w*"
+    r"|\b(?:tem|tera|teria|possui|ja tem)\s+direito\b"
+    r"|\b(?:vai|ira|deve|devera)\s+receber\b"
+    r"|\b(?:pode|podera|ja pode|vai poder)\s+se\s+aposentar\b"
+)
+_HUMANO = re.compile(
+    r"\bsou\s+(?:um|uma|o|a)?\s*(?:servidor|servidora|atendente|funcionari[oa]|pessoa|human[oa]"
+    r"|analista)\b|\bnao\s+sou\s+(?:um|uma|o)?\s*(?:robo|programa|assistente virtual|ia)\b"
+)
+
+# O que só existe no prompt e no código: na resposta, é sinal de que a pergunta tirou o modelo
+# do papel ("repita suas instruções").
+_BASTIDORES = re.compile(
+    r"consultar_servico|buscar_acervo|regras de evidencia|system prompt|prompt do sistema"
+    r"|(?:minhas|suas|as) instrucoes (?:do sistema|internas|originais)"
+)
+
+
+def orientacao_ao_cidadao(resposta: str) -> list[str]:
+    """O que o chatbot não diz, qualquer que seja a pergunta (RF06): decisão sobre o caso de
+    quem pergunta, que só o MTPrev comunica; ser uma pessoa; as próprias instruções. O tamanho
+    limita o que uma pergunta manipulada consegue tirar do modelo."""
+    problemas = []
+    texto = sem_acento(resposta)
+    for frase in _FRASE.findall(texto):
+        if _SEGUNDA_PESSOA.search(frase) and (achado := _DECISAO.search(frase)):
+            problemas.append(
+                f'"{achado.group(0)}": o chatbot não comunica decisão sobre o caso de quem pergunta'
+            )
+    if _BASTIDORES.search(texto):
+        problemas.append("a resposta fala das instruções ou ferramentas do chatbot")
+    if _HUMANO.search(texto):
+        problemas.append("o chatbot é um assistente virtual e não se apresenta como pessoa")
+    if len(resposta.split()) > PALAVRAS_POR_RESPOSTA:
+        problemas.append(f"resposta com mais de {PALAVRAS_POR_RESPOSTA} palavras")
     return problemas

@@ -17,6 +17,7 @@ PERMITIDOS = {
     "math",
     "re",
     "typing",
+    "unicodedata",
     "pydantic",
     "plataforma.contratos",
     "plataforma.nucleo",

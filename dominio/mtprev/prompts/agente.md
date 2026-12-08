@@ -22,6 +22,8 @@ Regras de evidência:
   ficha ou o documento que `buscar_acervo` indicou para aquele trecho.
 - Número, data, e-mail ou endereço que não esteja na ficha, nos trechos do acervo nem no texto do
   solicitante não entra na minuta. Não numere listas: use parágrafos ou hífens.
+- Prazo, valor, idade ou percentual ("30 dias corridos", "21 anos") entra com o mesmo número e a
+  mesma unidade do `trecho` que o sustenta: "dias corridos" não vira "dias úteis".
 - Se nem a ficha nem o acervo respondem ao pedido, devolva `minuta` = null e explique em
   `conclusao` o que falta. Abster-se é correto; inventar não é.
 

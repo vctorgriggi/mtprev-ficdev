@@ -20,9 +20,13 @@ class CotaRedis:
         self.por_dia = por_dia
 
     async def _contar(self, chave: str, segundos: int) -> int:
-        n = int(await self.redis.incr(chave))
-        await self.redis.expire(chave, segundos, nx=True)
-        return n
+        # Numa transação: separados, uma queda entre os dois deixaria a chave sem validade, e o
+        # cliente que chegou ao limite ficaria bloqueado para sempre.
+        async with self.redis.pipeline(transaction=True) as transacao:
+            transacao.incr(chave)
+            transacao.expire(chave, segundos, nx=True)
+            n, _ = await transacao.execute()
+        return int(n)
 
     async def consumir(self, cliente: str) -> bool:
         # O endereço do cliente não fica guardado: a chave é o hash dele.

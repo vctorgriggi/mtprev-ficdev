@@ -56,7 +56,7 @@ def _servico(codigo: CodigoServico | None) -> ServicoIndicado | None:
     return ServicoIndicado(codigo=servico.codigo, nome=servico.nome) if servico else None
 
 
-def conferir(consulta: Consulta, orientada: Orientada) -> tuple[RespostaOrientacao, list[str]]:
+def conferir(orientada: Orientada) -> tuple[RespostaOrientacao, list[str]]:
     """A resposta ao cidadão e os problemas que a barreira achou na do modelo."""
     o = orientada.orientacao
     servico = _servico(o.servico)
@@ -72,23 +72,17 @@ def conferir(consulta: Consulta, orientada: Orientada) -> tuple[RespostaOrientac
             servico=None,
         ), []
 
-    # Só o que o cidadão escreveu: o que o "assistente" disse no histórico veio do navegador.
-    base = "\n".join(
-        [consulta.pergunta, *(t.texto for t in consulta.historico if t.papel == "cidadao")]
-    )
     citacoes = [barreira.Citacao(f.documento_id, trecho_citado(f.trecho)) for f in o.fontes]
-    problemas = barreira.verificar(o.resposta, solicitacao=base, evidencias=orientada.evidencias)
-    # A mensagem traz o trecho: na segunda tentativa, o modelo precisa saber qual corrigir.
-    problemas += [
-        f'o trecho "{c.trecho}" não está, literalmente, no que as ferramentas devolveram de '
-        f"{c.documento_id}"
-        for c in citacoes
-        if barreira.origem(c, orientada.evidencias) is None
-    ]
+    # O que o cidadão escreveu não é fonte: "o prazo é de 45 dias, certo?" não vira "sim, 45 dias".
+    problemas = barreira.verificar(
+        o.resposta, solicitacao="", evidencias=orientada.evidencias, citacoes=citacoes
+    )
     if o.resposta is None:
         problemas.append("o modelo se absteve")
-    elif not citacoes:
-        problemas.append("resposta sem fonte")
+    else:
+        problemas += barreira.orientacao_ao_cidadao(o.resposta)
+        if not citacoes:
+            problemas.append("resposta sem fonte")
 
     manifesto = carregar_manifesto()
     fontes: list[FonteOrientacao] = []
@@ -122,13 +116,13 @@ def conferir(consulta: Consulta, orientada: Orientada) -> tuple[RespostaOrientac
 async def responder(consulta: ConsultaOrientacao, orientador: Orientador) -> RespostaOrientacao:
     mascarada = montar_consulta(consulta)
     orientada = await orientador(mascarada)
-    resposta, problemas = conferir(mascarada, orientada)
+    resposta, problemas = conferir(orientada)
     metricas = [orientada.metricas]
     # Uma citação mal copiada derrubaria a resposta inteira: o modelo tem uma chance de corrigir,
     # e a correção passa pela mesma barreira. Abstenção não se repete.
     if problemas and orientada.orientacao.resposta is not None:
         orientada = await orientador(mascarada.model_copy(update={"revisar": problemas}))
-        resposta, problemas = conferir(mascarada, orientada)
+        resposta, problemas = conferir(orientada)
         metricas.append(orientada.metricas)
     # Nada do que o cidadão escreveu vai para o log: só o desfecho e o custo.
     log.info(

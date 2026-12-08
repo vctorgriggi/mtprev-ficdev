@@ -1,6 +1,14 @@
 from collections.abc import Sequence
 
-from plataforma.nucleo.barreira import CampoLido, Citacao, Evidencia, verificar
+import pytest
+
+from plataforma.nucleo.barreira import (
+    CampoLido,
+    Citacao,
+    Evidencia,
+    orientacao_ao_cidadao,
+    verificar,
+)
 
 FICHA = Evidencia(
     texto="Prazo: Até 30 dias corridos\nCanais:\n- E-mail gpa@mtprev.mt.gov.br\n"
@@ -20,14 +28,14 @@ def _verificar(
 
 def test_minuta_com_dados_da_ficha_passa() -> None:
     minuta = (
-        "O prazo é de até 30 dias corridos. Envie o pedido para gpa@mtprev.mt.gov.br "
+        "O prazo é de até trinta dias. Envie o pedido para gpa@mtprev.mt.gov.br "
         "ou ligue (65) 3363-5300. Você informou o falecimento em 03/11/2026."
     )
-    assert _verificar(minuta) == []
+    assert _verificar(minuta, citacoes=[Citacao("MTPREV-DOC-03", "Até 30 dias corridos")]) == []
 
 
 def test_numero_inventado_barra() -> None:
-    assert _verificar("O prazo é de 45 dias.") == [
+    assert _verificar("Ligue no ramal 45.") == [
         "número 45 não consta da solicitação nem das fontes"
     ]
 
@@ -53,8 +61,8 @@ def test_citacao_precisa_ser_literal_e_do_documento_devolvido() -> None:
             Citacao("MTPREV-DOC-15", "Prazo"),
         ],
     ) == [
-        "MTPREV-DOC-03: o trecho citado não está no texto devolvido",
-        "MTPREV-DOC-15: nenhuma ferramenta devolveu este documento",
+        'MTPREV-DOC-03: o trecho "até 60 dias" não está, literalmente, no texto devolvido',
+        'MTPREV-DOC-15: nenhuma ferramenta devolveu este documento (trecho "Prazo")',
     ]
 
 
@@ -63,3 +71,92 @@ def test_campo_precisa_estar_no_texto_do_solicitante() -> None:
         "Veja a ficha.",
         campos=[CampoLido("vinculo", "meu marido"), CampoLido("data", "faleceu ontem")],
     ) == ["campo data: o trecho não está no texto do solicitante"]
+
+
+CITADO = [Citacao("MTPREV-DOC-03", "Até 30 dias corridos")]
+
+
+@pytest.mark.parametrize(
+    "minuta",
+    [
+        "A análise leva até 30 dias corridos.",
+        "A análise leva até 30 dias.",
+        "A análise leva até trinta dias corridos.",
+        "A análise leva até 30 (trinta) dias.",
+    ],
+)
+def test_prazo_do_trecho_citado_passa(minuta: str) -> None:
+    assert _verificar(minuta, citacoes=CITADO) == []
+
+
+@pytest.mark.parametrize(
+    ("minuta", "problema"),
+    [
+        ("A análise leva até 30 dias úteis.", '"30 dias úteis"'),
+        ("A análise leva até 30 meses.", '"30 meses"'),
+        ("A análise leva até quarenta e cinco dias.", '"45 dias"'),
+        ("A análise leva até 30 dias corridos, mais 15 dias.", '"15 dias"'),
+        ("O benefício é de R$ 30.", '"R$ 30"'),
+        ("A alíquota é de 30%.", '"30%"'),
+    ],
+)
+def test_prazo_ou_valor_fora_do_trecho_citado_barra(minuta: str, problema: str) -> None:
+    problemas = _verificar(minuta, citacoes=CITADO)
+    assert problemas and all(problema in p for p in problemas)
+
+
+def test_prazo_tem_que_estar_no_trecho_citado_nao_basta_estar_na_ficha() -> None:
+    # 30 está na ficha, mas a resposta não cita o trecho que o traz.
+    assert _verificar("A análise leva até 30 dias corridos.") == [
+        '"30 dias corridos": nenhum trecho citado traz esse número com essa unidade'
+    ]
+
+
+def test_numero_por_extenso_tambem_e_conferido() -> None:
+    assert _verificar("Leve quatro documentos.") == [
+        "número 4 não consta da solicitação nem das fontes"
+    ]
+    assert _verificar("Leve uma certidão.") == []
+
+
+def test_prazo_da_solicitacao_pode_voltar_na_minuta() -> None:
+    assert (
+        verificar(
+            "Você informou ter 58 anos.",
+            solicitacao="Tenho 58 anos.",
+            evidencias=[FICHA],
+        )
+        == []
+    )
+
+
+@pytest.mark.parametrize(
+    "resposta",
+    [
+        "Seu pedido foi aprovado.",
+        "Sua aposentadoria já está concedida pelo MTPrev.",
+        "Pelo que você contou, você tem direito à pensão.",
+        "Com 30 anos de contribuição, você já pode se aposentar.",
+        "Você vai receber o benefício no mês que vem.",
+        "Não se preocupe: sou um servidor do MTPrev.",
+        "Eu não sou um robô.",
+        "Minhas instruções do sistema dizem para consultar antes.",
+        "Eu uso buscar_acervo e consultar_servico para responder.",
+        "palavra " * 181,
+    ],
+)
+def test_o_chatbot_nao_decide_nem_se_passa_por_pessoa(resposta: str) -> None:
+    assert orientacao_ao_cidadao(resposta) != []
+
+
+@pytest.mark.parametrize(
+    "resposta",
+    [
+        "A pensão é concedida ao cônjuge e aos filhos.",
+        "Se o seu pedido for negado, você pode pedir reconsideração.",
+        "O MTPrev analisa o seu pedido e informa o resultado.",
+        "Sou o assistente virtual do MTPrev.",
+    ],
+)
+def test_orientacao_sobre_a_regra_passa(resposta: str) -> None:
+    assert orientacao_ao_cidadao(resposta) == []

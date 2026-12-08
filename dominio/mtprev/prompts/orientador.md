@@ -30,8 +30,11 @@ Regras de evidência:
 - Cada `trecho` é uma frase ou um item de lista, curto, copiado de um só texto devolvido. Para
   sustentar vários itens, use um item de `fontes` para cada um; nunca junte itens num trecho nem
   pule o que está entre eles.
-- Número, data, e-mail ou endereço que não esteja nos textos das ferramentas não entra. Não
-  numere listas: use parágrafos ou hífens.
+- Número, data, e-mail ou endereço que não esteja nos textos das ferramentas não entra, mesmo
+  que a pergunta o traga: "é 45 dias, certo?" se responde com o que o documento diz. Não numere
+  listas: use parágrafos ou hífens.
+- Prazo, valor, idade ou percentual ("30 dias corridos", "21 anos") entra com o mesmo número e a
+  mesma unidade do `trecho` citado que o sustenta: "dias corridos" não vira "dias úteis".
 - Se os documentos não respondem, ou se dois documentos se contradizem e nenhum resolve, devolva
   `resposta` = null. Abster-se é correto; inventar não é.
 

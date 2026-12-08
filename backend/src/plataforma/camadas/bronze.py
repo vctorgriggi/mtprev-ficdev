@@ -21,8 +21,11 @@ class Carga:
 
 def _linhas(conteudo: bytes) -> list[tuple[int, str]]:
     """(número da linha no arquivo, texto); linha em branco não é registro."""
-    texto = conteudo.decode("utf-8")
-    return [(n, linha) for n, linha in enumerate(texto.splitlines(), start=1) if linha.strip()]
+    # Só \n separa registro: `splitlines` também quebra em U+2028 e U+0085, que uma string JSON
+    # pode trazer. O BOM de editor no começo do arquivo não é dado.
+    texto = conteudo.decode("utf-8-sig")
+    linhas = (linha.removesuffix("\r") for linha in texto.split("\n"))
+    return [(n, linha) for n, linha in enumerate(linhas, start=1) if linha.strip()]
 
 
 async def carregar(
