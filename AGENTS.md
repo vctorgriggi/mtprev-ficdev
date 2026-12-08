@@ -65,6 +65,8 @@ Dono de cada pasta: `.github/CODEOWNERS`.
   desatualizado; o typecheck acusa o que mudou no front.
 - Dados do dashboard e do relatório: entram pela `bronze` e são lidos só da `gold`
   (`python -m plataforma.camadas`); conjunto novo segue o roteiro de `camadas/__init__.py`.
+- Mudou prompt, barreira ou modelo do chatbot: rode `python -m plataforma.agente.avaliacao` antes
+  do PR (custa chamadas pagas; fica fora do CI) e ponha o placar na descrição.
 - Banco: mudou modelo, `alembic revision --autogenerate`. Um teste falha se modelo e migração
   divergirem.
 - Front e API: só o servidor do Next fala com a API (`frontend/core/api/cliente.ts`); o
