@@ -45,3 +45,43 @@ class SolicitacaoResumo(BaseModel):
 class SolicitacaoDetalhe(SolicitacaoResumo):
     texto_original: str
     historico: list[EventoHistorico]
+
+
+class EtapaAndamento(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    situacao: SituacaoSolicitacao = Field(validation_alias="para")
+    em: datetime
+
+
+class AndamentoPublico(BaseModel):
+    """O que qualquer um vê pelo protocolo: sem texto, sem quem mexeu, sem justificativa."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    protocolo: str
+    servico_codigo: CodigoServico
+    situacao: SituacaoSolicitacao
+    criada_em: datetime
+    etapas: list[EtapaAndamento] = Field(validation_alias="historico")
+
+
+class Credenciais(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    login: str = Field(min_length=1, max_length=120)
+    senha: str = Field(min_length=1, max_length=200)
+
+
+class UsuarioLogado(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    login: str
+    nome: str
+    perfil: Perfil
+
+
+class SessaoAberta(BaseModel):
+    token: str
+    expira_em: datetime
+    usuario: UsuarioLogado

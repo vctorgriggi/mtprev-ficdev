@@ -5,7 +5,6 @@ import type { Metadata } from 'next';
 import { rawline } from '@/core/fontes/rawline';
 import { CHAVE_TEMA } from '@/core/lib/preferencias';
 import { BarraProgresso } from '@/core/navegacao/barra-progresso';
-import { MolduraPainel } from '@/core/painel/moldura';
 import { ProvedorTema } from '@/core/painel/provedor-tema';
 
 export const metadata: Metadata = {
@@ -28,9 +27,7 @@ export default function LayoutPainel({ children }: LayoutProps<'/painel'>) {
           modeStorageKey={CHAVE_TEMA}
         />
         <AppRouterCacheProvider>
-          <ProvedorTema>
-            <MolduraPainel>{children}</MolduraPainel>
-          </ProvedorTema>
+          <ProvedorTema>{children}</ProvedorTema>
         </AppRouterCacheProvider>
       </body>
     </html>

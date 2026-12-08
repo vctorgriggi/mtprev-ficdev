@@ -1,5 +1,9 @@
 import 'server-only';
 
+import { redirect } from 'next/navigation';
+
+import { ENTRAR_NO_PAINEL } from '@/core/auth/cookie';
+import { lerToken } from '@/core/auth/sessao';
 import {
   type Falha,
   falha,
@@ -13,6 +17,8 @@ const API_URL = process.env.API_URL ?? 'http://localhost:8000';
 const FRASES: Record<Falha['tipo'], string> = {
   nao_encontrado: 'Não encontramos o que você procurou.',
   invalido: 'Algum dado enviado não foi aceito. Confira e tente de novo.',
+  nao_autenticado: 'Sua sessão terminou. Entre de novo.',
+  sem_permissao: 'O seu perfil não tem acesso a esta área.',
   indisponivel:
     'O serviço está fora do ar no momento. Tente de novo em alguns minutos.',
 };
@@ -23,7 +29,11 @@ export function falhaPorStatus(status: number | null): Falha {
       ? 'nao_encontrado'
       : status === 422
         ? 'invalido'
-        : 'indisponivel';
+        : status === 401
+          ? 'nao_autenticado'
+          : status === 403
+            ? 'sem_permissao'
+            : 'indisponivel';
   return { tipo, mensagem: FRASES[tipo] };
 }
 
@@ -46,5 +56,24 @@ export async function chamarApi<T>(
     return falha(falhaPorStatus(null));
   }
   if (!resposta.ok) return falha(falhaPorStatus(resposta.status));
+  if (resposta.status === 204) return sucesso(undefined as T);
   return sucesso((await resposta.json()) as T);
+}
+
+/**
+ * Chamada do painel: leva o token da sessão. Sem sessão, ou com sessão que a API recusou,
+ * manda para o login; quem chama nunca precisa lembrar de checar.
+ */
+export async function chamarApiDoPainel<T>(
+  caminho: `/${string}`,
+  init?: RequestInit,
+): Promise<Resultado<T>> {
+  const token = await lerToken();
+  if (!token) redirect(ENTRAR_NO_PAINEL);
+  const r = await chamarApi<T>(caminho, {
+    ...init,
+    headers: { ...init?.headers, authorization: `Bearer ${token}` },
+  });
+  if (!r.ok && r.falha.tipo === 'nao_autenticado') redirect(ENTRAR_NO_PAINEL);
+  return r;
 }

@@ -1,6 +1,11 @@
 /** Erro de carga já traduzido para a tela: o tipo decide a frase, nunca o texto do servidor. */
 export type Falha = {
-  tipo: 'nao_encontrado' | 'invalido' | 'indisponivel';
+  tipo:
+    | 'nao_encontrado'
+    | 'invalido'
+    | 'nao_autenticado'
+    | 'sem_permissao'
+    | 'indisponivel';
   mensagem: string;
 };
 

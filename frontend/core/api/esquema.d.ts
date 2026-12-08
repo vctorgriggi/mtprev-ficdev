@@ -21,6 +21,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/autenticacao/entrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Entrar */
+        post: operations["entrar_autenticacao_entrar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/autenticacao/eu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Eu */
+        get: operations["eu_autenticacao_eu_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/autenticacao/sair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sair */
+        post: operations["sair_autenticacao_sair_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/servicos": {
         parameters: {
             query?: never;
@@ -73,6 +124,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/solicitacoes/{protocolo}/andamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consultar Andamento */
+        get: operations["consultar_andamento_solicitacoes__protocolo__andamento_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/solicitacoes/{protocolo}": {
         parameters: {
             query?: never;
@@ -95,6 +163,23 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * AndamentoPublico
+         * @description O que qualquer um vê pelo protocolo: sem texto, sem quem mexeu, sem justificativa.
+         */
+        AndamentoPublico: {
+            /** Protocolo */
+            protocolo: string;
+            servico_codigo: components["schemas"]["CodigoServico"];
+            situacao: components["schemas"]["SituacaoSolicitacao"];
+            /**
+             * Criada Em
+             * Format: date-time
+             */
+            criada_em: string;
+            /** Etapas */
+            etapas: components["schemas"]["EtapaAndamento"][];
+        };
+        /**
          * Canal
          * @enum {string}
          */
@@ -104,6 +189,22 @@ export interface components {
          * @enum {string}
          */
         CodigoServico: "MTP01" | "MTP02" | "MTP03" | "MTP04" | "MTP05" | "MTP06" | "MTP07" | "MTP08" | "MTP09" | "MTP10" | "OUTROS";
+        /** Credenciais */
+        Credenciais: {
+            /** Login */
+            login: string;
+            /** Senha */
+            senha: string;
+        };
+        /** EtapaAndamento */
+        EtapaAndamento: {
+            situacao: components["schemas"]["SituacaoSolicitacao"];
+            /**
+             * Em
+             * Format: date-time
+             */
+            em: string;
+        };
         /** EventoHistorico */
         EventoHistorico: {
             de: components["schemas"]["SituacaoSolicitacao"] | null;
@@ -173,6 +274,17 @@ export interface components {
             /** Lacunas */
             lacunas?: string[];
         };
+        /** SessaoAberta */
+        SessaoAberta: {
+            /** Token */
+            token: string;
+            /**
+             * Expira Em
+             * Format: date-time
+             */
+            expira_em: string;
+            usuario: components["schemas"]["UsuarioLogado"];
+        };
         /**
          * SituacaoSolicitacao
          * @enum {string}
@@ -223,6 +335,14 @@ export interface components {
          * @enum {string}
          */
         TipoAtor: "sistema" | "agente" | "humano" | "solicitante";
+        /** UsuarioLogado */
+        UsuarioLogado: {
+            /** Login */
+            login: string;
+            /** Nome */
+            nome: string;
+            perfil: components["schemas"]["Perfil"];
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -264,6 +384,77 @@ export interface operations {
                         [key: string]: string;
                     };
                 };
+            };
+        };
+    };
+    entrar_autenticacao_entrar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Credenciais"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessaoAberta"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    eu_autenticacao_eu_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsuarioLogado"];
+                };
+            };
+        };
+    };
+    sair_autenticacao_sair_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -373,6 +564,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SolicitacaoDetalhe"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_andamento_solicitacoes__protocolo__andamento_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                protocolo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AndamentoPublico"];
                 };
             };
             /** @description Validation Error */

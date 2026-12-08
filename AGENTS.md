@@ -76,7 +76,8 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 ## Gotchas
 
 - Arquivo novo não aparece no site em dev → no bind mount o watcher precisa do
-  `WATCHPACK_POLLING` que o `compose.yaml` define; não o remova.
+  `WATCHPACK_POLLING` que o `compose.yaml` define; não o remova. Se ainda der "Module not found"
+  para arquivo que existe, `docker compose restart web`.
 - Server Component passando `component={Link}` a componente MUI quebra ("Functions cannot be
   passed to Client Components") → passe `href` direto ao componente MUI.
 - `notFound()` em página com streaming responde 200 com `noindex` (Cache Components) → 404 de
@@ -86,12 +87,12 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 
 ## Gaps conhecidos
 
-- G1 — Sem autenticação: painel e API abertos, protocolo sequencial — aceito até o login do
-  marco 2; paliativo: a API não é exposta fora da máquina local.
+- G1 — Consulta pública por protocolo sequencial: `GET /solicitacoes/{protocolo}/andamento`
+  responde a quem souber o número, sem conferir identidade — devolve só situação e datas, nunca
+  texto nem ator; paliativo: a API não é exposta fora da máquina local.
 
 ## Em andamento
 
-- [ ] Login com os sete perfis no painel e na API — rota sem perfil recusada, com teste.
 - [ ] Agente no worker (`iniciar_processamento`) — solicitação chega a `aguardando_revisao`
   com minuta.
 - [ ] Acervo indexado: os 40 documentos de `docs/pesquisa/` com os 12 campos — a busca devolve

@@ -2,19 +2,23 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from plataforma.api.dependencias import obter_fila
-from plataforma.api.esquemas import NovaSolicitacao, SolicitacaoDetalhe, SolicitacaoResumo
+from plataforma.api.dependencias import Sessao, exigir_perfil, obter_fila
+from plataforma.api.esquemas import (
+    AndamentoPublico,
+    NovaSolicitacao,
+    SolicitacaoDetalhe,
+    SolicitacaoResumo,
+)
 from plataforma.api.fila import Fila
 from plataforma.aplicacao import solicitacoes
-from plataforma.contratos.enums import CodigoServico, SituacaoSolicitacao
+from plataforma.contratos.enums import CodigoServico, Perfil, SituacaoSolicitacao
 from plataforma.persistencia.modelos import SolicitacaoModelo
-from plataforma.persistencia.sessao import obter_sessao
 
 roteador = APIRouter(prefix="/solicitacoes", tags=["solicitacoes"])
 
-Sessao = Annotated[AsyncSession, Depends(obter_sessao)]
+# Quem trabalha a fila de solicitações individuais (plano do produto §2).
+LEEM_SOLICITACOES = exigir_perfil(Perfil.ATENDENTE, Perfil.ANALISTA_BENEFICIOS, Perfil.AUDITOR)
 
 
 @roteador.post("", status_code=status.HTTP_201_CREATED)
@@ -40,7 +44,7 @@ async def criar_solicitacao(
     return SolicitacaoDetalhe.model_validate(solicitacao)
 
 
-@roteador.get("")
+@roteador.get("", dependencies=[Depends(LEEM_SOLICITACOES)])
 async def listar_solicitacoes(
     sessao: Sessao,
     situacao: SituacaoSolicitacao | None = None,
@@ -56,7 +60,15 @@ async def listar_solicitacoes(
     return [SolicitacaoResumo.model_validate(s) for s in linhas]
 
 
-@roteador.get("/{protocolo}")
+@roteador.get("/{protocolo}/andamento")
+async def consultar_andamento(protocolo: str, sessao: Sessao) -> AndamentoPublico:
+    solicitacao = await solicitacoes.buscar(sessao, protocolo)
+    if solicitacao is None:
+        raise HTTPException(404, "protocolo não encontrado")
+    return AndamentoPublico.model_validate(solicitacao)
+
+
+@roteador.get("/{protocolo}", dependencies=[Depends(LEEM_SOLICITACOES)])
 async def obter_solicitacao(protocolo: str, sessao: Sessao) -> SolicitacaoDetalhe:
     solicitacao = await solicitacoes.buscar(sessao, protocolo)
     if solicitacao is None:

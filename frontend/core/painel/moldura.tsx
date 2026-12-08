@@ -10,12 +10,10 @@ import Stack from '@mui/material/Stack';
 import { styled } from '@mui/material/styles';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
-import Image from 'next/image';
 import Link from 'next/link';
 import { type ReactNode, useState, ViewTransition } from 'react';
 
-import { MARCA_CLARA, MARCA_ESCURA } from '@/core/marca';
-
+import { MarcaPainel } from './marca';
 import { LARGURA_MENU, Menu } from './menu';
 import { SeletorTema } from './seletor-tema';
 
@@ -36,7 +34,14 @@ const Barra = styled(MuiAppBar, { shouldForwardProp: (p) => p !== 'open' })<{
   },
 }));
 
-export function MolduraPainel({ children }: { children: ReactNode }) {
+export function MolduraPainel({
+  children,
+  usuario,
+}: {
+  children: ReactNode;
+  /** Quem está logado; vem do servidor, que é quem lê a sessão. */
+  usuario?: ReactNode;
+}) {
   const [abertoNoDesktop, setAbertoNoDesktop] = useState(true);
   const [abertoNoCelular, setAbertoNoCelular] = useState(false);
 
@@ -70,31 +75,7 @@ export function MolduraPainel({ children }: { children: ReactNode }) {
             aria-label="MTPrev, painel de atendimento"
             sx={{ display: 'flex', ml: 0.5, borderRadius: 1 }}
           >
-            <Box
-              sx={[
-                { display: 'flex' },
-                (t) => t.applyStyles('dark', { display: 'none' }),
-              ]}
-            >
-              <Image
-                src={MARCA_CLARA}
-                alt="MTPrev"
-                preload
-                style={{ height: 36, width: 'auto' }}
-              />
-            </Box>
-            <Box
-              sx={[
-                { display: 'none' },
-                (t) => t.applyStyles('dark', { display: 'flex' }),
-              ]}
-            >
-              <Image
-                src={MARCA_ESCURA}
-                alt="MTPrev"
-                style={{ height: 36, width: 'auto' }}
-              />
-            </Box>
+            <MarcaPainel altura={36} preload />
           </Box>
           <Divider
             orientation="vertical"
@@ -112,6 +93,7 @@ export function MolduraPainel({ children }: { children: ReactNode }) {
           </Typography>
           <Box sx={{ flexGrow: 1 }} />
           <SeletorTema />
+          {usuario}
         </Toolbar>
       </Barra>
       <Menu

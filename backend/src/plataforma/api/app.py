@@ -6,7 +6,7 @@ from arq.connections import RedisSettings
 from fastapi import FastAPI
 
 from plataforma.api.fila import FilaArq
-from plataforma.api.rotas import saude, servicos, solicitacoes
+from plataforma.api.rotas import autenticacao, saude, servicos, solicitacoes
 from plataforma.config import configuracao
 
 
@@ -25,6 +25,7 @@ def criar_app(ciclo: bool = True) -> FastAPI:
         lifespan=ciclo_de_vida if ciclo else None,
     )
     app.include_router(saude.roteador)
+    app.include_router(autenticacao.roteador)
     app.include_router(servicos.roteador)
     app.include_router(solicitacoes.roteador)
     return app

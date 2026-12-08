@@ -4,6 +4,7 @@ from typing import Any
 
 from sqlalchemy import (
     CHAR,
+    Boolean,
     Date,
     DateTime,
     Enum,
@@ -14,6 +15,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    true,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -137,3 +139,32 @@ class DicionarioRespostaModelo(Base):
     esquema_versao: Mapped[int] = mapped_column(Integer)
     conteudo: Mapped[dict[str, Any]] = mapped_column(JSONB)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class UsuarioModelo(Base):
+    """Servidor do MTPrev que entra no painel. Um perfil por usuário."""
+
+    __tablename__ = "usuarios"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    login: Mapped[str] = mapped_column(String(120), unique=True)
+    nome: Mapped[str] = mapped_column(String(200))
+    perfil: Mapped[Perfil] = mapped_column(_enum(Perfil, "perfil"))
+    senha_hash: Mapped[str] = mapped_column(String(255))
+    ativo: Mapped[bool] = mapped_column(Boolean, server_default=true())
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SessaoModelo(Base):
+    """Sessão do painel. O banco guarda só o hash do token; o token fica no cookie do Next."""
+
+    __tablename__ = "sessoes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), index=True)
+    token_hash: Mapped[str] = mapped_column(CHAR(64), unique=True)
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expira_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    encerrada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    usuario: Mapped[UsuarioModelo] = relationship()

@@ -9,8 +9,9 @@ Projeto final FIC_DEV: plataforma de atendimento ao cidadão do MTPrev com IA. R
 Requer Docker (OrbStack no macOS).
 
 ```bash
-cp .env.example .env   # troque POSTGRES_PASSWORD
+cp .env.example .env   # troque POSTGRES_PASSWORD e SENHA_DEMO
 docker compose up -d --wait
+docker compose exec api python -m plataforma.usuarios_demo   # um usuário por perfil
 ```
 
 - Site público: http://localhost:3000 · painel interno: http://localhost:3000/painel
@@ -18,5 +19,8 @@ docker compose up -d --wait
 - Postgres no host: porta 55432 (troque com `POSTGRES_PORTA_HOST` no `.env`)
 
 A API aplica as migrações ao subir. O worker consome a fila do Redis.
+
+No painel, o usuário é o nome do perfil (`atendente`, `analista_beneficios`, `gestor`…) e a
+senha é a `SENHA_DEMO` do `.env`.
 
 Comandos de verificação e regras do código: [`AGENTS.md`](AGENTS.md).

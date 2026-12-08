@@ -1,9 +1,44 @@
-from typing import cast
+from collections.abc import Awaitable, Callable
+from typing import Annotated, cast
 
-from fastapi import Request
+from fastapi import Depends, HTTPException, Request, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.api.fila import Fila
+from plataforma.aplicacao import autenticacao
+from plataforma.contratos.enums import Perfil
+from plataforma.persistencia.modelos import UsuarioModelo
+from plataforma.persistencia.sessao import obter_sessao
+
+Sessao = Annotated[AsyncSession, Depends(obter_sessao)]
+Portador = Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))]
 
 
 def obter_fila(request: Request) -> Fila:
     return cast(Fila, request.app.state.fila)
+
+
+async def usuario_atual(credencial: Portador, sessao: Sessao) -> UsuarioModelo:
+    usuario = (
+        await autenticacao.usuario_do_token(sessao, credencial.credentials) if credencial else None
+    )
+    if usuario is None:
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            "sessão ausente ou expirada",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return usuario
+
+
+UsuarioAtual = Annotated[UsuarioModelo, Depends(usuario_atual)]
+
+
+def exigir_perfil(*perfis: Perfil) -> Callable[[UsuarioModelo], Awaitable[UsuarioModelo]]:
+    async def verificar(usuario: UsuarioAtual) -> UsuarioModelo:
+        if usuario.perfil not in perfis:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "perfil sem acesso a este recurso")
+        return usuario
+
+    return verificar

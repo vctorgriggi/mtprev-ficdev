@@ -30,6 +30,92 @@
         }
       }
     },
+    "/autenticacao/entrar": {
+      "post": {
+        "tags": [
+          "autenticacao"
+        ],
+        "summary": "Entrar",
+        "operationId": "entrar_autenticacao_entrar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credenciais"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoAberta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/autenticacao/eu": {
+      "get": {
+        "tags": [
+          "autenticacao"
+        ],
+        "summary": "Eu",
+        "operationId": "eu_autenticacao_eu_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioLogado"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/autenticacao/sair": {
+      "post": {
+        "tags": [
+          "autenticacao"
+        ],
+        "summary": "Sair",
+        "operationId": "sair_autenticacao_sair_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/servicos": {
       "get": {
         "tags": [
@@ -161,6 +247,11 @@
         ],
         "summary": "Listar Solicitacoes",
         "operationId": "listar_solicitacoes_solicitacoes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "situacao",
@@ -235,6 +326,48 @@
         }
       }
     },
+    "/solicitacoes/{protocolo}/andamento": {
+      "get": {
+        "tags": [
+          "solicitacoes"
+        ],
+        "summary": "Consultar Andamento",
+        "operationId": "consultar_andamento_solicitacoes__protocolo__andamento_get",
+        "parameters": [
+          {
+            "name": "protocolo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Protocolo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AndamentoPublico"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/solicitacoes/{protocolo}": {
       "get": {
         "tags": [
@@ -242,6 +375,11 @@
         ],
         "summary": "Obter Solicitacao",
         "operationId": "obter_solicitacao_solicitacoes__protocolo__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "protocolo",
@@ -280,6 +418,42 @@
   },
   "components": {
     "schemas": {
+      "AndamentoPublico": {
+        "properties": {
+          "protocolo": {
+            "type": "string",
+            "title": "Protocolo"
+          },
+          "servico_codigo": {
+            "$ref": "#/components/schemas/CodigoServico"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoSolicitacao"
+          },
+          "criada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criada Em"
+          },
+          "etapas": {
+            "items": {
+              "$ref": "#/components/schemas/EtapaAndamento"
+            },
+            "type": "array",
+            "title": "Etapas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "protocolo",
+          "servico_codigo",
+          "situacao",
+          "criada_em",
+          "etapas"
+        ],
+        "title": "AndamentoPublico",
+        "description": "O que qualquer um vê pelo protocolo: sem texto, sem quem mexeu, sem justificativa."
+      },
       "Canal": {
         "type": "string",
         "enum": [
@@ -306,6 +480,47 @@
           "OUTROS"
         ],
         "title": "CodigoServico"
+      },
+      "Credenciais": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Login"
+          },
+          "senha": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Senha"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "login",
+          "senha"
+        ],
+        "title": "Credenciais"
+      },
+      "EtapaAndamento": {
+        "properties": {
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoSolicitacao"
+          },
+          "em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "situacao",
+          "em"
+        ],
+        "title": "EtapaAndamento"
       },
       "EventoHistorico": {
         "properties": {
@@ -533,6 +748,29 @@
         "title": "ServicoCatalogo",
         "description": "Ficha de serviço do portal; todo texto vem de fonte oficial citada em `urls`."
       },
+      "SessaoAberta": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          },
+          "expira_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expira Em"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/UsuarioLogado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "expira_em",
+          "usuario"
+        ],
+        "title": "SessaoAberta"
+      },
       "SituacaoSolicitacao": {
         "type": "string",
         "enum": [
@@ -645,6 +883,28 @@
         ],
         "title": "TipoAtor"
       },
+      "UsuarioLogado": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "title": "Login"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/Perfil"
+          }
+        },
+        "type": "object",
+        "required": [
+          "login",
+          "nome",
+          "perfil"
+        ],
+        "title": "UsuarioLogado"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -684,6 +944,12 @@
           "type"
         ],
         "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

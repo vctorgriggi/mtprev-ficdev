@@ -13,6 +13,7 @@ import type {
 type Esquemas = components['schemas'];
 export type ResumoCru = Esquemas['SolicitacaoResumo'];
 export type DetalheCru = Esquemas['SolicitacaoDetalhe'];
+export type AndamentoCru = Esquemas['AndamentoPublico'];
 export type NovaSolicitacaoCru = Esquemas['NovaSolicitacao'];
 
 // Falham no typecheck se a API mudar a lista; os rótulos são Record e acompanham.
@@ -42,10 +43,10 @@ export const paraDetalhe = (cru: DetalheCru): SolicitacaoDetalhe => ({
   })),
 });
 
-export const paraAndamento = (cru: DetalheCru): Andamento => ({
+export const paraAndamento = (cru: AndamentoCru): Andamento => ({
   protocolo: cru.protocolo,
   servico: cru.servico_codigo,
   situacao: cru.situacao,
   criadaEm: cru.criada_em,
-  etapas: cru.historico.map((h) => ({ situacao: h.para, em: h.em })),
+  etapas: cru.etapas.map((e) => ({ situacao: e.situacao, em: e.em })),
 });

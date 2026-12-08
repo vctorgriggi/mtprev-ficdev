@@ -9,7 +9,7 @@ assert URL_TESTE.rsplit("/", 1)[-1].endswith("_teste"), (
 )
 os.environ["DATABASE_URL"] = URL_TESTE
 
-from collections.abc import AsyncIterator, Iterator  # noqa: E402
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import pytest  # noqa: E402
@@ -21,6 +21,8 @@ from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
 from plataforma.api.app import criar_app  # noqa: E402
 from plataforma.api.dependencias import obter_fila  # noqa: E402
+from plataforma.aplicacao.autenticacao import gravar_usuario  # noqa: E402
+from plataforma.contratos.enums import Perfil  # noqa: E402
 from plataforma.persistencia.sessao import fabrica_sessoes  # noqa: E402
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -52,7 +54,10 @@ class FilaFalsa:
 async def sessao() -> AsyncIterator[AsyncSession]:
     async with fabrica_sessoes()() as s:
         yield s
-        tabelas = "historico_situacao, arquivos, dicionarios_resposta, solicitacoes, segurados"
+        tabelas = (
+            "historico_situacao, arquivos, dicionarios_resposta, solicitacoes, segurados, "
+            "sessoes, usuarios"
+        )
         await s.execute(text(f"TRUNCATE {tabelas}"))
         await s.commit()
 
@@ -68,3 +73,25 @@ async def cliente(sessao: AsyncSession, fila: FilaFalsa) -> AsyncIterator[AsyncC
     app.dependency_overrides[obter_fila] = lambda: fila
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://teste") as c:
         yield c
+
+
+SENHA_TESTE = "senha-de-teste-123"
+
+
+@pytest.fixture
+def entrar_como(
+    cliente: AsyncClient, sessao: AsyncSession
+) -> Callable[[Perfil], Awaitable[dict[str, str]]]:
+    """Cria um usuário com o perfil, entra e devolve o cabeçalho com o token."""
+
+    async def entrar(perfil: Perfil) -> dict[str, str]:
+        await gravar_usuario(
+            sessao, login=perfil.value, nome=f"Teste {perfil}", perfil=perfil, senha=SENHA_TESTE
+        )
+        r = await cliente.post(
+            "/autenticacao/entrar", json={"login": perfil.value, "senha": SENHA_TESTE}
+        )
+        assert r.status_code == 200, r.text
+        return {"authorization": f"Bearer {r.json()['token']}"}
+
+    return entrar

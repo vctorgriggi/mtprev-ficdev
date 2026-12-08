@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { type DetalheCru, paraAndamento, paraDetalhe } from './mapper';
+import {
+  type AndamentoCru,
+  type DetalheCru,
+  paraAndamento,
+  paraDetalhe,
+} from './mapper';
 
 const cru: DetalheCru = {
   protocolo: 'MTP-2026-000001',
@@ -40,15 +45,17 @@ describe('mapper de solicitações', () => {
     });
   });
 
-  it('o andamento público não leva texto, ator nem justificativa', () => {
-    const andamento = paraAndamento(cru);
-    const serializado = JSON.stringify(andamento);
-    expect(serializado).not.toContain('Texto com dado pessoal');
-    expect(serializado).not.toContain('Nota interna');
-    expect(serializado).not.toContain('atendente');
-    expect(andamento.etapas.map((e) => e.situacao)).toEqual([
-      'recebida',
-      'aguardando_complementacao',
+  it('o andamento público vira etapas com situação e data', () => {
+    const andamentoCru: AndamentoCru = {
+      protocolo: cru.protocolo,
+      servico_codigo: cru.servico_codigo,
+      situacao: cru.situacao,
+      criada_em: cru.criada_em,
+      etapas: cru.historico.map((h) => ({ situacao: h.para, em: h.em })),
+    };
+    expect(paraAndamento(andamentoCru).etapas).toEqual([
+      { situacao: 'recebida', em: '2026-12-08T12:00:00Z' },
+      { situacao: 'aguardando_complementacao', em: '2026-12-08T13:00:00Z' },
     ]);
   });
 });
