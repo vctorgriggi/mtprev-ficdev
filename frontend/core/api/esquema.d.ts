@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/autenticacao/senha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trocar Senha */
+        post: operations["trocar_senha_autenticacao_senha_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/autenticacao/sair": {
         parameters: {
             query?: never;
@@ -66,6 +83,58 @@ export interface paths {
         put?: never;
         /** Sair */
         post: operations["sair_autenticacao_sair_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar Contas */
+        get: operations["listar_contas_contas_get"];
+        put?: never;
+        /** Criar Conta */
+        post: operations["criar_conta_contas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contas/{login}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Alterar Conta */
+        patch: operations["alterar_conta_contas__login__patch"];
+        trace?: never;
+    };
+    "/contas/{login}/senha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Redefinir Senha */
+        post: operations["redefinir_senha_contas__login__senha_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -162,6 +231,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AlteracaoConta */
+        AlteracaoConta: {
+            perfil?: components["schemas"]["Perfil"] | null;
+            /** Ativo */
+            ativo?: boolean | null;
+        };
         /**
          * AndamentoPublico
          * @description O que o cidadão vê com protocolo e código: sem texto, sem quem mexeu, sem justificativa.
@@ -195,6 +270,31 @@ export interface components {
             protocolo: string;
             /** Codigo */
             codigo: string;
+        };
+        /** ContaCriada */
+        ContaCriada: {
+            conta: components["schemas"]["ContaPainel"];
+            /** Senha Temporaria */
+            senha_temporaria: string;
+        };
+        /** ContaPainel */
+        ContaPainel: {
+            /** Login */
+            login: string;
+            /** Nome */
+            nome: string;
+            perfil: components["schemas"]["Perfil"];
+            /** Ativo */
+            ativo: boolean;
+            /** Troca Senha Pendente */
+            troca_senha_pendente: boolean;
+            /** Ultimo Acesso Em */
+            ultimo_acesso_em: string | null;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
         };
         /** Credenciais */
         Credenciais: {
@@ -231,6 +331,14 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** NovaConta */
+        NovaConta: {
+            /** Login */
+            login: string;
+            /** Nome */
+            nome: string;
+            perfil: components["schemas"]["Perfil"];
+        };
         /** NovaSolicitacao */
         NovaSolicitacao: {
             servico: components["schemas"]["CodigoServico"];
@@ -246,6 +354,11 @@ export interface components {
          * @enum {string}
          */
         Perfil: "atendente" | "analista_beneficios" | "analista_gestao" | "gestor" | "curador_acervo" | "auditor" | "admin";
+        /** SenhaTemporaria */
+        SenhaTemporaria: {
+            /** Senha Temporaria */
+            senha_temporaria: string;
+        };
         /**
          * ServicoCatalogo
          * @description Ficha de serviço do portal; todo texto vem de fonte oficial citada em `urls`.
@@ -358,6 +471,13 @@ export interface components {
          * @enum {string}
          */
         TipoAtor: "sistema" | "agente" | "humano" | "solicitante";
+        /** TrocaSenha */
+        TrocaSenha: {
+            /** Atual */
+            atual: string;
+            /** Nova */
+            nova: string;
+        };
         /** UsuarioLogado */
         UsuarioLogado: {
             /** Login */
@@ -365,6 +485,8 @@ export interface components {
             /** Nome */
             nome: string;
             perfil: components["schemas"]["Perfil"];
+            /** Troca Senha Pendente */
+            troca_senha_pendente: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -463,6 +585,37 @@ export interface operations {
             };
         };
     };
+    trocar_senha_autenticacao_senha_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrocaSenha"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     sair_autenticacao_sair_post: {
         parameters: {
             query?: never;
@@ -478,6 +631,125 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listar_contas_contas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContaPainel"][];
+                };
+            };
+        };
+    };
+    criar_conta_contas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovaConta"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContaCriada"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    alterar_conta_contas__login__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                login: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlteracaoConta"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContaPainel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    redefinir_senha_contas__login__senha_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                login: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SenhaTemporaria"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

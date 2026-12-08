@@ -44,7 +44,12 @@ async def test_entrar_devolve_token_e_usuario(cliente: AsyncClient, sessao: Asyn
     )
     assert r.status_code == 200
     corpo = r.json()
-    assert corpo["usuario"] == {"login": "maria.teste", "nome": "Maria", "perfil": "atendente"}
+    assert corpo["usuario"] == {
+        "login": "maria.teste",
+        "nome": "Maria",
+        "perfil": "atendente",
+        "troca_senha_pendente": False,
+    }
     assert len(corpo["token"]) >= 40
     eu = await cliente.get(
         "/autenticacao/eu", headers={"authorization": f"Bearer {corpo['token']}"}

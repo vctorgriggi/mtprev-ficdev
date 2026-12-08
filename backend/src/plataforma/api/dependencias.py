@@ -35,8 +35,18 @@ async def usuario_atual(credencial: Portador, sessao: Sessao) -> UsuarioModelo:
 UsuarioAtual = Annotated[UsuarioModelo, Depends(usuario_atual)]
 
 
+async def usuario_liberado(usuario: UsuarioAtual) -> UsuarioModelo:
+    # 428 e não 403: o front distingue "troque a senha" de "seu perfil não tem acesso".
+    if usuario.troca_senha_pendente:
+        raise HTTPException(status.HTTP_428_PRECONDITION_REQUIRED, "troca de senha pendente")
+    return usuario
+
+
+UsuarioLiberado = Annotated[UsuarioModelo, Depends(usuario_liberado)]
+
+
 def exigir_perfil(*perfis: Perfil) -> Callable[[UsuarioModelo], Awaitable[UsuarioModelo]]:
-    async def verificar(usuario: UsuarioAtual) -> UsuarioModelo:
+    async def verificar(usuario: UsuarioLiberado) -> UsuarioModelo:
         if usuario.perfil not in perfis:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "perfil sem acesso a este recurso")
         return usuario

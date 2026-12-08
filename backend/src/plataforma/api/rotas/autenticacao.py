@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
 
 from plataforma.api.dependencias import Portador, Sessao, UsuarioAtual
-from plataforma.api.esquemas import Credenciais, SessaoAberta, UsuarioLogado
+from plataforma.api.esquemas import Credenciais, SessaoAberta, TrocaSenha, UsuarioLogado
 from plataforma.aplicacao import autenticacao, limites
 
 roteador = APIRouter(prefix="/autenticacao", tags=["autenticacao"])
@@ -28,6 +28,25 @@ async def entrar(credenciais: Credenciais, sessao: Sessao) -> SessaoAberta:
 @roteador.get("/eu")
 async def eu(usuario: UsuarioAtual) -> UsuarioLogado:
     return UsuarioLogado.model_validate(usuario)
+
+
+@roteador.post("/senha", status_code=status.HTTP_204_NO_CONTENT)
+async def trocar_senha(
+    troca: TrocaSenha, usuario: UsuarioAtual, credencial: Portador, sessao: Sessao
+) -> None:
+    if troca.nova == troca.atual:
+        raise HTTPException(422, "a senha nova precisa ser diferente da atual")
+    assert credencial is not None
+    try:
+        await autenticacao.trocar_senha(
+            sessao, usuario, atual=troca.atual, nova=troca.nova, token=credencial.credentials
+        )
+    except autenticacao.SenhaAtualErrada:
+        raise HTTPException(422, "a senha atual não confere") from None
+    except limites.MuitasTentativas:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS, "muitas tentativas; espere alguns minutos"
+        ) from None
 
 
 @roteador.post("/sair", status_code=status.HTTP_204_NO_CONTENT)

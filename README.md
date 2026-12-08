@@ -22,5 +22,7 @@ A API aplica as migrações ao subir. O worker consome a fila do Redis.
 
 No painel, o usuário é o nome do perfil (`atendente`, `analista_beneficios`, `gestor`…) e a
 senha é a `SENHA_DEMO` do `.env`.
+O `admin` cria as demais contas em "Contas do painel"; cada uma entra com uma senha temporária e
+cria a própria no primeiro acesso.
 
 Comandos de verificação e regras do código: [`AGENTS.md`](AGENTS.md).

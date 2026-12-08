@@ -95,6 +95,50 @@ class UsuarioLogado(BaseModel):
     login: str
     nome: str
     perfil: Perfil
+    troca_senha_pendente: bool
+
+
+class TrocaSenha(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    atual: str = Field(min_length=1, max_length=200)
+    nova: str = Field(min_length=12, max_length=200)
+
+
+class ContaPainel(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    login: str
+    nome: str
+    perfil: Perfil
+    ativo: bool
+    troca_senha_pendente: bool
+    ultimo_acesso_em: datetime | None
+    criado_em: datetime
+
+
+class NovaConta(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    login: str = Field(pattern=r"^[a-z0-9][a-z0-9._-]{2,59}$")
+    nome: str = Field(min_length=3, max_length=120)
+    perfil: Perfil
+
+
+class AlteracaoConta(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    perfil: Perfil | None = None
+    ativo: bool | None = None
+
+
+class ContaCriada(BaseModel):
+    conta: ContaPainel
+    senha_temporaria: str
+
+
+class SenhaTemporaria(BaseModel):
+    senha_temporaria: str
 
 
 class SessaoAberta(BaseModel):

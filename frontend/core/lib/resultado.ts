@@ -6,6 +6,8 @@ export type Falha = {
     | 'nao_autenticado'
     | 'sem_permissao'
     | 'muitas_tentativas'
+    | 'conflito'
+    | 'senha_pendente'
     | 'indisponivel';
   mensagem: string;
 };

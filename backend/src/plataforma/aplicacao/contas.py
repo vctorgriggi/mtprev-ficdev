@@ -1,0 +1,93 @@
+"""Contas do painel, geridas pelo admin. Ninguém altera a própria conta por aqui.
+
+Como o admin que age está ativo e não mexe na própria conta, o painel nunca fica sem admin ativo.
+"""
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from plataforma.aplicacao.autenticacao import (
+    buscar_usuario,
+    encerrar_sessoes,
+    gerar_hash_senha,
+    gerar_senha_temporaria,
+    normalizar_login,
+)
+from plataforma.contratos.enums import Perfil
+from plataforma.persistencia.modelos import UsuarioModelo
+
+
+class ContaJaExiste(Exception):
+    pass
+
+
+class ContaPropria(Exception):
+    pass
+
+
+class ContaInexistente(Exception):
+    pass
+
+
+async def listar(sessao: AsyncSession) -> list[UsuarioModelo]:
+    consulta = select(UsuarioModelo).order_by(UsuarioModelo.nome)
+    return list((await sessao.execute(consulta)).scalars().all())
+
+
+async def criar(
+    sessao: AsyncSession, *, login: str, nome: str, perfil: Perfil
+) -> tuple[UsuarioModelo, str]:
+    """Devolve a conta e a senha temporária, que só existe nesta resposta."""
+    if await buscar_usuario(sessao, login) is not None:
+        raise ContaJaExiste
+    senha = gerar_senha_temporaria()
+    conta = UsuarioModelo(
+        login=normalizar_login(login),
+        nome=nome.strip(),
+        perfil=perfil,
+        senha_hash=gerar_hash_senha(senha),
+        ativo=True,
+        troca_senha_pendente=True,
+    )
+    sessao.add(conta)
+    await sessao.commit()
+    return conta, senha
+
+
+async def _alvo(sessao: AsyncSession, ator: UsuarioModelo, login: str) -> UsuarioModelo:
+    conta = await buscar_usuario(sessao, login)
+    if conta is None:
+        raise ContaInexistente
+    if conta.id == ator.id:
+        raise ContaPropria
+    return conta
+
+
+async def alterar(
+    sessao: AsyncSession,
+    ator: UsuarioModelo,
+    login: str,
+    *,
+    perfil: Perfil | None = None,
+    ativo: bool | None = None,
+) -> UsuarioModelo:
+    conta = await _alvo(sessao, ator, login)
+    if perfil is not None:
+        conta.perfil = perfil
+    if ativo is not None:
+        conta.ativo = ativo
+        if not ativo:
+            await encerrar_sessoes(sessao, conta)
+    await sessao.commit()
+    return conta
+
+
+async def redefinir_senha(sessao: AsyncSession, ator: UsuarioModelo, login: str) -> str:
+    """Nova senha temporária: as sessões da conta caem e ela troca no próximo acesso."""
+    conta = await _alvo(sessao, ator, login)
+    senha = gerar_senha_temporaria()
+    conta.senha_hash = gerar_hash_senha(senha)
+    conta.troca_senha_pendente = True
+    await encerrar_sessoes(sessao, conta)
+    await sessao.commit()
+    return senha

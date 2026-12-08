@@ -1,5 +1,6 @@
 'use client';
 
+import AccountCircleRoundedIcon from '@mui/icons-material/AccountCircleRounded';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
@@ -9,6 +10,7 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
+import Link from 'next/link';
 import { useId, useState, useTransition } from 'react';
 
 import { sairDoPainel } from '@/features/autenticacao/acoes';
@@ -58,6 +60,16 @@ export function MenuConta({ nome, perfil }: { nome: string; perfil: string }) {
           </Typography>
         </Box>
         <Divider />
+        <MenuItem
+          component={Link}
+          href="/painel/conta"
+          onClick={() => setAncora(null)}
+        >
+          <ListItemIcon>
+            <AccountCircleRoundedIcon fontSize="small" />
+          </ListItemIcon>
+          Minha conta
+        </MenuItem>
         <MenuItem
           disabled={saindo}
           onClick={() => iniciar(() => sairDoPainel())}

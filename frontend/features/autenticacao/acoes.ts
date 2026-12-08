@@ -2,10 +2,12 @@
 
 import { redirect } from 'next/navigation';
 
-import { ENTRAR_NO_PAINEL } from '@/core/auth/cookie';
+import { ENTRAR_NO_PAINEL, TROCAR_SENHA } from '@/core/auth/cookie';
 import { apagarSessao, gravarSessao } from '@/core/auth/sessao';
 
-import { abrirSessao, encerrarSessao } from './api';
+import { abrirSessao, encerrarSessao, trocarSenha, usuarioAtual } from './api';
+import { inicioDoPerfil } from './tipos';
+import { type ErrosSenha, validarTrocaSenha } from './validacao';
 
 export interface EstadoEntrada {
   erro?: string;
@@ -24,11 +26,45 @@ export async function entrarNoPainel(
   if (!r.ok) return { erro: r.falha.mensagem, login };
 
   await gravarSessao(r.dados.token, r.dados.expiraEm);
-  redirect('/painel');
+  const { usuario } = r.dados;
+  redirect(
+    usuario.trocaSenhaPendente ? TROCAR_SENHA : inicioDoPerfil(usuario.perfil),
+  );
 }
 
 export async function sairDoPainel(): Promise<void> {
   await encerrarSessao();
   await apagarSessao();
   redirect(ENTRAR_NO_PAINEL);
+}
+
+export interface EstadoSenha {
+  erros?: ErrosSenha;
+  erro?: string;
+  trocada?: boolean;
+}
+
+const campo = (form: FormData, nome: string) => String(form.get(nome) ?? '');
+
+/** Na troca obrigatória (`seguir`), vai para a área do perfil; em Minha conta, fica e avisa. */
+export async function trocarMinhaSenha(
+  _anterior: EstadoSenha,
+  form: FormData,
+): Promise<EstadoSenha> {
+  const campos = {
+    atual: campo(form, 'atual'),
+    nova: campo(form, 'nova'),
+    confirmacao: campo(form, 'confirmacao'),
+  };
+  const validado = validarTrocaSenha(campos);
+  if (!validado.ok) return { erros: validado.erros };
+
+  const r = await trocarSenha(campos.atual, campos.nova);
+  if (!r.ok) return { erro: r.falha.mensagem };
+
+  if (form.get('seguir') === '1') {
+    const eu = await usuarioAtual();
+    redirect(eu.ok ? inicioDoPerfil(eu.dados.perfil) : '/painel');
+  }
+  return { trocada: true };
 }

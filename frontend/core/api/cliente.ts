@@ -2,7 +2,7 @@ import 'server-only';
 
 import { redirect } from 'next/navigation';
 
-import { ENTRAR_NO_PAINEL } from '@/core/auth/cookie';
+import { ENTRAR_NO_PAINEL, TROCAR_SENHA } from '@/core/auth/cookie';
 import { lerToken } from '@/core/auth/sessao';
 import {
   type Falha,
@@ -19,6 +19,9 @@ const FRASES: Record<Falha['tipo'], string> = {
   invalido: 'Algum dado enviado não foi aceito. Confira e tente de novo.',
   nao_autenticado: 'Sua sessão terminou. Entre de novo.',
   sem_permissao: 'O seu perfil não tem acesso a esta área.',
+  conflito:
+    'Não foi possível fazer isso agora. Atualize a página e tente de novo.',
+  senha_pendente: 'Troque a senha temporária para continuar.',
   muitas_tentativas:
     'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.',
   indisponivel:
@@ -37,7 +40,11 @@ export function falhaPorStatus(status: number | null): Falha {
             ? 'sem_permissao'
             : status === 429
               ? 'muitas_tentativas'
-              : 'indisponivel';
+              : status === 409
+                ? 'conflito'
+                : status === 428
+                  ? 'senha_pendente'
+                  : 'indisponivel';
   return { tipo, mensagem: FRASES[tipo] };
 }
 
@@ -66,7 +73,7 @@ export async function chamarApi<T>(
 
 /**
  * Chamada do painel: leva o token da sessão. Sem sessão, ou com sessão que a API recusou,
- * manda para o login; quem chama nunca precisa lembrar de checar.
+ * manda para o login; com senha temporária, para a troca. Quem chama nunca precisa checar.
  */
 export async function chamarApiDoPainel<T>(
   caminho: `/${string}`,
@@ -79,5 +86,6 @@ export async function chamarApiDoPainel<T>(
     headers: { ...init?.headers, authorization: `Bearer ${token}` },
   });
   if (!r.ok && r.falha.tipo === 'nao_autenticado') redirect(ENTRAR_NO_PAINEL);
+  if (!r.ok && r.falha.tipo === 'senha_pendente') redirect(TROCAR_SENHA);
   return r;
 }

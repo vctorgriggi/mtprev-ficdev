@@ -10,7 +10,7 @@ export default function NaoEncontrado() {
         descricao="Confira o protocolo. Ele tem o formato MTP-2026-000001."
       />
       <Button
-        href="/painel"
+        href="/painel/solicitacoes"
         variant="contained"
         sx={{ mt: 3, alignSelf: 'flex-start' }}
       >

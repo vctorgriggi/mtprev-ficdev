@@ -2,6 +2,7 @@
 
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import InboxRoundedIcon from '@mui/icons-material/InboxRounded';
+import ManageAccountsRoundedIcon from '@mui/icons-material/ManageAccountsRounded';
 import Divider from '@mui/material/Divider';
 import MuiDrawer, { drawerClasses } from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
@@ -16,7 +17,7 @@ import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, use } from 'react';
 
 export const LARGURA_MENU = 240;
 
@@ -26,10 +27,19 @@ const SECOES = [
     titulo: 'Atendimento',
     itens: [
       {
-        href: '/painel',
+        href: '/painel/solicitacoes',
         rotulo: 'Solicitações',
         Icone: InboxRoundedIcon,
-        prefixo: '/painel/solicitacoes',
+      },
+    ],
+  },
+  {
+    titulo: 'Administração',
+    itens: [
+      {
+        href: '/painel/contas',
+        rotulo: 'Contas do painel',
+        Icone: ManageAccountsRoundedIcon,
       },
     ],
   },
@@ -79,7 +89,12 @@ function ItensMenu({
   recolhido = false,
   aoNavegar,
   atual,
-}: PropsItens & { atual: string | null }) {
+  areas,
+}: PropsItens & { atual: string | null; areas: readonly string[] }) {
+  const secoes = SECOES.map((s) => ({
+    ...s,
+    itens: s.itens.filter((i) => areas.includes(i.href)),
+  })).filter((s) => s.itens.length > 0);
   return (
     <List
       component="nav"
@@ -87,7 +102,7 @@ function ItensMenu({
       disablePadding
       sx={{ py: 1 }}
     >
-      {SECOES.map((secao) => (
+      {secoes.map((secao) => (
         <div key={secao.titulo}>
           {recolhido ? (
             <Divider sx={{ my: 1 }} />
@@ -108,9 +123,10 @@ function ItensMenu({
               {secao.titulo}
             </ListSubheader>
           )}
-          {secao.itens.map(({ href, rotulo, Icone, prefixo }) => {
+          {secao.itens.map(({ href, rotulo, Icone }) => {
             const selecionado =
-              atual !== null && (atual === href || atual.startsWith(prefixo));
+              atual !== null &&
+              (atual === href || atual.startsWith(`${href}/`));
             return (
               <ListItem
                 key={href}
@@ -158,14 +174,17 @@ function ItensMenu({
   );
 }
 
-function ItensComRota(props: PropsItens) {
-  return <ItensMenu {...props} atual={usePathname()} />;
+type PropsComAreas = PropsItens & { areas: Promise<readonly string[]> };
+
+function ItensComRota({ areas, ...props }: PropsComAreas) {
+  return <ItensMenu {...props} atual={usePathname()} areas={use(areas)} />;
 }
 
-// A rota só existe na requisição: sem o Suspense, a página dinâmica não pré-renderiza a moldura.
-function ItensDoMenu(props: PropsItens) {
+// Rota e perfil só existem na requisição: sem o Suspense, a moldura não pré-renderiza. Até o
+// perfil chegar, o menu fica vazio; mostrar tudo seria oferecer o que a API vai recusar.
+function ItensDoMenu(props: PropsComAreas) {
   return (
-    <Suspense fallback={<ItensMenu {...props} atual={null} />}>
+    <Suspense fallback={<ItensMenu {...props} atual={null} areas={[]} />}>
       <ItensComRota {...props} />
     </Suspense>
   );
@@ -176,11 +195,14 @@ export function Menu({
   aoRecolher,
   abertoNoCelular,
   aoFecharNoCelular,
+  areas,
 }: {
   abertoNoDesktop: boolean;
   aoRecolher: () => void;
   abertoNoCelular: boolean;
   aoFecharNoCelular: () => void;
+  /** As rotas que o perfil abre; o menu só mostra estas. */
+  areas: Promise<readonly string[]>;
 }) {
   return (
     <>
@@ -199,7 +221,7 @@ export function Menu({
       >
         <Toolbar />
         <Divider />
-        <ItensDoMenu aoNavegar={aoFecharNoCelular} />
+        <ItensDoMenu aoNavegar={aoFecharNoCelular} areas={areas} />
       </MuiDrawer>
       <TrilhoMenu
         variant="permanent"
@@ -225,7 +247,7 @@ export function Menu({
           </IconButton>
         </Toolbar>
         <Divider />
-        <ItensDoMenu recolhido={!abertoNoDesktop} />
+        <ItensDoMenu recolhido={!abertoNoDesktop} areas={areas} />
       </TrilhoMenu>
     </>
   );

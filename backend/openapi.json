@@ -97,6 +97,45 @@
         ]
       }
     },
+    "/autenticacao/senha": {
+      "post": {
+        "tags": [
+          "autenticacao"
+        ],
+        "summary": "Trocar Senha",
+        "operationId": "trocar_senha_autenticacao_senha_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrocaSenha"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/autenticacao/sair": {
       "post": {
         "tags": [
@@ -114,6 +153,184 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/contas": {
+      "get": {
+        "tags": [
+          "contas"
+        ],
+        "summary": "Listar Contas",
+        "operationId": "listar_contas_contas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ContaPainel"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Contas Contas Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "contas"
+        ],
+        "summary": "Criar Conta",
+        "operationId": "criar_conta_contas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaConta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContaCriada"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/contas/{login}": {
+      "patch": {
+        "tags": [
+          "contas"
+        ],
+        "summary": "Alterar Conta",
+        "operationId": "alterar_conta_contas__login__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "login",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Login"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlteracaoConta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContaPainel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contas/{login}/senha": {
+      "post": {
+        "tags": [
+          "contas"
+        ],
+        "summary": "Redefinir Senha",
+        "operationId": "redefinir_senha_contas__login__senha_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "login",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Login"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SenhaTemporaria"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/servicos": {
@@ -417,6 +634,34 @@
   },
   "components": {
     "schemas": {
+      "AlteracaoConta": {
+        "properties": {
+          "perfil": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Perfil"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ativo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ativo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AlteracaoConta"
+      },
       "AndamentoPublico": {
         "properties": {
           "protocolo": {
@@ -501,6 +746,74 @@
           "codigo"
         ],
         "title": "ConsultaAndamento"
+      },
+      "ContaCriada": {
+        "properties": {
+          "conta": {
+            "$ref": "#/components/schemas/ContaPainel"
+          },
+          "senha_temporaria": {
+            "type": "string",
+            "title": "Senha Temporaria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "conta",
+          "senha_temporaria"
+        ],
+        "title": "ContaCriada"
+      },
+      "ContaPainel": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "title": "Login"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/Perfil"
+          },
+          "ativo": {
+            "type": "boolean",
+            "title": "Ativo"
+          },
+          "troca_senha_pendente": {
+            "type": "boolean",
+            "title": "Troca Senha Pendente"
+          },
+          "ultimo_acesso_em": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimo Acesso Em"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "login",
+          "nome",
+          "perfil",
+          "ativo",
+          "troca_senha_pendente",
+          "ultimo_acesso_em",
+          "criado_em"
+        ],
+        "title": "ContaPainel"
       },
       "Credenciais": {
         "properties": {
@@ -612,6 +925,32 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "NovaConta": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{2,59}$",
+            "title": "Login"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Nome"
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/Perfil"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "login",
+          "nome",
+          "perfil"
+        ],
+        "title": "NovaConta"
+      },
       "NovaSolicitacao": {
         "properties": {
           "servico": {
@@ -660,6 +999,19 @@
           "admin"
         ],
         "title": "Perfil"
+      },
+      "SenhaTemporaria": {
+        "properties": {
+          "senha_temporaria": {
+            "type": "string",
+            "title": "Senha Temporaria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "senha_temporaria"
+        ],
+        "title": "SenhaTemporaria"
       },
       "ServicoCatalogo": {
         "properties": {
@@ -933,6 +1285,29 @@
         ],
         "title": "TipoAtor"
       },
+      "TrocaSenha": {
+        "properties": {
+          "atual": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Atual"
+          },
+          "nova": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 12,
+            "title": "Nova"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "atual",
+          "nova"
+        ],
+        "title": "TrocaSenha"
+      },
       "UsuarioLogado": {
         "properties": {
           "login": {
@@ -945,13 +1320,18 @@
           },
           "perfil": {
             "$ref": "#/components/schemas/Perfil"
+          },
+          "troca_senha_pendente": {
+            "type": "boolean",
+            "title": "Troca Senha Pendente"
           }
         },
         "type": "object",
         "required": [
           "login",
           "nome",
-          "perfil"
+          "perfil",
+          "troca_senha_pendente"
         ],
         "title": "UsuarioLogado"
       },

@@ -71,6 +71,7 @@ async def gravar_usuario(
     usuario.perfil = perfil
     usuario.senha_hash = gerar_hash_senha(senha)
     usuario.ativo = True
+    usuario.troca_senha_pendente = False
     await sessao.commit()
     return usuario
 
@@ -87,6 +88,7 @@ async def entrar(sessao: AsyncSession, login: str, senha: str) -> tuple[str, Ses
         await limites.registrar_falha(sessao, chave)
         return None
     await limites.limpar(sessao, chave)
+    usuario.ultimo_acesso_em = datetime.now(UTC)
     token = secrets.token_urlsafe(32)
     aberta = SessaoModelo(
         usuario=usuario,
@@ -110,6 +112,47 @@ async def usuario_do_token(sessao: AsyncSession, token: str) -> UsuarioModelo | 
         )
     )
     return (await sessao.execute(consulta)).scalar_one_or_none()
+
+
+# Sem 0/O, 1/I/L: o admin dita a senha temporária para a pessoa. 16 símbolos de 31: ~79 bits.
+_ALFABETO_SENHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
+def gerar_senha_temporaria() -> str:
+    simbolos = "".join(secrets.choice(_ALFABETO_SENHA) for _ in range(16))
+    return "-".join(simbolos[i : i + 4] for i in range(0, 16, 4))
+
+
+async def encerrar_sessoes(
+    sessao: AsyncSession, usuario: UsuarioModelo, exceto_token: str | None = None
+) -> None:
+    condicoes = [SessaoModelo.usuario_id == usuario.id, SessaoModelo.encerrada_em.is_(None)]
+    if exceto_token is not None:
+        condicoes.append(SessaoModelo.token_hash != _hash_token(exceto_token))
+    await sessao.execute(
+        update(SessaoModelo).where(*condicoes).values(encerrada_em=datetime.now(UTC))
+    )
+
+
+class SenhaAtualErrada(Exception):
+    pass
+
+
+async def trocar_senha(
+    sessao: AsyncSession, usuario: UsuarioModelo, *, atual: str, nova: str, token: str
+) -> None:
+    """Troca a própria senha e encerra as outras sessões; a desta requisição continua."""
+    chave = f"senha:{usuario.login}"
+    if await limites.bloqueado(sessao, chave):
+        raise limites.MuitasTentativas
+    if not senha_confere(atual, usuario.senha_hash):
+        await limites.registrar_falha(sessao, chave)
+        raise SenhaAtualErrada
+    await limites.limpar(sessao, chave)
+    usuario.senha_hash = gerar_hash_senha(nova)
+    usuario.troca_senha_pendente = False
+    await encerrar_sessoes(sessao, usuario, exceto_token=token)
+    await sessao.commit()
 
 
 async def sair(sessao: AsyncSession, token: str) -> None:

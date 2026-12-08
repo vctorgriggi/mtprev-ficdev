@@ -14,6 +14,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
     func,
     true,
 )
@@ -154,6 +155,9 @@ class UsuarioModelo(Base):
     perfil: Mapped[Perfil] = mapped_column(_enum(Perfil, "perfil"))
     senha_hash: Mapped[str] = mapped_column(String(255))
     ativo: Mapped[bool] = mapped_column(Boolean, server_default=true())
+    # Senha dada pelo admin: até trocar, a API recusa tudo que não seja a troca.
+    troca_senha_pendente: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    ultimo_acesso_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

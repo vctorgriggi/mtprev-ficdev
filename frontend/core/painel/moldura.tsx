@@ -37,10 +37,13 @@ const Barra = styled(MuiAppBar, { shouldForwardProp: (p) => p !== 'open' })<{
 export function MolduraPainel({
   children,
   usuario,
+  areas,
 }: {
   children: ReactNode;
   /** Quem está logado; vem do servidor, que é quem lê a sessão. */
   usuario?: ReactNode;
+  /** As rotas do menu para o perfil de quem está logado. */
+  areas: Promise<readonly string[]>;
 }) {
   const [abertoNoDesktop, setAbertoNoDesktop] = useState(true);
   const [abertoNoCelular, setAbertoNoCelular] = useState(false);
@@ -101,6 +104,7 @@ export function MolduraPainel({
         aoRecolher={() => setAbertoNoDesktop(false)}
         abertoNoCelular={abertoNoCelular}
         aoFecharNoCelular={() => setAbertoNoCelular(false)}
+        areas={areas}
       />
       <Box
         component="main"

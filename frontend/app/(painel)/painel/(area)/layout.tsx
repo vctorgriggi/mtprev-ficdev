@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { MolduraPainel } from '@/core/painel/moldura';
+import { areasDaSessao } from '@/features/autenticacao/api';
 
 import { ContaUsuario } from './_componentes/conta-usuario';
 
@@ -8,6 +9,7 @@ import { ContaUsuario } from './_componentes/conta-usuario';
 export default function LayoutArea({ children }: LayoutProps<'/painel'>) {
   return (
     <MolduraPainel
+      areas={areasDaSessao()}
       usuario={
         <Suspense fallback={null}>
           <ContaUsuario />
