@@ -63,6 +63,8 @@ services:
     build: ./frontend
     environment:
       API_URL: http://api:8000
+      # No bind mount o Next não recebe evento de arquivo criado ou removido.
+      WATCHPACK_POLLING: 1000
     volumes:
       - ./frontend:/app
       - ./backend/openapi.json:/backend/openapi.json:ro
