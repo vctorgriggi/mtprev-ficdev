@@ -1,0 +1,234 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens do portal.mt.gov.br (cores pinadas, contraste AA validado nos dois temas). */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-muted: #f5f5f5;
+  --border: #e5e7eb;
+  --control-border: #808795;
+  --text-strong: #161616;
+  --text: #666666;
+  --text-muted: #656a74;
+  --primary: #0048b6;
+  --primary-hover: #003a92;
+  --primary-fg: #ffffff;
+  --link: #0048b6;
+  --success: #1b6e3a;
+  --success-bg: #dcebdf;
+  --danger: #b0201a;
+  --danger-bg: #f8dedc;
+  --warning: #8a5200;
+  --warning-bg: #f7e6c6;
+  --neutral: #5b6472;
+  --neutral-bg: #eaecef;
+  --band-from: #2a5bc2;
+  --band-to: #214695;
+  --accent: #157a43;
+  --primary-tint: #eaf1fa;
+  --focus: #0048b6;
+  --footer-bg: #e6e8ed;
+  --footer-fg: #4d4d4d;
+}
+
+.dark {
+  --bg: #0f131a;
+  --surface: #151a23;
+  --surface-muted: #1b212c;
+  --border: #2a313d;
+  --control-border: #646b78;
+  --text-strong: #f2f4f7;
+  --text: #b4bcc8;
+  --text-muted: #8b94a1;
+  --primary: #3768c6;
+  --primary-hover: #4c7cde;
+  --primary-fg: #ffffff;
+  --link: #7ea9ff;
+  --success: #49c57c;
+  --success-bg: #17321e;
+  --danger: #f0766c;
+  --danger-bg: #3a1714;
+  --warning: #e0a34d;
+  --warning-bg: #3a2a0f;
+  --neutral: #9aa3b2;
+  --neutral-bg: #242b36;
+  --band-from: #1e4488;
+  --band-to: #14284d;
+  --accent: #4cc47f;
+  --primary-tint: #182338;
+  /* No escuro o anel é o azul claro do link: o primário some sobre o fundo. */
+  --focus: #7ea9ff;
+  --footer-bg: #0c0f14;
+  --footer-fg: #aab2bf;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-control-border: var(--control-border);
+  --color-text-strong: var(--text-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-link: var(--link);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-neutral: var(--neutral);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-band-from: var(--band-from);
+  --color-band-to: var(--band-to);
+  --color-accent: var(--accent);
+  --color-primary-tint: var(--primary-tint);
+  --color-footer-bg: var(--footer-bg);
+  --color-footer-fg: var(--footer-fg);
+  --font-sans:
+    var(--font-rawline), 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+}
+
+@theme {
+  --radius-card: 0.375rem;
+  --radius-btn: 0.25rem;
+  --radius-pill: 9999px;
+  --shadow-card:
+    0 2px 4px -2px rgb(10 16 32 / 0.1), 0 6px 16px -6px rgb(10 16 32 / 0.08);
+  --shadow-card-hover:
+    0 12px 32px -12px rgb(10 16 32 / 0.3), 0 6px 12px -6px rgb(10 16 32 / 0.14);
+  --spacing-section: clamp(3rem, 5vw, 5rem);
+  --spacing-subsection: 3rem;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+  --text-display: clamp(2.25rem, 4.5vw + 1rem, 4rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.025em;
+  --text-hero-lead: clamp(1.125rem, 1vw + 0.9rem, 1.375rem);
+  --text-hero-lead--line-height: 1.5;
+}
+
+/* Link dentro de texto corrido: sempre sublinhado; a cor sozinha não basta (WCAG 1.4.1). */
+@utility link-texto {
+  color: var(--link);
+  text-decoration-line: underline;
+  text-underline-offset: 2px;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+@utility link-nav {
+  color: var(--link);
+  font-weight: 600;
+  &:hover {
+    text-decoration-line: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+@utility container-page {
+  margin-inline: auto;
+  /* Em px: com a base de 18px os rem cresceriam e o frame passaria de 1200px. */
+  max-width: 1200px;
+  padding-inline: 1rem;
+}
+
+@layer base {
+  html {
+    /* Corpo de 18px: o público inclui idosos. O widget A−/A+ sobe e desce por cima. */
+    font-size: 112.5%;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--text-strong);
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  [tabindex='-1']:focus-visible {
+    outline: none;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 0.5rem;
+    top: -3.5rem;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-btn);
+    background-color: var(--primary);
+    color: var(--primary-fg);
+    transition: top 0.2s var(--ease-out-cubic);
+  }
+  .skip-link:focus {
+    top: 0.5rem;
+  }
+  .card-surface {
+    transition:
+      transform 300ms var(--ease-out-cubic),
+      box-shadow 320ms var(--ease-out-cubic),
+      border-color 300ms var(--ease-out-cubic);
+  }
+  /* Só card que é link levanta: o lift é sinal de clique. */
+  .card-surface:is(a):hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+@utility rise-in {
+  animation: rise-in 0.45s var(--ease-out-expo) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Níveis do widget A−/A+: o piso é 16px, a acessibilidade não regride. */
+html[data-fonte='-2'] {
+  font-size: 100%;
+}
+html[data-fonte='-1'] {
+  font-size: 106.25%;
+}
+html[data-fonte='1'] {
+  font-size: 118.75%;
+}
+html[data-fonte='2'] {
+  font-size: 125%;
+}
+html[data-fonte='3'] {
+  font-size: 131.25%;
+}

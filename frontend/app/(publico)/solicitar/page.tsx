@@ -1,0 +1,51 @@
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+
+import { CabecalhoSecao, Trilha } from '@/core/publico/blocos';
+import { listarServicos } from '@/features/servicos/api';
+
+import { ErroCarga } from '../_componentes/servicos';
+
+import { FormularioPedido } from './formulario-pedido';
+
+export const metadata: Metadata = { title: 'Fazer um pedido' };
+
+async function Formulario({
+  searchParams,
+}: {
+  searchParams: PageProps<'/solicitar'>['searchParams'];
+}) {
+  const { servico } = await searchParams;
+  const r = await listarServicos();
+  if (!r.ok) return <ErroCarga falha={r.falha} />;
+  const opcoes = r.dados
+    .filter((s) => s.codigo !== 'OUTROS')
+    .map((s) => ({ codigo: s.codigo, nome: s.nome }));
+  return (
+    <FormularioPedido
+      servicos={opcoes}
+      servicoInicial={typeof servico === 'string' ? servico : ''}
+      chave={crypto.randomUUID()}
+    />
+  );
+}
+
+export default function PaginaSolicitar(props: PageProps<'/solicitar'>) {
+  return (
+    <>
+      <Trilha trilha={[{ rotulo: 'Fazer um pedido' }]} />
+      <div className="container-page py-section">
+        <CabecalhoSecao
+          as="h1"
+          titulo="Fazer um pedido"
+          lead="Você recebe um número de protocolo para acompanhar. Toda resposta é conferida por um servidor do MTPrev antes de chegar a você."
+        />
+        <div className="mt-subsection">
+          <Suspense fallback={<div className="min-h-96" aria-busy="true" />}>
+            <Formulario searchParams={props.searchParams} />
+          </Suspense>
+        </div>
+      </div>
+    </>
+  );
+}

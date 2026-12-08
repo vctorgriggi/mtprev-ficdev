@@ -1,0 +1,11 @@
+/** Erro de carga já traduzido para a tela: o tipo decide a frase, nunca o texto do servidor. */
+export type Falha = {
+  tipo: 'nao_encontrado' | 'invalido' | 'indisponivel';
+  mensagem: string;
+};
+
+/** O que toda leitura da API devolve: a página decide o que mostrar, nada é lançado. */
+export type Resultado<T> = { ok: true; dados: T } | { ok: false; falha: Falha };
+
+export const sucesso = <T>(dados: T): Resultado<T> => ({ ok: true, dados });
+export const falha = (f: Falha): Resultado<never> => ({ ok: false, falha: f });

@@ -1,0 +1,120 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+
+import {
+  Aviso,
+  CabecalhoSecao,
+  type Fato,
+  Fatos,
+  FichaSecao,
+  LinkExterno,
+  Lista,
+  Trilha,
+} from '@/core/publico/blocos';
+import { classeBotao } from '@/core/publico/estilos';
+import { obterServico } from '@/features/servicos/api';
+
+import { ErroCarga } from '../../_componentes/servicos';
+
+async function Ficha({
+  params,
+}: {
+  params: PageProps<'/servicos/[codigo]'>['params'];
+}) {
+  const { codigo } = await params;
+  const r = await obterServico(codigo);
+  if (!r.ok) {
+    if (r.falha.tipo === 'nao_encontrado') notFound();
+    return <ErroCarga falha={r.falha} />;
+  }
+  const s = r.dados;
+  const fatos: Fato[] = [
+    {
+      icone: 'pessoas',
+      rotulo: 'Quem pode pedir',
+      valor: s.quemPode ?? 'Não informado nas fontes oficiais',
+    },
+    {
+      icone: 'relogio',
+      rotulo: 'Prazo',
+      valor: s.prazo ?? 'Não informado nas fontes oficiais',
+    },
+    { icone: 'canal', rotulo: 'Canais', valor: s.canais.join(' · ') },
+  ];
+
+  return (
+    <>
+      <Trilha
+        trilha={[{ href: '/servicos', rotulo: 'Serviços' }, { rotulo: s.nome }]}
+      />
+      <div className="container-page py-section">
+        <CabecalhoSecao
+          as="h1"
+          eyebrow={s.codigo}
+          titulo={s.nome}
+          lead={s.perguntaExemplo}
+          acao={
+            <Link
+              href={`/solicitar?servico=${s.codigo}`}
+              className={classeBotao()}
+            >
+              Fazer um pedido
+            </Link>
+          }
+        />
+        <div className="mt-subsection">
+          <Fatos fatos={fatos} />
+        </div>
+
+        {s.documentos.length > 0 && (
+          <FichaSecao id="documentos" titulo="Documentos">
+            <Lista itens={s.documentos} />
+          </FichaSecao>
+        )}
+        <FichaSecao id="como-pedir" titulo="Como pedir">
+          <Lista itens={s.comoPedir} />
+        </FichaSecao>
+
+        {s.lacunas.length > 0 && (
+          <div className="mt-subsection max-w-3xl">
+            <Aviso
+              tom="atencao"
+              titulo="O que as fontes oficiais não dizem"
+              id="lacunas"
+            >
+              <Lista itens={s.lacunas} />
+              <p>Para esses pontos, fale com o atendimento: (65) 3363-5300.</p>
+            </Aviso>
+          </div>
+        )}
+
+        <FichaSecao
+          id="fontes"
+          titulo="Fontes oficiais"
+          lead="As orientações acima vêm destas páginas."
+        >
+          <ul className="space-y-2">
+            {s.fontes.map((url) => (
+              <li key={url}>
+                <LinkExterno href={url}>{decodeURI(url)}</LinkExterno>
+              </li>
+            ))}
+          </ul>
+        </FichaSecao>
+      </div>
+    </>
+  );
+}
+
+export default function PaginaServico(props: PageProps<'/servicos/[codigo]'>) {
+  return (
+    <Suspense
+      fallback={
+        <div className="container-page min-h-96 py-section" aria-busy="true" />
+      }
+    >
+      <Ficha params={props.params} />
+    </Suspense>
+  );
+}

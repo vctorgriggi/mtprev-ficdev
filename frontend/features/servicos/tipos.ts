@@ -1,0 +1,34 @@
+export const CODIGOS_SERVICO = [
+  'MTP01',
+  'MTP02',
+  'MTP03',
+  'MTP04',
+  'MTP05',
+  'MTP06',
+  'MTP07',
+  'MTP08',
+  'MTP09',
+  'MTP10',
+  'OUTROS',
+] as const;
+export type CodigoServico = (typeof CODIGOS_SERVICO)[number];
+
+export const ehCodigoServico = (valor: string): valor is CodigoServico =>
+  (CODIGOS_SERVICO as readonly string[]).includes(valor);
+
+export type NomesServico = Partial<Record<CodigoServico, string>>;
+
+export interface Servico {
+  codigo: CodigoServico;
+  nome: string;
+  perguntaExemplo: string;
+  quemPode: string | null;
+  documentos: string[];
+  comoPedir: string[];
+  /** Como a fonte oficial escreve; `null` quando não foi localizado. */
+  prazo: string | null;
+  canais: string[];
+  fontes: string[];
+  cobertura: 'completa' | 'parcial';
+  lacunas: string[];
+}
