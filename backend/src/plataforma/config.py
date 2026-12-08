@@ -1,0 +1,22 @@
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_RAIZ_REPO = Path(__file__).resolve().parents[3]
+
+
+class Configuracao(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    database_url: str = "postgresql+psycopg://mtprev:mtprev@localhost:5432/mtprev"
+    redis_url: str = "redis://localhost:6379/0"
+    dominio_dir: Path = _RAIZ_REPO / "dominio" / "mtprev"
+    arquivos_dir: Path = Path("/var/lib/mtprev/arquivos")
+    openai_api_key: SecretStr | None = None
+
+
+@lru_cache
+def configuracao() -> Configuracao:
+    return Configuracao()

@@ -1,0 +1,139 @@
+from datetime import date, datetime
+from enum import StrEnum
+from typing import Any
+
+from sqlalchemy import (
+    CHAR,
+    Date,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Integer,
+    MetaData,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+from plataforma.contratos.enums import (
+    Canal,
+    CodigoServico,
+    Perfil,
+    Plano,
+    SituacaoSegurado,
+    SituacaoSolicitacao,
+    TipoAtor,
+)
+
+CONVENCAO_NOMES = {
+    "ix": "ix_%(column_0_label)s",
+    "uq": "uq_%(table_name)s_%(column_0_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
+
+
+def _enum[E: StrEnum](tipo: type[E], coluna: str) -> Enum:
+    # O nome vira o do CHECK; sem ele, duas colunas do mesmo enum colidem na tabela.
+    return Enum(
+        tipo,
+        name=coluna,
+        native_enum=False,
+        create_constraint=True,
+        length=40,
+        values_callable=lambda membros: [m.value for m in membros],
+    )
+
+
+class Base(DeclarativeBase):
+    metadata = MetaData(naming_convention=CONVENCAO_NOMES)
+
+
+class SeguradoModelo(Base):
+    __tablename__ = "segurados"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    matricula: Mapped[str] = mapped_column(String(20), unique=True)
+    nome: Mapped[str] = mapped_column(String(200))
+    cpf: Mapped[str] = mapped_column(CHAR(11), unique=True)
+    data_nascimento: Mapped[date] = mapped_column(Date)
+    sexo: Mapped[str] = mapped_column(CHAR(1))
+    plano: Mapped[Plano] = mapped_column(_enum(Plano, "plano"))
+    situacao: Mapped[SituacaoSegurado] = mapped_column(_enum(SituacaoSegurado, "situacao"))
+    orgao_sigla: Mapped[str] = mapped_column(String(30))
+    cargo: Mapped[str | None] = mapped_column(String(120))
+    municipio: Mapped[str] = mapped_column(String(80))
+
+
+class SolicitacaoModelo(Base):
+    __tablename__ = "solicitacoes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    protocolo: Mapped[str] = mapped_column(String(20), unique=True)
+    chave_idempotencia: Mapped[str | None] = mapped_column(String(80), unique=True)
+    segurado_id: Mapped[int | None] = mapped_column(ForeignKey("segurados.id"), index=True)
+    servico_codigo: Mapped[CodigoServico] = mapped_column(
+        _enum(CodigoServico, "servico_codigo"), index=True
+    )
+    situacao: Mapped[SituacaoSolicitacao] = mapped_column(
+        _enum(SituacaoSolicitacao, "situacao"), index=True
+    )
+    canal: Mapped[Canal] = mapped_column(_enum(Canal, "canal"))
+    texto_original: Mapped[str] = mapped_column(Text)
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    atualizada_em: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+    # Trava otimista: duas transições concorrentes não passam as duas.
+    versao_registro: Mapped[int] = mapped_column(Integer)
+
+    historico: Mapped[list[HistoricoSituacaoModelo]] = relationship(
+        back_populates="solicitacao", order_by="HistoricoSituacaoModelo.id"
+    )
+
+    __mapper_args__ = {"version_id_col": versao_registro}
+
+
+class HistoricoSituacaoModelo(Base):
+    __tablename__ = "historico_situacao"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    solicitacao_id: Mapped[int] = mapped_column(ForeignKey("solicitacoes.id"), index=True)
+    de: Mapped[SituacaoSolicitacao | None] = mapped_column(_enum(SituacaoSolicitacao, "de"))
+    para: Mapped[SituacaoSolicitacao] = mapped_column(_enum(SituacaoSolicitacao, "para"))
+    ator_tipo: Mapped[TipoAtor] = mapped_column(_enum(TipoAtor, "ator_tipo"))
+    ator_id: Mapped[str | None] = mapped_column(String(80))
+    perfil: Mapped[Perfil | None] = mapped_column(_enum(Perfil, "perfil"))
+    justificativa: Mapped[str | None] = mapped_column(Text)
+    em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    solicitacao: Mapped[SolicitacaoModelo] = relationship(back_populates="historico")
+
+
+class ArquivoModelo(Base):
+    __tablename__ = "arquivos"
+    __table_args__ = (UniqueConstraint("solicitacao_id", "sha256"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    solicitacao_id: Mapped[int] = mapped_column(ForeignKey("solicitacoes.id"), index=True)
+    sha256: Mapped[str] = mapped_column(CHAR(64))
+    nome_original: Mapped[str] = mapped_column(String(255))
+    tipo_mime: Mapped[str] = mapped_column(String(100))
+    tamanho_bytes: Mapped[int] = mapped_column(Integer)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DicionarioRespostaModelo(Base):
+    __tablename__ = "dicionarios_resposta"
+    __table_args__ = (UniqueConstraint("solicitacao_id", "versao"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    solicitacao_id: Mapped[int] = mapped_column(ForeignKey("solicitacoes.id"), index=True)
+    versao: Mapped[int] = mapped_column(Integer)
+    esquema_versao: Mapped[int] = mapped_column(Integer)
+    conteudo: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

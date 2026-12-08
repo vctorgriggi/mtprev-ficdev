@@ -1,0 +1,70 @@
+import os
+
+# Antes de importar a plataforma: a configuração é lida uma vez e fica em cache.
+URL_TESTE = os.environ.get(
+    "DATABASE_URL_TESTE", "postgresql+psycopg://mtprev:mtprev@localhost:55432/mtprev_teste"
+)
+assert URL_TESTE.rsplit("/", 1)[-1].endswith("_teste"), (
+    "os testes apagam dados: só no banco *_teste"
+)
+os.environ["DATABASE_URL"] = URL_TESTE
+
+from collections.abc import AsyncIterator, Iterator  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import pytest  # noqa: E402
+from alembic import command  # noqa: E402
+from alembic.config import Config  # noqa: E402
+from httpx import ASGITransport, AsyncClient  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
+
+from plataforma.api.app import criar_app  # noqa: E402
+from plataforma.api.dependencias import obter_fila  # noqa: E402
+from plataforma.persistencia.sessao import fabrica_sessoes  # noqa: E402
+
+BACKEND = Path(__file__).resolve().parents[1]
+
+
+def config_alembic() -> Config:
+    config = Config(BACKEND / "alembic.ini")
+    config.set_main_option("sqlalchemy.url", URL_TESTE)
+    return config
+
+
+@pytest.fixture(scope="session", autouse=True)
+def banco_migrado() -> Iterator[None]:
+    config = config_alembic()
+    command.downgrade(config, "base")
+    command.upgrade(config, "head")
+    yield
+
+
+class FilaFalsa:
+    def __init__(self) -> None:
+        self.protocolos: list[str] = []
+
+    async def processar(self, protocolo: str) -> None:
+        self.protocolos.append(protocolo)
+
+
+@pytest.fixture
+async def sessao() -> AsyncIterator[AsyncSession]:
+    async with fabrica_sessoes()() as s:
+        yield s
+        tabelas = "historico_situacao, arquivos, dicionarios_resposta, solicitacoes, segurados"
+        await s.execute(text(f"TRUNCATE {tabelas}"))
+        await s.commit()
+
+
+@pytest.fixture
+def fila() -> FilaFalsa:
+    return FilaFalsa()
+
+
+@pytest.fixture
+async def cliente(sessao: AsyncSession, fila: FilaFalsa) -> AsyncIterator[AsyncClient]:
+    app = criar_app(ciclo=False)
+    app.dependency_overrides[obter_fila] = lambda: fila
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://teste") as c:
+        yield c

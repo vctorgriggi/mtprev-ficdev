@@ -1,0 +1,37 @@
+"""Ficha de documento do acervo com os 12 campos do Final §6."""
+
+from datetime import date
+from enum import StrEnum
+
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+
+from plataforma.contratos.enums import CodigoServico
+
+
+class FormatoDocumento(StrEnum):
+    PDF = "pdf"
+    DOCX = "docx"
+    XLSX = "xlsx"
+    CSV = "csv"
+    JSON = "json"
+    HTML = "html"
+    OUTRO = "outro"
+
+
+class DocumentoAcervo(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    identificador: str = Field(pattern=r"^MTPREV-DOC-\d{2,}$")
+    titulo: str = Field(min_length=1)
+    orgao: str = Field(min_length=1)
+    tipo: str = Field(min_length=1, description="Lei, decreto, cartilha, formulário etc.")
+    formato: FormatoDocumento
+    url: HttpUrl
+    data_publicacao: date | None = Field(description="None quando o documento não informa")
+    data_acesso: date
+    versao: str | None = None
+    vigencia: str | None = Field(default=None, description="Texto como consta; None se não há")
+    servicos_relacionados: list[CodigoServico] = Field(
+        default_factory=list, description="Vazio para documento só institucional"
+    )
+    finalidade: str = Field(min_length=1)

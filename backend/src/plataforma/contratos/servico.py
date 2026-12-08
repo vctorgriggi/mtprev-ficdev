@@ -1,0 +1,24 @@
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+
+from plataforma.contratos.enums import CodigoServico
+
+
+class ServicoCatalogo(BaseModel):
+    """Ficha de serviço do portal; todo texto vem de fonte oficial citada em `urls`."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    codigo: CodigoServico
+    nome: str
+    pergunta_exemplo: str
+    quem_pode: str | None
+    documentos: list[str]
+    como_pedir: list[str]
+    prazo: str | None = Field(description="Como a fonte escreve; None se não localizado")
+    canais: list[str]
+    documentos_acervo: list[str] = Field(default_factory=list)
+    urls: list[HttpUrl] = Field(min_length=1)
+    cobertura: Literal["completa", "parcial"]
+    lacunas: list[str] = Field(default_factory=list)

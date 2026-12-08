@@ -1,0 +1,690 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Atendimento MTPrev",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/saude": {
+      "get": {
+        "tags": [
+          "saude"
+        ],
+        "summary": "Saude",
+        "operationId": "saude_saude_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Saude Saude Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/servicos": {
+      "get": {
+        "tags": [
+          "servicos"
+        ],
+        "summary": "Listar Servicos",
+        "operationId": "listar_servicos_servicos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ServicoCatalogo"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Servicos Servicos Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/servicos/{codigo}": {
+      "get": {
+        "tags": [
+          "servicos"
+        ],
+        "summary": "Obter Servico",
+        "operationId": "obter_servico_servicos__codigo__get",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CodigoServico"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicoCatalogo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/solicitacoes": {
+      "post": {
+        "tags": [
+          "solicitacoes"
+        ],
+        "summary": "Criar Solicitacao",
+        "operationId": "criar_solicitacao_solicitacoes_post",
+        "parameters": [
+          {
+            "name": "chave-idempotencia",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Chave-Idempotencia"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaSolicitacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SolicitacaoDetalhe"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "solicitacoes"
+        ],
+        "summary": "Listar Solicitacoes",
+        "operationId": "listar_solicitacoes_solicitacoes_get",
+        "parameters": [
+          {
+            "name": "situacao",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SituacaoSolicitacao"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Situacao"
+            }
+          },
+          {
+            "name": "servico",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CodigoServico"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Servico"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limite"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SolicitacaoResumo"
+                  },
+                  "title": "Response Listar Solicitacoes Solicitacoes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/solicitacoes/{protocolo}": {
+      "get": {
+        "tags": [
+          "solicitacoes"
+        ],
+        "summary": "Obter Solicitacao",
+        "operationId": "obter_solicitacao_solicitacoes__protocolo__get",
+        "parameters": [
+          {
+            "name": "protocolo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Protocolo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SolicitacaoDetalhe"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Canal": {
+        "type": "string",
+        "enum": [
+          "portal",
+          "area_segurado",
+          "whatsapp",
+          "presencial"
+        ],
+        "title": "Canal"
+      },
+      "CodigoServico": {
+        "type": "string",
+        "enum": [
+          "MTP01",
+          "MTP02",
+          "MTP03",
+          "MTP04",
+          "MTP05",
+          "MTP06",
+          "MTP07",
+          "MTP08",
+          "MTP09",
+          "MTP10",
+          "OUTROS"
+        ],
+        "title": "CodigoServico"
+      },
+      "EventoHistorico": {
+        "properties": {
+          "de": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SituacaoSolicitacao"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "para": {
+            "$ref": "#/components/schemas/SituacaoSolicitacao"
+          },
+          "ator_tipo": {
+            "$ref": "#/components/schemas/TipoAtor"
+          },
+          "perfil": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Perfil"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "justificativa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Justificativa"
+          },
+          "em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "de",
+          "para",
+          "ator_tipo",
+          "perfil",
+          "justificativa",
+          "em"
+        ],
+        "title": "EventoHistorico"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "NovaSolicitacao": {
+        "properties": {
+          "servico": {
+            "$ref": "#/components/schemas/CodigoServico"
+          },
+          "texto": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 3,
+            "title": "Texto"
+          },
+          "canal": {
+            "$ref": "#/components/schemas/Canal",
+            "default": "portal"
+          },
+          "cpf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{11}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cpf"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "servico",
+          "texto"
+        ],
+        "title": "NovaSolicitacao"
+      },
+      "Perfil": {
+        "type": "string",
+        "enum": [
+          "atendente",
+          "analista_beneficios",
+          "analista_gestao",
+          "gestor",
+          "curador_acervo",
+          "auditor",
+          "admin"
+        ],
+        "title": "Perfil"
+      },
+      "ServicoCatalogo": {
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/CodigoServico"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "pergunta_exemplo": {
+            "type": "string",
+            "title": "Pergunta Exemplo"
+          },
+          "quem_pode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quem Pode"
+          },
+          "documentos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Documentos"
+          },
+          "como_pedir": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Como Pedir"
+          },
+          "prazo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prazo",
+            "description": "Como a fonte escreve; None se não localizado"
+          },
+          "canais": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Canais"
+          },
+          "documentos_acervo": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Documentos Acervo"
+          },
+          "urls": {
+            "items": {
+              "type": "string",
+              "maxLength": 2083,
+              "minLength": 1,
+              "format": "uri"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Urls"
+          },
+          "cobertura": {
+            "type": "string",
+            "enum": [
+              "completa",
+              "parcial"
+            ],
+            "title": "Cobertura"
+          },
+          "lacunas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lacunas"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "codigo",
+          "nome",
+          "pergunta_exemplo",
+          "quem_pode",
+          "documentos",
+          "como_pedir",
+          "prazo",
+          "canais",
+          "urls",
+          "cobertura"
+        ],
+        "title": "ServicoCatalogo",
+        "description": "Ficha de serviço do portal; todo texto vem de fonte oficial citada em `urls`."
+      },
+      "SituacaoSolicitacao": {
+        "type": "string",
+        "enum": [
+          "recebida",
+          "em_processamento",
+          "aguardando_complementacao",
+          "aguardando_revisao",
+          "em_correcao",
+          "reprovada",
+          "aprovada",
+          "respondida",
+          "erro_processamento"
+        ],
+        "title": "SituacaoSolicitacao"
+      },
+      "SolicitacaoDetalhe": {
+        "properties": {
+          "protocolo": {
+            "type": "string",
+            "title": "Protocolo"
+          },
+          "servico_codigo": {
+            "$ref": "#/components/schemas/CodigoServico"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoSolicitacao"
+          },
+          "canal": {
+            "$ref": "#/components/schemas/Canal"
+          },
+          "criada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criada Em"
+          },
+          "atualizada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Atualizada Em"
+          },
+          "texto_original": {
+            "type": "string",
+            "title": "Texto Original"
+          },
+          "historico": {
+            "items": {
+              "$ref": "#/components/schemas/EventoHistorico"
+            },
+            "type": "array",
+            "title": "Historico"
+          }
+        },
+        "type": "object",
+        "required": [
+          "protocolo",
+          "servico_codigo",
+          "situacao",
+          "canal",
+          "criada_em",
+          "atualizada_em",
+          "texto_original",
+          "historico"
+        ],
+        "title": "SolicitacaoDetalhe"
+      },
+      "SolicitacaoResumo": {
+        "properties": {
+          "protocolo": {
+            "type": "string",
+            "title": "Protocolo"
+          },
+          "servico_codigo": {
+            "$ref": "#/components/schemas/CodigoServico"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoSolicitacao"
+          },
+          "canal": {
+            "$ref": "#/components/schemas/Canal"
+          },
+          "criada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criada Em"
+          },
+          "atualizada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Atualizada Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "protocolo",
+          "servico_codigo",
+          "situacao",
+          "canal",
+          "criada_em",
+          "atualizada_em"
+        ],
+        "title": "SolicitacaoResumo"
+      },
+      "TipoAtor": {
+        "type": "string",
+        "enum": [
+          "sistema",
+          "agente",
+          "humano",
+          "solicitante"
+        ],
+        "title": "TipoAtor"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+from enum import StrEnum
+
+
+class SituacaoSolicitacao(StrEnum):
+    RECEBIDA = "recebida"
+    EM_PROCESSAMENTO = "em_processamento"
+    AGUARDANDO_COMPLEMENTACAO = "aguardando_complementacao"
+    AGUARDANDO_REVISAO = "aguardando_revisao"
+    EM_CORRECAO = "em_correcao"
+    REPROVADA = "reprovada"
+    APROVADA = "aprovada"
+    RESPONDIDA = "respondida"
+    ERRO_PROCESSAMENTO = "erro_processamento"
+
+
+class CodigoServico(StrEnum):
+    MTP01 = "MTP01"
+    MTP02 = "MTP02"
+    MTP03 = "MTP03"
+    MTP04 = "MTP04"
+    MTP05 = "MTP05"
+    MTP06 = "MTP06"
+    MTP07 = "MTP07"
+    MTP08 = "MTP08"
+    MTP09 = "MTP09"
+    MTP10 = "MTP10"
+    OUTROS = "OUTROS"
+
+
+class Perfil(StrEnum):
+    ATENDENTE = "atendente"
+    ANALISTA_BENEFICIOS = "analista_beneficios"
+    ANALISTA_GESTAO = "analista_gestao"
+    GESTOR = "gestor"
+    CURADOR_ACERVO = "curador_acervo"
+    AUDITOR = "auditor"
+    ADMIN = "admin"
+
+
+class Canal(StrEnum):
+    PORTAL = "portal"
+    AREA_SEGURADO = "area_segurado"
+    WHATSAPP = "whatsapp"
+    PRESENCIAL = "presencial"
+
+
+class TipoAtor(StrEnum):
+    SISTEMA = "sistema"
+    AGENTE = "agente"
+    HUMANO = "humano"
+    SOLICITANTE = "solicitante"
+
+
+class Plano(StrEnum):
+    """Segregação de massas da Lei 11.643/2021; militares no SPSM."""
+
+    PREVIDENCIARIO = "previdenciario"
+    FINANCEIRO = "financeiro"
+    MILITAR = "militar"
+
+
+class SituacaoSegurado(StrEnum):
+    """`inativo` cobre aposentado (civil) e reserva/reforma (militar)."""
+
+    ATIVO = "ativo"
+    INATIVO = "inativo"
+    PENSIONISTA = "pensionista"
