@@ -38,7 +38,7 @@ export default function PaginaSolicitar(props: PageProps<'/solicitar'>) {
         <CabecalhoSecao
           as="h1"
           titulo="Fazer um pedido"
-          lead="Você recebe um número de protocolo para acompanhar. Toda resposta é conferida por um servidor do MTPrev antes de chegar a você."
+          lead="Você recebe um protocolo e um código para acompanhar. Toda resposta é conferida por um servidor do MTPrev antes de chegar a você."
         />
         <div className="mt-subsection">
           <Suspense fallback={<div className="min-h-96" aria-busy="true" />}>

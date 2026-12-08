@@ -224,7 +224,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SolicitacaoDetalhe"
+                  "$ref": "#/components/schemas/SolicitacaoRegistrada"
                 }
               }
             }
@@ -326,24 +326,23 @@
         }
       }
     },
-    "/solicitacoes/{protocolo}/andamento": {
-      "get": {
+    "/solicitacoes/andamento": {
+      "post": {
         "tags": [
           "solicitacoes"
         ],
         "summary": "Consultar Andamento",
-        "operationId": "consultar_andamento_solicitacoes__protocolo__andamento_get",
-        "parameters": [
-          {
-            "name": "protocolo",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Protocolo"
+        "operationId": "consultar_andamento_solicitacoes_andamento_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultaAndamento"
+              }
             }
-          }
-        ],
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -452,7 +451,7 @@
           "etapas"
         ],
         "title": "AndamentoPublico",
-        "description": "O que qualquer um vê pelo protocolo: sem texto, sem quem mexeu, sem justificativa."
+        "description": "O que o cidadão vê com protocolo e código: sem texto, sem quem mexeu, sem justificativa."
       },
       "Canal": {
         "type": "string",
@@ -480,6 +479,28 @@
           "OUTROS"
         ],
         "title": "CodigoServico"
+      },
+      "ConsultaAndamento": {
+        "properties": {
+          "protocolo": {
+            "type": "string",
+            "pattern": "^MTP-\\d{4}-\\d{6}$",
+            "title": "Protocolo"
+          },
+          "codigo": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 8,
+            "title": "Codigo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "protocolo",
+          "codigo"
+        ],
+        "title": "ConsultaAndamento"
       },
       "Credenciais": {
         "properties": {
@@ -835,6 +856,35 @@
           "historico"
         ],
         "title": "SolicitacaoDetalhe"
+      },
+      "SolicitacaoRegistrada": {
+        "properties": {
+          "protocolo": {
+            "type": "string",
+            "title": "Protocolo"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoSolicitacao"
+          },
+          "criada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criada Em"
+          },
+          "codigo_acompanhamento": {
+            "type": "string",
+            "title": "Codigo Acompanhamento"
+          }
+        },
+        "type": "object",
+        "required": [
+          "protocolo",
+          "situacao",
+          "criada_em",
+          "codigo_acompanhamento"
+        ],
+        "title": "SolicitacaoRegistrada",
+        "description": "Resposta pública da abertura. O código só aparece aqui; o banco guarda o hash."
       },
       "SolicitacaoResumo": {
         "properties": {

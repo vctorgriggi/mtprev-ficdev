@@ -5,6 +5,7 @@ export type Falha = {
     | 'invalido'
     | 'nao_autenticado'
     | 'sem_permissao'
+    | 'muitas_tentativas'
     | 'indisponivel';
   mensagem: string;
 };

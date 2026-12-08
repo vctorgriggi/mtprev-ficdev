@@ -15,6 +15,8 @@ export type ResumoCru = Esquemas['SolicitacaoResumo'];
 export type DetalheCru = Esquemas['SolicitacaoDetalhe'];
 export type AndamentoCru = Esquemas['AndamentoPublico'];
 export type NovaSolicitacaoCru = Esquemas['NovaSolicitacao'];
+export type RegistradaCru = Esquemas['SolicitacaoRegistrada'];
+export type ConsultaCru = Esquemas['ConsultaAndamento'];
 
 // Falham no typecheck se a API mudar a lista; os rótulos são Record e acompanham.
 const _situacoes: Igual<Esquemas['SituacaoSolicitacao'], Situacao> = true;

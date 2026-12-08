@@ -86,6 +86,8 @@ class SolicitacaoModelo(Base):
     )
     canal: Mapped[Canal] = mapped_column(_enum(Canal, "canal"))
     texto_original: Mapped[str] = mapped_column(Text)
+    # sha256 do código que o cidadão recebe na abertura; a consulta pública pede protocolo e código.
+    codigo_acompanhamento_hash: Mapped[str | None] = mapped_column(CHAR(64))
     criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     atualizada_em: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -168,3 +170,11 @@ class SessaoModelo(Base):
     encerrada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     usuario: Mapped[UsuarioModelo] = relationship()
+
+
+class TentativaFalhaModelo(Base):
+    __tablename__ = "tentativas_falhas"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    chave: Mapped[str] = mapped_column(String(160), index=True)
+    em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

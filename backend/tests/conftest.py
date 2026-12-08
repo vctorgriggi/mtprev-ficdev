@@ -56,7 +56,7 @@ async def sessao() -> AsyncIterator[AsyncSession]:
         yield s
         tabelas = (
             "historico_situacao, arquivos, dicionarios_resposta, solicitacoes, segurados, "
-            "sessoes, usuarios"
+            "sessoes, usuarios, tentativas_falhas"
         )
         await s.execute(text(f"TRUNCATE {tabelas}"))
         await s.commit()

@@ -1,5 +1,8 @@
 """Criação e transição de solicitações. Toda mudança de situação passa por `transicionar`."""
 
+import hashlib
+import hmac
+import secrets
 from datetime import UTC, datetime
 
 from sqlalchemy import select, text
@@ -7,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from plataforma.aplicacao import limites
 from plataforma.contratos.enums import (
     Canal,
     CodigoServico,
@@ -20,6 +24,19 @@ from plataforma.persistencia.modelos import (
     SeguradoModelo,
     SolicitacaoModelo,
 )
+
+# Sem 0/O, 1/I: o código é lido em voz alta e digitado à mão. 32 símbolos, 8 posições: 40 bits.
+_ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def gerar_codigo() -> str:
+    codigo = "".join(secrets.choice(_ALFABETO) for _ in range(8))
+    return f"{codigo[:4]}-{codigo[4:]}"
+
+
+def _hash_codigo(codigo: str) -> str:
+    normalizado = "".join(c for c in codigo.upper() if c.isalnum())
+    return hashlib.sha256(normalizado.encode()).hexdigest()
 
 
 async def _novo_protocolo(sessao: AsyncSession) -> str:
@@ -44,8 +61,13 @@ async def criar(
     canal: Canal,
     cpf: str | None,
     chave_idempotencia: str | None,
-) -> tuple[SolicitacaoModelo, bool]:
-    """Devolve (solicitação, criada_agora). Mesma chave de idempotência devolve a existente."""
+) -> tuple[SolicitacaoModelo, bool, str]:
+    """Devolve (solicitação, criada_agora, código de acompanhamento).
+
+    Mesma chave de idempotência devolve a existente com um código novo: o banco só guarda o
+    hash, e quem reenvia com a chave é quem abriu o pedido e talvez não tenha visto o código.
+    """
+    codigo = gerar_codigo()
     if chave_idempotencia is not None:
         existente = (
             await sessao.execute(
@@ -57,7 +79,9 @@ async def criar(
         if existente is not None:
             encontrada = await buscar(sessao, existente)
             assert encontrada is not None
-            return encontrada, False
+            encontrada.codigo_acompanhamento_hash = _hash_codigo(codigo)
+            await sessao.commit()
+            return encontrada, False, codigo
 
     segurado_id = None
     if cpf is not None:
@@ -73,6 +97,7 @@ async def criar(
         situacao=SituacaoSolicitacao.RECEBIDA,
         canal=canal,
         texto_original=texto,
+        codigo_acompanhamento_hash=_hash_codigo(codigo),
     )
     solicitacao.historico.append(
         HistoricoSituacaoModelo(
@@ -97,7 +122,23 @@ async def criar(
         )
     criada = await buscar(sessao, solicitacao.protocolo)
     assert criada is not None
-    return criada, True
+    return criada, True, codigo
+
+
+async def consultar_andamento(
+    sessao: AsyncSession, protocolo: str, codigo: str
+) -> SolicitacaoModelo | None:
+    """A solicitação, se o código bate com o protocolo. Protocolo inexistente e código errado
+    dão o mesmo None, e os dois contam para a trava do protocolo."""
+    chave = f"andamento:{protocolo}"
+    if await limites.bloqueado(sessao, chave):
+        raise limites.MuitasTentativas
+    solicitacao = await buscar(sessao, protocolo)
+    guardado = solicitacao.codigo_acompanhamento_hash if solicitacao else None
+    if guardado is None or not hmac.compare_digest(guardado, _hash_codigo(codigo)):
+        await limites.registrar_falha(sessao, chave)
+        return None
+    return solicitacao
 
 
 async def transicionar(

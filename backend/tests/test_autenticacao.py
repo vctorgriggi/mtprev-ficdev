@@ -66,6 +66,40 @@ async def test_senha_errada_e_login_inexistente_respondem_igual(
     assert errada.json() == ninguem.json()
 
 
+async def test_cinco_senhas_erradas_travam_o_login(
+    cliente: AsyncClient, sessao: AsyncSession
+) -> None:
+    await _criar(sessao)
+    for _ in range(5):
+        r = await cliente.post(
+            "/autenticacao/entrar", json={"login": "maria.teste", "senha": "outra-senha"}
+        )
+        assert r.status_code == 401
+    # Travado: nem a senha certa entra até a janela acabar, e login inexistente trava igual.
+    certa = await cliente.post(
+        "/autenticacao/entrar", json={"login": "MARIA.TESTE", "senha": SENHA_TESTE}
+    )
+    assert certa.status_code == 429
+    for _ in range(5):
+        await cliente.post("/autenticacao/entrar", json={"login": "ninguem", "senha": "x"})
+    ninguem = await cliente.post("/autenticacao/entrar", json={"login": "ninguem", "senha": "x"})
+    assert ninguem.status_code == 429
+
+
+async def test_entrar_zera_as_falhas(cliente: AsyncClient, sessao: AsyncSession) -> None:
+    await _criar(sessao)
+    for _ in range(4):
+        await cliente.post(
+            "/autenticacao/entrar", json={"login": "maria.teste", "senha": "outra-senha"}
+        )
+    await _entrar(cliente, "maria.teste")
+    for _ in range(4):
+        await cliente.post(
+            "/autenticacao/entrar", json={"login": "maria.teste", "senha": "outra-senha"}
+        )
+    await _entrar(cliente, "maria.teste")
+
+
 async def test_sem_token_ou_token_falso_e_401(cliente: AsyncClient) -> None:
     assert (await cliente.get("/autenticacao/eu")).status_code == 401
     falso = {"authorization": "Bearer nao-existe"}

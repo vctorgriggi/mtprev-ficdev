@@ -9,16 +9,19 @@ import { falha, type Resultado, sucesso } from '@/core/lib/resultado';
 
 import {
   type AndamentoCru,
+  type ConsultaCru,
   type DetalheCru,
   type NovaSolicitacaoCru,
   paraAndamento,
   paraDetalhe,
   paraResumo,
+  type RegistradaCru,
   type ResumoCru,
 } from './mapper';
 import {
   type Andamento,
   type NovaSolicitacao,
+  type PedidoRegistrado,
   PROTOCOLO,
   type Situacao,
   type SolicitacaoDetalhe,
@@ -43,26 +46,32 @@ export async function obterSolicitacao(
   return r.ok ? sucesso(paraDetalhe(r.dados)) : r;
 }
 
-/** O que o cidadão vê pelo protocolo; a API já entrega sem texto nem quem mexeu. */
+/** O andamento, se o código bate com o protocolo; a API entrega sem texto nem quem mexeu. */
 export async function consultarAndamento(
-  protocolo: string,
+  pedido: PedidoRegistrado,
 ): Promise<Resultado<Andamento>> {
-  if (!PROTOCOLO.test(protocolo)) return falha(falhaPorStatus(404));
-  const r = await chamarApi<AndamentoCru>(
-    `/solicitacoes/${protocolo}/andamento`,
-  );
+  const corpo: ConsultaCru = pedido;
+  const r = await chamarApi<AndamentoCru>('/solicitacoes/andamento', {
+    method: 'POST',
+    body: JSON.stringify(corpo),
+  });
   return r.ok ? sucesso(paraAndamento(r.dados)) : r;
 }
 
 export async function enviarSolicitacao(
   nova: NovaSolicitacao,
   chaveIdempotencia: string,
-): Promise<Resultado<string>> {
+): Promise<Resultado<PedidoRegistrado>> {
   const corpo: NovaSolicitacaoCru = { ...nova, canal: 'portal' };
-  const r = await chamarApi<DetalheCru>('/solicitacoes', {
+  const r = await chamarApi<RegistradaCru>('/solicitacoes', {
     method: 'POST',
     body: JSON.stringify(corpo),
     headers: { 'chave-idempotencia': chaveIdempotencia },
   });
-  return r.ok ? sucesso(r.dados.protocolo) : r;
+  return r.ok
+    ? sucesso({
+        protocolo: r.dados.protocolo,
+        codigo: r.dados.codigo_acompanhamento,
+      })
+    : r;
 }

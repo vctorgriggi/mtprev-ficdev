@@ -68,6 +68,12 @@ export const ROTULO_ATOR: Record<Ator, string> = {
 
 export const PROTOCOLO = /^MTP-\d{4}-\d{6}$/;
 
+/** O que o cidadão recebe ao abrir o pedido; os dois juntos abrem o andamento. */
+export interface PedidoRegistrado {
+  protocolo: string;
+  codigo: string;
+}
+
 export interface SolicitacaoResumo {
   protocolo: string;
   servico: CodigoServico;
@@ -91,7 +97,7 @@ export interface SolicitacaoDetalhe extends SolicitacaoResumo {
   historico: EventoHistorico[];
 }
 
-/** O que o cidadão vê pelo protocolo: sem o texto, sem quem mexeu, sem justificativa interna. */
+/** O que o cidadão vê com protocolo e código: sem o texto, sem quem mexeu, sem justificativa interna. */
 export interface Andamento {
   protocolo: string;
   servico: CodigoServico;

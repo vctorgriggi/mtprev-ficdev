@@ -47,6 +47,22 @@ class SolicitacaoDetalhe(SolicitacaoResumo):
     historico: list[EventoHistorico]
 
 
+class SolicitacaoRegistrada(BaseModel):
+    """Resposta pública da abertura. O código só aparece aqui; o banco guarda o hash."""
+
+    protocolo: str
+    situacao: SituacaoSolicitacao
+    criada_em: datetime
+    codigo_acompanhamento: str
+
+
+class ConsultaAndamento(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    protocolo: str = Field(pattern=r"^MTP-\d{4}-\d{6}$")
+    codigo: str = Field(min_length=8, max_length=20)
+
+
 class EtapaAndamento(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -55,7 +71,7 @@ class EtapaAndamento(BaseModel):
 
 
 class AndamentoPublico(BaseModel):
-    """O que qualquer um vê pelo protocolo: sem texto, sem quem mexeu, sem justificativa."""
+    """O que o cidadão vê com protocolo e código: sem texto, sem quem mexeu, sem justificativa."""
 
     model_config = ConfigDict(from_attributes=True)
 

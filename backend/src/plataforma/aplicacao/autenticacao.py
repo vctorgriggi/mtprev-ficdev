@@ -9,6 +9,7 @@ from functools import lru_cache
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from plataforma.aplicacao import limites
 from plataforma.contratos.enums import Perfil
 from plataforma.persistencia.modelos import SessaoModelo, UsuarioModelo
 
@@ -76,10 +77,16 @@ async def gravar_usuario(
 
 async def entrar(sessao: AsyncSession, login: str, senha: str) -> tuple[str, SessaoModelo] | None:
     """Devolve (token, sessão) ou None. Nunca diz se o erro foi no login ou na senha."""
+    # Conta por login, exista ou não: a trava também não revela quem tem conta.
+    chave = f"login:{normalizar_login(login)}"
+    if await limites.bloqueado(sessao, chave):
+        raise limites.MuitasTentativas
     usuario = await buscar_usuario(sessao, login)
     confere = senha_confere(senha, usuario.senha_hash if usuario else _hash_de_ninguem())
     if usuario is None or not usuario.ativo or not confere:
+        await limites.registrar_falha(sessao, chave)
         return None
+    await limites.limpar(sessao, chave)
     token = secrets.token_urlsafe(32)
     aberta = SessaoModelo(
         usuario=usuario,

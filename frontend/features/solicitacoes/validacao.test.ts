@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { validarPedido } from './validacao';
+import { validarConsulta, validarPedido } from './validacao';
 
 describe('validarPedido', () => {
   it('aceita e normaliza', () => {
@@ -34,5 +34,25 @@ describe('validarPedido', () => {
         cpf: 'O CPF tem 11 números.',
       },
     });
+  });
+});
+
+describe('validarConsulta', () => {
+  it('aceita o código como o cidadão digitar', () => {
+    expect(
+      validarConsulta({ protocolo: ' mtp-2026-000001 ', codigo: 'k7qx m4pt' }),
+    ).toEqual({
+      ok: true,
+      dados: { protocolo: 'MTP-2026-000001', codigo: 'K7QX-M4PT' },
+    });
+  });
+
+  it('recusa símbolo fora do alfabeto e protocolo malformado', () => {
+    const r = validarConsulta({ protocolo: '123', codigo: 'K7QX-M4P0' });
+    expect(r.ok).toBe(false);
+    expect(!r.ok && Object.keys(r.erros).sort()).toEqual([
+      'codigo',
+      'protocolo',
+    ]);
   });
 });

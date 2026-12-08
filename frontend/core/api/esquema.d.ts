@@ -124,17 +124,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/solicitacoes/{protocolo}/andamento": {
+    "/solicitacoes/andamento": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Consultar Andamento */
-        get: operations["consultar_andamento_solicitacoes__protocolo__andamento_get"];
+        get?: never;
         put?: never;
-        post?: never;
+        /** Consultar Andamento */
+        post: operations["consultar_andamento_solicitacoes_andamento_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -164,7 +164,7 @@ export interface components {
     schemas: {
         /**
          * AndamentoPublico
-         * @description O que qualquer um vê pelo protocolo: sem texto, sem quem mexeu, sem justificativa.
+         * @description O que o cidadão vê com protocolo e código: sem texto, sem quem mexeu, sem justificativa.
          */
         AndamentoPublico: {
             /** Protocolo */
@@ -189,6 +189,13 @@ export interface components {
          * @enum {string}
          */
         CodigoServico: "MTP01" | "MTP02" | "MTP03" | "MTP04" | "MTP05" | "MTP06" | "MTP07" | "MTP08" | "MTP09" | "MTP10" | "OUTROS";
+        /** ConsultaAndamento */
+        ConsultaAndamento: {
+            /** Protocolo */
+            protocolo: string;
+            /** Codigo */
+            codigo: string;
+        };
         /** Credenciais */
         Credenciais: {
             /** Login */
@@ -311,6 +318,22 @@ export interface components {
             texto_original: string;
             /** Historico */
             historico: components["schemas"]["EventoHistorico"][];
+        };
+        /**
+         * SolicitacaoRegistrada
+         * @description Resposta pública da abertura. O código só aparece aqui; o banco guarda o hash.
+         */
+        SolicitacaoRegistrada: {
+            /** Protocolo */
+            protocolo: string;
+            situacao: components["schemas"]["SituacaoSolicitacao"];
+            /**
+             * Criada Em
+             * Format: date-time
+             */
+            criada_em: string;
+            /** Codigo Acompanhamento */
+            codigo_acompanhamento: string;
         };
         /** SolicitacaoResumo */
         SolicitacaoResumo: {
@@ -563,7 +586,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SolicitacaoDetalhe"];
+                    "application/json": components["schemas"]["SolicitacaoRegistrada"];
                 };
             };
             /** @description Validation Error */
@@ -577,16 +600,18 @@ export interface operations {
             };
         };
     };
-    consultar_andamento_solicitacoes__protocolo__andamento_get: {
+    consultar_andamento_solicitacoes_andamento_post: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                protocolo: string;
-            };
+            path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsultaAndamento"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

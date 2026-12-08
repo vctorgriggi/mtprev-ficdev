@@ -1,12 +1,12 @@
-import Form from 'next/form';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { CabecalhoSecao } from '@/core/publico/blocos';
-import { classeBotao, CONTROLE, DICA, ROTULO } from '@/core/publico/estilos';
+import { DICA } from '@/core/publico/estilos';
 import { Icone, type NomeIcone } from '@/core/publico/icone';
 import { listarServicos } from '@/features/servicos/api';
 
+import { ConsultaPedido } from './_componentes/consulta-pedido';
 import {
   ErroCarga,
   GradeServicos,
@@ -76,22 +76,11 @@ function ConsultaProtocolo() {
         <h2 className="text-xl font-bold">Já fez um pedido?</h2>
       </div>
       <p className={`mt-3 ${DICA}`}>
-        Digite o protocolo para ver em que etapa ele está.
+        Digite o protocolo e o código que você recebeu na confirmação do pedido.
       </p>
-      <Form action="/acompanhar" className="mt-5 flex flex-col gap-3">
-        <label>
-          <span className={ROTULO}>Protocolo</span>
-          <input
-            name="protocolo"
-            required
-            placeholder="MTP-2026-000001"
-            className={`mt-1.5 ${CONTROLE}`}
-          />
-        </label>
-        <button type="submit" className={`${classeBotao()} w-full`}>
-          Acompanhar
-        </button>
-      </Form>
+      <div className="mt-5">
+        <ConsultaPedido prefixo="inicio" />
+      </div>
     </div>
   );
 }

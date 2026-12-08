@@ -2,10 +2,14 @@
 
 import { redirect } from 'next/navigation';
 
-import { enviarSolicitacao } from './api';
+import { apagarConsulta, gravarConsulta } from './acompanhamento';
+import { consultarAndamento, enviarSolicitacao } from './api';
 import {
+  type CamposConsulta,
   type CamposPedido,
+  type ErrosConsulta,
   type ErrosPedido,
+  validarConsulta,
   validarPedido,
 } from './validacao';
 
@@ -37,5 +41,43 @@ export async function registrarPedido(
   );
   if (!r.ok) return { erro: r.falha.mensagem, campos };
 
-  redirect(`/acompanhar?protocolo=${encodeURIComponent(r.dados)}&novo=1`);
+  await gravarConsulta(r.dados);
+  redirect('/acompanhar?novo=1');
+}
+
+export interface EstadoConsulta {
+  erros?: ErrosConsulta;
+  erro?: string;
+  campos?: CamposConsulta;
+}
+
+export async function consultarPedido(
+  _anterior: EstadoConsulta,
+  form: FormData,
+): Promise<EstadoConsulta> {
+  const campos: CamposConsulta = {
+    protocolo: texto(form, 'protocolo'),
+    codigo: texto(form, 'codigo'),
+  };
+  const validado = validarConsulta(campos);
+  if (!validado.ok) return { erros: validado.erros, campos };
+
+  const r = await consultarAndamento(validado.dados);
+  if (!r.ok)
+    return {
+      // A API não diz se errou o protocolo ou o código; a tela também não.
+      erro:
+        r.falha.tipo === 'nao_encontrado'
+          ? 'Protocolo e código não conferem. Confira os dois na confirmação do pedido.'
+          : r.falha.mensagem,
+      campos,
+    };
+
+  await gravarConsulta(validado.dados);
+  redirect('/acompanhar');
+}
+
+export async function consultarOutroPedido() {
+  await apagarConsulta();
+  redirect('/acompanhar');
 }

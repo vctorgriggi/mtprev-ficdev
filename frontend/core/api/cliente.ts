@@ -19,6 +19,8 @@ const FRASES: Record<Falha['tipo'], string> = {
   invalido: 'Algum dado enviado não foi aceito. Confira e tente de novo.',
   nao_autenticado: 'Sua sessão terminou. Entre de novo.',
   sem_permissao: 'O seu perfil não tem acesso a esta área.',
+  muitas_tentativas:
+    'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.',
   indisponivel:
     'O serviço está fora do ar no momento. Tente de novo em alguns minutos.',
 };
@@ -33,7 +35,9 @@ export function falhaPorStatus(status: number | null): Falha {
           ? 'nao_autenticado'
           : status === 403
             ? 'sem_permissao'
-            : 'indisponivel';
+            : status === 429
+              ? 'muitas_tentativas'
+              : 'indisponivel';
   return { tipo, mensagem: FRASES[tipo] };
 }
 

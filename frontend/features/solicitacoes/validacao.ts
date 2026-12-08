@@ -1,6 +1,10 @@
 import { ehCodigoServico } from '@/features/servicos/tipos';
 
-import type { NovaSolicitacao } from './tipos';
+import {
+  type NovaSolicitacao,
+  type PedidoRegistrado,
+  PROTOCOLO,
+} from './tipos';
 
 export interface CamposPedido {
   servico: string;
@@ -28,5 +32,34 @@ export function validarPedido(
   return {
     ok: true,
     dados: { servico: campos.servico, texto, cpf: cpf || null },
+  };
+}
+
+export interface CamposConsulta {
+  protocolo: string;
+  codigo: string;
+}
+export type ErrosConsulta = Partial<Record<keyof CamposConsulta, string>>;
+
+// O mesmo alfabeto da API: sem 0, O, 1 e I.
+const SIMBOLOS_CODIGO = /^[A-HJ-NP-Z2-9]{8}$/;
+
+/** Aceita o código como o cidadão digitar (minúsculas, sem hífen, com espaço). */
+export function validarConsulta(
+  campos: CamposConsulta,
+): { ok: true; dados: PedidoRegistrado } | { ok: false; erros: ErrosConsulta } {
+  const erros: ErrosConsulta = {};
+  const protocolo = campos.protocolo.trim().toUpperCase();
+  const codigo = campos.codigo.toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  if (!PROTOCOLO.test(protocolo))
+    erros.protocolo = 'O protocolo tem o formato MTP-2026-000001.';
+  if (!SIMBOLOS_CODIGO.test(codigo))
+    erros.codigo = 'O código tem 8 letras e números, como K7QX-M4PT.';
+
+  if (Object.keys(erros).length > 0) return { ok: false, erros };
+  return {
+    ok: true,
+    dados: { protocolo, codigo: `${codigo.slice(0, 4)}-${codigo.slice(4)}` },
   };
 }

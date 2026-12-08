@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Form from 'next/form';
 import { Suspense } from 'react';
 
 import { dataHora } from '@/core/lib/formatos';
@@ -10,34 +9,61 @@ import {
   Pill,
   Trilha,
 } from '@/core/publico/blocos';
-import { classeBotao, CONTROLE, DICA, ROTULO } from '@/core/publico/estilos';
+import { classeBotao, DICA } from '@/core/publico/estilos';
 import { obterServico } from '@/features/servicos/api';
+import { consultarOutroPedido } from '@/features/solicitacoes/acoes';
+import { lerConsulta } from '@/features/solicitacoes/acompanhamento';
 import { consultarAndamento } from '@/features/solicitacoes/api';
 import { ROTULO_SITUACAO, TOM_SITUACAO } from '@/features/solicitacoes/tipos';
 
-import { ErroCarga } from '../_componentes/servicos';
+import { ConsultaPedido } from '../_componentes/consulta-pedido';
 
 export const metadata: Metadata = { title: 'Acompanhar pedido' };
 
 type Busca = PageProps<'/acompanhar'>['searchParams'];
 
-async function Resultado({ searchParams }: { searchParams: Busca }) {
-  const { protocolo, novo } = await searchParams;
-  if (typeof protocolo !== 'string' || protocolo.trim() === '') return null;
-  const numero = protocolo.trim().toUpperCase();
+function Consulta() {
+  return (
+    <div className="max-w-xl rounded-card border border-border bg-surface p-6 shadow-card">
+      <p className={DICA}>
+        Os dois estão na confirmação do pedido. O código vale só para este
+        pedido; não o compartilhe.
+      </p>
+      <div className="mt-5">
+        <ConsultaPedido prefixo="acompanhar" />
+      </div>
+    </div>
+  );
+}
 
-  const r = await consultarAndamento(numero);
+function OutroPedido() {
+  return (
+    <form action={consultarOutroPedido}>
+      <button type="submit" className={classeBotao('ghost')}>
+        Consultar outro pedido
+      </button>
+    </form>
+  );
+}
+
+async function Resultado({ searchParams }: { searchParams: Busca }) {
+  const consulta = await lerConsulta();
+  if (!consulta) return <Consulta />;
+  const { novo } = await searchParams;
+
+  const r = await consultarAndamento(consulta);
   if (!r.ok) {
-    return r.falha.tipo === 'nao_encontrado' ? (
-      <Aviso
-        tom="atencao"
-        titulo="Não encontramos esse protocolo"
-        id="resultado"
-      >
-        <p>Confira o número. Ele tem o formato MTP-2026-000001.</p>
-      </Aviso>
-    ) : (
-      <ErroCarga falha={r.falha} />
+    return (
+      <div className="space-y-6">
+        <Aviso tom="atencao" titulo="Não foi possível consultar" id="resultado">
+          <p>
+            {r.falha.tipo === 'nao_encontrado'
+              ? 'Protocolo e código não conferem. Confira os dois na confirmação do pedido.'
+              : r.falha.mensagem}
+          </p>
+        </Aviso>
+        <Consulta />
+      </div>
     );
   }
   const a = r.dados;
@@ -49,15 +75,17 @@ async function Resultado({ searchParams }: { searchParams: Busca }) {
       {novo === '1' && (
         <Aviso tom="sucesso" titulo="Pedido registrado" id="pedido-registrado">
           <p>
-            Guarde o protocolo{' '}
-            <strong className="font-bold">{a.protocolo}</strong>. Com ele você
-            acompanha o pedido nesta página.
+            Anote o protocolo{' '}
+            <strong className="font-bold">{a.protocolo}</strong> e o código{' '}
+            <strong className="font-mono font-bold">{consulta.codigo}</strong>.
+            Você precisa dos dois para acompanhar o pedido.
           </p>
         </Aviso>
       )}
       <div className="rounded-card border border-border bg-surface p-6 shadow-card">
         <p className="text-sm font-semibold text-text-muted">
-          Protocolo {a.protocolo}
+          Protocolo {a.protocolo} · Código{' '}
+          <span className="font-mono">{consulta.codigo}</span>
         </p>
         <p className="mt-1 text-xl font-bold text-text-strong">{nomeServico}</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -85,30 +113,8 @@ async function Resultado({ searchParams }: { searchParams: Busca }) {
           ))}
         </ol>
       </FichaSecao>
+      <OutroPedido />
     </div>
-  );
-}
-
-// `key`: com outro protocolo na URL o campo remonta; `defaultValue` sozinho não atualiza.
-function CampoProtocolo({ valor }: { valor?: string }) {
-  return (
-    <input
-      key={valor}
-      name="protocolo"
-      required
-      defaultValue={valor}
-      placeholder="MTP-2026-000001"
-      className={`mt-1.5 ${CONTROLE}`}
-    />
-  );
-}
-
-async function CampoComBusca({ searchParams }: { searchParams: Busca }) {
-  const { protocolo } = await searchParams;
-  return (
-    <CampoProtocolo
-      valor={typeof protocolo === 'string' ? protocolo.trim() : undefined}
-    />
   );
 }
 
@@ -120,25 +126,8 @@ export default function PaginaAcompanhar(props: PageProps<'/acompanhar'>) {
         <CabecalhoSecao
           as="h1"
           titulo="Acompanhar pedido"
-          lead="Veja em que etapa está o seu pedido."
+          lead="Veja em que etapa está o seu pedido. Use o protocolo e o código de acompanhamento."
         />
-        <Form
-          action="/acompanhar"
-          className="mt-subsection flex max-w-xl flex-col gap-3 sm:flex-row sm:items-end"
-        >
-          <label className="flex-1">
-            <span className={ROTULO}>Protocolo</span>
-            <span className={`block ${DICA}`}>
-              Está na confirmação do pedido.
-            </span>
-            <Suspense fallback={<CampoProtocolo />}>
-              <CampoComBusca searchParams={props.searchParams} />
-            </Suspense>
-          </label>
-          <button type="submit" className={classeBotao()}>
-            Acompanhar
-          </button>
-        </Form>
         <div className="mt-subsection max-w-3xl">
           <Suspense fallback={<div className="min-h-40" aria-busy="true" />}>
             <Resultado searchParams={props.searchParams} />

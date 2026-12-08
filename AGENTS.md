@@ -57,12 +57,15 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 - Fluxo: todo trabalho entra na `main` por PR pequeno, revisado por alguém de outra trilha. É
   convenção: o GitHub não protege branch de repositório privado no plano gratuito.
 - Contratos: mudou rota ou esquema da API, o mesmo PR roda
-  `python -m plataforma.api.exportar_openapi` e, no `frontend/`, `pnpm contrato`. Um teste
-  falha se o `openapi.json` estiver desatualizado; o typecheck acusa o que mudou no front.
+  `python -m plataforma.api.exportar_openapi` e, no `frontend/` do host, `pnpm contrato` (o
+  contêiner `web` não monta o `backend/`). Um teste falha se o `openapi.json` estiver
+  desatualizado; o typecheck acusa o que mudou no front.
 - Banco: mudou modelo, `alembic revision --autogenerate`. Um teste falha se modelo e migração
   divergirem.
 - Front e API: só o servidor do Next fala com a API (`frontend/core/api/cliente.ts`); o
   navegador nunca vê o endereço dela.
+- Rota do painel: na API, `exigir_perfil(...)`; no front, `chamarApiDoPainel`, nunca `chamarApi`,
+  que vai sem token.
 - Erros no front: leitura da API devolve `Resultado<T>` (`frontend/core/lib/resultado.ts`), nada é
   lançado; a tela escolhe a frase pelo tipo da falha e nunca mostra o texto do servidor.
 - Sistemas visuais: Tailwind no site público (`core/publico`), MUI só no painel
@@ -84,12 +87,6 @@ Dono de cada pasta: `.github/CODEOWNERS`.
   verdade só antes da renderização, como o `frontend/proxy.ts` faz em `/servicos/:codigo`.
 - Os testes do backend apagam as tabelas de `mtprev_teste` a cada teste → nunca aponte
   `DATABASE_URL_TESTE` para o banco de desenvolvimento.
-
-## Gaps conhecidos
-
-- G1 — Consulta pública por protocolo sequencial: `GET /solicitacoes/{protocolo}/andamento`
-  responde a quem souber o número, sem conferir identidade — devolve só situação e datas, nunca
-  texto nem ator; paliativo: a API não é exposta fora da máquina local.
 
 ## Em andamento
 

@@ -2,7 +2,7 @@ import re
 from collections.abc import Awaitable, Callable
 
 import pytest
-from httpx import AsyncClient
+from httpx import AsyncClient, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.contratos.enums import Perfil
@@ -12,6 +12,12 @@ from tests.conftest import FilaFalsa
 EntrarComo = Callable[[Perfil], Awaitable[dict[str, str]]]
 
 NOVA = {"servico": "MTP03", "texto": "Quais documentos para pensão por morte?"}
+
+
+async def consultar(cliente: AsyncClient, protocolo: str, codigo: str) -> Response:
+    return await cliente.post(
+        "/solicitacoes/andamento", json={"protocolo": protocolo, "codigo": codigo}
+    )
 
 
 async def test_servicos(cliente: AsyncClient) -> None:
@@ -29,7 +35,9 @@ async def test_criar_gera_protocolo_historico_e_enfileira(
     corpo = r.json()
     assert re.fullmatch(r"MTP-\d{4}-\d{6}", corpo["protocolo"])
     assert corpo["situacao"] == "recebida"
-    assert [(h["de"], h["para"]) for h in corpo["historico"]] == [(None, "recebida")]
+    assert re.fullmatch(r"[A-Z2-9]{4}-[A-Z2-9]{4}", corpo["codigo_acompanhamento"])
+    # A resposta é pública: nada do que o cidadão escreveu volta nela.
+    assert set(corpo) == {"protocolo", "situacao", "criada_em", "codigo_acompanhamento"}
     assert fila.protocolos == [corpo["protocolo"]]
 
 
@@ -42,6 +50,12 @@ async def test_mesma_chave_nao_duplica(
     assert (primeira.status_code, segunda.status_code) == (201, 200)
     assert primeira.json()["protocolo"] == segunda.json()["protocolo"]
     assert len(fila.protocolos) == 1
+    # O reenvio troca o código: só o último vale.
+    protocolo = segunda.json()["protocolo"]
+    velho, novo = primeira.json()["codigo_acompanhamento"], segunda.json()["codigo_acompanhamento"]
+    assert velho != novo
+    assert (await consultar(cliente, protocolo, velho)).status_code == 404
+    assert (await consultar(cliente, protocolo, novo)).status_code == 200
     atendente = await entrar_como(Perfil.ATENDENTE)
     assert len((await cliente.get("/solicitacoes", headers=atendente)).json()) == 1
 
@@ -52,7 +66,8 @@ async def test_entrada_invalida(cliente: AsyncClient, entrar_como: EntrarComo) -
     assert (await cliente.post("/solicitacoes", json=NOVA | {"extra": 1})).status_code == 422
     analista = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
     assert (await cliente.get("/solicitacoes/MTP-2026-999999", headers=analista)).status_code == 404
-    assert (await cliente.get("/solicitacoes/MTP-2026-999999/andamento")).status_code == 404
+    assert (await consultar(cliente, "MTP-2026-999999", "ABCD-EFGH")).status_code == 404
+    assert (await consultar(cliente, "../servicos", "ABCD-EFGH")).status_code == 422
 
 
 async def test_filtro_por_situacao(cliente: AsyncClient, entrar_como: EntrarComo) -> None:
@@ -77,12 +92,31 @@ async def test_worker_inicia_processamento_uma_vez(
 
 
 async def test_andamento_publico_nao_expoe_texto_nem_quem_mexeu(cliente: AsyncClient) -> None:
-    protocolo = (await cliente.post("/solicitacoes", json=NOVA)).json()["protocolo"]
+    criada = (await cliente.post("/solicitacoes", json=NOVA)).json()
+    protocolo = criada["protocolo"]
     await iniciar_processamento({}, protocolo)
-    andamento = (await cliente.get(f"/solicitacoes/{protocolo}/andamento")).json()
+    andamento = (await consultar(cliente, protocolo, criada["codigo_acompanhamento"])).json()
     assert set(andamento) == {"protocolo", "servico_codigo", "situacao", "criada_em", "etapas"}
     assert [e["situacao"] for e in andamento["etapas"]] == ["recebida", "em_processamento"]
     assert set(andamento["etapas"][0]) == {"situacao", "em"}
+
+
+async def test_andamento_exige_o_codigo_do_protocolo(cliente: AsyncClient) -> None:
+    a = (await cliente.post("/solicitacoes", json=NOVA)).json()
+    b = (await cliente.post("/solicitacoes", json=NOVA)).json()
+    assert (await consultar(cliente, a["protocolo"], b["codigo_acompanhamento"])).status_code == 404
+    # Minúsculas e sem hífen: o cidadão digita como der.
+    digitado = a["codigo_acompanhamento"].replace("-", "").lower()
+    assert (await consultar(cliente, a["protocolo"], digitado)).status_code == 200
+
+
+async def test_andamento_trava_o_protocolo_depois_de_cinco_erros(cliente: AsyncClient) -> None:
+    criada = (await cliente.post("/solicitacoes", json=NOVA)).json()
+    protocolo, codigo = criada["protocolo"], criada["codigo_acompanhamento"]
+    for _ in range(5):
+        assert (await consultar(cliente, protocolo, "ZZZZ-ZZZZ")).status_code == 404
+    # Travado: nem o código certo passa até a janela acabar.
+    assert (await consultar(cliente, protocolo, codigo)).status_code == 429
 
 
 async def test_ficha_e_fila_exigem_sessao(cliente: AsyncClient) -> None:

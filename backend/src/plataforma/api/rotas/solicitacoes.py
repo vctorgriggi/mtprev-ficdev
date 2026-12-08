@@ -6,12 +6,14 @@ from sqlalchemy import select
 from plataforma.api.dependencias import Sessao, exigir_perfil, obter_fila
 from plataforma.api.esquemas import (
     AndamentoPublico,
+    ConsultaAndamento,
     NovaSolicitacao,
     SolicitacaoDetalhe,
+    SolicitacaoRegistrada,
     SolicitacaoResumo,
 )
 from plataforma.api.fila import Fila
-from plataforma.aplicacao import solicitacoes
+from plataforma.aplicacao import limites, solicitacoes
 from plataforma.contratos.enums import CodigoServico, Perfil, SituacaoSolicitacao
 from plataforma.persistencia.modelos import SolicitacaoModelo
 
@@ -28,8 +30,8 @@ async def criar_solicitacao(
     fila: Annotated[Fila, Depends(obter_fila)],
     resposta: Response,
     chave_idempotencia: Annotated[str | None, Header(max_length=80)] = None,
-) -> SolicitacaoDetalhe:
-    solicitacao, criada = await solicitacoes.criar(
+) -> SolicitacaoRegistrada:
+    solicitacao, criada, codigo = await solicitacoes.criar(
         sessao,
         servico=dados.servico,
         texto=dados.texto,
@@ -41,7 +43,12 @@ async def criar_solicitacao(
         await fila.processar(solicitacao.protocolo)
     else:
         resposta.status_code = status.HTTP_200_OK
-    return SolicitacaoDetalhe.model_validate(solicitacao)
+    return SolicitacaoRegistrada(
+        protocolo=solicitacao.protocolo,
+        situacao=solicitacao.situacao,
+        criada_em=solicitacao.criada_em,
+        codigo_acompanhamento=codigo,
+    )
 
 
 @roteador.get("", dependencies=[Depends(LEEM_SOLICITACOES)])
@@ -60,11 +67,19 @@ async def listar_solicitacoes(
     return [SolicitacaoResumo.model_validate(s) for s in linhas]
 
 
-@roteador.get("/{protocolo}/andamento")
-async def consultar_andamento(protocolo: str, sessao: Sessao) -> AndamentoPublico:
-    solicitacao = await solicitacoes.buscar(sessao, protocolo)
+# POST: o código vai no corpo, não na URL, que acaba em log.
+@roteador.post("/andamento")
+async def consultar_andamento(consulta: ConsultaAndamento, sessao: Sessao) -> AndamentoPublico:
+    try:
+        solicitacao = await solicitacoes.consultar_andamento(
+            sessao, consulta.protocolo, consulta.codigo
+        )
+    except limites.MuitasTentativas:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS, "muitas tentativas; espere alguns minutos"
+        ) from None
     if solicitacao is None:
-        raise HTTPException(404, "protocolo não encontrado")
+        raise HTTPException(404, "protocolo ou código não conferem")
     return AndamentoPublico.model_validate(solicitacao)
 
 
