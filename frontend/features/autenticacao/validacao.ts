@@ -21,3 +21,11 @@ export function validarTrocaSenha(
     erros.confirmacao = 'As duas senhas não são iguais.';
   return Object.keys(erros).length > 0 ? { ok: false, erros } : { ok: true };
 }
+
+/** As regras da API para o nome (`NovoNome`, `NovaConta`); `null` quando está bom. */
+export function erroNoNome(nome: string): string | null {
+  const limpo = nome.trim();
+  if (limpo.length < 3) return 'Informe o nome completo.';
+  if (limpo.length > 120) return 'Use no máximo 120 caracteres.';
+  return null;
+}

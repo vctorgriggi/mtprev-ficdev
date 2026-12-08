@@ -134,6 +134,12 @@ async def encerrar_sessoes(
     )
 
 
+async def renomear(sessao: AsyncSession, usuario: UsuarioModelo, nome: str) -> UsuarioModelo:
+    usuario.nome = nome.strip()
+    await sessao.commit()
+    return usuario
+
+
 class SenhaAtualErrada(Exception):
     pass
 

@@ -98,6 +98,12 @@ class UsuarioLogado(BaseModel):
     troca_senha_pendente: bool
 
 
+class NovoNome(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    nome: str = Field(min_length=3, max_length=120)
+
+
 class TrocaSenha(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -128,6 +134,7 @@ class NovaConta(BaseModel):
 class AlteracaoConta(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    nome: str | None = Field(default=None, min_length=3, max_length=120)
     perfil: Perfil | None = None
     ativo: bool | None = None
 

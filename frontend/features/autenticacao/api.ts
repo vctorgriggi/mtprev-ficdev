@@ -14,6 +14,7 @@ import { falha, type Resultado, sucesso } from '@/core/lib/resultado';
 
 import {
   type CredenciaisCru,
+  type NovoNomeCru,
   paraSessao,
   paraUsuario,
   type SessaoCru,
@@ -64,6 +65,17 @@ export async function usuarioAtual(): Promise<Resultado<UsuarioLogado>> {
 export async function areasDaSessao(): Promise<readonly string[]> {
   const r = await buscarEu();
   return r.ok ? AREAS_DO_PERFIL[r.dados.perfil] : [];
+}
+
+export async function renomear(
+  nome: string,
+): Promise<Resultado<UsuarioLogado>> {
+  const corpo: NovoNomeCru = { nome };
+  const r = await chamarApiDoPainel<UsuarioCru>('/autenticacao/eu', {
+    method: 'PATCH',
+    body: JSON.stringify(corpo),
+  });
+  return r.ok ? sucesso(paraUsuario(r.dados)) : r;
 }
 
 export async function trocarSenha(

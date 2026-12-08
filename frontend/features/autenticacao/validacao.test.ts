@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { validarTrocaSenha } from './validacao';
+import { erroNoNome, validarTrocaSenha } from './validacao';
 
 describe('validarTrocaSenha', () => {
   it('aceita senha nova longa, diferente e confirmada', () => {
@@ -29,5 +29,13 @@ describe('validarTrocaSenha', () => {
       confirmacao: 'mesma-senha-longa',
     });
     expect(!r.ok && r.erros.nova).toMatch(/diferente/);
+  });
+});
+
+describe('erroNoNome', () => {
+  it('aceita nome com espaços em volta e recusa curto ou longo demais', () => {
+    expect(erroNoNome('  Ana Fictícia  ')).toBeNull();
+    expect(erroNoNome(' A ')).toMatch(/completo/);
+    expect(erroNoNome('a'.repeat(121))).toMatch(/120/);
   });
 });

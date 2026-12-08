@@ -1,13 +1,20 @@
 'use server';
 
+import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { ENTRAR_NO_PAINEL, TROCAR_SENHA } from '@/core/auth/cookie';
 import { apagarSessao, gravarSessao } from '@/core/auth/sessao';
 
-import { abrirSessao, encerrarSessao, trocarSenha, usuarioAtual } from './api';
+import {
+  abrirSessao,
+  encerrarSessao,
+  renomear,
+  trocarSenha,
+  usuarioAtual,
+} from './api';
 import { inicioDoPerfil } from './tipos';
-import { type ErrosSenha, validarTrocaSenha } from './validacao';
+import { erroNoNome, type ErrosSenha, validarTrocaSenha } from './validacao';
 
 export interface EstadoEntrada {
   erro?: string;
@@ -67,4 +74,23 @@ export async function trocarMinhaSenha(
     redirect(eu.ok ? inicioDoPerfil(eu.dados.perfil) : '/painel');
   }
   return { trocada: true };
+}
+
+export interface EstadoNome {
+  erro?: string;
+  salvo?: boolean;
+}
+
+export async function mudarMeuNome(
+  _anterior: EstadoNome,
+  form: FormData,
+): Promise<EstadoNome> {
+  const nome = campo(form, 'nome').trim();
+  const erro = erroNoNome(nome);
+  if (erro) return { erro };
+  const r = await renomear(nome);
+  if (!r.ok) return { erro: r.falha.mensagem };
+  // O nome também está no menu da conta, na barra.
+  refresh();
+  return { salvo: true };
 }

@@ -3,6 +3,7 @@
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import AdminPanelSettingsRoundedIcon from '@mui/icons-material/AdminPanelSettingsRounded';
 import BlockRoundedIcon from '@mui/icons-material/BlockRounded';
+import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import KeyRoundedIcon from '@mui/icons-material/KeyRounded';
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
 import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
@@ -20,6 +21,7 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
+import TextField from '@mui/material/TextField';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
@@ -35,6 +37,7 @@ import {
 } from '@/features/autenticacao/tipos';
 import {
   gerarNovaSenha,
+  mudarNome,
   mudarPerfil,
   mudarSituacao,
   type ResultadoAcao,
@@ -45,9 +48,10 @@ import { DialogoNovaConta } from './dialogo-nova-conta';
 import { OpcoesPerfil } from './opcoes-perfil';
 import { SenhaGerada } from './senha-gerada';
 
-type Acao = 'perfil' | 'senha' | 'desativar' | 'reativar';
+type Acao = 'nome' | 'perfil' | 'senha' | 'desativar' | 'reativar';
 
 const ROTULO_ACAO: Record<Acao, string> = {
+  nome: 'Editar nome',
   perfil: 'Alterar perfil',
   senha: 'Redefinir senha',
   desativar: 'Desativar acesso',
@@ -55,6 +59,7 @@ const ROTULO_ACAO: Record<Acao, string> = {
 };
 
 const ICONE_ACAO: Record<Acao, ReactNode> = {
+  nome: <EditRoundedIcon fontSize="small" />,
   perfil: <AdminPanelSettingsRoundedIcon fontSize="small" />,
   senha: <KeyRoundedIcon fontSize="small" />,
   desativar: <BlockRoundedIcon fontSize="small" />,
@@ -62,7 +67,7 @@ const ICONE_ACAO: Record<Acao, ReactNode> = {
 };
 
 const acoesDa = (conta: Conta): Acao[] =>
-  conta.ativo ? ['perfil', 'senha', 'desativar'] : ['reativar'];
+  conta.ativo ? ['nome', 'perfil', 'senha', 'desativar'] : ['nome', 'reativar'];
 
 function situacao(conta: Conta): {
   rotulo: string;
@@ -75,7 +80,7 @@ function situacao(conta: Conta): {
 }
 
 const CONFIRMACAO: Record<
-  Exclude<Acao, 'perfil'>,
+  Exclude<Acao, 'nome' | 'perfil'>,
   { titulo: string; texto: (nome: string) => string; cor: 'primary' | 'error' }
 > = {
   senha: {
@@ -160,12 +165,14 @@ export function GestaoContas({
   const [senha, setSenha] = useState<{ login: string; senha: string } | null>(
     null,
   );
+  const [novoNome, setNovoNome] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [executando, iniciar] = useTransition();
 
   const escolher = (conta: Conta, acao: Acao) => {
     setErro(null);
     setNovoPerfil(conta.perfil);
+    setNovoNome(conta.nome);
     setPendente({ conta, acao });
   };
 
@@ -174,7 +181,10 @@ export function GestaoContas({
     const { conta, acao } = pendente;
     iniciar(async () => {
       let r: ResultadoAcao;
-      if (acao === 'perfil') {
+      if (acao === 'nome') {
+        if (!novoNome.trim() || novoNome.trim() === conta.nome) return;
+        r = await mudarNome(conta.login, novoNome);
+      } else if (acao === 'perfil') {
         if (!novoPerfil || novoPerfil === conta.perfil) return;
         r = await mudarPerfil(conta.login, novoPerfil);
       } else if (acao === 'senha') r = await gerarNovaSenha(conta.login);
@@ -262,7 +272,9 @@ export function GestaoContas({
   ];
 
   const confirmacao =
-    pendente && pendente.acao !== 'perfil' ? CONFIRMACAO[pendente.acao] : null;
+    pendente && pendente.acao !== 'perfil' && pendente.acao !== 'nome'
+      ? CONFIRMACAO[pendente.acao]
+      : null;
 
   return (
     <>
@@ -308,6 +320,44 @@ export function GestaoContas({
         aberto={novaAberta}
         aoFechar={() => setNovaAberta(false)}
       />
+
+      <Dialog
+        open={pendente?.acao === 'nome'}
+        onClose={() => setPendente(null)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle>Editar nome</DialogTitle>
+        <DialogContent>
+          <DialogContentText sx={{ mb: 2 }}>
+            Para corrigir o nome de quem não consegue entrar. Cada pessoa também
+            muda o próprio nome em Minha conta.
+          </DialogContentText>
+          <TextField
+            label="Nome"
+            value={novoNome}
+            onChange={(e) => setNovoNome(e.target.value)}
+            required
+            fullWidth
+            autoFocus
+            slotProps={{ htmlInput: { maxLength: 120 } }}
+          />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setPendente(null)}>Cancelar</Button>
+          <Button
+            variant="contained"
+            onClick={confirmar}
+            disabled={
+              executando ||
+              novoNome.trim().length < 3 ||
+              novoNome.trim() === pendente?.conta.nome
+            }
+          >
+            Salvar
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Dialog
         open={pendente?.acao === 'perfil'}

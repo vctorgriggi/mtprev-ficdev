@@ -1,4 +1,5 @@
-"""Contas do painel, geridas pelo admin. Ninguém altera a própria conta por aqui.
+"""Contas do painel, geridas pelo admin. Ninguém altera a própria conta por aqui: o próprio nome
+se muda em `/autenticacao/eu`.
 
 Como o admin que age está ativo e não mexe na própria conta, o painel nunca fica sem admin ativo.
 """
@@ -68,10 +69,13 @@ async def alterar(
     ator: UsuarioModelo,
     login: str,
     *,
+    nome: str | None = None,
     perfil: Perfil | None = None,
     ativo: bool | None = None,
 ) -> UsuarioModelo:
     conta = await _alvo(sessao, ator, login)
+    if nome is not None:
+        conta.nome = nome.strip()
     if perfil is not None:
         conta.perfil = perfil
     if ativo is not None:

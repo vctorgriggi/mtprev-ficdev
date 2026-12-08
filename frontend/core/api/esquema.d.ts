@@ -52,7 +52,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Renomear
+         * @description O nome é da pessoa; login, perfil e situação são do admin.
+         */
+        patch: operations["renomear_autenticacao_eu_patch"];
         trace?: never;
     };
     "/autenticacao/senha": {
@@ -233,6 +237,8 @@ export interface components {
     schemas: {
         /** AlteracaoConta */
         AlteracaoConta: {
+            /** Nome */
+            nome?: string | null;
             perfil?: components["schemas"]["Perfil"] | null;
             /** Ativo */
             ativo?: boolean | null;
@@ -348,6 +354,11 @@ export interface components {
             canal: components["schemas"]["Canal"];
             /** Cpf */
             cpf?: string | null;
+        };
+        /** NovoNome */
+        NovoNome: {
+            /** Nome */
+            nome: string;
         };
         /**
          * Perfil
@@ -581,6 +592,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UsuarioLogado"];
+                };
+            };
+        };
+    };
+    renomear_autenticacao_eu_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovoNome"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsuarioLogado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

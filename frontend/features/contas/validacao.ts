@@ -1,4 +1,5 @@
 import { type Perfil, PERFIS } from '@/features/autenticacao/tipos';
+import { erroNoNome } from '@/features/autenticacao/validacao';
 
 import { LOGIN, type NovaConta } from './tipos';
 
@@ -20,8 +21,8 @@ export function validarConta(
   const nome = campos.nome.trim();
   const login = campos.login.trim().toLowerCase();
 
-  if (nome.length < 3) erros.nome = 'Informe o nome completo.';
-  else if (nome.length > 120) erros.nome = 'Use no máximo 120 caracteres.';
+  const erroNome = erroNoNome(nome);
+  if (erroNome) erros.nome = erroNome;
   if (!LOGIN.test(login))
     erros.login =
       'De 3 a 60 caracteres: letras sem acento, números, ponto, hífen ou sublinhado.';

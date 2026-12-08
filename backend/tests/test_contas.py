@@ -147,3 +147,43 @@ async def test_admin_nao_altera_a_propria_conta(
     assert (await cliente.get("/contas", headers=admin)).status_code == 200
     r = await cliente.patch("/contas/ninguem", json={"ativo": False}, headers=admin)
     assert r.status_code == 404
+
+
+async def test_cada_um_muda_o_proprio_nome(cliente: AsyncClient, entrar_como: EntrarComo) -> None:
+    atendente = await entrar_como(Perfil.ATENDENTE)
+    r = await cliente.patch(
+        "/autenticacao/eu", json={"nome": "  Ana Fictícia  "}, headers=atendente
+    )
+    assert r.status_code == 200
+    assert r.json()["nome"] == "Ana Fictícia"
+    curto = await cliente.patch("/autenticacao/eu", json={"nome": "A"}, headers=atendente)
+    assert curto.status_code == 422
+    # Só o nome: perfil pelo /eu não passa.
+    perfil = await cliente.patch(
+        "/autenticacao/eu", json={"nome": "Ana", "perfil": "admin"}, headers=atendente
+    )
+    assert perfil.status_code == 422
+    assert (await cliente.patch("/autenticacao/eu", json={"nome": "Ana"})).status_code == 401
+
+
+async def test_senha_temporaria_nao_muda_o_nome(
+    cliente: AsyncClient, entrar_como: EntrarComo
+) -> None:
+    senha = await _criar_maria(cliente, await entrar_como(Perfil.ADMIN))
+    maria = await _entrar(cliente, "maria.silva", senha)
+    r = await cliente.patch("/autenticacao/eu", json={"nome": "Outra"}, headers=maria)
+    assert r.status_code == 428
+
+
+async def test_admin_corrige_o_nome_de_outra_conta(
+    cliente: AsyncClient, entrar_como: EntrarComo
+) -> None:
+    admin = await entrar_como(Perfil.ADMIN)
+    await _criar_maria(cliente, admin)
+    r = await cliente.patch(
+        "/contas/maria.silva", json={"nome": "Maria S. Fictícia"}, headers=admin
+    )
+    assert r.json()["nome"] == "Maria S. Fictícia"
+    assert r.json()["perfil"] == "atendente"
+    proprio = await cliente.patch("/contas/admin", json={"nome": "Outro"}, headers=admin)
+    assert proprio.status_code == 409

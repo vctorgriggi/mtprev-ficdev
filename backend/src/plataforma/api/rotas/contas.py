@@ -48,7 +48,12 @@ async def alterar_conta(
 ) -> ContaPainel:
     try:
         conta = await contas.alterar(
-            sessao, ator, login, perfil=alteracao.perfil, ativo=alteracao.ativo
+            sessao,
+            ator,
+            login,
+            nome=alteracao.nome,
+            perfil=alteracao.perfil,
+            ativo=alteracao.ativo,
         )
     except (contas.ContaInexistente, contas.ContaPropria) as erro:
         raise _recusa(erro) from None

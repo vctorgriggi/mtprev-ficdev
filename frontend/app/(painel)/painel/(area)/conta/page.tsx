@@ -16,6 +16,8 @@ import { DESCRICAO_PERFIL, ROTULO_PERFIL } from '@/features/autenticacao/tipos';
 
 import { FormularioSenha } from '../../_componentes/formulario-senha';
 
+import { EditarMeuNome } from './editar-nome';
+
 export const metadata: Metadata = { title: 'Minha conta' };
 
 async function Dados() {
@@ -24,7 +26,14 @@ async function Dados() {
   const { nome, login, perfil } = r.dados;
   return (
     <Paper variant="outlined" sx={{ p: 3 }}>
-      <TituloSecao>Acesso ao painel</TituloSecao>
+      <Stack
+        direction="row"
+        spacing={2}
+        sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}
+      >
+        <TituloSecao>Acesso ao painel</TituloSecao>
+        <EditarMeuNome nome={nome} />
+      </Stack>
       <ValoresRotulados>
         <ValorRotulado rotulo="Nome" valor={nome} />
         <ValorRotulado rotulo="Usuário" valor={login} />
@@ -42,7 +51,7 @@ export default function PaginaMinhaConta() {
     <>
       <CabecalhoPagina
         titulo="Minha conta"
-        descricao="Nome, usuário e perfil são definidos pela administração do painel."
+        descricao="Usuário e perfil são definidos pela administração do painel."
       />
       <Stack spacing={3} sx={{ maxWidth: 720 }}>
         <Suspense fallback={<Skeleton variant="rounded" height={160} />}>

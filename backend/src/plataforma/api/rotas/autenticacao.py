@@ -1,7 +1,13 @@
 from fastapi import APIRouter, HTTPException, status
 
-from plataforma.api.dependencias import Portador, Sessao, UsuarioAtual
-from plataforma.api.esquemas import Credenciais, SessaoAberta, TrocaSenha, UsuarioLogado
+from plataforma.api.dependencias import Portador, Sessao, UsuarioAtual, UsuarioLiberado
+from plataforma.api.esquemas import (
+    Credenciais,
+    NovoNome,
+    SessaoAberta,
+    TrocaSenha,
+    UsuarioLogado,
+)
 from plataforma.aplicacao import autenticacao, limites
 
 roteador = APIRouter(prefix="/autenticacao", tags=["autenticacao"])
@@ -28,6 +34,12 @@ async def entrar(credenciais: Credenciais, sessao: Sessao) -> SessaoAberta:
 @roteador.get("/eu")
 async def eu(usuario: UsuarioAtual) -> UsuarioLogado:
     return UsuarioLogado.model_validate(usuario)
+
+
+@roteador.patch("/eu")
+async def renomear(novo: NovoNome, usuario: UsuarioLiberado, sessao: Sessao) -> UsuarioLogado:
+    """O nome é da pessoa; login, perfil e situação são do admin."""
+    return UsuarioLogado.model_validate(await autenticacao.renomear(sessao, usuario, novo.nome))
 
 
 @roteador.post("/senha", status_code=status.HTTP_204_NO_CONTENT)

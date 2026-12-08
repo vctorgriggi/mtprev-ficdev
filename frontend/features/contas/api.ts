@@ -42,7 +42,7 @@ export async function criarConta(
 
 export async function alterarConta(
   login: string,
-  alteracao: { perfil?: Perfil; ativo?: boolean },
+  alteracao: { nome?: string; perfil?: Perfil; ativo?: boolean },
 ): Promise<Resultado<Conta>> {
   if (!LOGIN.test(login))
     return falha({ tipo: 'nao_encontrado', mensagem: '' });

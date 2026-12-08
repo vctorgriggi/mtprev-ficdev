@@ -8,6 +8,7 @@ export type UsuarioCru = Esquemas['UsuarioLogado'];
 export type SessaoCru = Esquemas['SessaoAberta'];
 export type CredenciaisCru = Esquemas['Credenciais'];
 export type TrocaSenhaCru = Esquemas['TrocaSenha'];
+export type NovoNomeCru = Esquemas['NovoNome'];
 
 // Falha no typecheck se a API mudar a lista de perfis.
 const _perfis: Igual<Esquemas['Perfil'], Perfil> = true;

@@ -3,6 +3,7 @@
 import { refresh } from 'next/cache';
 
 import { type Perfil, PERFIS } from '@/features/autenticacao/tipos';
+import { erroNoNome } from '@/features/autenticacao/validacao';
 
 import { alterarConta, criarConta, redefinirSenha } from './api';
 import { type CamposConta, type ErrosConta, validarConta } from './validacao';
@@ -37,6 +38,18 @@ export async function cadastrarConta(
 
 export type ResultadoAcao =
   { ok: true; senha?: string } | { ok: false; erro: string };
+
+export async function mudarNome(
+  login: string,
+  nome: string,
+): Promise<ResultadoAcao> {
+  const erro = erroNoNome(nome);
+  if (erro) return { ok: false, erro };
+  const r = await alterarConta(login, { nome: nome.trim() });
+  if (!r.ok) return { ok: false, erro: r.falha.mensagem };
+  refresh();
+  return { ok: true };
+}
 
 export async function mudarPerfil(
   login: string,
