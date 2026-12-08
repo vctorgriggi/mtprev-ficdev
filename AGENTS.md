@@ -87,6 +87,8 @@ Dono de cada pasta: `.github/CODEOWNERS`.
   verdade só antes da renderização, como o `frontend/proxy.ts` faz em `/servicos/:codigo`.
 - Os testes do backend apagam as tabelas de `mtprev_teste` a cada teste → nunca aponte
   `DATABASE_URL_TESTE` para o banco de desenvolvimento.
+- Mudou código que o worker usa (contrato, agente, `aplicacao/`) → `docker compose restart worker`;
+  o arq não recarrega, e um job com o código antigo falha com o dado novo.
 
 ## Em andamento
 
