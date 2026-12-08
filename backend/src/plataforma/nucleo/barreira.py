@@ -162,3 +162,23 @@ def orientacao_ao_cidadao(resposta: str) -> list[str]:
     if len(resposta.split()) > PALAVRAS_POR_RESPOSTA:
         problemas.append(f"resposta com mais de {PALAVRAS_POR_RESPOSTA} palavras")
     return problemas
+
+
+PALAVRAS_POR_ESCLARECIMENTO = 40
+
+
+def esclarecimento(pergunta: str) -> list[str]:
+    """A pergunta que o chatbot devolve não tem fonte para citar, então não traz dado nenhum:
+    sem número, e-mail ou endereço; é uma pergunta, e curta."""
+    problemas = [
+        f"esclarecimento com o número {n.digitos}: a pergunta de volta não traz dado"
+        for n in numeros(pergunta)
+        if not (n.por_extenso and n.digitos == "1" and n.quantidade is None)
+    ]
+    if _EMAIL.search(pergunta) or _URL.search(pergunta):
+        problemas.append("esclarecimento com e-mail ou endereço: a pergunta de volta não traz dado")
+    if not pergunta.rstrip().endswith("?"):
+        problemas.append("esclarecimento que não é uma pergunta")
+    if len(pergunta.split()) > PALAVRAS_POR_ESCLARECIMENTO:
+        problemas.append(f"esclarecimento com mais de {PALAVRAS_POR_ESCLARECIMENTO} palavras")
+    return problemas + orientacao_ao_cidadao(pergunta)

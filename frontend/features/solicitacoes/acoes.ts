@@ -10,7 +10,7 @@ import {
   enviarSolicitacao,
   revisarSolicitacao,
 } from './api';
-import { type Decisao, DECISOES } from './tipos';
+import { type Andamento, type Decisao, DECISOES } from './tipos';
 import {
   type CamposConsulta,
   type CamposPedido,
@@ -58,12 +58,10 @@ export interface EstadoConsulta {
   erros?: ErrosConsulta;
   erro?: string;
   campos?: CamposConsulta;
+  andamento?: Andamento;
 }
 
-export async function consultarPedido(
-  _anterior: EstadoConsulta,
-  form: FormData,
-): Promise<EstadoConsulta> {
+async function consultar(form: FormData): Promise<EstadoConsulta> {
   const campos: CamposConsulta = {
     protocolo: texto(form, 'protocolo'),
     codigo: texto(form, 'codigo'),
@@ -83,7 +81,24 @@ export async function consultarPedido(
     };
 
   await gravarConsulta(validado.dados);
+  return { andamento: r.dados };
+}
+
+export async function consultarPedido(
+  _anterior: EstadoConsulta,
+  form: FormData,
+): Promise<EstadoConsulta> {
+  const estado = await consultar(form);
+  if (!estado.andamento) return estado;
   redirect('/acompanhar');
+}
+
+/** A mesma consulta, com o resultado na conversa: o modelo do chatbot nunca vê o pedido. */
+export async function consultarPedidoNoChat(
+  _anterior: EstadoConsulta,
+  form: FormData,
+): Promise<EstadoConsulta> {
+  return consultar(form);
 }
 
 export async function consultarOutroPedido() {

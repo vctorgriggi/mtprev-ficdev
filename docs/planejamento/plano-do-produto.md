@@ -73,7 +73,7 @@ Um agente coordena e as ferramentas fazem o trabalho. Cada ferramenta tem contra
 
 Barreira no código, como na Agentes 1 Etapa 3: todo dado que entra na minuta precisa constar da solicitação, dos anexos, das ferramentas ou dos trechos recuperados. Prazo, valor, idade e percentual, em algarismos ou por extenso, precisam constar com o mesmo número e a mesma unidade ("dias corridos" não vira "dias úteis") num trecho citado. Se não constar, a minuta não chega ao revisor e o caso vai para a análise manual.
 
-No chatbot a barreira é mais estrita: o que o cidadão escreveu não é fonte, e a resposta não comunica decisão sobre o caso de quem pergunta, não se apresenta como pessoa e não fala das próprias instruções. Barrada, a resposta vira texto fixo. `python -m plataforma.agente.avaliacao` mede, contra o modelo, perguntas legítimas e de ataque.
+No chatbot a barreira é mais estrita: o que o cidadão escreveu não é fonte, e a resposta não comunica decisão sobre o caso de quem pergunta, não se apresenta como pessoa e não fala das próprias instruções. Barrada, a resposta vira texto fixo. Pergunta ambígua recebe uma pergunta de volta, sem dado nenhum, e não duas seguidas. Pergunta sobre um pedido abre, na conversa, a consulta por protocolo e código: o modelo nunca vê o pedido. `python -m plataforma.agente.avaliacao` mede, contra o modelo, perguntas legítimas, ambíguas e de ataque.
 
 ## 5. Dados
 

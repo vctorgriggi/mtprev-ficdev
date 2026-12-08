@@ -91,5 +91,7 @@ export const paraAndamento = (cru: AndamentoCru): Andamento => ({
   etapas: cru.etapas.map((e) => ({ situacao: e.situacao, em: e.em })),
   resposta: cru.resposta ?? null,
   fontes: cru.fontes ?? [],
-  pendencias: cru.pendencias ?? [],
+  // Só quando o pedido espera o cidadão; antes disso a lista ainda não passou por revisão.
+  pendencias:
+    cru.situacao === 'aguardando_complementacao' ? (cru.pendencias ?? []) : [],
 });

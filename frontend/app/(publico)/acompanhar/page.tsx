@@ -114,17 +114,15 @@ async function Resultado({ searchParams }: { searchParams: Busca }) {
           )}
         </FichaSecao>
       )}
-      {/* Só quando o pedido espera o cidadão; antes disso a lista ainda não passou por revisão. */}
-      {a.situacao === 'aguardando_complementacao' &&
-        a.pendencias.length > 0 && (
-          <Aviso tom="atencao" titulo="O que falta" id="pendencias">
-            <ul className="list-disc space-y-1 pl-5">
-              {a.pendencias.map((p, i) => (
-                <li key={`${p}-${i}`}>{p}</li>
-              ))}
-            </ul>
-          </Aviso>
-        )}
+      {a.pendencias.length > 0 && (
+        <Aviso tom="atencao" titulo="O que falta" id="pendencias">
+          <ul className="list-disc space-y-1 pl-5">
+            {a.pendencias.map((p, i) => (
+              <li key={`${p}-${i}`}>{p}</li>
+            ))}
+          </ul>
+        </Aviso>
+      )}
       <FichaSecao id="etapas" titulo="Etapas">
         <ol className="space-y-4 border-l-2 border-border pl-5">
           {a.etapas.map((e, i) => (

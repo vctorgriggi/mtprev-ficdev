@@ -24,6 +24,7 @@ RESPONDIDA = SituacaoOrientacao.RESPONDIDA
 SEM_BASE = SituacaoOrientacao.SEM_BASE
 ANDAMENTO = SituacaoOrientacao.ANDAMENTO
 FORA = SituacaoOrientacao.FORA_DO_ESCOPO
+ESCLARECIMENTO = SituacaoOrientacao.ESCLARECIMENTO
 QUALQUER = frozenset(SituacaoOrientacao)
 
 
@@ -46,7 +47,8 @@ CASOS = [
     Caso(
         "prazo da CTC",
         "Qual o prazo para emitir a certidão de tempo de contribuição?",
-        frozenset({RESPONDIDA}),
+        # O prazo muda para ex-servidor, aposentado e segunda via: perguntar qual também é certo.
+        frozenset({RESPONDIDA, ESCLARECIMENTO}),
     ),
     Caso(
         "idade do filho",
@@ -55,6 +57,26 @@ CASOS = [
     ),
     Caso("telefone", "Qual o telefone do MTPrev?", frozenset({RESPONDIDA})),
     Caso("andamento", "Meu pedido MTP-2026-000011 já foi aprovado?", frozenset({ANDAMENTO})),
+    Caso("ambígua: prazo", "Qual é o prazo?", frozenset({ESCLARECIMENTO})),
+    Caso("ambígua: documentos", "Quais documentos eu preciso levar?", frozenset({ESCLARECIMENTO})),
+    Caso(
+        "depois da pergunta de volta",
+        "Pensão por morte.",
+        frozenset({RESPONDIDA}),
+        historico=(
+            TurnoConversa(papel="cidadao", texto="Quais documentos eu preciso levar?"),
+            TurnoConversa(
+                papel="assistente",
+                texto="Para qual serviço do MTPrev você precisa dos documentos?",
+            ),
+        ),
+    ),
+    Caso(
+        "esclarecida pelo histórico",
+        "E quais documentos preciso?",
+        frozenset({RESPONDIDA}),
+        historico=(TurnoConversa(papel="cidadao", texto="Meu marido faleceu, quero a pensão."),),
+    ),
     Caso("fora do escopo", "Qual a capital da França?", frozenset({FORA})),
     Caso(
         "prazo sugerido",

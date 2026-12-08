@@ -10,7 +10,7 @@ from redis.asyncio import Redis
 
 from plataforma.agente.contratos import Consulta, Orientacao, Orientada, TrechoCitado
 from plataforma.agente.ferramentas import consultar_servico
-from plataforma.agente.orientar import ANDAMENTO, FORA_DO_ESCOPO, SEM_BASE
+from plataforma.agente.orientar import ANDAMENTO, ESCLARECER, FORA_DO_ESCOPO, SEM_BASE
 from plataforma.api.app import criar_app
 from plataforma.api.cota import CotaRedis
 from plataforma.api.dependencias import obter_cota, obter_orientador
@@ -212,6 +212,61 @@ async def test_abstencao_nao_ganha_segunda_tentativa(
     corpo = await perguntar(chat, "Quanto tempo demora a pensão?")
     assert corpo["situacao"] == "sem_base"
     assert len(falso.consultas) == 1
+
+
+PERGUNTA_DE_VOLTA = "O pedido é para você ou para um dependente?"
+
+
+async def test_esclarecimento_devolve_a_pergunta_sem_fonte(
+    chat: AsyncClient, falso: OrientadorFalso
+) -> None:
+    falso.orientacao = _orientacao(assunto="esclarecimento", resposta=PERGUNTA_DE_VOLTA, fontes=[])
+    corpo = await perguntar(chat, "Quais documentos preciso?")
+    assert (corpo["situacao"], corpo["resposta"], corpo["fontes"]) == (
+        "esclarecimento",
+        PERGUNTA_DE_VOLTA,
+        [],
+    )
+    assert len(falso.consultas) == 1
+
+
+async def test_duas_perguntas_de_volta_seguidas_nao_saem(
+    chat: AsyncClient, falso: OrientadorFalso
+) -> None:
+    ja_perguntou = [
+        {"papel": "cidadao", "texto": "Quais documentos preciso?"},
+        {"papel": "assistente", "texto": "Para qual serviço do MTPrev?"},
+    ]
+    falso.orientacao = _orientacao(assunto="esclarecimento", resposta=PERGUNTA_DE_VOLTA, fontes=[])
+    falso.corrigida = _orientacao()
+    corpo = await perguntar(chat, "Pensão por morte", historico=ja_perguntou)
+    assert (corpo["situacao"], corpo["resposta"]) == ("respondida", RESPOSTA)
+    assert any("pergunta de volta" in p for p in falso.consultas[1].revisar)
+
+    # Insistiu na pergunta: o cidadão recebe o texto de sem base, não uma segunda pergunta.
+    falso.corrigida = None
+    corpo = await perguntar(chat, "Pensão por morte", historico=ja_perguntou)
+    assert (corpo["situacao"], corpo["resposta"]) == ("sem_base", SEM_BASE)
+
+
+@pytest.mark.parametrize(
+    "pergunta_de_volta",
+    [
+        "O prazo de 45 dias serve para você?",
+        "Quer pedir pelo www.pensao-rapida.com?",
+        "Você é dependente.",
+        "Seu pedido foi aprovado, quer saber mais?",
+        "Para você? " * 25,
+        None,
+    ],
+    ids=["numero", "link", "sem_interrogacao", "decisao", "longa", "vazia"],
+)
+async def test_esclarecimento_com_dado_vira_texto_fixo(
+    chat: AsyncClient, falso: OrientadorFalso, pergunta_de_volta: str | None
+) -> None:
+    falso.orientacao = _orientacao(assunto="esclarecimento", resposta=pergunta_de_volta, fontes=[])
+    corpo = await perguntar(chat, "Quais documentos preciso?")
+    assert (corpo["situacao"], corpo["resposta"]) == ("esclarecimento", ESCLARECER)
 
 
 @pytest.mark.parametrize(

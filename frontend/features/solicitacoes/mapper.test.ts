@@ -106,4 +106,21 @@ describe('mapper de solicitações', () => {
       { situacao: 'aguardando_complementacao', em: '2026-12-08T13:00:00Z' },
     ]);
   });
+
+  it('as pendências só chegam ao cidadão quando o pedido espera por ele', () => {
+    const base: AndamentoCru = {
+      protocolo: cru.protocolo,
+      servico_codigo: cru.servico_codigo,
+      situacao: 'aguardando_revisao',
+      criada_em: cru.criada_em,
+      etapas: [],
+      pendencias: ['Falta a certidão'],
+    };
+    // Antes da complementação, a lista é proposta do agente que ninguém revisou.
+    expect(paraAndamento(base).pendencias).toEqual([]);
+    expect(
+      paraAndamento({ ...base, situacao: 'aguardando_complementacao' })
+        .pendencias,
+    ).toEqual(['Falta a certidão']);
+  });
 });

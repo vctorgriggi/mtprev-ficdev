@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { type ReactNode, useActionState } from 'react';
 
 import { Aviso } from '@/core/publico/blocos';
 import {
@@ -13,6 +13,7 @@ import {
   consultarPedido,
   type EstadoConsulta,
 } from '@/features/solicitacoes/acoes';
+import type { Andamento } from '@/features/solicitacoes/tipos';
 
 function Erro({ id, texto }: { id: string; texto?: string }) {
   return texto ? (
@@ -22,14 +23,24 @@ function Erro({ id, texto }: { id: string; texto?: string }) {
   ) : null;
 }
 
-/** Protocolo e código vão por ação do servidor, nunca pela URL. */
-export function ConsultaPedido({ prefixo }: { prefixo: string }) {
+/** Protocolo e código vão por ação do servidor, nunca pela URL. Sem `resultado`, a ação leva à
+ * página do pedido; com ele, o pedido aparece no lugar do formulário. */
+export function ConsultaPedido({
+  prefixo,
+  acao = consultarPedido,
+  resultado,
+}: {
+  prefixo: string;
+  acao?: (estado: EstadoConsulta, form: FormData) => Promise<EstadoConsulta>;
+  resultado?: (andamento: Andamento) => ReactNode;
+}) {
   const [estado, consultar, consultando] = useActionState<
     EstadoConsulta,
     FormData
-  >(consultarPedido, {});
+  >(acao, {});
   const erros = estado.erros ?? {};
   const id = (campo: string) => `${prefixo}-${campo}`;
+  if (estado.andamento && resultado) return resultado(estado.andamento);
 
   return (
     <form action={consultar} noValidate className="flex flex-col gap-4">

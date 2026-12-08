@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
-import { LinkExterno } from '@/core/publico/blocos';
+import { dataHora } from '@/core/lib/formatos';
+import { LinkExterno, Pill } from '@/core/publico/blocos';
 import { classeBotao, CONTROLE, DICA, ROTULO } from '@/core/publico/estilos';
 import { Icone } from '@/core/publico/icone';
 import { perguntar } from '@/features/orientacao/acoes';
@@ -14,6 +15,14 @@ import {
   type Turno,
 } from '@/features/orientacao/tipos';
 import { erroNaPergunta } from '@/features/orientacao/validacao';
+import { consultarPedidoNoChat } from '@/features/solicitacoes/acoes';
+import {
+  type Andamento,
+  ROTULO_SITUACAO,
+  TOM_SITUACAO,
+} from '@/features/solicitacoes/tipos';
+
+import { ConsultaPedido } from '../_componentes/consulta-pedido';
 
 type Mensagem =
   | { id: number; papel: 'cidadao'; texto: string }
@@ -51,13 +60,7 @@ function Fontes({ orientacao }: { orientacao: Orientacao }) {
 
 function Caminhos({ orientacao }: { orientacao: Orientacao }) {
   const { situacao, servico } = orientacao;
-  if (situacao === 'andamento')
-    return (
-      <Link href="/acompanhar" className={classeBotao('ghost')}>
-        Acompanhar pedido
-      </Link>
-    );
-  if (situacao === 'fora_do_escopo') return null;
+  if (situacao !== 'respondida' && situacao !== 'sem_base') return null;
   return (
     <>
       {servico && (
@@ -77,7 +80,37 @@ function Caminhos({ orientacao }: { orientacao: Orientacao }) {
   );
 }
 
-function Resposta({ orientacao }: { orientacao: Orientacao }) {
+/** O pedido do cidadão, lido pela mesma consulta da página Acompanhar. */
+function Pedido({ andamento }: { andamento: Andamento }) {
+  const atualizado = andamento.etapas.at(-1)?.em ?? andamento.criadaEm;
+  const pendencias = andamento.pendencias.length;
+  return (
+    <div className="space-y-2">
+      <p className="flex flex-wrap items-center gap-2 text-text-strong">
+        Pedido <strong className="font-bold">{andamento.protocolo}</strong>
+        <Pill tom={TOM_SITUACAO[andamento.situacao]}>
+          {ROTULO_SITUACAO[andamento.situacao]}
+        </Pill>
+      </p>
+      <p className={DICA}>Última atualização em {dataHora(atualizado)}.</p>
+      {andamento.resposta && (
+        <p className="text-text-strong">O MTPrev já respondeu ao seu pedido.</p>
+      )}
+      {pendencias > 0 && (
+        <p className="text-text-strong">
+          {pendencias === 1
+            ? 'O pedido tem uma pendência; veja qual no pedido completo.'
+            : `O pedido tem ${pendencias} pendências; veja quais no pedido completo.`}
+        </p>
+      )}
+      <Link href="/acompanhar" className={classeBotao('ghost')}>
+        Ver o pedido completo
+      </Link>
+    </div>
+  );
+}
+
+function Resposta({ id, orientacao }: { id: number; orientacao: Orientacao }) {
   return (
     <div className="max-w-prose rounded-card border border-border bg-surface p-5 shadow-card">
       <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-text-muted">
@@ -86,6 +119,15 @@ function Resposta({ orientacao }: { orientacao: Orientacao }) {
       </p>
       <p className="whitespace-pre-line text-text-strong">{orientacao.texto}</p>
       <Fontes orientacao={orientacao} />
+      {orientacao.situacao === 'andamento' && (
+        <div className="mt-4 border-t border-border pt-4">
+          <ConsultaPedido
+            prefixo={`conversa-${id}`}
+            acao={consultarPedidoNoChat}
+            resultado={(andamento) => <Pedido andamento={andamento} />}
+          />
+        </div>
+      )}
       <div className="mt-4 flex flex-wrap gap-3 empty:hidden">
         <Caminhos orientacao={orientacao} />
       </div>
@@ -156,7 +198,7 @@ export function Conversa() {
               </p>
             </div>
           ) : (
-            <Resposta key={m.id} orientacao={m.orientacao} />
+            <Resposta key={m.id} id={m.id} orientacao={m.orientacao} />
           ),
         )}
         {pensando && (

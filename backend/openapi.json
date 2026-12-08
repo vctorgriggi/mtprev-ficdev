@@ -2037,6 +2037,7 @@
         "enum": [
           "respondida",
           "sem_base",
+          "esclarecimento",
           "andamento",
           "fora_do_escopo"
         ],

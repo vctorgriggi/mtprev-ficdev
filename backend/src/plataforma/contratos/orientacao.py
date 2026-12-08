@@ -28,7 +28,8 @@ class ConsultaOrientacao(BaseModel):
 class SituacaoOrientacao(StrEnum):
     RESPONDIDA = "respondida"  # resposta do modelo, conferida pela barreira
     SEM_BASE = "sem_base"  # nada nos documentos sustenta uma resposta
-    ANDAMENTO = "andamento"  # pergunta sobre um pedido: o chatbot não consulta pedidos
+    ESCLARECIMENTO = "esclarecimento"  # pergunta de volta, quando a resposta depende do caso
+    ANDAMENTO = "andamento"  # pergunta sobre um pedido: a tela consulta com protocolo e código
     FORA_DO_ESCOPO = "fora_do_escopo"
 
 

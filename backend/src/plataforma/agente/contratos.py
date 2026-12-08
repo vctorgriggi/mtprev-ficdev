@@ -91,9 +91,13 @@ class Consulta(BaseModel):
 class Orientacao(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    assunto: Literal["orientacao", "andamento", "fora_do_escopo"]
+    assunto: Literal["orientacao", "esclarecimento", "andamento", "fora_do_escopo"]
     servico: CodigoServico | None = Field(description="O serviço de que a pergunta trata, se algum")
-    resposta: str | None = Field(description="null quando os documentos não sustentam a resposta")
+    resposta: str | None = Field(
+        description=(
+            "null quando os documentos não sustentam a resposta; no esclarecimento, a pergunta"
+        )
+    )
     fontes: list[TrechoCitado]
 
 

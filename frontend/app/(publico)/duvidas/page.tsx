@@ -29,8 +29,9 @@ export default function PaginaDuvidas() {
               encontra, diz que não sabe.
             </p>
             <p>
-              Ele não consulta pedidos nem decide nada sobre benefícios. Para um
-              caso seu, faça um pedido: um servidor analisa e responde.
+              Ele não decide nada sobre benefícios. Para um caso seu, faça um
+              pedido: um servidor analisa e responde. Para ver um pedido, ele
+              pede o protocolo e o código de acompanhamento.
             </p>
           </Aviso>
           <Conversa />

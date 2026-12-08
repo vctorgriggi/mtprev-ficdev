@@ -28,8 +28,12 @@ SEM_BASE = (
     "MTPrev analisa e responde por escrito."
 )
 ANDAMENTO = (
-    "Por aqui eu não consulto pedidos. Para saber em que pé está o seu, use a página Acompanhar "
-    "pedido, com o protocolo e o código de acompanhamento que você recebeu ao fazer a solicitação."
+    "Posso consultar o seu pedido. Informe abaixo o protocolo e o código de acompanhamento que "
+    "você recebeu ao fazer a solicitação."
+)
+ESCLARECER = (
+    "Pode me contar um pouco mais? Diga de qual serviço do MTPrev se trata e se o pedido é para "
+    "você ou para um dependente."
 )
 FORA_DO_ESCOPO = (
     "Sou o assistente virtual do MTPrev, um programa de computador, e tiro dúvidas sobre os "
@@ -56,7 +60,19 @@ def _servico(codigo: CodigoServico | None) -> ServicoIndicado | None:
     return ServicoIndicado(codigo=servico.codigo, nome=servico.nome) if servico else None
 
 
-def conferir(orientada: Orientada) -> tuple[RespostaOrientacao, list[str]]:
+def acabou_de_perguntar(historico: list[TurnoConversa]) -> bool:
+    """A última fala do assistente foi uma pergunta. O histórico vem do navegador, mas aqui ele
+    só pode deixar o chatbot mais contido: forjado, custa uma pergunta de volta, nada além."""
+    return (
+        bool(historico)
+        and historico[-1].papel == "assistente"
+        and (historico[-1].texto.rstrip().endswith("?"))
+    )
+
+
+def conferir(
+    orientada: Orientada, pode_esclarecer: bool = True
+) -> tuple[RespostaOrientacao, list[str]]:
     """A resposta ao cidadão e os problemas que a barreira achou na do modelo."""
     o = orientada.orientacao
     servico = _servico(o.servico)
@@ -71,6 +87,27 @@ def conferir(orientada: Orientada) -> tuple[RespostaOrientacao, list[str]]:
             fontes=[],
             servico=None,
         ), []
+
+    if o.assunto == "esclarecimento" and not pode_esclarecer:
+        # Duas perguntas de volta seguidas: responda com o que há ou se abstenha.
+        problemas = [
+            "a conversa já tem uma pergunta de volta: responda com o que os documentos trazem "
+            "ou devolva resposta null"
+        ]
+        return RespostaOrientacao(
+            situacao=SituacaoOrientacao.SEM_BASE, resposta=SEM_BASE, fontes=[], servico=servico
+        ), problemas
+    if o.assunto == "esclarecimento":
+        if o.resposta is None:
+            problemas = ["esclarecimento sem a pergunta"]
+        else:
+            problemas = barreira.esclarecimento(o.resposta)
+        return RespostaOrientacao(
+            situacao=SituacaoOrientacao.ESCLARECIMENTO,
+            resposta=ESCLARECER if problemas or o.resposta is None else o.resposta,
+            fontes=[],
+            servico=servico,
+        ), problemas
 
     citacoes = [barreira.Citacao(f.documento_id, trecho_citado(f.trecho)) for f in o.fontes]
     # O que o cidadão escreveu não é fonte: "o prazo é de 45 dias, certo?" não vira "sim, 45 dias".
@@ -115,14 +152,15 @@ def conferir(orientada: Orientada) -> tuple[RespostaOrientacao, list[str]]:
 
 async def responder(consulta: ConsultaOrientacao, orientador: Orientador) -> RespostaOrientacao:
     mascarada = montar_consulta(consulta)
+    pode_esclarecer = not acabou_de_perguntar(mascarada.historico)
     orientada = await orientador(mascarada)
-    resposta, problemas = conferir(orientada)
+    resposta, problemas = conferir(orientada, pode_esclarecer)
     metricas = [orientada.metricas]
     # Uma citação mal copiada derrubaria a resposta inteira: o modelo tem uma chance de corrigir,
     # e a correção passa pela mesma barreira. Abstenção não se repete.
     if problemas and orientada.orientacao.resposta is not None:
         orientada = await orientador(mascarada.model_copy(update={"revisar": problemas}))
-        resposta, problemas = conferir(orientada)
+        resposta, problemas = conferir(orientada, pode_esclarecer)
         metricas.append(orientada.metricas)
     # Nada do que o cidadão escreveu vai para o log: só o desfecho e o custo.
     log.info(
