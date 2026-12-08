@@ -95,6 +95,13 @@ Dono de cada pasta: `.github/CODEOWNERS`.
   `python -m plataforma.acervo coletar` e `indexar`. O que a SEFAZ e a AL-MT bloqueiam se baixa
   no navegador e entra por `importar`.
 
+## Gaps conhecidos
+
+- A cota por cliente do chatbot (`backend/src/plataforma/api/cota.py`) se baseia no `X-Forwarded-For`,
+  que o navegador pode forjar: o Next só preenche o cabeçalho quando ele chega vazio. Paliativo: o
+  teto diário (`orientacao_por_dia`) limita o custo. Deploy público precisa de um proxy reverso que
+  reescreva o cabeçalho.
+
 ## Em andamento
 
 - [ ] OCR do DOC-32 e do DOC-39 (trilha B) — depois, `indexar` os põe na busca.
