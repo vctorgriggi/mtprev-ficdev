@@ -95,7 +95,8 @@ async def indexar(sessao: AsyncSession, ids: list[str], parametros: Parametros) 
         mudou = await indice.indexar(sessao, doc, paginas, embutidor, parametros)
         atual = await indice.registro(sessao, doc.identificador)
         rotulo = "indexado" if mudou else "inalterado"
-        print(f"{doc.identificador}  {rotulo}  {atual.paginas} pág., {atual.trechos} trechos")
+        partes = f"{atual.paginas} páginas ou seções, {atual.trechos} trechos"
+        print(f"{doc.identificador}  {rotulo}  {partes}")
     if not ids:
         for identificador in await indice.desautorizar_fora_do_manifesto(
             sessao, carregar_manifesto()

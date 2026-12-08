@@ -122,6 +122,8 @@ export interface FonteCitada {
   titulo: string;
   versao: string | null;
   pagina: number | null;
+  /** Artigo, ficha ou pergunta, quando o documento não tem página. */
+  secao: string | null;
   trecho: string;
 }
 

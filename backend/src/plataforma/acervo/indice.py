@@ -85,7 +85,7 @@ def _assinatura(paginas: list[Pagina]) -> str:
     return hashlib.sha256(texto.encode()).hexdigest()
 
 
-def _para_embutir(doc: DocumentoAcervo, t: Trecho) -> str:
+def texto_para_embutir(doc: DocumentoAcervo, t: Trecho) -> str:
     # O título e a seção entram no vetor para a pergunta achar o trecho que não os repete.
     return "\n".join(x for x in (doc.titulo, t.secao, t.texto) if x)
 
@@ -109,7 +109,7 @@ async def indexar(
         return False
 
     trechos = dividir(paginas, parametros)
-    vetores = await embutidor([_para_embutir(doc, t) for t in trechos])
+    vetores = await embutidor([texto_para_embutir(doc, t) for t in trechos])
     await _limpar_trechos(sessao, documento)
     await sessao.flush()
     sessao.add_all(

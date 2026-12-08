@@ -76,6 +76,7 @@ def montar_dicionario(
                 titulo=documento.titulo,
                 versao=documento.versao,
                 pagina=lida.pagina if lida else None,
+                secao=lida.secao if lida and lida.pagina is None else None,
                 trecho=_trecho(f.trecho),
             )
         )

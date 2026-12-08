@@ -463,6 +463,11 @@ export interface components {
             versao?: string | null;
             /** Pagina */
             pagina?: number | null;
+            /**
+             * Secao
+             * @description Artigo, ficha ou pergunta, quando não há página
+             */
+            secao?: string | null;
             /** Trecho */
             trecho: string;
         };

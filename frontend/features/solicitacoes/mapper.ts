@@ -38,6 +38,7 @@ export const paraMinuta = (cru: DicionarioCru): Minuta => ({
     titulo: f.titulo,
     versao: f.versao ?? null,
     pagina: f.pagina ?? null,
+    secao: f.secao ?? null,
     trecho: f.trecho,
   })),
   verificacoes: (cru.verificacoes ?? []).map((v) => ({

@@ -51,6 +51,8 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 - Nunca editar à mão `backend/openapi.json` nem `frontend/core/api/esquema.d.ts` — são gerados;
   veja "Contratos" abaixo.
 - Nunca editar o bloco entre marcadores do `frontend/AGENTS.md` — o `next dev` o reescreve.
+- Nunca indexar extrato do Diário Oficial sem `recorte` em `dominio/mtprev/acervo/curadoria.yaml` —
+  a página traz outros atos com nome, CPF e matrícula de pessoas reais.
 
 ## Convenções
 
@@ -89,11 +91,13 @@ Dono de cada pasta: `.github/CODEOWNERS`.
   `DATABASE_URL_TESTE` para o banco de desenvolvimento.
 - Mudou código que o worker usa (contrato, agente, `aplicacao/`) → `docker compose restart worker`;
   o arq não recarrega, e um job com o código antigo falha com o dado novo.
+- Acervo vazio num volume novo → os arquivos ficam no volume `arquivos`, fora do git:
+  `python -m plataforma.acervo coletar` e `indexar`. O que a SEFAZ e a AL-MT bloqueiam se baixa
+  no navegador e entra por `importar`.
 
 ## Em andamento
 
-- [ ] Acervo indexado: os 40 documentos de `docs/pesquisa/` com os 12 campos — a busca devolve
-  trecho com documento, versão e página.
+- [ ] OCR do DOC-32 e do DOC-39 (trilha B) — depois, `indexar` os põe na busca.
 - [ ] Segurados fictícios (trilha B) — `docker compose up` sobe com dados.
 
 ## Decisões em aberto

@@ -44,6 +44,9 @@ class FonteCitada(_Base):
     titulo: str
     versao: str | None = None
     pagina: int | None = Field(default=None, ge=1)
+    secao: str | None = Field(
+        default=None, min_length=1, description="Artigo, ficha ou pergunta, quando não há página"
+    )
     trecho: str = Field(min_length=1)
 
 

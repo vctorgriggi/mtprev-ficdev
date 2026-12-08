@@ -9,11 +9,11 @@ from pathlib import Path
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from plataforma.acervo import coleta, extracao, indice
+from plataforma.acervo import avaliar, coleta, extracao, indice
 from plataforma.acervo.curadoria import Recorte, carregar_curadoria
 from plataforma.acervo.extracao import Pagina, RecorteFalhou
 from plataforma.acervo.manifesto import Manifesto, carregar_manifesto
-from plataforma.acervo.trechos import Parametros, dividir
+from plataforma.acervo.trechos import Parametros, Trecho, dividir
 from plataforma.agente.contratos import Proposicao, Proposta, TrechoCitado
 from plataforma.agente.ferramentas import resultado_da_busca
 from plataforma.agente.processar import montar_dicionario
@@ -102,6 +102,27 @@ def test_limpar_nao_trata_secao_como_pagina() -> None:
 def test_limpar_desfaz_ligadura_de_pdf() -> None:
     [pagina] = extracao.limpar([Pagina(1, None, "Diário O\ufb01cial, a\ufb02uxo")])
     assert pagina.texto == "Diário Oficial, afluxo"
+
+
+def test_lei_em_html_vira_uma_secao_por_artigo() -> None:
+    texto = (
+        "LEI COMPLEMENTAR Nº 1\nNota: consolidada.\nArt. 1º Cria.\nParágrafo único. Vale.\n"
+        "Art. 2° Altera o art. 5:\n“Art. 5º Texto novo.”\nArt. 2º-A Inclui.\nArt. 10 Revoga."
+    )
+    secoes = extracao.por_artigo(Pagina(None, None, texto))
+    assert [(s.secao, s.texto.splitlines()[0]) for s in secoes] == [
+        ("Ementa e notas", "LEI COMPLEMENTAR Nº 1"),
+        ("Art. 1º", "Art. 1º Cria."),
+        ("Art. 2º", "Art. 2° Altera o art. 5:"),
+        ("Art. 2º-A", "Art. 2º-A Inclui."),
+        ("Art. 10", "Art. 10 Revoga."),
+    ]
+    assert secoes[2].texto.endswith("“Art. 5º Texto novo.”")
+
+
+def test_html_sem_artigos_fica_inteiro() -> None:
+    pagina = Pagina(None, None, "Ficha técnica\nArt. 1º só um.")
+    assert extracao.por_artigo(pagina) == [pagina]
 
 
 def test_faq_vira_uma_secao_por_pergunta() -> None:
@@ -258,7 +279,7 @@ async def test_trecho_do_acervo_vira_fonte_que_a_barreira_aceita(sessao: AsyncSe
 
     certo = montar_dicionario(_solicitacao(), Proposicao(proposta("MTPREV-DOC-26"), evidencias), 0)
     assert certo.minuta_resposta is not None
-    assert [(f.titulo, f.pagina) for f in certo.fontes] == [(doc.titulo, 1)]
+    assert [(f.titulo, f.pagina, f.secao) for f in certo.fontes] == [(doc.titulo, 1, None)]
 
     trocado = montar_dicionario(
         _solicitacao(), Proposicao(proposta("MTPREV-DOC-25"), evidencias), 0
@@ -266,3 +287,23 @@ async def test_trecho_do_acervo_vira_fonte_que_a_barreira_aceita(sessao: AsyncSe
     barreira = next(v for v in trocado.verificacoes if v.regra == REGRA)
     assert trocado.minuta_resposta is None
     assert "MTPREV-DOC-25: nenhuma ferramenta devolveu este documento" in barreira.detalhe
+
+
+def test_gabarito_da_avaliacao_separa_documento_e_secao() -> None:
+    pergunta = avaliar.Pergunta(
+        "Em quanto tempo sai a pensão?",
+        (
+            avaliar.Relevante("Até 30 dias corridos", frozenset({"MTPREV-DOC-03"})),
+            avaliar.Relevante(
+                "Até 30 dias corridos", frozenset({"MTPREV-DOC-01"}), secao="Pensão por Morte"
+            ),
+        ),
+    )
+
+    def trecho(secao: str | None) -> Trecho:
+        return Trecho(0, None, secao, "Quanto tempo leva?\nAté  30 dias corridos.")
+
+    assert avaliar.relevante(pergunta, "MTPREV-DOC-03", trecho(None))
+    assert avaliar.relevante(pergunta, "MTPREV-DOC-01", trecho("Solicitar Pensão por Morte"))
+    assert not avaliar.relevante(pergunta, "MTPREV-DOC-01", trecho("Solicitar CTC"))
+    assert not avaliar.relevante(pergunta, "MTPREV-DOC-04", trecho(None))

@@ -27,6 +27,7 @@ class EmbutidorOpenAI:
             raise RuntimeError("OPENAI_API_KEY não configurada")
         self._cliente = AsyncOpenAI(api_key=chave.get_secret_value())
         self._modelo = modelo
+        self.tokens = 0
 
     @property
     def modelo(self) -> str:
@@ -41,6 +42,7 @@ class EmbutidorOpenAI:
                 # O -large tem 3072 dimensões nativas; reduzido, cabe na mesma coluna do -small.
                 dimensions=DIMENSOES_EMBEDDING,
             )
+            self.tokens += resposta.usage.total_tokens
             vetores += [d.embedding for d in sorted(resposta.data, key=lambda d: d.index)]
         return vetores
 

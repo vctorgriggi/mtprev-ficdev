@@ -83,7 +83,9 @@ def resultado_da_busca(achados: list[TrechoEncontrado]) -> tuple[str, list[Evide
         versao = f", versão: {a.versao}" if a.versao else ""
         blocos.append(f"[{a.documento_id}, {a.lugar} — {a.titulo}{versao}]\n{a.texto}")
     evidencias = [
-        Evidencia(texto=a.texto, documentos=frozenset({a.documento_id}), pagina=a.pagina)
+        Evidencia(
+            texto=a.texto, documentos=frozenset({a.documento_id}), pagina=a.pagina, secao=a.secao
+        )
         for a in achados
     ]
     return "\n\n".join(blocos), evidencias

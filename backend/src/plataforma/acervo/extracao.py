@@ -20,6 +20,9 @@ _ESPACOS = re.compile(r"[ \t\u00a0\u2000-\u200b\u202f]+")
 _DIGITOS = re.compile(r"\d+")
 # Marca de começo e fim de ato no PDF do Diário Oficial de MT.
 _MARCA_DOE = re.compile(r"<(?:BEGIN|END):[^>]*>|<#E\.G\.B#[^>]*>")
+# Artigo no começo da linha abre seção; citado entre aspas (lei que altera lei) não abre.
+_ARTIGO = re.compile(r"^Art\.\s*\d+(?:\.\d+)*(?:\s*[º°])?(?:-[A-Z]+)?")
+_MINIMO_DE_ARTIGOS = 3
 # "ﬁ" de PDF: o modelo copia "fi" e a citação literal deixaria de bater.
 _LIGADURAS = {c: unicodedata.normalize("NFKC", chr(c)) for c in range(0xFB00, 0xFB07)}
 # Cabeçalho e rodapé: linha curta que se repete na maioria das páginas ("Página 3 de 5").
@@ -154,6 +157,26 @@ def limpar(paginas: list[Pagina]) -> list[Pagina]:
     return limpas
 
 
+def por_artigo(pagina: Pagina) -> list[Pagina]:
+    """Lei em HTML não tem página: o artigo é o lugar que a citação aponta."""
+    linhas = pagina.texto.splitlines()
+    if sum(1 for x in linhas if _ARTIGO.match(x)) < _MINIMO_DE_ARTIGOS:
+        return [pagina]
+    secoes: list[Pagina] = []
+    rotulo, atuais = "Ementa e notas", list[str]()
+    for linha in linhas:
+        artigo = _ARTIGO.match(linha)
+        if artigo:
+            if "\n".join(atuais).strip():
+                secoes.append(replace(pagina, secao=rotulo, texto="\n".join(atuais).strip()))
+            rotulo = " ".join(artigo.group().replace("°", "º").split()).replace(" º", "º")
+            atuais = []
+        atuais.append(linha)
+    if "\n".join(atuais).strip():
+        secoes.append(replace(pagina, secao=rotulo, texto="\n".join(atuais).strip()))
+    return secoes
+
+
 def extrair(caminho: Path, ajuste: Ajuste) -> list[Pagina]:
     conteudo = caminho.read_bytes()
     if ajuste.fonte is FonteEspecial.PORTAL_CARTA:
@@ -166,4 +189,7 @@ def extrair(caminho: Path, ajuste: Ajuste) -> list[Pagina]:
         paginas = de_html(conteudo)
     if ajuste.recorte:
         paginas = recortar(paginas, ajuste.recorte)
-    return limpar(paginas)
+    paginas = limpar(paginas)
+    if ajuste.fonte is None and caminho.suffix == ".html":
+        paginas = [secao for p in paginas for secao in por_artigo(p)]
+    return paginas

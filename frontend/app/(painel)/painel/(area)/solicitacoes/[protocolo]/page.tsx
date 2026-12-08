@@ -46,6 +46,10 @@ const ROTULO_VERIFICACAO = {
 
 type Fonte = Minuta['fontes'][number];
 
+function lugar(f: Fonte): string | null {
+  return f.pagina ? `p. ${f.pagina}` : f.secao;
+}
+
 /** Um bloco por documento: a minuta costuma citar vários trechos do mesmo. */
 function porDocumento(fontes: Fonte[]): Fonte[][] {
   const grupos = new Map<string, Fonte[]>();
@@ -112,7 +116,7 @@ function SecaoMinuta({ minuta }: { minuta: Minuta }) {
                     }}
                   >
                     {f.trecho}
-                    {f.pagina && ` (p. ${f.pagina})`}
+                    {lugar(f) && ` (${lugar(f)})`}
                   </Typography>
                 ))}
               </Stack>

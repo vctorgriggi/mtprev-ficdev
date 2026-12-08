@@ -1356,6 +1356,19 @@
             ],
             "title": "Pagina"
           },
+          "secao": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secao",
+            "description": "Artigo, ficha ou pergunta, quando não há página"
+          },
           "trecho": {
             "type": "string",
             "minLength": 1,

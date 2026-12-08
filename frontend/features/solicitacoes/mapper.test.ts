@@ -62,6 +62,12 @@ describe('mapper de solicitações', () => {
             pagina: 2,
             trecho: 'certidão de óbito',
           },
+          {
+            documento_id: 'MTPREV-DOC-09',
+            titulo: 'LC 560/2014',
+            secao: 'Art. 2º',
+            trecho: 'gestão única',
+          },
         ],
         pendencias: [{ descricao: 'Falta a certidão' }],
         revisao: {
@@ -77,7 +83,10 @@ describe('mapper de solicitações', () => {
     expect(detalhe.minuta).toMatchObject({
       versao: 2,
       texto: 'Texto da minuta',
-      fontes: [{ documento: 'MTPREV-DOC-03', versao: null, pagina: 2 }],
+      fontes: [
+        { documento: 'MTPREV-DOC-03', versao: null, pagina: 2, secao: null },
+        { documento: 'MTPREV-DOC-09', pagina: null, secao: 'Art. 2º' },
+      ],
       pendencias: ['Falta a certidão'],
       revisao: { decisao: 'reprovada', justificativa: 'Fonte errada' },
     });

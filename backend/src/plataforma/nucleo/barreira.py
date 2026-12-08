@@ -21,7 +21,9 @@ class Evidencia:
 
     texto: str
     documentos: frozenset[str] = frozenset()
-    pagina: int | None = None  # quando é um trecho do acervo com página
+    # Onde o trecho está no documento, quando a evidência veio da busca no acervo.
+    pagina: int | None = None
+    secao: str | None = None
 
 
 @dataclass(frozen=True)
