@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 
 import { rawline } from '@/core/fontes/rawline';
 import { CHAVE_TEMA } from '@/core/lib/preferencias';
+import { BarraProgresso } from '@/core/navegacao/barra-progresso';
 import { MolduraPainel } from '@/core/painel/moldura';
 import { ProvedorTema } from '@/core/painel/provedor-tema';
 
@@ -20,6 +21,7 @@ export default function LayoutPainel({ children }: LayoutProps<'/painel'>) {
   return (
     <html lang="pt-BR" className={rawline.variable} suppressHydrationWarning>
       <body>
+        <BarraProgresso />
         <InitColorSchemeScript
           attribute="data-mui-color-scheme"
           defaultMode="system"

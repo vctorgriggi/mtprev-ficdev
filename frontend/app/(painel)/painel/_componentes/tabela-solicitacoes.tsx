@@ -11,6 +11,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 
 import { dataHora } from '@/core/lib/formatos';
+import { avisarNavegacao } from '@/core/navegacao/barra-progresso';
 import { COLUNAS, GRADE_PADRAO } from '@/core/painel/grade';
 import { COR_DO_TOM } from '@/core/painel/tom';
 import type { NomesServico } from '@/features/servicos/tipos';
@@ -85,11 +86,12 @@ export function FiltroSituacao({ valor }: { valor: string }) {
       size="small"
       label="Situação"
       value={valor}
-      onChange={(e) =>
+      onChange={(e) => {
+        avisarNavegacao();
         router.push(
           e.target.value ? `${caminho}?situacao=${e.target.value}` : caminho,
-        )
-      }
+        );
+      }}
       sx={{ minWidth: 260 }}
     >
       <MenuItem value="">Todas as situações</MenuItem>

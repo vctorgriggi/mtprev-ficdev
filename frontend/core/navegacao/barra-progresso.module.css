@@ -1,0 +1,43 @@
+/* O verde da logo: decorativo, sem texto em cima. Serve ao site (Tailwind) e ao painel (MUI). */
+.barra {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2000;
+  height: 3px;
+  width: 0;
+  pointer-events: none;
+  background: #38b898;
+  box-shadow: 0 0 6px rgb(56 184 152 / 0.6);
+}
+
+/* Avança devagar até 85% enquanto espera; a chegada completa os 100%. */
+.carregando {
+  animation: avanca 8s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+
+.fim {
+  width: 100%;
+  opacity: 0;
+  transition:
+    width 200ms ease-out,
+    opacity 300ms ease-out 200ms;
+}
+
+@keyframes avanca {
+  to {
+    width: 85%;
+  }
+}
+
+/* Sem movimento: vira um indicador parado que aparece na espera e some. */
+@media (prefers-reduced-motion: reduce) {
+  .carregando {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+  .fim {
+    transition: none;
+  }
+}
