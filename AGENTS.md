@@ -98,5 +98,4 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 
 ## Decisões em aberto
 
-- [ ] **Modelos da OpenAI** — o plano cita `text-embedding-3-small` e `gpt-5.6-luna`, a
-  confirmar na conta antes do agente.
+Nenhuma.

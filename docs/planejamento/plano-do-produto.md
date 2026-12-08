@@ -133,7 +133,7 @@ Monólito modular, não microsserviços. O RF11 exige que estados, permissões e
 | PostgreSQL + pgvector | Sim | Base operacional e índice vetorial no mesmo lugar (Dados 1) |
 | Agno | Sim | Agente com ferramentas, saída estruturada e filtro de dados pessoais (Agentes 1) |
 | Pydantic / JSON Schema | Sim | Dicionário de resposta e contratos das ferramentas |
-| API OpenAI (LLM, embeddings, STT, TTS) | Sim | Chave do usuário; o curso usou `text-embedding-3-small` e `gpt-5.6-luna`, a confirmar na conta |
+| API OpenAI (LLM, embeddings, STT, TTS) | Sim | Chave do usuário; `gpt-5.6-luna` e `text-embedding-3-small`, os do curso |
 | Superset | Não | O dashboard é nativo no Next, sobre views SQL: o RF09 pede que o revisor veja dados e gráficos na mesma tela da minuta |
 | n8n | Não | A Evolution liga direto no FastAPI; o nó da comunidade não tem trigger no n8n 2.x |
 | MongoDB, Streamlit, Hop, Beam, OpenMetadata | Não | JSONB no Postgres cobre o semiestruturado; o Next substitui o Streamlit; o resto é pipeline de dados sem papel no produto |
