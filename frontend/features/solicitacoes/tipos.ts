@@ -109,6 +109,9 @@ export const ROTULO_DECISAO: Record<Decisao, string> = {
 };
 
 /** Espelha a tabela de transições da API (`nucleo/estados.py`), que é quem decide. */
+/** Quem reescreve a minuta; a API (`PUT /solicitacoes/{protocolo}/minuta`) decide. */
+export const EDITA_MINUTA: Perfil = 'analista_beneficios';
+
 export const DECISOES_DO_PERFIL: Partial<Record<Perfil, readonly Decisao[]>> = {
   analista_beneficios: DECISOES,
   atendente: ['aguardando_complementacao'],
@@ -142,6 +145,8 @@ export interface Minuta {
     em: string;
     justificativa: string | null;
   } | null;
+  /** Presente quando um servidor reescreveu a minuta nesta versão. */
+  edicao: { responsavel: string; em: string } | null;
 }
 
 export interface SolicitacaoDetalhe extends SolicitacaoResumo {

@@ -22,6 +22,7 @@ import { nomesDosServicos } from '@/features/servicos/api';
 import { obterSolicitacao } from '@/features/solicitacoes/api';
 import {
   DECISOES_DO_PERFIL,
+  EDITA_MINUTA,
   type Minuta,
   ROTULO_ATOR,
   ROTULO_CANAL,
@@ -64,6 +65,12 @@ function SecaoMinuta({ minuta }: { minuta: Minuta }) {
       ) : (
         <Typography color="text.secondary">
           O agente não redigiu minuta para esta solicitação.
+        </Typography>
+      )}
+      {minuta.edicao && (
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+          Reescrita por {minuta.edicao.responsavel} em{' '}
+          {dataHora(minuta.edicao.em)}.
         </Typography>
       )}
       {minuta.conclusao && (
@@ -243,7 +250,13 @@ async function Ficha({
       {decisoes.length > 0 && (
         <Paper variant="outlined" sx={{ p: 3 }}>
           <TituloSecao>Revisão</TituloSecao>
-          <RevisaoMinuta protocolo={s.protocolo} decisoes={decisoes} />
+          <RevisaoMinuta
+            protocolo={s.protocolo}
+            versao={s.minuta?.versao ?? 1}
+            texto={s.minuta?.texto ?? null}
+            podeEditar={eu.ok && eu.dados.perfil === EDITA_MINUTA}
+            decisoes={decisoes}
+          />
         </Paper>
       )}
       <Paper variant="outlined" sx={{ p: 3 }}>

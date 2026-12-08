@@ -20,6 +20,7 @@ export type NovaSolicitacaoCru = Esquemas['NovaSolicitacao'];
 export type RegistradaCru = Esquemas['SolicitacaoRegistrada'];
 export type ConsultaCru = Esquemas['ConsultaAndamento'];
 export type DecisaoCru = Esquemas['DecisaoRevisao'];
+export type EdicaoCru = Esquemas['EdicaoMinuta'];
 type DicionarioCru = Esquemas['DicionarioResposta'];
 
 // Falham no typecheck se a API mudar a lista; os rótulos são Record e acompanham.
@@ -52,6 +53,9 @@ export const paraMinuta = (cru: DicionarioCru): Minuta => ({
         em: cru.revisao.em,
         justificativa: cru.revisao.justificativa ?? null,
       }
+    : null,
+  edicao: cru.edicao
+    ? { responsavel: cru.edicao.responsavel_id, em: cru.edicao.em }
     : null,
 });
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   erroNaJustificativa,
+  erroNaMinuta,
   validarConsulta,
   validarPedido,
 } from './validacao';
@@ -73,5 +74,16 @@ describe('erroNaJustificativa', () => {
 
   it('limita o tamanho', () => {
     expect(erroNaJustificativa('reprovada', 'x'.repeat(2001))).toMatch(/2.000/);
+  });
+});
+
+describe('erroNaMinuta', () => {
+  it('recusa minuta vazia ou só com espaços', () => {
+    expect(erroNaMinuta('   ')).toMatch(/Escreva/);
+  });
+
+  it('aceita texto e limita o tamanho', () => {
+    expect(erroNaMinuta('Resposta revisada.')).toBeNull();
+    expect(erroNaMinuta('x'.repeat(5001))).toMatch(/5.000/);
   });
 });

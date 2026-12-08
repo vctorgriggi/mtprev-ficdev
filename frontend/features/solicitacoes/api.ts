@@ -12,6 +12,7 @@ import {
   type ConsultaCru,
   type DecisaoCru,
   type DetalheCru,
+  type EdicaoCru,
   type NovaSolicitacaoCru,
   paraAndamento,
   paraDetalhe,
@@ -48,29 +49,47 @@ export async function obterSolicitacao(
   return r.ok ? sucesso(paraDetalhe(r.dados)) : r;
 }
 
+const FICHA_DESATUALIZADA =
+  'Esta solicitação mudou desde que você abriu a ficha. Atualize a página.';
+
+// A tela só oferece a cada perfil o que a API aceita, sobre a versão que mostrou:
+// 409 e 403 aqui são a ficha desatualizada.
+function seDesatualizada(r: Resultado<void>): Resultado<void> {
+  if (r.ok) return r;
+  if (r.falha.tipo === 'conflito' || r.falha.tipo === 'sem_permissao')
+    return falha({ tipo: r.falha.tipo, mensagem: FICHA_DESATUALIZADA });
+  return r;
+}
+
 export async function revisarSolicitacao(
   protocolo: string,
+  versao: number,
   decisao: Decisao,
   justificativa: string | null,
 ): Promise<Resultado<void>> {
   if (!PROTOCOLO.test(protocolo)) return falha(falhaPorStatus(404));
-  const corpo: DecisaoCru = { decisao, justificativa };
-  const r = await chamarApiDoPainel<void>(
-    `/solicitacoes/${protocolo}/revisao`,
-    {
+  const corpo: DecisaoCru = { decisao, justificativa, versao };
+  return seDesatualizada(
+    await chamarApiDoPainel<void>(`/solicitacoes/${protocolo}/revisao`, {
       method: 'POST',
       body: JSON.stringify(corpo),
-    },
+    }),
   );
-  if (r.ok) return r;
-  // A tela só oferece a cada perfil o que a API aceita: 409 e 403 são a ficha desatualizada.
-  if (r.falha.tipo === 'conflito' || r.falha.tipo === 'sem_permissao')
-    return falha({
-      tipo: r.falha.tipo,
-      mensagem:
-        'Esta solicitação mudou desde que você abriu a ficha. Atualize a página.',
-    });
-  return r;
+}
+
+export async function editarMinuta(
+  protocolo: string,
+  versao: number,
+  texto: string,
+): Promise<Resultado<void>> {
+  if (!PROTOCOLO.test(protocolo)) return falha(falhaPorStatus(404));
+  const corpo: EdicaoCru = { versao, texto };
+  return seDesatualizada(
+    await chamarApiDoPainel<void>(`/solicitacoes/${protocolo}/minuta`, {
+      method: 'PUT',
+      body: JSON.stringify(corpo),
+    }),
+  );
 }
 
 /** O andamento, se o código bate com o protocolo; a API entrega sem texto nem quem mexeu. */

@@ -9,6 +9,7 @@ from plataforma.api.esquemas import (
     AndamentoPublico,
     ConsultaAndamento,
     DecisaoRevisao,
+    EdicaoMinuta,
     NovaSolicitacao,
     SolicitacaoDetalhe,
     SolicitacaoRegistrada,
@@ -24,6 +25,7 @@ roteador = APIRouter(prefix="/solicitacoes", tags=["solicitacoes"])
 
 # Quem trabalha a fila de solicitações individuais (plano do produto §2).
 LEEM_SOLICITACOES = exigir_perfil(Perfil.ATENDENTE, Perfil.ANALISTA_BENEFICIOS, Perfil.AUDITOR)
+SoAnalista = Annotated[UsuarioModelo, Depends(exigir_perfil(Perfil.ANALISTA_BENEFICIOS))]
 # A tabela de transições decide qual decisão cada um pode tomar.
 Revisor = Annotated[
     UsuarioModelo, Depends(exigir_perfil(Perfil.ATENDENTE, Perfil.ANALISTA_BENEFICIOS))
@@ -123,14 +125,43 @@ async def revisar_minuta(
     if solicitacao is None:
         raise HTTPException(404, "protocolo não encontrado")
     try:
-        await revisao.revisar(sessao, solicitacao, revisor, decisao.decisao, decisao.justificativa)
+        await revisao.revisar(
+            sessao,
+            solicitacao,
+            revisor,
+            decisao.decisao,
+            decisao.justificativa,
+            versao=decisao.versao,
+        )
     except revisao.ForaDaRevisao:
         raise HTTPException(409, "a solicitação não está aguardando revisão") from None
     except revisao.SemMinuta:
         raise HTTPException(409, "não há minuta para aprovar") from None
+    except revisao.VersaoDesatualizada:
+        raise HTTPException(409, "há uma versão mais nova da minuta") from None
     except StaleDataError:
         raise HTTPException(409, "a solicitação mudou enquanto você revisava") from None
     except TransicaoInvalida:
         raise HTTPException(403, "seu perfil não toma essa decisão") from None
     if decisao.decisao == "aprovada":
         await fila.entregar(protocolo)
+
+
+@roteador.put("/{protocolo}/minuta", status_code=status.HTTP_204_NO_CONTENT)
+async def editar_minuta(
+    protocolo: str, edicao: EdicaoMinuta, analista: SoAnalista, sessao: Sessao
+) -> None:
+    """Reescreve a minuta: nova versão do dicionário, que volta a precisar de aprovação."""
+    solicitacao = await solicitacoes.buscar(sessao, protocolo)
+    if solicitacao is None:
+        raise HTTPException(404, "protocolo não encontrado")
+    try:
+        await revisao.editar_minuta(
+            sessao, solicitacao, analista, versao=edicao.versao, texto=edicao.texto
+        )
+    except revisao.ForaDaRevisao:
+        raise HTTPException(409, "a solicitação não está aguardando revisão") from None
+    except revisao.SemMinuta:
+        raise HTTPException(409, "o agente ainda não preparou o dicionário") from None
+    except revisao.VersaoDesatualizada:
+        raise HTTPException(409, "há uma versão mais nova da minuta") from None

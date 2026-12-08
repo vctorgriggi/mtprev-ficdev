@@ -50,11 +50,19 @@ class SolicitacaoDetalhe(SolicitacaoResumo):
     dicionario: DicionarioResposta | None = None
 
 
+class EdicaoMinuta(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    texto: str = Field(min_length=1, max_length=5000)
+    versao: int = Field(ge=1, description="A versão do dicionário que o revisor editou")
+
+
 class DecisaoRevisao(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     decisao: Literal["aprovada", "reprovada", "em_correcao", "aguardando_complementacao"]
     justificativa: str | None = Field(default=None, max_length=2000)
+    versao: int = Field(ge=1, description="A versão do dicionário que o revisor leu")
 
     @model_validator(mode="after")
     def _justifica(self) -> Self:

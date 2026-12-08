@@ -76,3 +76,11 @@ export function erroNaJustificativa(
   if (texto.length > 2000) return 'Use no máximo 2.000 caracteres.';
   return null;
 }
+
+/** Os limites da API (`EdicaoMinuta`). */
+export function erroNaMinuta(texto: string): string | null {
+  const t = texto.trim();
+  if (!t) return 'Escreva a resposta que vai para o solicitante.';
+  if (t.length > 5000) return 'Use no máximo 5.000 caracteres.';
+  return null;
+}

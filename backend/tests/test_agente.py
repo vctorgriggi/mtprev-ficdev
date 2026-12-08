@@ -17,6 +17,7 @@ from plataforma.agente.contratos import (
 from plataforma.agente.ferramentas import consultar_servico
 from plataforma.aplicacao import revisao, solicitacoes
 from plataforma.contratos.enums import CodigoServico
+from plataforma.nucleo.barreira import REGRA
 from plataforma.worker import iniciar_processamento
 
 PEDIDO = {"servico": "MTP03", "texto": "Meu marido faleceu. Quais documentos levo para a pensão?"}
@@ -78,7 +79,7 @@ async def test_minuta_com_fonte_vai_para_revisao(
     assert d.fontes[0].titulo == "Solicitar Benefício de Pensão por Morte (ficha PDF)"
     assert d.fontes[0].trecho == "Até 30 dias corridos"
     assert d.dados_extraidos["vinculo"].origem.trecho == "Meu marido faleceu"
-    barreira = next(v for v in d.verificacoes if v.regra.startswith("Barreira"))
+    barreira = next(v for v in d.verificacoes if v.regra == REGRA)
     assert barreira.resultado == "ok"
 
 
@@ -96,7 +97,7 @@ async def test_dado_inventado_tira_a_minuta(cliente: AsyncClient, sessao: AsyncS
     _, s = await _rodar(cliente, sessao, falso)
     d = await revisao.ultimo_dicionario(sessao, s)
     assert d is not None and d.minuta_resposta is None
-    barreira = next(v for v in d.verificacoes if v.regra.startswith("Barreira"))
+    barreira = next(v for v in d.verificacoes if v.regra == REGRA)
     assert barreira.resultado == "falhou" and "45" in barreira.detalhe
     assert s.situacao == "aguardando_revisao"
 

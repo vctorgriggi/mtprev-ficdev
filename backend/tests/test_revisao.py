@@ -3,11 +3,14 @@ from typing import Any
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.aplicacao import revisao, solicitacoes
-from plataforma.contratos.dicionario import DicionarioResposta
+from plataforma.contratos.dicionario import DicionarioResposta, Verificacao
 from plataforma.contratos.enums import Perfil, SituacaoSolicitacao, TipoAtor
+from plataforma.nucleo.barreira import REGRA
+from plataforma.persistencia.modelos import DicionarioRespostaModelo
 from plataforma.worker import entregar_resposta, iniciar_processamento
 from tests.conftest import FilaFalsa
 
@@ -41,6 +44,7 @@ async def _aguardando_revisao(
                 }
             ],
             minuta_resposta=minuta,
+            verificacoes=[Verificacao(regra=REGRA, resultado="ok")],
             situacao=SituacaoSolicitacao.AGUARDANDO_REVISAO,
         ),
     )
@@ -51,9 +55,28 @@ async def _aguardando_revisao(
 
 
 async def _revisar(
-    cliente: AsyncClient, cabecalho: dict[str, str], protocolo: str, **corpo: str
+    cliente: AsyncClient,
+    cabecalho: dict[str, str],
+    protocolo: str,
+    versao: int = 1,
+    **corpo: str,
 ) -> int:
-    r = await cliente.post(f"/solicitacoes/{protocolo}/revisao", json=corpo, headers=cabecalho)
+    r = await cliente.post(
+        f"/solicitacoes/{protocolo}/revisao",
+        json={**corpo, "versao": versao},
+        headers=cabecalho,
+    )
+    return r.status_code
+
+
+async def _editar(
+    cliente: AsyncClient, cabecalho: dict[str, str], protocolo: str, versao: int, texto: str
+) -> int:
+    r = await cliente.put(
+        f"/solicitacoes/{protocolo}/minuta",
+        json={"versao": versao, "texto": texto},
+        headers=cabecalho,
+    )
     return r.status_code
 
 
@@ -177,3 +200,59 @@ async def test_nova_versao_preserva_a_anterior(cliente: AsyncClient, sessao: Asy
     assert nova.versao == 2
     ultimo = await revisao.ultimo_dicionario(sessao, solicitacao)
     assert ultimo is not None and ultimo.minuta_resposta == "Outra redação."
+
+
+async def test_editar_gera_versao_que_precisa_de_nova_aprovacao(
+    cliente: AsyncClient, sessao: AsyncSession, entrar_como: EntrarComo, fila: FilaFalsa
+) -> None:
+    criada = await _aguardando_revisao(cliente, sessao)
+    protocolo = criada["protocolo"]
+    analista = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
+
+    assert await _editar(cliente, analista, protocolo, 1, "  Texto revisado.  ") == 204
+    ficha = (await cliente.get(f"/solicitacoes/{protocolo}", headers=analista)).json()
+    d = ficha["dicionario"]
+    assert d["versao"] == 2 and d["minuta_resposta"] == "Texto revisado."
+    assert d["edicao"]["responsavel_id"] == "analista_beneficios"
+    barreira = next(v for v in d["verificacoes"] if v["regra"] == REGRA)
+    assert barreira["resultado"] == "inconclusivo"
+    assert d["fontes"][0]["documento_id"] == "MTPREV-DOC-03"
+    assert ficha["situacao"] == "aguardando_revisao"
+
+    # A decisão sobre a versão que o revisor leu antes da edição não vale mais.
+    assert await _revisar(cliente, analista, protocolo, versao=1, decisao="aprovada") == 409
+    assert await _revisar(cliente, analista, protocolo, versao=2, decisao="aprovada") == 204
+    await entregar_resposta({}, protocolo)
+    assert (await _andamento(cliente, criada))["resposta"] == "Texto revisado."
+
+    solicitacao = await solicitacoes.buscar(sessao, protocolo)
+    assert solicitacao is not None
+    await sessao.refresh(solicitacao)
+    anterior = await sessao.scalar(
+        select(DicionarioRespostaModelo.conteudo).where(
+            DicionarioRespostaModelo.solicitacao_id == solicitacao.id,
+            DicionarioRespostaModelo.versao == 1,
+        )
+    )
+    assert anterior is not None and anterior["minuta_resposta"] == MINUTA
+
+
+async def test_editar_versao_antiga_e_recusado(
+    cliente: AsyncClient, sessao: AsyncSession, entrar_como: EntrarComo
+) -> None:
+    protocolo = (await _aguardando_revisao(cliente, sessao))["protocolo"]
+    analista = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
+    assert await _editar(cliente, analista, protocolo, 1, "Primeira edição.") == 204
+    assert await _editar(cliente, analista, protocolo, 1, "Edição concorrente.") == 409
+
+
+async def test_so_analista_edita_e_so_em_revisao(
+    cliente: AsyncClient, sessao: AsyncSession, entrar_como: EntrarComo
+) -> None:
+    protocolo = (await _aguardando_revisao(cliente, sessao))["protocolo"]
+    atendente = await entrar_como(Perfil.ATENDENTE)
+    assert await _editar(cliente, atendente, protocolo, 1, "Texto.") == 403
+    analista = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
+    assert await _editar(cliente, analista, protocolo, 1, "   ") == 422
+    novo = (await cliente.post("/solicitacoes", json=NOVA)).json()["protocolo"]
+    assert await _editar(cliente, analista, novo, 1, "Texto.") == 409

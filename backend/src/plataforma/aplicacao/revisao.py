@@ -4,11 +4,13 @@ from datetime import UTC, datetime
 from typing import Literal
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.aplicacao import solicitacoes
-from plataforma.contratos.dicionario import DicionarioResposta, Revisao
+from plataforma.contratos.dicionario import DicionarioResposta, Edicao, Revisao, Verificacao
 from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
+from plataforma.nucleo import barreira
 from plataforma.nucleo.estados import validar_transicao
 from plataforma.persistencia.modelos import (
     DicionarioRespostaModelo,
@@ -25,6 +27,10 @@ class ForaDaRevisao(Exception):
 
 class SemMinuta(Exception):
     """Não há minuta para aprovar."""
+
+
+class VersaoDesatualizada(Exception):
+    """Alguém gravou outra versão depois da que o revisor abriu."""
 
 
 async def _ultimo(
@@ -84,12 +90,61 @@ async def propor_minuta(
     return novo
 
 
+async def editar_minuta(
+    sessao: AsyncSession,
+    solicitacao: SolicitacaoModelo,
+    editor: UsuarioModelo,
+    *,
+    versao: int,
+    texto: str,
+) -> DicionarioResposta:
+    """O revisor reescreve a minuta: nova versão, sem a revisão anterior, na mesma fila."""
+    if solicitacao.situacao is not SituacaoSolicitacao.AGUARDANDO_REVISAO:
+        raise ForaDaRevisao
+    atual = await ultimo_dicionario(sessao, solicitacao)
+    if atual is None:
+        raise SemMinuta
+    if atual.versao != versao:
+        raise VersaoDesatualizada
+    edicao = Edicao(responsavel_id=editor.login, perfil=editor.perfil, em=datetime.now(UTC))
+    # A barreira conferiu o texto do agente; o texto novo é responsabilidade de quem o escreveu.
+    verificacoes = [
+        Verificacao(
+            regra=barreira.REGRA,
+            resultado="inconclusivo",
+            detalhe=f"minuta reescrita por {editor.login}; a barreira conferiu a do agente",
+        )
+        if v.regra == barreira.REGRA
+        else v
+        for v in atual.verificacoes
+    ]
+    editado = DicionarioResposta.model_validate(
+        {
+            **atual.model_dump(),
+            "minuta_resposta": texto,
+            "verificacoes": [v.model_dump() for v in verificacoes],
+            "revisao": None,
+            "edicao": edicao.model_dump(),
+        }
+    )
+    novo = await _adicionar(sessao, solicitacao, editado)
+    try:
+        await sessao.commit()
+    except IntegrityError:
+        # Duas edições da mesma versão ao mesmo tempo: a segunda bate na chave única.
+        await sessao.rollback()
+        raise VersaoDesatualizada from None
+    return novo
+
+
 async def revisar(
     sessao: AsyncSession,
     solicitacao: SolicitacaoModelo,
     revisor: UsuarioModelo,
     decisao: Decisao,
     justificativa: str | None,
+    *,
+    versao: int,
 ) -> None:
     """Registra a decisão na versão revisada do dicionário e transiciona a solicitação.
     Quem pode decidir o quê é da tabela de transições; aqui não se repete."""
@@ -99,6 +154,8 @@ async def revisar(
     if linha is None:
         raise SemMinuta
     dicionario = DicionarioResposta.model_validate(linha.conteudo)
+    if dicionario.versao != versao:
+        raise VersaoDesatualizada
     if decisao == "aprovada" and not (dicionario.minuta_resposta or "").strip():
         raise SemMinuta
     para = SituacaoSolicitacao(decisao)

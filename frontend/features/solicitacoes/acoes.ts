@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { apagarConsulta, gravarConsulta } from './acompanhamento';
 import {
   consultarAndamento,
+  editarMinuta,
   enviarSolicitacao,
   revisarSolicitacao,
 } from './api';
@@ -14,6 +15,7 @@ import {
   type CamposConsulta,
   type CamposPedido,
   erroNaJustificativa,
+  erroNaMinuta,
   type ErrosConsulta,
   type ErrosPedido,
   validarConsulta,
@@ -89,20 +91,37 @@ export async function consultarOutroPedido() {
   redirect('/acompanhar');
 }
 
+type ResultadoAcao = { ok: true } | { ok: false; erro: string };
+
 export async function revisarMinuta(
   protocolo: string,
+  versao: number,
   decisao: Decisao,
   justificativa: string,
-): Promise<{ ok: true } | { ok: false; erro: string }> {
+): Promise<ResultadoAcao> {
   if (!DECISOES.includes(decisao))
     return { ok: false, erro: 'Decisão inválida.' };
   const erro = erroNaJustificativa(decisao, justificativa);
   if (erro) return { ok: false, erro };
   const r = await revisarSolicitacao(
     protocolo,
+    versao,
     decisao,
     justificativa.trim() || null,
   );
+  if (!r.ok) return { ok: false, erro: r.falha.mensagem };
+  refresh();
+  return { ok: true };
+}
+
+export async function salvarMinuta(
+  protocolo: string,
+  versao: number,
+  texto: string,
+): Promise<ResultadoAcao> {
+  const erro = erroNaMinuta(texto);
+  if (erro) return { ok: false, erro };
+  const r = await editarMinuta(protocolo, versao, texto.trim());
   if (!r.ok) return { ok: false, erro: r.falha.mensagem };
   refresh();
   return { ok: true };

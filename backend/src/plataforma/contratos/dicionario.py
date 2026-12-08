@@ -80,6 +80,14 @@ class Revisao(_Base):
         return self
 
 
+class Edicao(_Base):
+    """Quem reescreveu a minuta nesta versão. A versão editada precisa de nova aprovação (RF10)."""
+
+    responsavel_id: str = Field(min_length=1)
+    perfil: Perfil
+    em: datetime
+
+
 class DicionarioResposta(_Base):
     esquema_versao: Literal[1] = 1
     protocolo: str = Field(pattern=r"^MTP-\d{4}-\d{6}$")
@@ -93,6 +101,7 @@ class DicionarioResposta(_Base):
     versao: int = Field(default=1, ge=1)
     situacao: SituacaoSolicitacao
     revisao: Revisao | None = None
+    edicao: Edicao | None = None
 
     @model_validator(mode="after")
     def _coerencia(self) -> Self:

@@ -5,6 +5,8 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+REGRA = "Barreira: todo dado da minuta tem origem"
+
 # Número com separadores: prazo, data, telefone, artigo de lei, valor.
 _NUMERO = re.compile(r"\d+(?:[.,/:-]\d+)*")
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")

@@ -17,6 +17,7 @@ from plataforma.agente.modelo import criar_proponente
 from plataforma.agente.processar import montar_dicionario, montar_entrada
 from plataforma.config import Esforco
 from plataforma.contratos.enums import Canal, CodigoServico, SituacaoSolicitacao
+from plataforma.nucleo.barreira import REGRA
 from plataforma.persistencia.modelos import SolicitacaoModelo
 
 # US$ por 1M de tokens (entrada, entrada em cache, saída), tabela Standard de
@@ -133,7 +134,7 @@ async def _rodar(rotulo: str, proponente: Proponente, caso: Caso) -> Linha:
         linha.segundos = proposicao.metricas.duracao_s
         linha.custo = _custo(proposicao.metricas)
     d = montar_dicionario(solicitacao, proposicao, anexos=0)
-    barreira = next(v for v in d.verificacoes if v.regra.startswith("Barreira"))
+    barreira = next(v for v in d.verificacoes if v.regra == REGRA)
     linha.barreira = barreira.resultado == "ok"
     linha.categoria = d.categoria == caso.categoria
     abstem = proposicao.proposta.minuta is None

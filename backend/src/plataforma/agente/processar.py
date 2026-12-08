@@ -93,7 +93,7 @@ def montar_dicionario(
         )
     verificacoes.append(
         Verificacao(
-            regra="Barreira: todo dado da minuta tem origem",
+            regra=barreira.REGRA,
             resultado="falhou" if problemas else "ok",
             detalhe="; ".join(problemas),
         )

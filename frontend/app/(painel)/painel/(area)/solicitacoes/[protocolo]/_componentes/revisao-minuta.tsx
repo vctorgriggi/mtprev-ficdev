@@ -11,9 +11,12 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import { useState, useTransition } from 'react';
 
-import { revisarMinuta } from '@/features/solicitacoes/acoes';
+import { revisarMinuta, salvarMinuta } from '@/features/solicitacoes/acoes';
 import { type Decisao, ROTULO_DECISAO } from '@/features/solicitacoes/tipos';
-import { erroNaJustificativa } from '@/features/solicitacoes/validacao';
+import {
+  erroNaJustificativa,
+  erroNaMinuta,
+} from '@/features/solicitacoes/validacao';
 
 const EXPLICACAO: Record<Decisao, string> = {
   aprovada:
@@ -28,11 +31,20 @@ const EXPLICACAO: Record<Decisao, string> = {
 
 export function RevisaoMinuta({
   protocolo,
+  versao,
+  texto,
+  podeEditar,
   decisoes,
 }: {
   protocolo: string;
+  /** A versão do dicionário mostrada na ficha: toda decisão e edição se refere a ela. */
+  versao: number;
+  texto: string | null;
+  podeEditar: boolean;
   decisoes: readonly Decisao[];
 }) {
+  const [editando, setEditando] = useState(false);
+  const [rascunho, setRascunho] = useState('');
   const [escolhida, setEscolhida] = useState<Decisao | null>(null);
   const [justificativa, setJustificativa] = useState('');
   const [erroCampo, setErroCampo] = useState<string | null>(null);
@@ -46,6 +58,26 @@ export function RevisaoMinuta({
     setEscolhida(decisao);
   };
 
+  const abrirEdicao = () => {
+    setErro(null);
+    setErroCampo(null);
+    setRascunho(texto ?? '');
+    setEditando(true);
+  };
+
+  const salvar = () => {
+    const invalida = erroNaMinuta(rascunho);
+    if (invalida) {
+      setErroCampo(invalida);
+      return;
+    }
+    iniciar(async () => {
+      const r = await salvarMinuta(protocolo, versao, rascunho);
+      setEditando(false);
+      if (!r.ok) setErro(r.erro);
+    });
+  };
+
   const confirmar = () => {
     if (!escolhida) return;
     const invalida = erroNaJustificativa(escolhida, justificativa);
@@ -54,7 +86,12 @@ export function RevisaoMinuta({
       return;
     }
     iniciar(async () => {
-      const r = await revisarMinuta(protocolo, escolhida, justificativa);
+      const r = await revisarMinuta(
+        protocolo,
+        versao,
+        escolhida,
+        justificativa,
+      );
       setEscolhida(null);
       if (!r.ok) setErro(r.erro);
     });
@@ -68,6 +105,11 @@ export function RevisaoMinuta({
         </Alert>
       )}
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+        {podeEditar && (
+          <Button variant="outlined" onClick={abrirEdicao}>
+            {texto ? 'Editar minuta' : 'Escrever minuta'}
+          </Button>
+        )}
         {decisoes.map((decisao) => (
           <Button
             key={decisao}
@@ -79,6 +121,47 @@ export function RevisaoMinuta({
           </Button>
         ))}
       </Stack>
+      <Dialog
+        open={editando}
+        onClose={() => !executando && setEditando(false)}
+        fullWidth
+        maxWidth="md"
+      >
+        <DialogTitle>{texto ? 'Editar minuta' : 'Escrever minuta'}</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Salvar cria a versão {versao + 1} da resposta, em seu nome. Ela
+            precisa ser aprovada de novo antes de ir para o solicitante.
+          </DialogContentText>
+          <TextField
+            autoFocus
+            required
+            fullWidth
+            multiline
+            minRows={8}
+            label="Resposta ao solicitante"
+            value={rascunho}
+            onChange={(e) => {
+              setRascunho(e.target.value);
+              setErroCampo(null);
+            }}
+            error={erroCampo !== null}
+            helperText={
+              erroCampo ?? `${rascunho.trim().length} de 5.000 caracteres`
+            }
+            slotProps={{ htmlInput: { maxLength: 5000 } }}
+            sx={{ mt: 2 }}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setEditando(false)} disabled={executando}>
+            Cancelar
+          </Button>
+          <Button variant="contained" onClick={salvar} disabled={executando}>
+            Salvar nova versão
+          </Button>
+        </DialogActions>
+      </Dialog>
       <Dialog
         open={escolhida !== null}
         onClose={() => !executando && setEscolhida(null)}

@@ -248,6 +248,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/solicitacoes/{protocolo}/minuta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Editar Minuta
+         * @description Reescreve a minuta: nova versão do dicionário, que volta a precisar de aprovação.
+         */
+        put: operations["editar_minuta_solicitacoes__protocolo__minuta_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -347,6 +367,11 @@ export interface components {
             decisao: "aprovada" | "reprovada" | "em_correcao" | "aguardando_complementacao";
             /** Justificativa */
             justificativa?: string | null;
+            /**
+             * Versao
+             * @description A versão do dicionário que o revisor leu
+             */
+            versao: number;
         };
         /** DicionarioResposta */
         DicionarioResposta: {
@@ -379,6 +404,31 @@ export interface components {
             versao: number;
             situacao: components["schemas"]["SituacaoSolicitacao"];
             revisao?: components["schemas"]["Revisao"] | null;
+            edicao?: components["schemas"]["Edicao"] | null;
+        };
+        /**
+         * Edicao
+         * @description Quem reescreveu a minuta nesta versão. A versão editada precisa de nova aprovação (RF10).
+         */
+        Edicao: {
+            /** Responsavel Id */
+            responsavel_id: string;
+            perfil: components["schemas"]["Perfil"];
+            /**
+             * Em
+             * Format: date-time
+             */
+            em: string;
+        };
+        /** EdicaoMinuta */
+        EdicaoMinuta: {
+            /** Texto */
+            texto: string;
+            /**
+             * Versao
+             * @description A versão do dicionário que o revisor editou
+             */
+            versao: number;
         };
         /** EtapaAndamento */
         EtapaAndamento: {
@@ -1151,6 +1201,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["DecisaoRevisao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    editar_minuta_solicitacoes__protocolo__minuta_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                protocolo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoMinuta"];
             };
         };
         responses: {

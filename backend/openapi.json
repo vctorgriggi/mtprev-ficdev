@@ -725,6 +725,57 @@
           }
         }
       }
+    },
+    "/solicitacoes/{protocolo}/minuta": {
+      "put": {
+        "tags": [
+          "solicitacoes"
+        ],
+        "summary": "Editar Minuta",
+        "description": "Reescreve a minuta: nova versão do dicionário, que volta a precisar de aprovação.",
+        "operationId": "editar_minuta_solicitacoes__protocolo__minuta_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "protocolo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Protocolo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoMinuta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1028,12 +1079,19 @@
               }
             ],
             "title": "Justificativa"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Versao",
+            "description": "A versão do dicionário que o revisor leu"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "decisao"
+          "decisao",
+          "versao"
         ],
         "title": "DecisaoRevisao"
       },
@@ -1120,6 +1178,16 @@
                 "type": "null"
               }
             ]
+          },
+          "edicao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Edicao"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -1130,6 +1198,55 @@
           "situacao"
         ],
         "title": "DicionarioResposta"
+      },
+      "Edicao": {
+        "properties": {
+          "responsavel_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Responsavel Id"
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/Perfil"
+          },
+          "em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Em"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "responsavel_id",
+          "perfil",
+          "em"
+        ],
+        "title": "Edicao",
+        "description": "Quem reescreveu a minuta nesta versão. A versão editada precisa de nova aprovação (RF10)."
+      },
+      "EdicaoMinuta": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Texto"
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Versao",
+            "description": "A versão do dicionário que o revisor editou"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "texto",
+          "versao"
+        ],
+        "title": "EdicaoMinuta"
       },
       "EtapaAndamento": {
         "properties": {
