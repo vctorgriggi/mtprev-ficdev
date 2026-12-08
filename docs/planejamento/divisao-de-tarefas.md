@@ -17,8 +17,8 @@ mtprev/
 │   ├── src/plataforma/
 │   │   ├── api/  nucleo/  agente/  llm/       # A
 │   │   ├── aplicacao/  contratos/  persistencia/  # A
-│   │   ├── armazenamento/                     # A
-│   │   ├── ingestao/  acervo/                 # B
+│   │   ├── armazenamento/  acervo/            # A
+│   │   ├── ingestao/                          # B
 │   │   ├── indicadores/  relatorios/          # C
 │   │   └── canais/  auditoria/                # C
 │   └── tests/                                 # cada um no seu módulo
@@ -26,7 +26,7 @@ mtprev/
 ├── dominio/mtprev/
 │   ├── esquemas/  regras/  prompts/           # A
 │   ├── servicos/                              # D (catálogo e checklists)
-│   └── acervo/                                # B (manifesto e documentos)
+│   └── acervo/                                # A (manifesto e documentos)
 ├── dados/
 │   ├── geradores/                             # B
 │   └── avaliacao/                             # D (casos e gabaritos)
@@ -42,17 +42,17 @@ Tudo entra na `main` por PR pequeno, com revisão de uma pessoa de outra trilha.
 - API: autenticação e perfis, solicitações, máquina de estados, revisão, entrega.
 - Dicionário de resposta versionado (RF10).
 - Agente Agno: ferramentas com contrato e teste, barreira no código, geração fundamentada com fontes (RF05, RF06, RF11).
+- Pipeline do acervo: os 40 documentos catalogados, OCR dos que precisam, remoção de dados pessoais, chunks, embeddings, índice, reindexação sem duplicar, exclusão (RF05).
+- Comparação de duas configurações de chunking.
 - Next.js inteiro:
   - portal público, simulador, chatbot e área do segurado;
   - painel: filas, ficha da solicitação, revisão e decisão;
   - telas do dashboard e do relatório gerencial.
 - Documentos: arquitetura e quadro PEAS.
 
-### B — Entrada de dados e acervo
+### B — Entrada de dados
 - Worker e fila.
 - Extração multiformato com origem (página, linha): texto, áudio (STT), PDF textual, PDF digitalizado (OCR), DOCX, JSON, XLSX, CSV (RF02, RF03).
-- Pipeline do acervo: os 40 documentos catalogados, OCR dos que precisam, remoção de dados pessoais, chunks, embeddings, índice, reindexação sem duplicar, exclusão (RF05).
-- Comparação de duas configurações de chunking.
 - Geradores sintéticos: massa 1:1, 24 meses de histórico, casos com arquivos reais.
 
 ### C — Gestão, canais e auditoria

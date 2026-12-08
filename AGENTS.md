@@ -94,7 +94,9 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 - [ ] Login com os sete perfis no painel e na API — rota sem perfil recusada, com teste.
 - [ ] Agente no worker (`iniciar_processamento`) — solicitação chega a `aguardando_revisao`
   com minuta.
-- [ ] Segurados fictícios e acervo indexado (trilha B) — `docker compose up` sobe com dados.
+- [ ] Acervo indexado: os 40 documentos de `docs/pesquisa/` com os 12 campos — a busca devolve
+  trecho com documento, versão e página.
+- [ ] Segurados fictícios (trilha B) — `docker compose up` sobe com dados.
 
 ## Decisões em aberto
 
