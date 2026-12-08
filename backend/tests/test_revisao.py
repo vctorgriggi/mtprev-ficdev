@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.aplicacao import revisao, solicitacoes
-from plataforma.contratos.dicionario import DicionarioResposta, Verificacao
+from plataforma.contratos.dicionario import DicionarioResposta, Pendencia, Verificacao
 from plataforma.contratos.enums import Perfil, SituacaoSolicitacao, TipoAtor
 from plataforma.nucleo.barreira import REGRA
 from plataforma.persistencia.modelos import DicionarioRespostaModelo
@@ -21,7 +21,10 @@ MINUTA = "Para a pensão por morte, apresente a certidão de óbito e os documen
 
 
 async def _aguardando_revisao(
-    cliente: AsyncClient, sessao: AsyncSession, minuta: str | None = MINUTA
+    cliente: AsyncClient,
+    sessao: AsyncSession,
+    minuta: str | None = MINUTA,
+    pendencias: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     """Faz o papel do agente: grava o dicionário e propõe a revisão."""
     criada = (await cliente.post("/solicitacoes", json=NOVA)).json()
@@ -44,6 +47,7 @@ async def _aguardando_revisao(
                 }
             ],
             minuta_resposta=minuta,
+            pendencias=[Pendencia(descricao=d) for d in pendencias],
             verificacoes=[Verificacao(regra=REGRA, resultado="ok")],
             situacao=SituacaoSolicitacao.AGUARDANDO_REVISAO,
         ),
@@ -141,6 +145,27 @@ async def test_atendente_so_pede_complementacao(
         )
         == 204
     )
+
+
+async def test_pendencias_so_chegam_ao_cidadao_na_complementacao(
+    cliente: AsyncClient, sessao: AsyncSession, entrar_como: EntrarComo
+) -> None:
+    criada = await _aguardando_revisao(cliente, sessao, pendencias=("Certidão de óbito",))
+    # Em revisão, a lista é proposta do agente: ninguém a conferiu ainda.
+    assert (await _andamento(cliente, criada))["pendencias"] == []
+
+    atendente = await entrar_como(Perfil.ATENDENTE)
+    assert (
+        await _revisar(
+            cliente,
+            atendente,
+            criada["protocolo"],
+            decisao="aguardando_complementacao",
+            justificativa="Falta a certidão de óbito.",
+        )
+        == 204
+    )
+    assert (await _andamento(cliente, criada))["pendencias"] == ["Certidão de óbito"]
 
 
 @pytest.mark.parametrize("perfil", [Perfil.AUDITOR, Perfil.GESTOR, Perfil.ADMIN])

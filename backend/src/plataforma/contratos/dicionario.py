@@ -121,13 +121,15 @@ class DicionarioResposta(_Base):
     def resposta_publica(self) -> RespostaPublica:
         """Só os campos autorizados ao solicitante (Final §9); nunca dados_extraidos."""
         liberada = self.situacao in {SituacaoSolicitacao.APROVADA, SituacaoSolicitacao.RESPONDIDA}
+        espera_o_cidadao = self.situacao is SituacaoSolicitacao.AGUARDANDO_COMPLEMENTACAO
         return RespostaPublica(
             protocolo=self.protocolo,
             situacao=self.situacao,
             resposta=self.minuta_resposta if liberada else None,
             # Um título por documento, mesmo que a minuta cite vários trechos dele.
             fontes=list(dict.fromkeys(f.titulo for f in self.fontes)) if liberada else [],
-            pendencias=[p.descricao for p in self.pendencias],
+            # Só quando o pedido espera o cidadão: antes, a lista é proposta que ninguém revisou.
+            pendencias=[p.descricao for p in self.pendencias] if espera_o_cidadao else [],
         )
 
 
