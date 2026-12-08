@@ -90,8 +90,6 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 
 ## Em andamento
 
-- [ ] Agente no worker (`iniciar_processamento`) — solicitação chega a `aguardando_revisao`
-  com minuta.
 - [ ] Acervo indexado: os 40 documentos de `docs/pesquisa/` com os 12 campos — a busca devolve
   trecho com documento, versão e página.
 - [ ] Segurados fictícios (trilha B) — `docker compose up` sobe com dados.
