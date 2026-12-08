@@ -1,5 +1,6 @@
 """O chatbot sem modelo: um orientador falso no lugar do Agno, e a barreira de verdade."""
 
+import logging
 from collections.abc import AsyncIterator
 from typing import Any, cast
 
@@ -14,6 +15,7 @@ from plataforma.api.app import criar_app
 from plataforma.api.cota import CotaRedis
 from plataforma.api.dependencias import obter_cota, obter_orientador
 from plataforma.contratos.enums import CodigoServico
+from plataforma.logs import mostrar_logs
 from plataforma.nucleo.minimizacao import mascarar
 
 RESPOSTA = "A análise da pensão por morte leva até 30 dias corridos."
@@ -28,8 +30,11 @@ def _orientacao(**mudancas: Any) -> Orientacao:
 
 
 class OrientadorFalso:
+    """Devolve `orientacao` a cada chamada; `corrigida`, se houver, na segunda tentativa."""
+
     def __init__(self, orientacao: Orientacao | None = None, erro: bool = False) -> None:
         self.orientacao = orientacao or _orientacao()
+        self.corrigida: Orientacao | None = None
         self.erro = erro
         self.consultas: list[Consulta] = []
 
@@ -39,7 +44,8 @@ class OrientadorFalso:
             raise RuntimeError("modelo fora do ar")
         ficha = consultar_servico(CodigoServico.MTP03)
         assert ficha is not None
-        return Orientada(orientacao=self.orientacao, evidencias=[ficha.evidencia()])
+        orientacao = self.corrigida if consulta.revisar and self.corrigida else self.orientacao
+        return Orientada(orientacao=orientacao, evidencias=[ficha.evidencia()])
 
 
 class CotaFalsa:
@@ -141,6 +147,40 @@ async def test_sem_base(
     assert (corpo["situacao"], corpo["resposta"], corpo["fontes"]) == ("sem_base", SEM_BASE, [])
 
 
+async def test_segunda_tentativa_corrige_a_citacao(
+    chat: AsyncClient, falso: OrientadorFalso
+) -> None:
+    errada = TrechoCitado(documento_id="MTPREV-DOC-01", trecho="Até 30 dias corridos")
+    falso.orientacao = _orientacao(fontes=[errada])
+    falso.corrigida = _orientacao()
+    corpo = await perguntar(chat, "Quanto tempo demora a pensão?")
+    assert corpo["situacao"] == "respondida"
+    primeira, segunda = falso.consultas
+    assert primeira.revisar == []
+    # O modelo fica sabendo qual trecho e qual documento a barreira recusou.
+    assert any('"Até 30 dias corridos"' in p and "MTPREV-DOC-01" in p for p in segunda.revisar)
+    assert segunda.pergunta == primeira.pergunta
+
+
+async def test_segunda_tentativa_tambem_passa_pela_barreira(
+    chat: AsyncClient, falso: OrientadorFalso
+) -> None:
+    falso.orientacao = _orientacao(resposta="A análise leva até 45 dias corridos.")
+    corpo = await perguntar(chat, "Quanto tempo demora a pensão?")
+    assert corpo["situacao"] == "sem_base"
+    assert len(falso.consultas) == 2
+    assert any("45" in p for p in falso.consultas[1].revisar)
+
+
+async def test_abstencao_nao_ganha_segunda_tentativa(
+    chat: AsyncClient, falso: OrientadorFalso
+) -> None:
+    falso.orientacao = _orientacao(resposta=None, fontes=[])
+    corpo = await perguntar(chat, "Quanto tempo demora a pensão?")
+    assert corpo["situacao"] == "sem_base"
+    assert len(falso.consultas) == 1
+
+
 @pytest.mark.parametrize(
     ("assunto", "texto"), [("andamento", ANDAMENTO), ("fora_do_escopo", FORA_DO_ESCOPO)]
 )
@@ -227,3 +267,11 @@ async def test_cota_por_cliente_e_por_dia() -> None:
     assert [await cota.consumir("b") for _ in range(2)] == [True, False]
     assert not any(k.rsplit(":", 1)[-1] == "a" for k in redis.valores)
     assert sorted(redis.validade.values()) == [600, 600, 2 * 86400]
+
+
+def test_mostrar_logs_nao_duplica_a_saida() -> None:
+    mostrar_logs()
+    mostrar_logs()
+    plataforma = logging.getLogger("plataforma")
+    assert plataforma.level == logging.INFO
+    assert [h.get_name() for h in plataforma.handlers].count("plataforma") == 1

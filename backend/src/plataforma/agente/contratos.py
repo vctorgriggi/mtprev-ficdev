@@ -84,6 +84,8 @@ class Consulta(BaseModel):
     pergunta: str
     historico: list[TurnoConversa]
     servicos: list[ServicoListado]
+    # Segunda tentativa: o que a barreira achou na resposta anterior a esta mesma pergunta.
+    revisar: list[str] = Field(default_factory=list)
 
 
 class Orientacao(BaseModel):

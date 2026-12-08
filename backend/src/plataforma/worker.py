@@ -9,6 +9,7 @@ from plataforma.agente.processar import processar
 from plataforma.aplicacao import revisao, solicitacoes
 from plataforma.config import configuracao
 from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
+from plataforma.logs import mostrar_logs
 from plataforma.persistencia.sessao import fabrica_sessoes
 
 log = logging.getLogger(__name__)
@@ -16,17 +17,8 @@ log = logging.getLogger(__name__)
 TENTATIVAS = 3
 
 
-def _mostrar_logs() -> None:
-    # O arq só configura o logger dele; sem isto o que o agente registra não aparece.
-    saida = logging.StreamHandler()
-    saida.setFormatter(logging.Formatter("%(asctime)s: %(name)s: %(message)s", "%H:%M:%S"))
-    plataforma = logging.getLogger("plataforma")
-    plataforma.setLevel(logging.INFO)
-    plataforma.addHandler(saida)
-
-
 async def ao_iniciar(ctx: dict[str, Any]) -> None:
-    _mostrar_logs()
+    mostrar_logs()
     if configuracao().openai_api_key is None:
         log.warning("sem OPENAI_API_KEY: as solicitações param em em_processamento")
         return

@@ -17,10 +17,12 @@ from plataforma.api.rotas import (
     solicitacoes,
 )
 from plataforma.config import configuracao
+from plataforma.logs import mostrar_logs
 
 
 @asynccontextmanager
 async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
+    mostrar_logs()
     cfg = configuracao()
     redis = await create_pool(RedisSettings.from_dsn(cfg.redis_url))
     app.state.fila = FilaArq(redis)
