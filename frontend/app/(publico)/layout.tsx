@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ViewTransition } from 'react';
 
 import { rawline } from '@/core/fontes/rawline';
 import { BarraTopo, Rodape, SCRIPT_PREFERENCIAS } from '@/core/publico/moldura';
@@ -7,7 +8,7 @@ import '@/core/publico/publico.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Atendimento ao Segurado · MTPrev',
+    default: 'MTPrev',
     template: '%s · MTPrev',
   },
   description:
@@ -26,7 +27,7 @@ export default function LayoutPublico({ children }: LayoutProps<'/'>) {
         </a>
         <BarraTopo />
         <main id="conteudo" tabIndex={-1} className="flex-1">
-          {children}
+          <ViewTransition>{children}</ViewTransition>
         </main>
         <Rodape />
       </body>

@@ -6,31 +6,28 @@ import { Suspense } from 'react';
 
 const LINKS = [
   { href: '/servicos', rotulo: 'Serviços' },
-  { href: '/solicitar', rotulo: 'Fazer um pedido' },
   { href: '/acompanhar', rotulo: 'Acompanhar pedido' },
 ];
+
+const ehAtual = (atual: string | null, href: string) =>
+  atual !== null && (atual === href || atual.startsWith(`${href}/`));
 
 /** Página atual: barra embaixo + peso, não só a cor; `aria-current` para o leitor de tela. */
 function Links({ atual }: { atual: string | null }) {
   return (
     <nav aria-label="Principal">
-      <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
-        {LINKS.map((l) => {
-          const ativo =
-            atual !== null &&
-            (atual === l.href || atual.startsWith(`${l.href}/`));
-          return (
-            <li key={l.href}>
-              <Link
-                href={l.href}
-                aria-current={ativo ? 'page' : undefined}
-                className="border-b-2 border-transparent py-0.5 text-sm text-primary-fg/85 uppercase underline-offset-4 hover:text-primary-fg hover:underline aria-[current=page]:border-primary-fg aria-[current=page]:font-semibold aria-[current=page]:text-primary-fg aria-[current=page]:hover:no-underline"
-              >
-                {l.rotulo}
-              </Link>
-            </li>
-          );
-        })}
+      <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        {LINKS.map((l) => (
+          <li key={l.href}>
+            <Link
+              href={l.href}
+              aria-current={ehAtual(atual, l.href) ? 'page' : undefined}
+              className="border-b-2 border-transparent py-1 font-semibold text-text-strong transition-colors hover:border-border hover:text-link aria-[current=page]:border-primary aria-[current=page]:text-link"
+            >
+              {l.rotulo}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );

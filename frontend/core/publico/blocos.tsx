@@ -5,7 +5,7 @@ import type { Tom } from '@/core/lib/tipos';
 
 import { Icone, type NomeIcone } from './icone';
 
-/** A assinatura do Governo de MT: barra azul + traço verde acima de todo título. */
+/** A assinatura do MTPrev: barra petróleo + traço verde acima de todo título. */
 export function Assinatura({ className = 'mb-5' }: { className?: string }) {
   return (
     <span
@@ -76,7 +76,7 @@ export function Card({
   );
 }
 
-// Mapa literal para o Tailwind achar as classes. `info` usa o azul de link sobre o tint (AA nos dois temas).
+// Mapa literal para o Tailwind achar as classes. `info` usa a cor de link sobre o tint (AA nos dois temas).
 const TOM_PILL: Record<Tom, string> = {
   success: 'bg-success-bg text-success',
   warning: 'bg-warning-bg text-warning',

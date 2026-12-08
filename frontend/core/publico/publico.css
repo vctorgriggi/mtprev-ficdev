@@ -2,7 +2,8 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Tokens do portal.mt.gov.br (cores pinadas, contraste AA validado nos dois temas). */
+/* Paleta da logo do MTPrev, contraste AA conferido nos dois temas. O verde e o azul-claro
+   da logo só decoram (accent, círculos do hero): como texto no branco reprovam. */
 :root {
   --bg: #ffffff;
   --surface: #ffffff;
@@ -12,10 +13,10 @@
   --text-strong: #161616;
   --text: #666666;
   --text-muted: #656a74;
-  --primary: #0048b6;
-  --primary-hover: #003a92;
+  --primary: #004868;
+  --primary-hover: #00354d;
   --primary-fg: #ffffff;
-  --link: #0048b6;
+  --link: #00628c;
   --success: #1b6e3a;
   --success-bg: #dcebdf;
   --danger: #b0201a;
@@ -24,13 +25,16 @@
   --warning-bg: #f7e6c6;
   --neutral: #5b6472;
   --neutral-bg: #eaecef;
-  --band-from: #2a5bc2;
-  --band-to: #214695;
-  --accent: #157a43;
-  --primary-tint: #eaf1fa;
-  --focus: #0048b6;
-  --footer-bg: #e6e8ed;
-  --footer-fg: #4d4d4d;
+  --band-from: #00587c;
+  --band-to: #003a55;
+  --accent: #38b898;
+  --primary-tint: #e5f1f5;
+  --focus: #004868;
+  --footer-bg: #e8eef1;
+  --footer-fg: #4d5560;
+  /* Verde da faixa de fechamento: o da logo, escurecido até o branco passar (6,4:1). */
+  --verde-from: #146b58;
+  --verde-to: #0d5546;
 }
 
 .dark {
@@ -42,10 +46,10 @@
   --text-strong: #f2f4f7;
   --text: #b4bcc8;
   --text-muted: #8b94a1;
-  --primary: #3768c6;
-  --primary-hover: #4c7cde;
+  --primary: #0b6f96;
+  --primary-hover: #0a5d7e;
   --primary-fg: #ffffff;
-  --link: #7ea9ff;
+  --link: #6cc6ec;
   --success: #49c57c;
   --success-bg: #17321e;
   --danger: #f0766c;
@@ -54,14 +58,16 @@
   --warning-bg: #3a2a0f;
   --neutral: #9aa3b2;
   --neutral-bg: #242b36;
-  --band-from: #1e4488;
-  --band-to: #14284d;
-  --accent: #4cc47f;
-  --primary-tint: #182338;
-  /* No escuro o anel é o azul claro do link: o primário some sobre o fundo. */
-  --focus: #7ea9ff;
+  --band-from: #0a4560;
+  --band-to: #062a3b;
+  --accent: #4cc4a3;
+  --primary-tint: #10262f;
+  /* No escuro o anel é a cor do link: o primário some sobre o fundo. */
+  --focus: #6cc6ec;
   --footer-bg: #0c0f14;
   --footer-fg: #aab2bf;
+  --verde-from: #0e5a4a;
+  --verde-to: #083d34;
 }
 
 @theme inline {
@@ -91,6 +97,8 @@
   --color-primary-tint: var(--primary-tint);
   --color-footer-bg: var(--footer-bg);
   --color-footer-fg: var(--footer-fg);
+  --color-verde-from: var(--verde-from);
+  --color-verde-to: var(--verde-to);
   --font-sans:
     var(--font-rawline), 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
 }
@@ -207,6 +215,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*),
   *,
   *::before,
   *::after {

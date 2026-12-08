@@ -20,4 +20,3 @@ export const DICA = 'text-sm text-pretty text-text-muted';
 export const CONTROLE =
   'w-full rounded-btn border border-control-border bg-surface px-3 py-2 text-base text-text-strong focus:border-primary';
 export const CONTROLE_ERRO = 'border-2 border-danger';
-export const GRADE_CARDS = 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3';

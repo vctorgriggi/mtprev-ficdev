@@ -1,8 +1,11 @@
+import Image from 'next/image';
 import Link from 'next/link';
 
 import { CHAVE_TEMA } from '@/core/lib/preferencias';
+import { MARCA_CLARA, MARCA_ESCURA } from '@/core/marca';
 
 import { Acessibilidade } from './acessibilidade';
+import { classeBotao } from './estilos';
 import { Icone } from './icone';
 import { NavegacaoPrincipal } from './navegacao';
 
@@ -12,61 +15,179 @@ import { NavegacaoPrincipal } from './navegacao';
  */
 export const SCRIPT_PREFERENCIAS = `try{var t=localStorage.getItem('${CHAVE_TEMA}');document.documentElement.classList.toggle('dark',t==='dark'||((!t||t==='system')&&matchMedia('(prefers-color-scheme: dark)').matches));var f=localStorage.getItem('fonte');if(f&&['-2','-1','1','2','3'].indexOf(f)>=0)document.documentElement.dataset.fonte=f}catch(e){}`;
 
+/** As duas versões vão no HTML; a classe `.dark`, aplicada antes da pintura, escolhe qual aparece. */
+function Marca({
+  altura,
+  preload = false,
+}: {
+  altura: string;
+  preload?: boolean;
+}) {
+  return (
+    <>
+      <Image
+        src={MARCA_CLARA}
+        alt="MTPrev"
+        preload={preload}
+        className={`w-auto dark:hidden ${altura}`}
+      />
+      <Image
+        src={MARCA_ESCURA}
+        alt="MTPrev"
+        className={`hidden w-auto dark:block ${altura}`}
+      />
+    </>
+  );
+}
+
+const SITES_OFICIAIS = [
+  {
+    href: 'https://www.mt.gov.br/',
+    rotulo: 'govmt',
+    nome: 'Governo de Mato Grosso',
+  },
+  {
+    href: 'https://www.mtprev.mt.gov.br/',
+    rotulo: 'mtprev',
+    nome: 'Site oficial do MTPrev',
+  },
+];
+
 export function BarraTopo() {
   return (
-    <header className="bg-primary text-primary-fg [&_:is(a,button):focus-visible]:outline-primary-fg">
-      <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5">
-        <Link
-          href="/"
-          className="font-semibold tracking-tight underline-offset-4 hover:underline"
-        >
-          MTPrev · Atendimento ao Segurado
-        </Link>
-        <div className="flex items-center gap-4">
-          <NavegacaoPrincipal />
+    <header id="topo">
+      <div className="bg-primary text-primary-fg [&_:is(a,button):focus-visible]:outline-primary-fg">
+        <div className="container-page flex items-center justify-between gap-4 py-0.5 text-sm">
+          <nav aria-label="Sites oficiais">
+            <ul className="flex items-center gap-4">
+              {SITES_OFICIAIS.map((s) => (
+                <li key={s.href}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${s.nome} (abre em nova aba)`}
+                    className="inline-flex items-center gap-1 font-semibold tracking-tight underline-offset-4 hover:underline"
+                  >
+                    {s.rotulo}
+                    <Icone
+                      nome="external-link"
+                      className="size-3.5 opacity-80"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <Acessibilidade />
+        </div>
+      </div>
+      <div className="border-b-[3px] border-accent bg-surface">
+        {/* No celular os links descem para uma 2ª linha; logo e pedido ficam na 1ª. */}
+        <div className="container-page flex flex-wrap items-center gap-x-8 gap-y-2 py-3">
+          <Link
+            href="/"
+            className="rounded-btn"
+            aria-label="MTPrev, página inicial"
+          >
+            <Marca altura="h-12 sm:h-14" preload />
+          </Link>
+          <div className="order-last basis-full lg:order-none lg:ml-auto lg:basis-auto">
+            <NavegacaoPrincipal />
+          </div>
+          <Link
+            href="/solicitar"
+            className={`ml-auto lg:ml-0 ${classeBotao()}`}
+          >
+            Fazer um pedido
+          </Link>
         </div>
       </div>
     </header>
   );
 }
 
+const TITULO_RODAPE =
+  'text-sm font-bold tracking-wider text-text-strong uppercase';
+const LINK_RODAPE = 'underline-offset-4 hover:text-link hover:underline';
+const LINK_BARRA =
+  'inline-flex items-center gap-1 text-primary-fg/85 underline-offset-2 hover:text-primary-fg hover:underline focus-visible:outline-primary-fg';
+
 export function Rodape() {
   return (
-    <footer className="bg-footer-bg text-footer-fg">
-      <div className="container-page grid gap-10 py-10 md:grid-cols-12 md:gap-8 lg:py-12">
-        <div className="md:col-span-6">
-          <p className="text-sm font-bold text-text-strong">
-            Mato Grosso Previdência (MTPrev)
+    <footer className="border-t border-border bg-footer-bg text-footer-fg">
+      <div className="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+        <div className="lg:col-span-4">
+          <Marca altura="h-12" />
+          <p className="mt-5 max-w-xs text-sm leading-relaxed">
+            Mato Grosso Previdência, gestora do regime próprio de previdência
+            dos servidores do Estado.
           </p>
-          <address className="mt-1 text-sm leading-relaxed not-italic">
-            Av. Dr. Hélio Ribeiro, 487, Edifício Concorde, térreo
+        </div>
+        <nav aria-label="Rodapé" className="lg:col-span-2">
+          <h2 className={TITULO_RODAPE}>Navegue</h2>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            <li>
+              <Link href="/servicos" className={LINK_RODAPE}>
+                Serviços
+              </Link>
+            </li>
+            <li>
+              <Link href="/solicitar" className={LINK_RODAPE}>
+                Fazer um pedido
+              </Link>
+            </li>
+            <li>
+              <Link href="/acompanhar" className={LINK_RODAPE}>
+                Acompanhar pedido
+              </Link>
+            </li>
+          </ul>
+        </nav>
+        <div className="lg:col-span-3">
+          <h2 className={TITULO_RODAPE}>Endereço</h2>
+          <address className="mt-4 text-sm leading-relaxed not-italic">
+            Av. Dr. Hélio Ribeiro, 487
             <br />
-            Residencial Paiaguás, Cuiabá-MT, CEP 78048-250
+            Edifício Concorde, térreo
+            <br />
+            Residencial Paiaguás, Cuiabá-MT
+            <br />
+            CEP 78048-250
           </address>
         </div>
-        <div className="text-sm md:col-span-6">
-          <h2 className="font-bold text-text-strong">Atendimento</h2>
-          <ul className="mt-3 space-y-2">
-            <li>Telefone e WhatsApp: (65) 3363-5300</li>
-            <li>
-              Segunda a sexta: telefone e digital das 8h às 17h; presencial das
-              8h às 16h
+        <div className="lg:col-span-3">
+          <h2 className={TITULO_RODAPE}>Atendimento</h2>
+          <ul className="mt-4 space-y-2.5 text-sm leading-relaxed">
+            <li className="flex items-start gap-2">
+              <Icone nome="canal" className="mt-0.5 size-4 text-link" />
+              <span>
+                <strong className="font-semibold text-text-strong">
+                  (65) 3363-5300
+                </strong>
+                <br />
+                Telefone e WhatsApp
+              </span>
             </li>
+            <li>Telefone e digital: segunda a sexta, das 8h às 17h</li>
+            <li>Presencial: segunda a sexta, das 8h às 16h</li>
           </ul>
         </div>
       </div>
       <div className="bg-primary text-primary-fg">
-        <div className="container-page flex flex-col items-center gap-2 py-3 text-sm sm:flex-row sm:justify-between">
+        <div className="container-page flex flex-col items-center gap-2 py-4 text-sm sm:flex-row sm:justify-between">
           <p>Mato Grosso Previdência · Governo de Mato Grosso</p>
-          <a
-            href="/painel"
-            className="inline-flex items-center gap-1 text-primary-fg/85 underline-offset-2 hover:text-primary-fg hover:underline focus-visible:outline-primary-fg"
-          >
-            <Icone nome="cadeado" className="size-3.5" />
-            Área restrita
-            <span className="sr-only">(painel dos servidores)</span>
-          </a>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+            <a href="/painel" className={LINK_BARRA}>
+              <Icone nome="cadeado" className="size-3.5" />
+              Área restrita
+              <span className="sr-only">(painel dos servidores)</span>
+            </a>
+            <a href="#topo" className={LINK_BARRA}>
+              Voltar ao topo
+              <Icone nome="seta-cima" className="size-3.5" />
+            </a>
+          </div>
         </div>
       </div>
     </footer>

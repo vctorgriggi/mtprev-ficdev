@@ -88,9 +88,10 @@ export function Acessibilidade() {
         aria-controls="acess-painel"
         aria-label="Acessibilidade: tamanho do texto e tema"
         onClick={() => setAberto((a) => !a)}
-        className="flex items-center justify-center rounded-btn p-2 hover:bg-primary-hover aria-expanded:bg-primary-hover"
+        className="flex items-center gap-1.5 rounded-btn px-2 py-1.5 font-semibold hover:bg-primary-hover aria-expanded:bg-primary-hover"
       >
         <Icone nome="acessibilidade" className="size-5" />
+        <span className="hidden sm:inline">Acessibilidade</span>
       </button>
       <div
         id="acess-painel"
