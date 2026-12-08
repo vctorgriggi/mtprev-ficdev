@@ -1,0 +1,105 @@
+# MTPrev — atendimento inteligente
+
+Plataforma de atendimento ao segurado do MTPrev com IA: site público, painel interno, API,
+worker e agente. Projeto final do FIC_DEV, feito por quatro pessoas em trilhas
+(`docs/planejamento/divisao-de-tarefas.md`).
+
+Contrato de como o código é escrito aqui, lido por Claude Code, Codex e Gemini CLI. Convenção
+nova decidida pelo grupo entra em uma linha, com o porquê. Até 150 linhas.
+
+## Como rodar
+
+```bash
+cp .env.example .env && docker compose up -d --wait   # sobe tudo; a API aplica as migrações
+docker compose run --rm --no-deps api sh -c "ruff check . && mypy src tests && pytest -q"
+docker compose exec web pnpm check                    # tipos, lint, testes, formatação e build
+```
+
+Mudança está pronta quando a verificação do lado tocado passa. Não rodou: diga que não rodou.
+
+## Regra de ouro
+
+**O código decide, o agente só propõe: toda mudança de situação de solicitação passa por
+`aplicacao.solicitacoes.transicionar`, e só humano com perfil `analista_beneficios` aprova
+resposta.** O agente, o LLM e o worker sugerem; nenhum grava situação direto no modelo nem
+entrega resposta sem revisão. `nucleo/estados.py` é a tabela de transições e os testes a cobram.
+
+## Estrutura
+
+```
+backend/src/plataforma/
+  nucleo/          # regra pura; só importa o que tests/test_fronteiras.py permite
+  aplicacao/       # quem lê e grava; único caminho para mudar situação
+  contratos/       # Pydantic; origem do openapi.json e dos tipos do front
+frontend/
+  app/(publico)/   # site, Tailwind; nunca importa MUI nem core/painel
+  app/(painel)/    # painel interno, MUI
+  core/            # infraestrutura do front; nunca importa features/
+  features/*/      # só api.ts e mapper.ts veem o formato cru da API
+dominio/mtprev/    # domínio em arquivo (catálogo de serviços); a API lê daqui, não do banco
+docs/              # requisitos, planejamento e pesquisa
+```
+
+Dono de cada pasta: `.github/CODEOWNERS`.
+
+## Nunca fazer
+
+- Nunca usar dado pessoal real (CPF, nome, matrícula) em código, teste, seed, prompt ou
+  exemplo — a base é de simulação; o contrato `Segurado` recusa CPF com dígito válido.
+- Nunca pôr segredo em código, log, commit ou resposta — a chave da OpenAI vive só no `.env`,
+  fora do git; o `.env.example` leva só valores de exemplo.
+- Nunca editar à mão `backend/openapi.json` nem `frontend/core/api/esquema.d.ts` — são gerados;
+  veja "Contratos" abaixo.
+- Nunca editar o bloco entre marcadores do `frontend/AGENTS.md` — o `next dev` o reescreve.
+
+## Convenções
+
+- Fluxo: todo trabalho entra na `main` por PR pequeno, revisado por alguém de outra trilha.
+- Contratos: mudou rota ou esquema da API, o mesmo PR roda
+  `python -m plataforma.api.exportar_openapi` e, no `frontend/`, `pnpm contrato`. Um teste
+  falha se o `openapi.json` estiver desatualizado; o typecheck acusa o que mudou no front.
+- Banco: mudou modelo, `alembic revision --autogenerate`. Um teste falha se modelo e migração
+  divergirem.
+- Front e API: só o servidor do Next fala com a API (`frontend/core/api/cliente.ts`); o
+  navegador nunca vê o endereço dela.
+- Erros no front: leitura da API devolve `Resultado<T>` (`frontend/core/lib/resultado.ts`), nada é
+  lançado; a tela escolhe a frase pelo tipo da falha e nunca mostra o texto do servidor.
+- Sistemas visuais: Tailwind no site público (`core/publico`), MUI só no painel
+  (`core/painel`). O ESLint impõe esta e as fronteiras da Estrutura.
+- Testes: regra pura sem banco; API e worker contra Postgres real, no banco `mtprev_teste`.
+- Idioma: código, nomes, mensagens e textos em português; comentário só para o porquê.
+- Next 16 mudou APIs e convenções de arquivo: antes de escrever código do front, leia o guia
+  em `frontend/node_modules/next/dist/docs/`.
+- Siglas: "RF07", "Final §9" e afins são de `docs/requisitos/projeto-final-requisitos.md`.
+
+## Gotchas
+
+- Arquivo novo não aparece no site em dev → no bind mount o watcher precisa do
+  `WATCHPACK_POLLING` que o `compose.yaml` define; não o remova.
+- Server Component passando `component={Link}` a componente MUI quebra ("Functions cannot be
+  passed to Client Components") → passe `href` direto ao componente MUI.
+- `notFound()` em página com streaming responde 200 com `noindex` (Cache Components) → 404 de
+  verdade só antes da renderização, como o `frontend/proxy.ts` faz em `/servicos/:codigo`.
+- Os testes do backend apagam as tabelas de `mtprev_teste` a cada teste → nunca aponte
+  `DATABASE_URL_TESTE` para o banco de desenvolvimento.
+
+## Gaps conhecidos
+
+- G1 — Sem autenticação: painel e API abertos, protocolo sequencial — aceito até o login do
+  marco 2; paliativo: a API não é exposta fora da máquina local.
+
+## Em andamento
+
+- [ ] Login com os sete perfis no painel e na API — rota sem perfil recusada, com teste.
+- [ ] Agente no worker (`iniciar_processamento`) — solicitação chega a `aguardando_revisao`
+  com minuta.
+- [ ] Segurados fictícios e acervo indexado (trilha B) — `docker compose up` sobe com dados.
+- [ ] Usuários reais no `.github/CODEOWNERS` no lugar de `@a-definir-*`.
+
+## Decisões em aberto
+
+- [ ] **Modelos da OpenAI** — o plano cita `text-embedding-3-small` e `gpt-5.6-luna`, a
+  confirmar na conta antes do agente.
+- [ ] **Proteção da `main`** — o GitHub recusa proteção de branch e rulesets em repositório
+  privado no plano gratuito; opções: tornar o repositório público, GitHub Pro, ou ficar só na
+  convenção de PR.
