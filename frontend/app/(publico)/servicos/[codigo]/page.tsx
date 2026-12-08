@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -105,6 +106,13 @@ async function Ficha({
       </div>
     </>
   );
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/servicos/[codigo]'>): Promise<Metadata> {
+  const r = await obterServico((await params).codigo);
+  return r.ok ? { title: r.dados.nome } : {};
 }
 
 export default function PaginaServico(props: PageProps<'/servicos/[codigo]'>) {
