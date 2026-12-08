@@ -88,6 +88,18 @@ def test_resposta_publica_depois_da_aprovacao() -> None:
     assert publica.fontes == ["Ficha pensão"]
 
 
+def test_resposta_publica_lista_cada_documento_uma_vez() -> None:
+    fonte = {"documento_id": "MTPREV-DOC-03", "titulo": "Ficha pensão"}
+    d = DicionarioResposta.model_validate(
+        _dicionario(
+            situacao="aprovada",
+            revisao=_revisao(),
+            fontes=[{**fonte, "trecho": "Até 30 dias"}, {**fonte, "trecho": "Certidão de óbito"}],
+        )
+    )
+    assert d.resposta_publica().fontes == ["Ficha pensão"]
+
+
 def test_cpf_valido_nao_entra_na_base() -> None:
     assert cpf_tem_digitos_validos("52998224725")
     dados = {

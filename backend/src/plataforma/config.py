@@ -1,10 +1,14 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _RAIZ_REPO = Path(__file__).resolve().parents[3]
+
+
+Esforco = Literal["none", "low", "medium", "high"]
 
 
 class Configuracao(BaseSettings):
@@ -15,6 +19,8 @@ class Configuracao(BaseSettings):
     dominio_dir: Path = _RAIZ_REPO / "dominio" / "mtprev"
     arquivos_dir: Path = Path("/var/lib/mtprev/arquivos")
     openai_api_key: SecretStr | None = None
+    modelo_agente: str = "gpt-6-luna"
+    esforco_agente: Esforco | None = None
 
 
 @lru_cache

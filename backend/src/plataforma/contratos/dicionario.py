@@ -113,7 +113,8 @@ class DicionarioResposta(_Base):
             protocolo=self.protocolo,
             situacao=self.situacao,
             resposta=self.minuta_resposta if liberada else None,
-            fontes=[f.titulo for f in self.fontes] if liberada else [],
+            # Um título por documento, mesmo que a minuta cite vários trechos dele.
+            fontes=list(dict.fromkeys(f.titulo for f in self.fontes)) if liberada else [],
             pendencias=[p.descricao for p in self.pendencias],
         )
 

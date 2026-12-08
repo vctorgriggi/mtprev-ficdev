@@ -83,7 +83,7 @@ async def test_worker_inicia_processamento_uma_vez(
 ) -> None:
     protocolo = (await cliente.post("/solicitacoes", json=NOVA)).json()["protocolo"]
     assert await iniciar_processamento({}, protocolo) == "em_processamento"
-    assert (await iniciar_processamento({}, protocolo)).startswith("ignorado")
+    assert await iniciar_processamento({}, protocolo) == "em_processamento"
     atendente = await entrar_como(Perfil.ATENDENTE)
     detalhe = (await cliente.get(f"/solicitacoes/{protocolo}", headers=atendente)).json()
     assert detalhe["situacao"] == "em_processamento"

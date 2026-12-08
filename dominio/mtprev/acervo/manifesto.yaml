@@ -1,0 +1,566 @@
+# Acervo do RAG: os 40 documentos oficiais catalogados com os 12 campos do Final §6.
+# Fonte: docs/pesquisa/mtprev-servicos-e-acervo.md (acesso 2026-12-08). Validado por
+# plataforma.contratos.acervo.DocumentoAcervo. Data de publicação só quando o documento a
+# informa (metadado de arquivo e intervalo de datas ficam None).
+versao: 1
+documentos:
+- identificador: MTPREV-DOC-01
+  titulo: Carta de Serviços – MATO GROSSO PREVIDÊNCIA (34 serviços)
+  orgao: MTPrev / Portal de Serviços MT (MTI)
+  tipo: Carta de Serviços
+  formato: html
+  url: https://portal.mt.gov.br/orgao/mato-grosso-previdencia
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: updated_at de cada ficha
+  vigencia: null
+  servicos_relacionados:
+  - MTP01
+  - MTP02
+  - MTP03
+  - MTP04
+  - MTP05
+  - MTP06
+  - MTP07
+  - MTP08
+  - MTP09
+  - MTP10
+  finalidade: Base principal de "como pedir, documentos, prazo, canal, quem pode"
+- identificador: MTPREV-DOC-02
+  titulo: Solicitar Aposentadoria / Reserva / Reforma (ficha PDF)
+  orgao: MTPrev
+  tipo: Carta de Serviços (ficha)
+  formato: pdf
+  url: https://portal.mt.gov.br/v1/catalog/solicitar-aposentadoria-reserva-reforma/pdf
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: ficha atualizada em 2025-12-01
+  vigencia: null
+  servicos_relacionados:
+  - MTP01
+  finalidade: Requisitos, prazo de 120 dias, passo a passo
+- identificador: MTPREV-DOC-03
+  titulo: Solicitar Benefício de Pensão por Morte (ficha PDF)
+  orgao: MTPrev
+  tipo: Carta de Serviços (ficha)
+  formato: pdf
+  url: https://portal.mt.gov.br/v1/catalog/solicitar-beneficio-de-pensao-por-morte/pdf
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: ficha atualizada em 2025-10-07
+  vigencia: null
+  servicos_relacionados:
+  - MTP03
+  finalidade: Checklists, canais, prazo de 30 dias
+- identificador: MTPREV-DOC-04
+  titulo: Solicitar Certidão de Tempo de Contribuição Ex-servidor Civil (ficha PDF)
+  orgao: MTPrev
+  tipo: Carta de Serviços (ficha)
+  formato: pdf
+  url: https://portal.mt.gov.br/v1/catalog/solicitar-certidao-de-tempo-de-contribuicao-ex-servidor-civil/pdf
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: ficha atualizada em 2026-12-04
+  vigencia: null
+  servicos_relacionados:
+  - MTP05
+  finalidade: Quem pode pedir CTC, documentos, prazo
+- identificador: MTPREV-DOC-05
+  titulo: Solicitar Isenção de Imposto de Renda (ficha PDF)
+  orgao: MTPrev
+  tipo: Carta de Serviços (ficha)
+  formato: pdf
+  url: https://portal.mt.gov.br/v1/catalog/solicitar-isencao-de-imposto-de-renda/pdf
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: ficha atualizada em 2026-07-24
+  vigencia: null
+  servicos_relacionados:
+  - MTP09
+  finalidade: Isenção de IR por doença grave
+- identificador: MTPREV-DOC-06
+  titulo: Realizar Censo Previdenciário (ficha PDF)
+  orgao: MTPrev
+  tipo: Carta de Serviços (ficha)
+  formato: pdf
+  url: https://portal.mt.gov.br/v1/catalog/realizar-censo-previdenciario/pdf
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: ficha atualizada em 2026-05-12
+  vigencia: null
+  servicos_relacionados:
+  - MTP07
+  - MTP06
+  finalidade: Como fazer o censo, visita técnica
+- identificador: MTPREV-DOC-07
+  titulo: Solicitar Reconsideração (ficha PDF)
+  orgao: MTPrev
+  tipo: Carta de Serviços (ficha)
+  formato: pdf
+  url: https://portal.mt.gov.br/v1/catalog/solicitar-reconsideracao/pdf
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: ficha atualizada em 2026-12-04
+  vigencia: null
+  servicos_relacionados:
+  - MTP08
+  finalidade: Prazo de 15 dias úteis, decisão em 90 dias, requisitos
+- identificador: MTPREV-DOC-08
+  titulo: Perguntas Frequentes – MATO GROSSO PREVIDÊNCIA (85 perguntas)
+  orgao: MTPrev / Portal de Serviços MT
+  tipo: FAQ
+  formato: html
+  url: https://portal.mt.gov.br/orgao/mato-grosso-previdencia?aba=perguntas-frequentes
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: status "Ativo"
+  vigencia: null
+  servicos_relacionados:
+  - MTP01
+  - MTP02
+  - MTP03
+  - MTP05
+  - MTP07
+  - MTP09
+  - MTP10
+  finalidade: Respostas curtas para o chatbot
+- identificador: MTPREV-DOC-09
+  titulo: Lei Complementar nº 560, de 31 de dezembro de 2014 (consolidada)
+  orgao: Governo de MT / ALMT (base SEFAZ-MT)
+  tipo: Lei complementar
+  formato: html
+  url: https://app1.sefaz.mt.gov.br/Sistema/legislacao/LeiComplEstadual.nsf/250a3b130089c1cc042572ed0051d0a1/aa654d1a6fe0e3fa84257dc400428b0b?OpenDocument
+  data_publicacao: 2014-12-31
+  data_acesso: 2026-12-08
+  versao: Consolidada até a LC 810/2024
+  vigencia: Alterada (LC 613/2019, 700/2021, 729/2022, 781/2023, 810/2024)
+  servicos_relacionados:
+  - MTP01
+  - MTP02
+  - MTP03
+  - MTP04
+  - MTP05
+  - MTP06
+  - MTP07
+  - MTP08
+  - MTP09
+  - MTP10
+  finalidade: Natureza jurídica, competências, quem atende
+- identificador: MTPREV-DOC-10
+  titulo: Lei Complementar nº 810, de 23 de dezembro de 2024
+  orgao: ALMT
+  tipo: Lei complementar
+  formato: html
+  url: https://www.al.mt.gov.br/norma-juridica/urn:lex:br;mato.grosso:estadual:lei.complementar:2024-12-23;810
+  data_publicacao: 2024-12-23
+  data_acesso: 2026-12-08
+  versao: Redação original
+  vigencia: '"Vigente a partir de 23/12/2024" (ficha AL-MT)'
+  servicos_relacionados: []
+  finalidade: Transformação em fundação pública
+- identificador: MTPREV-DOC-11
+  titulo: Emenda Constitucional nº 92, de 2020 (Constituição de MT)
+  orgao: ALMT (base SEFAZ-MT)
+  tipo: Emenda constitucional estadual
+  formato: html
+  url: https://app1.sefaz.mt.gov.br/sistema/legislacao/EmendaConstEstadual.nsf/9733a1d3f5bb1ab384256710004d4754/290239b4219784ea042585cb00643dab?OpenDocument
+  data_publicacao: 2020-08-21
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP01
+  - MTP03
+  finalidade: Regras constitucionais do RPPS/MT (arts. 140-A a 140-F)
+- identificador: MTPREV-DOC-12
+  titulo: Lei Complementar nº 721, de 01 de abril de 2022
+  orgao: ALMT (base SEFAZ-MT)
+  tipo: Lei complementar
+  formato: html
+  url: https://app1.sefaz.mt.gov.br/sistema/legislacao/LeiComplEstadual.nsf/9733a1d3f5bb1ab384256710004d4754/b157eb000786349a0425881a004c2c0f?OpenDocument
+  data_publicacao: 2022-04-01
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP03
+  finalidade: Cálculo da pensão por morte (cotas)
+- identificador: MTPREV-DOC-13
+  titulo: Decreto nº 1.201, de 17 de dezembro de 2021
+  orgao: Governo de MT (base SEFAZ-MT)
+  tipo: Decreto
+  formato: html
+  url: https://app1.sefaz.mt.gov.br/Sistema/legislacao/legislacaotribut.nsf/07fa81bed2760c6b84256710004d3940/b0cb884ff849f3e2042587ae0063cf50?OpenDocument
+  data_publicacao: 2021-12-17
+  data_acesso: 2026-12-08
+  versao: Consolidado até o Dec. 1.559/2025
+  vigencia: Alterado (Decretos 1.599/2022 e 1559/2025)
+  servicos_relacionados:
+  - MTP01
+  - MTP03
+  finalidade: Regulamento da concessão de benefícios do RPPS/MT
+- identificador: MTPREV-DOC-14
+  titulo: Lei Complementar nº 202, de 28 de dezembro de 2004
+  orgao: ALMT (base SEFAZ-MT)
+  tipo: Lei complementar
+  formato: html
+  url: https://app1.sefaz.mt.gov.br/sistema/legislacao/leicomplestadual.nsf/9733a1d3f5bb1ab384256710004d4754/d37211fb327bce6804256f82006388b2?OpenDocument
+  data_publicacao: 2004-12-28
+  data_acesso: 2026-12-08
+  versao: Consolidada até a LC 712/2021
+  vigencia: Alterada (LC 254/06, 268/07, 479/12, 524/14, 654/20, 700/2021, 712/2021)
+  servicos_relacionados: []
+  finalidade: Alíquotas e contribuição previdenciária
+- identificador: MTPREV-DOC-15
+  titulo: Regras de Aposentadoria e Pensão por Morte – Nova Previdência de Mato Grosso (Cartilha)
+  orgao: MTPrev
+  tipo: Cartilha
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/d/mt-prev/cartilha-mtprev-regras-de-aposentadoria-e-pensao-por-morte-versao-12-02-2026-pdf
+  data_publicacao: 2026-02-10
+  data_acesso: 2026-12-08
+  versao: 'ATUALIZAÇÃO: FEVEREIRO/2026'
+  vigencia: null
+  servicos_relacionados:
+  - MTP01
+  - MTP02
+  - MTP03
+  finalidade: Regras de transição e cálculo, base para explicar elegibilidade
+- identificador: MTPREV-DOC-16
+  titulo: Decreto nº 2.231, de 26 de agosto de 2026 – Estrutura Organizacional da Fundação MTPrev
+  orgao: Governo de MT
+  tipo: Decreto
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/15173126/Decreto+n%C2%BA+2231+de+26-08-26+-+Estrutura+Organizacional+do+MTPREV.pdf/f42f3542-a32f-3d58-d22c-2494a8466ba6?t=1788194420901
+  data_publicacao: 2026-08-27
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: Em vigor desde 01/09/2026 (art. 14); revoga o Decreto 1.977/2026
+  servicos_relacionados: []
+  finalidade: Unidades e setores para encaminhamento
+- identificador: MTPREV-DOC-17
+  titulo: Decreto nº 2.328, de 25 de novembro de 2026 – Aprova o Regimento Interno da Fundação MTPrev
+  orgao: Governo de MT
+  tipo: Decreto / Regimento
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/15173126/Decreto+n%C2%BA+2328+de+25+de+novembro+de+2026.pdf/a22d8e79-40f0-8ded-b273-1b851610823c?t=1795704440412
+  data_publicacao: 2026-11-25
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: Vigor na publicação; revoga o Decreto 1.685/2025
+  servicos_relacionados: []
+  finalidade: Competências de cada unidade
+- identificador: MTPREV-DOC-18
+  titulo: Novo Agendamento – Dúvidas Frequentes (aposentadoria)
+  orgao: MTPrev
+  tipo: FAQ
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/15220724/Perguntas+Frequentes/3c181ec2-e2b8-ae39-7a19-417110e1dbab
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: não indicada (descreve o fluxo pelo Portal do Servidor)
+  servicos_relacionados:
+  - MTP01
+  finalidade: FAQ sobre agendamento de aposentadoria
+- identificador: MTPREV-DOC-19
+  titulo: Manual Passo a Passo – Aposentadoria Remota MT Prev
+  orgao: MTPrev
+  tipo: Manual
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/17115959/Manual+Passo+a+Passo+-+Aposentadoria+Remota+MT+Prev.pdf/d4b690ff-dbe7-3c31-8c60-a71f45af9958
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP01
+  finalidade: Documentos e passos da concessão remota
+- identificador: MTPREV-DOC-20
+  titulo: Passo a Passo – Averbação de Tempo de Contribuição On-line
+  orgao: MTPrev
+  tipo: Manual
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/16397391/Atualizado+10.2023+-+Passo+a+Passo+-+Averba%C3%A7%C3%A3o+Tempo+de+Contribui%C3%A7%C3%A3o.pdf/7c561333-71ce-16f9-a2ec-f71154d330d3?t=1697483098195
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: '"Atualizado 10.2023" (no nome do arquivo)'
+  vigencia: não indicada (descreve o Portal do Servidor)
+  servicos_relacionados:
+  - MTP04
+  finalidade: Passo a passo da averbação
+- identificador: MTPREV-DOC-21
+  titulo: Instrução Normativa MTPREV nº 04, de 18 de agosto de 2022 (aposentadoria PcD)
+  orgao: MTPrev
+  tipo: Instrução normativa
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/7819374/INSTRU%C3%87%C3%83O+NORMATIVA+MTPREV+No+04%2C+18+DE+AGOSTO+DE+2022/dd909f1d-1e9a-be2d-ed44-dce639439c41
+  data_publicacao: 2022-08-18
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP01
+  finalidade: Documentos exigidos para aposentadoria PcD (art. 3º)
+- identificador: MTPREV-DOC-22
+  titulo: Instrução Normativa MTPREV nº 01, de 01 de julho de 2021 (pensão por morte)
+  orgao: MTPrev
+  tipo: Instrução normativa
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/18975255/IN+01+2021+-+Pens%C3%A3o.pdf/0fe92e94-09c2-0535-e88f-d3246d282396?t=1645627275328
+  data_publicacao: 2021-07-02
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: Altera a IN 01/2017 (o próprio texto diz isso); vigência atual não indicada
+  servicos_relacionados:
+  - MTP03
+  finalidade: Instrução documental do processo de pensão
+- identificador: MTPREV-DOC-23
+  titulo: Nota Técnica nº 02/2023/CPMP/MTPREV – Doenças especificadas em Lei
+  orgao: MTPrev (Coordenadoria de Perícia Médica)
+  tipo: Nota técnica
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/67393108/Nota+T%C3%A9cnica+02_2023+-+Nota+T%C3%A9cnica+Doen%C3%A7as+especificadas+em+Lei.pdf/938266b6-d803-154b-4967-c9d66f036cae?t=1724430028355
+  data_publicacao: 2023-03-28
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: null
+  servicos_relacionados: []
+  finalidade: Critérios de doença grave
+- identificador: MTPREV-DOC-24
+  titulo: Nota Técnica 01/2022 – Solicitação de benefícios fiscais incidentes sobre proventos…
+  orgao: MTPrev (Diretoria de Previdência)
+  tipo: Nota técnica
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/67393108/Nota+T%C3%A9cnica+01_2022+-+Solicita%C3%A7%C3%A3o+de+benef%C3%ADcios+fiscais+incidentes+sobre+proventos%2C+reserva+remunerada%2C+reforma+e+pens%C3%A3o+por+morte.pdf/61edee81-bc38-9d56-7e31-415838f2e86e
+  data_publicacao: 2022-01-17
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: null
+  servicos_relacionados: []
+  finalidade: Laudo médico e revisão da concessão de benefício fiscal
+- identificador: MTPREV-DOC-25
+  titulo: Portaria nº 476/2026/MTPREV – Prova de Vida
+  orgao: MTPrev
+  tipo: Portaria
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/80623717/Portaria+n%C2%BA+476+2026+MTPREV+%28Disciplina+a+Prova+de+Vida%29.pdf/2b91a239-0140-2e7a-8b98-3f624e788b5c?t=1786028621952
+  data_publicacao: 2026-07-22
+  data_acesso: 2026-12-08
+  versao: Republicação
+  vigencia: '"Entra em vigor na data de sua publicação" (art. 12)'
+  servicos_relacionados:
+  - MTP06
+  finalidade: Modalidades e consequências da prova de vida
+- identificador: MTPREV-DOC-26
+  titulo: Portaria nº 473/2026/MTPREV – Recadastramento Anual obrigatório, com prova de vida, Convênio
+    2006CV003 MT/MS/União
+  orgao: MTPrev
+  tipo: Portaria
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/80623717/Portaria+n%C2%BA+473+2026+MTPREV+%28Recacadastramento+2026+Convenio+MT+MS+UNIAO%29+%281%29.pdf/4a56a96f-c222-b30a-5cc6-ad12234bd60c?t=1786028621952
+  data_publicacao: 2026-07-22
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: Vigor na publicação (art. 13); o período 2026 está "ENCERRADO" segundo a página
+  servicos_relacionados:
+  - MTP06
+  finalidade: Regras do recadastramento MT/MS/União. Antes de indexar, remover o anexo com dados pessoais
+- identificador: MTPREV-DOC-27
+  titulo: Resolução nº 66/2023 do Conselho de Previdência do RPPS-MT – Política Estadual de Recenseamento
+    Previdenciário
+  orgao: Conselho de Previdência RPPS-MT
+  tipo: Resolução
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/56367212/Resolu%C3%A7%C3%A3o+N%C2%BA+66_2023+%28Pol%C3%ADtica+de+Recenseamento%29.pdf/53adae93-f747-245b-324c-fedce679d462?t=1709214364284
+  data_publicacao: 2023-12-14
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: Alterada pela Resolução 108/2025 (https://www.mtprev.mt.gov.br/documents/d/mt-prev/17-resolucao-n-108_2025-altera-resolucao-n-66_2023,
+    DOE 23/09/2025)
+  servicos_relacionados:
+  - MTP06
+  - MTP07
+  finalidade: Política de censo e recadastramento
+- identificador: MTPREV-DOC-28
+  titulo: Instrução Normativa nº 04/2023/MTPREV – Censo Previdenciário
+  orgao: MTPrev
+  tipo: Instrução normativa
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/56367212/INSTRU%C3%87%C3%83O+NORMATIVA+N%C2%BA+04_2023_MTPREV.pdf/ef9e5712-4b2b-9930-20de-52b56f78b8fd?t=1701955932136
+  data_publicacao: 2023-12-07
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: não indicada (o censo 2023/2024 está "ENCERRADO" segundo a página)
+  servicos_relacionados:
+  - MTP07
+  finalidade: Procedimento do censo (referência para 2027)
+- identificador: MTPREV-DOC-29
+  titulo: Portaria nº 326/2023/MTPREV – Visita técnica a inativos e pensionistas
+  orgao: MTPrev
+  tipo: Portaria
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/56367212/Portaria+326+2023%2C+de+31+de+maio+de+2023_Visita+Tecnica.pdf/e362e495-3f25-fa0f-d31d-94c697cec1ec?t=1699563920399
+  data_publicacao: 2023-05-31
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: não indicada; citada como vigente pela Portaria 476/2026 ("ou outra que venha a substituí-la")
+  servicos_relacionados:
+  - MTP06
+  - MTP07
+  finalidade: Atendimento a acamados, internados e asilados
+- identificador: MTPREV-DOC-30
+  titulo: Manual Técnico de Processos e Procedimentos – Processo Revisão de Aposentadoria
+  orgao: MTPrev (DIJUR)
+  tipo: Manual (POP)
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/74716606/Manual+de+Revis%C3%A3o+do+Benef%C3%ADcio+de+Aposentadoria.pdf/14c554ec-e35a-c58e-ac98-7ba2314583a2?t=1786029226710
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: Atualizado em 09/2025
+  vigencia: null
+  servicos_relacionados:
+  - MTP08
+  finalidade: Fluxo da revisão de aposentadoria
+- identificador: MTPREV-DOC-31
+  titulo: Manual Técnico de Processos e Procedimentos – Processo Revisão de Pensão
+  orgao: MTPrev (DIJUR)
+  tipo: Manual (POP)
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/74716606/Manual+de+Revis%C3%A3o+do+Benef%C3%ADcio++Pens%C3%A3o+por+Morte.pdf/4719407f-5dd1-6e71-100a-4d300eb4b8e2?t=1786029226710
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: Atualizado em 09/2025
+  vigencia: null
+  servicos_relacionados:
+  - MTP08
+  - MTP03
+  finalidade: Fluxo da revisão de pensão
+- identificador: MTPREV-DOC-32
+  titulo: Portaria nº 1068/2026/MTPrev – Institui o Sistema Previdenciário SISPREV Web
+  orgao: MTPrev
+  tipo: Portaria
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/70601794/PORTARIA+N%C2%BA+1068.2026.MTPrev+-+Institui+o+Sistema+Previdenci%C3%A1rio+-+SISPREV+Web.pdf/6a619aab-790b-1aab-f9ca-8ae91112c467?t=1796154180407
+  data_publicacao: 2026-12-01
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP01
+  - MTP02
+  - MTP03
+  - MTP04
+  - MTP05
+  - MTP06
+  - MTP07
+  - MTP08
+  - MTP09
+  - MTP10
+  finalidade: Regras do Portal do Segurado e transição de sistemas
+- identificador: MTPREV-DOC-33
+  titulo: Requerimento Padrão
+  orgao: MTPrev
+  tipo: Formulário
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/7815495/REQUERIMENTO+PADR%C3%83O.pdf/52b36726-f36b-de5c-852f-ce4b47e04cd5?t=1786028621952
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP08
+  - MTP09
+  finalidade: Formulário para revisão, cópia e outros pedidos
+- identificador: MTPREV-DOC-34
+  titulo: Requerimento de Certidão de Tempo de Contribuição (atualizado ano 2026)
+  orgao: MTPrev
+  tipo: Formulário
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/d/mt-prev/requerimento-certidao-de-tempo-de-contribuicao-atualizado-ano-2026-
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: '"atualizado ano 2026" (no nome)'
+  vigencia: null
+  servicos_relacionados:
+  - MTP05
+  finalidade: Campos obrigatórios do pedido de CTC
+- identificador: MTPREV-DOC-35
+  titulo: Requerimento Pensão Por Morte
+  orgao: MTPrev
+  tipo: Formulário
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/7815495/Requerimento+Pens%C3%A3o+Por+Morte.pdf/7acf3a8a-ec0d-942a-b69c-0bd29af8b33c
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP03
+  finalidade: Campos do pedido de pensão
+- identificador: MTPREV-DOC-36
+  titulo: Requerimento de Perícia Médica (18-11, atualizado)
+  orgao: MTPrev
+  tipo: Formulário
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/7815495/18-11+Requerimento+per%C3%ADcia+atualizado.pdf/7958ec3e-0007-92e5-ed4d-ada244788598?t=1668803423107
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP01
+  - MTP08
+  finalidade: Incapacidade, revisão, isenção de IR e avaliação de deficiência
+- identificador: MTPREV-DOC-37
+  titulo: Termo de Ciência e Consentimento de Uso de Dados Pessoais
+  orgao: MTPrev
+  tipo: Formulário (LGPD)
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/d/mt-prev/termo-de-ciencia-e-consentimento-de-uso-de-dados-pessoais-2
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP01
+  - MTP04
+  - MTP05
+  - MTP09
+  finalidade: Anexo obrigatório em vários pedidos
+- identificador: MTPREV-DOC-38
+  titulo: Requerimento de Benefícios Tributários sobre Proventos
+  orgao: MTPrev
+  tipo: Formulário
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/d/mt-prev/requerimento-de-beneficios-tributarios-sobre-proventos
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: null
+  vigencia: null
+  servicos_relacionados: []
+  finalidade: Isenção de IR e redução de contribuição
+- identificador: MTPREV-DOC-39
+  titulo: Calendário de pagamento de Salários – Poder Executivo 2026
+  orgao: SEFAZ / Governo de MT (publicado no site do MTPrev)
+  tipo: Calendário
+  formato: outro
+  url: https://www.mtprev.mt.gov.br/documents/d/mt-prev/calendario-de-salarios-jpg
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: '2026'
+  vigencia: null
+  servicos_relacionados: []
+  finalidade: Datas de pagamento e parcelas do 13º
+- identificador: MTPREV-DOC-40
+  titulo: Relatório Analítico – RAG 2025 (Relatório da Ação Governamental)
+  orgao: MTPrev
+  tipo: Relatório de gestão
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/d/mt-prev/relatorio_analitico_rag-2025
+  data_publicacao: null
+  data_acesso: 2026-12-08
+  versao: Exercício 2025
+  vigencia: não se aplica
+  servicos_relacionados: []
+  finalidade: Metas e programas do órgão (perguntas institucionais)

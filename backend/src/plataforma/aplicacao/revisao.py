@@ -46,23 +46,42 @@ async def ultimo_dicionario(
     return DicionarioResposta.model_validate(linha.conteudo) if linha else None
 
 
-async def gravar_dicionario(
+async def _adicionar(
     sessao: AsyncSession, solicitacao: SolicitacaoModelo, dicionario: DicionarioResposta
 ) -> DicionarioResposta:
-    """Grava como nova versão; a anterior fica como estava (RF10)."""
+    """Nova versão; a anterior fica como estava (RF10). Não confirma a transação."""
     anterior = await _ultimo(sessao, solicitacao)
     versao = anterior.versao + 1 if anterior else 1
-    nova = DicionarioResposta.model_validate({**dicionario.model_dump(), "versao": versao})
+    novo = DicionarioResposta.model_validate({**dicionario.model_dump(), "versao": versao})
     sessao.add(
         DicionarioRespostaModelo(
             solicitacao_id=solicitacao.id,
-            versao=nova.versao,
-            esquema_versao=nova.esquema_versao,
-            conteudo=nova.model_dump(mode="json"),
+            versao=novo.versao,
+            esquema_versao=novo.esquema_versao,
+            conteudo=novo.model_dump(mode="json"),
         )
     )
+    return novo
+
+
+async def gravar_dicionario(
+    sessao: AsyncSession, solicitacao: SolicitacaoModelo, dicionario: DicionarioResposta
+) -> DicionarioResposta:
+    novo = await _adicionar(sessao, solicitacao, dicionario)
     await sessao.commit()
-    return nova
+    return novo
+
+
+async def propor_minuta(
+    sessao: AsyncSession, solicitacao: SolicitacaoModelo, dicionario: DicionarioResposta
+) -> DicionarioResposta:
+    """O agente propõe: grava o dicionário como nova versão e põe na fila de revisão, numa
+    transação só."""
+    novo = await _adicionar(sessao, solicitacao, dicionario)
+    await solicitacoes.transicionar(
+        sessao, solicitacao, SituacaoSolicitacao.AGUARDANDO_REVISAO, ator=TipoAtor.AGENTE
+    )
+    return novo
 
 
 async def revisar(

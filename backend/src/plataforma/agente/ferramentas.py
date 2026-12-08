@@ -1,0 +1,73 @@
+"""Ferramentas determinísticas do agente: contrato de entrada e saída, sem modelo."""
+
+from pydantic import BaseModel
+
+from plataforma.aplicacao.catalogo import carregar_catalogo
+from plataforma.contratos.dicionario import Verificacao
+from plataforma.contratos.enums import CodigoServico
+from plataforma.contratos.servico import ServicoCatalogo
+from plataforma.nucleo.barreira import Evidencia
+
+
+class FichaServico(BaseModel):
+    codigo: CodigoServico
+    nome: str
+    documentos: list[str]
+    texto: str
+
+    def evidencia(self) -> Evidencia:
+        return Evidencia(texto=self.texto, documentos=frozenset(self.documentos))
+
+
+def _lista(titulo: str, itens: list[str]) -> list[str]:
+    return [f"{titulo}:", *(f"- {i}" for i in itens)] if itens else []
+
+
+def _texto(s: ServicoCatalogo) -> str:
+    linhas = [f"Serviço: {s.nome} ({s.codigo})"]
+    if s.quem_pode:
+        linhas.append(f"Quem pode pedir: {s.quem_pode}")
+    linhas += _lista("Documentos", s.documentos)
+    linhas += _lista("Como pedir", s.como_pedir)
+    linhas.append(f"Prazo: {s.prazo}" if s.prazo else "Prazo: não informado pela fonte")
+    linhas += _lista("Canais", s.canais)
+    linhas += _lista("Lacunas da fonte", s.lacunas)
+    if s.documentos_acervo:
+        linhas.append(f"Documentos do acervo: {', '.join(s.documentos_acervo)}")
+    return "\n".join(linhas)
+
+
+def consultar_servico(codigo: CodigoServico) -> FichaServico | None:
+    """A ficha do serviço no catálogo do domínio, com os documentos do acervo de onde ela vem."""
+    servico = carregar_catalogo().por_codigo(codigo)
+    if servico is None:
+        return None
+    return FichaServico(
+        codigo=servico.codigo,
+        nome=servico.nome,
+        documentos=servico.documentos_acervo,
+        texto=_texto(servico),
+    )
+
+
+def verificar_documentacao(codigo: CodigoServico, anexos: int) -> list[Verificacao]:
+    """O checklist do serviço contra os anexos recebidos. Sem extração de anexos ainda, o que
+    dá para afirmar é se o pedido trouxe algum."""
+    servico = carregar_catalogo().por_codigo(codigo)
+    if servico is None or not servico.documentos:
+        return []
+    if anexos == 0:
+        return [
+            Verificacao(
+                regra="Documentos do checklist do serviço",
+                resultado="inconclusivo",
+                detalhe=f"pedido sem anexos; o checklist tem {len(servico.documentos)} itens",
+            )
+        ]
+    return [
+        Verificacao(
+            regra="Documentos do checklist do serviço",
+            resultado="inconclusivo",
+            detalhe=f"{anexos} anexo(s) recebido(s); a conferência item a item vem com a extração",
+        )
+    ]

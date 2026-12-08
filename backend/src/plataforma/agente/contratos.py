@@ -1,0 +1,77 @@
+"""O que entra no modelo e o que ele devolve. A saída é proposta: o código confere e decide."""
+
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from plataforma.contratos.enums import Canal, CodigoServico
+from plataforma.nucleo.barreira import Evidencia
+
+
+class ServicoListado(BaseModel):
+    codigo: CodigoServico
+    nome: str
+
+
+class Entrada(BaseModel):
+    """Dados minimizados: sem CPF, sem contato, sem dado funcional."""
+
+    protocolo: str
+    servico_escolhido: CodigoServico
+    canal: Canal
+    texto_do_solicitante: str
+    ficha_do_servico: str | None
+    servicos: list[ServicoListado]
+
+
+# Sem valor padrão: a saída estruturada estrita da OpenAI exige todo campo presente.
+class CampoInformado(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    nome: str = Field(description="snake_case, como vinculo_com_falecido")
+    valor: str
+    trecho: str = Field(description="Cópia literal do texto do solicitante que mostra o valor")
+
+
+class TrechoCitado(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    documento_id: str = Field(description="Um dos MTPREV-DOC-NN devolvidos pelas ferramentas")
+    trecho: str = Field(description="Cópia literal de um texto devolvido pelas ferramentas")
+
+
+class Proposta(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    categoria: CodigoServico = Field(description="O serviço de que o pedido trata de fato")
+    tipo_pedido: Literal["informacao", "requerimento"]
+    campos: list[CampoInformado]
+    pendencias: list[str] = Field(description="O que falta para o requerimento andar")
+    conclusao: str
+    fundamentos: list[str]
+    fontes: list[TrechoCitado]
+    minuta: str | None = Field(description="null quando não há base para responder")
+
+
+@dataclass(frozen=True)
+class Metricas:
+    modelo: str
+    esforco: str | None
+    duracao_s: float
+    tokens_entrada: int
+    tokens_cache: int
+    tokens_saida: int
+    tokens_raciocinio: int
+
+
+@dataclass
+class Proposicao:
+    proposta: Proposta
+    # O que as ferramentas devolveram durante a execução: a barreira só aceita o que está aqui.
+    evidencias: list[Evidencia] = field(default_factory=list)
+    metricas: Metricas | None = None
+
+
+Proponente = Callable[[Entrada], Awaitable[Proposicao]]

@@ -1,0 +1,143 @@
+"""O agente sem modelo: um proponente falso no lugar do Agno, e o resto de verdade."""
+
+from typing import Any
+
+import pytest
+from arq import Retry
+from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from plataforma.agente.contratos import (
+    CampoInformado,
+    Entrada,
+    Proposicao,
+    Proposta,
+    TrechoCitado,
+)
+from plataforma.agente.ferramentas import consultar_servico
+from plataforma.aplicacao import revisao, solicitacoes
+from plataforma.contratos.enums import CodigoServico
+from plataforma.worker import iniciar_processamento
+
+PEDIDO = {"servico": "MTP03", "texto": "Meu marido faleceu. Quais documentos levo para a pensão?"}
+MINUTA = "Sinto muito pela sua perda. O prazo de análise é de até 30 dias corridos."
+
+
+def _proposta(**mudancas: Any) -> Proposta:
+    base = Proposta(
+        categoria=CodigoServico.MTP03,
+        tipo_pedido="informacao",
+        campos=[CampoInformado(nome="vinculo", valor="cônjuge", trecho="Meu marido faleceu")],
+        pendencias=[],
+        conclusao="Informa o prazo da pensão.",
+        fundamentos=["Prazo da ficha MTP03"],
+        fontes=[TrechoCitado(documento_id="MTPREV-DOC-03", trecho="- Até 30 dias corridos")],
+        minuta=MINUTA,
+    )
+    return base.model_copy(update=mudancas)
+
+
+class Falso:
+    def __init__(self, proposta: Proposta | None = None, erro: bool = False) -> None:
+        self.proposta = proposta or _proposta()
+        self.erro = erro
+        self.entradas: list[Entrada] = []
+
+    async def __call__(self, entrada: Entrada) -> Proposicao:
+        self.entradas.append(entrada)
+        if self.erro:
+            raise RuntimeError("modelo fora do ar")
+        return Proposicao(proposta=self.proposta)
+
+
+async def _rodar(
+    cliente: AsyncClient,
+    sessao: AsyncSession,
+    falso: Falso,
+    pedido: dict[str, str] = PEDIDO,
+) -> tuple[str, Any]:
+    protocolo = (await cliente.post("/solicitacoes", json=pedido)).json()["protocolo"]
+    resultado = await iniciar_processamento({"proponente": falso, "job_try": 1}, protocolo)
+    solicitacao = await solicitacoes.buscar(sessao, protocolo)
+    assert solicitacao is not None
+    await sessao.refresh(solicitacao)
+    return resultado, solicitacao
+
+
+async def test_minuta_com_fonte_vai_para_revisao(
+    cliente: AsyncClient, sessao: AsyncSession
+) -> None:
+    falso = Falso()
+    resultado, s = await _rodar(cliente, sessao, falso)
+    assert resultado == "aguardando_revisao"
+    assert s.situacao == "aguardando_revisao"
+    assert s.historico[-1].ator_tipo == "agente"
+
+    d = await revisao.ultimo_dicionario(sessao, s)
+    assert d is not None and d.minuta_resposta == MINUTA
+    assert d.fontes[0].titulo == "Solicitar Benefício de Pensão por Morte (ficha PDF)"
+    assert d.fontes[0].trecho == "Até 30 dias corridos"
+    assert d.dados_extraidos["vinculo"].origem.trecho == "Meu marido faleceu"
+    barreira = next(v for v in d.verificacoes if v.regra.startswith("Barreira"))
+    assert barreira.resultado == "ok"
+
+
+async def test_entrada_do_modelo_e_minimizada(cliente: AsyncClient, sessao: AsyncSession) -> None:
+    falso = Falso()
+    await _rodar(cliente, sessao, falso, {**PEDIDO, "cpf": "12345678909"})
+    entrada = falso.entradas[0].model_dump_json()
+    assert "12345678909" not in entrada
+    ficha = consultar_servico(CodigoServico.MTP03)
+    assert ficha is not None and falso.entradas[0].ficha_do_servico == ficha.texto
+
+
+async def test_dado_inventado_tira_a_minuta(cliente: AsyncClient, sessao: AsyncSession) -> None:
+    falso = Falso(_proposta(minuta="O prazo é de 45 dias."))
+    _, s = await _rodar(cliente, sessao, falso)
+    d = await revisao.ultimo_dicionario(sessao, s)
+    assert d is not None and d.minuta_resposta is None
+    barreira = next(v for v in d.verificacoes if v.regra.startswith("Barreira"))
+    assert barreira.resultado == "falhou" and "45" in barreira.detalhe
+    assert s.situacao == "aguardando_revisao"
+
+
+async def test_fonte_fora_do_manifesto_tira_a_minuta(
+    cliente: AsyncClient, sessao: AsyncSession
+) -> None:
+    falso = Falso(_proposta(fontes=[TrechoCitado(documento_id="MTPREV-DOC-99", trecho="Prazo")]))
+    _, s = await _rodar(cliente, sessao, falso)
+    d = await revisao.ultimo_dicionario(sessao, s)
+    assert d is not None and d.minuta_resposta is None and d.fontes == []
+
+
+async def test_abstencao_e_servico_divergente_ficam_para_o_revisor(
+    cliente: AsyncClient, sessao: AsyncSession
+) -> None:
+    falso = Falso(
+        _proposta(minuta=None, categoria=CodigoServico.MTP01, fontes=[], conclusao="Sem base.")
+    )
+    _, s = await _rodar(cliente, sessao, falso)
+    d = await revisao.ultimo_dicionario(sessao, s)
+    assert d is not None and d.minuta_resposta is None
+    regras = {v.regra: v.resultado for v in d.verificacoes}
+    assert regras["Base para responder"] == "falhou"
+    assert regras["Serviço escolhido pelo solicitante"] == "inconclusivo"
+
+
+async def test_falha_do_modelo_tenta_de_novo_e_depois_vira_erro(
+    cliente: AsyncClient, sessao: AsyncSession
+) -> None:
+    protocolo = (await cliente.post("/solicitacoes", json=PEDIDO)).json()["protocolo"]
+    falso = Falso(erro=True)
+    with pytest.raises(Retry):
+        await iniciar_processamento({"proponente": falso, "job_try": 1}, protocolo)
+    assert await iniciar_processamento({"proponente": falso, "job_try": 3}, protocolo) == (
+        "erro_processamento"
+    )
+    s = await solicitacoes.buscar(sessao, protocolo)
+    assert s is not None and s.situacao == "erro_processamento"
+    assert [h.para for h in s.historico] == [
+        "recebida",
+        "em_processamento",
+        "erro_processamento",
+    ]

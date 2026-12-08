@@ -43,14 +43,14 @@ const ROTULO_VERIFICACAO = {
   inconclusivo: 'Inconclusiva',
 } as const;
 
-function onde(f: Minuta['fontes'][number]): string {
-  return [
-    f.documento,
-    f.versao && `versão ${f.versao}`,
-    f.pagina && `p. ${f.pagina}`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+type Fonte = Minuta['fontes'][number];
+
+/** Um bloco por documento: a minuta costuma citar vários trechos do mesmo. */
+function porDocumento(fontes: Fonte[]): Fonte[][] {
+  const grupos = new Map<string, Fonte[]>();
+  for (const f of fontes)
+    grupos.set(f.documento, [...(grupos.get(f.documento) ?? []), f]);
+  return [...grupos.values()];
 }
 
 function SecaoMinuta({ minuta }: { minuta: Minuta }) {
@@ -81,26 +81,34 @@ function SecaoMinuta({ minuta }: { minuta: Minuta }) {
           Nenhuma fonte citada.
         </Typography>
       ) : (
-        <Stack component="ul" spacing={2} sx={{ m: 0, pl: 2.5 }}>
-          {minuta.fontes.map((f, i) => (
-            <li key={`${f.documento}-${i}`}>
-              <Typography sx={{ fontWeight: 600 }}>{f.titulo}</Typography>
+        <Stack component="ul" spacing={2.5} sx={{ m: 0, pl: 2.5 }}>
+          {porDocumento(minuta.fontes).map(([primeira, ...demais]) => (
+            <li key={primeira.documento}>
+              <Typography sx={{ fontWeight: 600 }}>
+                {primeira.titulo}
+              </Typography>
               <Typography variant="body2" color="text.secondary">
-                {onde(f)}
+                {primeira.documento}
+                {primeira.versao && ` · versão ${primeira.versao}`}
               </Typography>
-              <Typography
-                variant="body2"
-                component="blockquote"
-                sx={{
-                  m: 0,
-                  mt: 0.5,
-                  pl: 1.5,
-                  borderLeft: 2,
-                  borderColor: 'divider',
-                }}
-              >
-                {f.trecho}
-              </Typography>
+              <Stack spacing={0.75} sx={{ mt: 1 }}>
+                {[primeira, ...demais].map((f, i) => (
+                  <Typography
+                    key={`${f.trecho}-${i}`}
+                    variant="body2"
+                    component="blockquote"
+                    sx={{
+                      m: 0,
+                      pl: 1.5,
+                      borderLeft: 2,
+                      borderColor: 'divider',
+                    }}
+                  >
+                    {f.trecho}
+                    {f.pagina && ` (p. ${f.pagina})`}
+                  </Typography>
+                ))}
+              </Stack>
             </li>
           ))}
         </Stack>
