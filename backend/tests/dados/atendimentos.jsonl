@@ -1,0 +1,14 @@
+{"identificador": "ATD-2026-000001", "data": "2026-07-01", "canal": "presencial", "assunto": "ctc", "resolvido": true, "avaliacao": "otimo"}
+{"identificador": "ATD-2026-000002", "data": "2026-07-02", "canal": "presencial", "assunto": "holerite", "resolvido": false, "avaliacao": "regular"}
+{"identificador": "ATD-2026-000003", "data": "2026-07-15", "canal": "presencial", "assunto": "protocolo_geral", "resolvido": true}
+{"identificador": "ATD-2026-000004", "data": "2026-07-20", "canal": "presencial", "assunto": "pensao"}
+{"identificador": "ATD-2026-000005", "data": "2026-07-03", "canal": "telefone", "assunto": "resultado_ctc", "resolvido": true, "avaliacao": "bom"}
+{"identificador": "ATD-2026-000006", "data": "2026-07-09", "canal": "digital", "meio_digital": "chat_whatsapp", "assunto": "censo_prova_de_vida", "resolvido": true, "avaliacao": "ruim"}
+{"identificador": "ATD-2026-000007", "data": "2026-08-05", "canal": "digital", "meio_digital": "email", "assunto": "outras_duvidas", "resolvido": true}
+
+{"identificador": "ATD-2026-000008", "data": "2026-08-06", "canal": "digital", "assunto": "holerite", "resolvido": true}
+{"identificador": "ATD-2026-000009", "data": "2026-08-07", "canal": "fax", "assunto": "ctc"}
+{"identificador": "ATD-2026-000010", "canal": "telefone", "assunto": "ctc"}
+{"identificador": "ATD-2026-000011", "data": "2026-08-08", "canal": "telefone", "assunto": "ctc", "cpf": "12345678900"}
+{"identificador": "ATD-2026-000001", "data": "2026-08-09", "canal": "telefone", "assunto": "ctc", "resolvido": true}
+{"identificador": "ATD-2026-000012", "data": "2026-08-10"

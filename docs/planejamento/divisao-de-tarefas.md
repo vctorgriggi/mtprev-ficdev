@@ -18,6 +18,7 @@ mtprev/
 │   │   ├── api/  nucleo/  agente/  llm/       # A
 │   │   ├── aplicacao/  contratos/  persistencia/  # A
 │   │   ├── armazenamento/  acervo/            # A
+│   │   ├── camadas/                           # A (bronze, silver, gold)
 │   │   ├── ingestao/                          # B
 │   │   ├── indicadores/  relatorios/          # C
 │   │   └── canais/  auditoria/                # C
@@ -44,6 +45,7 @@ Tudo entra na `main` por PR pequeno, com revisão de uma pessoa de outra trilha.
 - Agente Agno: ferramentas com contrato e teste, barreira no código, geração fundamentada com fontes (RF05, RF06, RF11).
 - Pipeline do acervo: os 40 documentos catalogados, OCR dos que precisam, remoção de dados pessoais, chunks, embeddings, índice, reindexação sem duplicar, exclusão (RF05).
 - Comparação de duas configurações de chunking.
+- Camadas de dados: schemas `bronze`, `silver` e `gold`, carga idempotente, refino com quarentena e o conjunto de exemplo (`atendimentos`).
 - Next.js inteiro:
   - portal público, simulador, chatbot e área do segurado;
   - painel: filas, ficha da solicitação, revisão e decisão;
@@ -54,9 +56,10 @@ Tudo entra na `main` por PR pequeno, com revisão de uma pessoa de outra trilha.
 - Worker e fila.
 - Extração multiformato com origem (página, linha): texto, áudio (STT), PDF textual, PDF digitalizado (OCR), DOCX, JSON, XLSX, CSV (RF02, RF03).
 - Geradores sintéticos: massa 1:1, 24 meses de histórico, casos com arquivos reais.
+- Carga dos conjuntos gerados na `bronze` e o refino até a `silver` (`python -m plataforma.camadas`).
 
 ### C — Gestão, canais e auditoria
-- Indicadores: views SQL e endpoints com os dados das 5 tabelas e dos 5 gráficos, com filtros de período, categoria e situação, denominadores explícitos e tratamento de duplicidade e ausência (RF07).
+- Indicadores: views SQL no schema `gold`, só sobre a `silver`, e endpoints com os dados das 5 tabelas e dos 5 gráficos, com filtros de período, categoria e situação, denominadores explícitos e tratamento de duplicidade e ausência (RF07).
 - Relatório gerencial: minuta gerada só a partir dos indicadores calculados, fila de revisão, aprovação e reprovação (RF08, RF09).
 - Auditoria: registro por execução, limites, retentativas e retomada sem duplicar (RF12).
 - Canal WhatsApp: Evolution API ligada à API do agente.

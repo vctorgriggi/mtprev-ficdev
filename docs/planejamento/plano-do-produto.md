@@ -121,10 +121,24 @@ Monólito modular, não microsserviços. O RF11 exige que estados, permissões e
 | `web` | Next.js: portal, área do segurado e painel |
 | `api` | FastAPI: autenticação e perfis, solicitações, estados, revisão, entrega, auditoria, agente |
 | `worker` | Fila (Redis): extração, OCR (Tesseract local, por privacidade), transcrição, indexação, geração de minutas |
-| `postgres` | PostgreSQL + pgvector: base operacional, acervo vetorial, views do dashboard, auditoria |
+| `postgres` | PostgreSQL + pgvector: base operacional, acervo vetorial, camadas de dados, auditoria |
 | `redis` | Fila e cache |
 | volume `arquivos` | Originais preservados (RF02), endereçados por sha256, atrás da interface `armazenamento` (trocável por S3). A imagem `minio/minio` não está mais publicada no Docker Hub |
 | `evolution` | Evolution API v2.3.8, só na demonstração ([canal](../pesquisa/canal-whatsapp.md)) |
+
+### Camadas de dados
+
+Os dados que alimentam dashboard e relatório passam por três schemas do mesmo Postgres
+(`python -m plataforma.camadas`):
+
+| Camada | O que guarda | Quem escreve |
+|---|---|---|
+| `bronze` | Cada linha do arquivo como chegou, só acréscimo (um gatilho recusa alteração e exclusão); o lote é idempotente pelo sha do conteúdo | Carga da trilha B |
+| `silver` | O registro validado pelo contrato Pydantic do conjunto, ligado à linha bronze de origem; duplicado pela chave e inválido vão para `silver.rejeitados` com o motivo; ausência fica nula | Refino, com o contrato da trilha A |
+| `gold` | Views dos indicadores do RF07, com o denominador em coluna própria | Migrações da trilha C |
+
+Dashboard e relatório leem só a `gold`. A base operacional (pedidos, estados, revisão) fica fora
+das camadas: o RF11 exige que a mudança de situação seja transação da aplicação.
 
 ### Ferramentas do curso: o que entra
 
@@ -136,7 +150,7 @@ Monólito modular, não microsserviços. O RF11 exige que estados, permissões e
 | API OpenAI (LLM, embeddings, STT, TTS) | Sim | Chave do usuário; `gpt-6-luna` no agente (escolha medida com `python -m plataforma.agente.comparar`); `text-embedding-3-large` reduzido a 1536 dimensões, com trechos de 1200 caracteres e 200 de sobreposição (escolha medida com `python -m plataforma.acervo.avaliar`) |
 | Superset | Não | O dashboard é nativo no Next, sobre views SQL: o RF09 pede que o revisor veja dados e gráficos na mesma tela da minuta |
 | n8n | Não | A Evolution liga direto no FastAPI; o nó da comunidade não tem trigger no n8n 2.x |
-| MongoDB, Streamlit, Hop, Beam, OpenMetadata | Não | JSONB no Postgres cobre o semiestruturado; o Next substitui o Streamlit; o resto é pipeline de dados sem papel no produto |
+| MongoDB, Streamlit, Hop, Beam, OpenMetadata | Não | JSONB no Postgres cobre o semiestruturado; o Next substitui o Streamlit; as camadas de dados são schemas do Postgres e um comando Python, sem orquestrador |
 
 ## 7. Cobertura dos requisitos
 
@@ -147,7 +161,7 @@ Monólito modular, não microsserviços. O RF11 exige que estados, permissões e
 | RF04 | Postgres + volume de arquivos por sha256; acervo separado da base operacional |
 | RF05 | Pipeline do acervo + `buscar_acervo`/`responder_com_fontes` |
 | RF06 | Chatbot no portal e no WhatsApp |
-| RF07 | Dashboard: 5 tabelas, 5 gráficos, filtros de período, categoria e situação |
+| RF07 | Dashboard: 5 tabelas, 5 gráficos, filtros de período, categoria e situação, sobre as views `gold` |
 | RF08–RF09 | Relatório gerencial com fila do `analista_gestao` |
 | RF10 | Dicionário de resposta versionado + aprovação do `analista_beneficios` |
 | RF11 | Agente Agno + ferramentas com contrato e teste; PEAS em `docs/` |

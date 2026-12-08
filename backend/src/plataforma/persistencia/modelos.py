@@ -24,6 +24,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from plataforma.contratos.acervo import SituacaoAcervo
+from plataforma.contratos.atendimento import Avaliacao, CanalAtendimento, MeioDigital
+from plataforma.contratos.camadas import BRONZE, SILVER, FormatoBruto
 from plataforma.contratos.enums import (
     Canal,
     CodigoServico,
@@ -232,3 +234,70 @@ class AcervoTrechoModelo(Base):
     embedding: Mapped[list[float]] = mapped_column(Vector(DIMENSOES_EMBEDDING))
 
     documento: Mapped[AcervoDocumentoModelo] = relationship()
+
+
+class LoteBronzeModelo(Base):
+    """Um arquivo carregado. O sha do conteúdo torna a carga idempotente: o mesmo arquivo não
+    entra duas vezes."""
+
+    __tablename__ = "lotes"
+    __table_args__ = (UniqueConstraint("conjunto", "sha256"), {"schema": BRONZE})
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    conjunto: Mapped[str] = mapped_column(String(40))
+    origem: Mapped[str] = mapped_column(String(255))
+    formato: Mapped[FormatoBruto] = mapped_column(_enum(FormatoBruto, "formato"))
+    sha256: Mapped[str] = mapped_column(CHAR(64))
+    linhas: Mapped[int] = mapped_column(Integer)
+    carregado_em: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class RegistroBronzeModelo(Base):
+    """Uma linha do arquivo, como chegou: texto, sem parse. Nunca é alterada nem apagada."""
+
+    __tablename__ = "registros"
+    __table_args__ = (UniqueConstraint("lote_id", "linha"), {"schema": BRONZE})
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    lote_id: Mapped[int] = mapped_column(ForeignKey(f"{BRONZE}.lotes.id"), index=True)
+    linha: Mapped[int] = mapped_column(Integer)
+    conteudo: Mapped[str] = mapped_column(Text)
+
+
+class RejeitadoModelo(Base):
+    """Quarentena: o registro bronze que não passou para a silver, e por quê."""
+
+    __tablename__ = "rejeitados"
+    __table_args__ = {"schema": SILVER}
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    registro_id: Mapped[int] = mapped_column(ForeignKey(f"{BRONZE}.registros.id"), unique=True)
+    conjunto: Mapped[str] = mapped_column(String(40), index=True)
+    motivo: Mapped[str] = mapped_column(Text)
+    em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SilverModelo(Base):
+    """Tabela silver de um conjunto: as colunas do contrato, mais o registro bronze de origem."""
+
+    __abstract__ = True
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    registro_id: Mapped[int] = mapped_column(ForeignKey(f"{BRONZE}.registros.id"), unique=True)
+
+
+class AtendimentoSilverModelo(SilverModelo):
+    """`contratos.atendimento.Atendimento` validado."""
+
+    __tablename__ = "atendimentos"
+    __table_args__ = {"schema": SILVER}
+
+    identificador: Mapped[str] = mapped_column(String(20), unique=True)
+    data: Mapped[date] = mapped_column(Date, index=True)
+    canal: Mapped[CanalAtendimento] = mapped_column(_enum(CanalAtendimento, "canal"))
+    meio_digital: Mapped[MeioDigital | None] = mapped_column(_enum(MeioDigital, "meio_digital"))
+    assunto: Mapped[str] = mapped_column(String(60))
+    resolvido: Mapped[bool | None] = mapped_column(Boolean)
+    avaliacao: Mapped[Avaliacao | None] = mapped_column(_enum(Avaliacao, "avaliacao"))
