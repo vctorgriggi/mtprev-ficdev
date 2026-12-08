@@ -1,0 +1,79 @@
+name: mtprev
+
+x-backend: &backend
+  build: ./backend
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    DATABASE_URL_TESTE: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/mtprev_teste
+    REDIS_URL: redis://redis:6379/0
+    DOMINIO_DIR: /dominio/mtprev
+    ARQUIVOS_DIR: /var/lib/mtprev/arquivos
+  volumes:
+    - ./backend:/app
+    - ./dominio:/dominio:ro
+    - ./dados:/dados:ro
+    - arquivos:/var/lib/mtprev/arquivos
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "${POSTGRES_PORTA_HOST:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:8.8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  api:
+    <<: *backend
+    command: sh -c "alembic upgrade head && uvicorn plataforma.api.app:app --host 0.0.0.0 --port 8000 --reload --reload-dir src"
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/saude')"]
+      interval: 5s
+      retries: 20
+
+  worker:
+    <<: *backend
+    command: arq plataforma.worker.Configuracoes
+    depends_on:
+      api:
+        condition: service_healthy
+
+
+  web:
+    build: ./frontend
+    environment:
+      API_URL: http://api:8000
+    volumes:
+      - ./frontend:/app
+      - ./backend/openapi.json:/backend/openapi.json:ro
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  arquivos:
