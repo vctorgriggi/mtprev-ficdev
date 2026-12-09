@@ -16,6 +16,7 @@ docker compose exec web pnpm check                    # tipos, lint, testes, for
 ```
 
 Mudança está pronta quando a verificação do lado tocado passa. Não rodou: diga que não rodou.
+Servidor de demonstração: `compose.producao.yaml`, passo a passo em `docs/deploy.md`.
 
 ## Regra de ouro
 
@@ -52,6 +53,8 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 - Nunca editar à mão `backend/openapi.json` nem `frontend/core/api/esquema.d.ts` — são gerados;
   veja "Contratos" abaixo.
 - Nunca editar o bloco entre marcadores do `frontend/AGENTS.md` — o `next dev` o reescreve.
+- Nunca publicar porta do `web` ou da API sem o Caddy na frente — as cotas do chatbot e do pedido
+  contam pelo `X-Forwarded-For`, que só o Caddy reescreve; sem ele, o navegador o forja.
 - Nunca indexar extrato do Diário Oficial sem `recorte` em `dominio/mtprev/acervo/curadoria.yaml` —
   a página traz outros atos com nome, CPF e matrícula de pessoas reais.
 
@@ -106,13 +109,6 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 - Acervo vazio num volume novo → os arquivos ficam no volume `arquivos`, fora do git:
   `python -m plataforma.acervo coletar` e `indexar`. O que a SEFAZ e a AL-MT bloqueiam se baixa
   no navegador e entra por `importar` ou pelo painel (Acervo → Atualizar → Enviar arquivo baixado).
-
-## Gaps conhecidos
-
-- A cota por cliente do chatbot (`backend/src/plataforma/api/cota.py`) se baseia no `X-Forwarded-For`,
-  que o navegador pode forjar: o Next só preenche o cabeçalho quando ele chega vazio. Paliativo: o
-  teto diário (`orientacao_por_dia`) limita o custo. Deploy público precisa de um proxy reverso que
-  reescreva o cabeçalho.
 
 ## Em andamento
 
