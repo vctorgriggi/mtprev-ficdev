@@ -25,4 +25,6 @@ senha é a `SENHA_DEMO` do `.env`.
 O `admin` cria as demais contas em "Contas do painel"; cada uma entra com uma senha temporária e
 cria a própria no primeiro acesso.
 
-Comandos de verificação e regras do código: [`AGENTS.md`](AGENTS.md).
+Comandos de verificação e regras do código: [`AGENTS.md`](AGENTS.md). Arquitetura em
+[`docs/arquitetura.md`](docs/arquitetura.md) e o agente, com o quadro PEAS, em
+[`docs/agente.md`](docs/agente.md).

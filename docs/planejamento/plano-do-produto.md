@@ -49,7 +49,7 @@ O agente propõe e o código transiciona. Só um humano com perfil `analista_ben
 
 **Relatório gerencial:** filtros → indicadores calculados por SQL → minuta (o modelo só comenta os números que recebe) → fila do `analista_gestao` → aprovado ou reprovado → disponível ao `gestor`.
 
-**Acervo:** cadastro com os 12 campos → autorização → extração (OCR se preciso) → chunks → embeddings → índice com documento, versão, hash e página. Reindexar o mesmo hash não duplica; desautorizar ou excluir tira os trechos da busca.
+**Acervo:** ficha com os 12 campos no manifesto, revisada por PR → coleta (ou envio do arquivo pelo painel, quando a origem bloqueia) → extração (OCR se preciso) → chunks → embeddings → índice com documento, versão, hash e página. Reindexar o mesmo texto não duplica; sair do manifesto tira os trechos, e a suspensão pelo curador tira o documento da busca sem apagar o índice.
 
 ## 4. Agente (Agno)
 
@@ -116,6 +116,8 @@ Regras do gerador:
 
 ## 6. Arquitetura
 
+Como ficou no código: [arquitetura](../arquitetura.md).
+
 Monólito modular, não microsserviços. O RF11 exige que estados, permissões e liberação sejam controlados pela aplicação, e isso cabe numa transação de banco.
 
 | Container | Papel |
@@ -166,7 +168,7 @@ das camadas: o RF11 exige que a mudança de situação seja transação da aplic
 | RF07 | Dashboard: 5 tabelas, 5 gráficos, filtros de período, categoria e situação, sobre as views `gold` |
 | RF08–RF09 | Relatório gerencial com fila do `analista_gestao` |
 | RF10 | Dicionário de resposta versionado + aprovação do `analista_beneficios` |
-| RF11 | Agente Agno + ferramentas com contrato e teste; PEAS em `docs/` |
+| RF11 | Agente Agno + ferramentas com contrato e teste; [PEAS](../agente.md) |
 | RF12 | Tabela de auditoria por execução; limites de chamadas, tempo e retentativas; retomada idempotente |
 
 ## 8. Regras com fonte ambígua
