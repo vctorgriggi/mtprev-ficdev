@@ -4,7 +4,7 @@ import { ptBR } from '@mui/x-data-grid/locales';
 import { ANEL_NA_MARCA, FOCO_NA_MARCA } from './tema';
 
 /** A altura de linha de toda tabela do painel: cabe o dado e uma linha de apoio. */
-export const ALTURA_LINHA = 60;
+const ALTURA_LINHA = 60;
 
 /**
  * Larguras por TIPO de coluna, na ordem nome → tipo → situação → data → ações; as telas fazem

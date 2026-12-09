@@ -19,7 +19,7 @@ import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Suspense, use } from 'react';
+import { Suspense, use, useEffect, useState } from 'react';
 
 import { MarcaPainel } from './marca';
 import { VISUALMENTE_OCULTO } from './tema';
@@ -241,15 +241,57 @@ function ItensMenu({
 type PropsComAreas = PropsItens & {
   areas: Promise<readonly string[]>;
   selos: Promise<Selos>;
+  fonteDosSelos: string;
 };
 
-function ItensComRota({ areas, selos, ...props }: PropsComAreas) {
+/** O que chega pelo site não passa pelo painel: nada atualizaria o número sozinho. */
+const INTERVALO_DOS_SELOS = 60_000;
+
+/**
+ * Os selos vêm do servidor com a página e, depois, de minuto em minuto e ao voltar para a aba.
+ * Uma decisão no painel chama `refresh()`, que traz os do servidor de novo.
+ */
+function useSelosAoVivo(doServidor: Selos, fonte: string): Selos {
+  const [selos, setSelos] = useState(doServidor);
+  const [vistos, setVistos] = useState(doServidor);
+  if (doServidor !== vistos) {
+    setVistos(doServidor);
+    setSelos(doServidor);
+  }
+  useEffect(() => {
+    const buscar = async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const r = await fetch(fonte, { cache: 'no-store' });
+        // Sessão vencida redireciona para a entrada, que não é JSON: fica o número que havia.
+        if (r.ok && r.headers.get('content-type')?.includes('json'))
+          setSelos((await r.json()) as Selos);
+      } catch {
+        // Sem rede: fica o número que havia até a próxima tentativa.
+      }
+    };
+    const intervalo = setInterval(buscar, INTERVALO_DOS_SELOS);
+    document.addEventListener('visibilitychange', buscar);
+    return () => {
+      clearInterval(intervalo);
+      document.removeEventListener('visibilitychange', buscar);
+    };
+  }, [fonte]);
+  return selos;
+}
+
+function ItensComRota({
+  areas,
+  selos,
+  fonteDosSelos,
+  ...props
+}: PropsComAreas) {
   return (
     <ItensMenu
       {...props}
       atual={usePathname()}
       areas={use(areas)}
-      selos={use(selos)}
+      selos={useSelosAoVivo(use(selos), fonteDosSelos)}
     />
   );
 }
@@ -259,7 +301,15 @@ function ItensComRota({ areas, selos, ...props }: PropsComAreas) {
 function ItensDoMenu(props: PropsComAreas) {
   return (
     <Suspense
-      fallback={<ItensMenu {...props} atual={null} areas={[]} selos={{}} />}
+      fallback={
+        <ItensMenu
+          recolhido={props.recolhido}
+          aoNavegar={props.aoNavegar}
+          atual={null}
+          areas={[]}
+          selos={{}}
+        />
+      }
     >
       <ItensComRota {...props} />
     </Suspense>
@@ -273,6 +323,7 @@ export function Menu({
   aoFecharNoCelular,
   areas,
   selos,
+  fonteDosSelos,
 }: {
   abertoNoDesktop: boolean;
   aoRecolher: () => void;
@@ -281,6 +332,8 @@ export function Menu({
   /** As rotas que o perfil abre; o menu só mostra estas. */
   areas: Promise<readonly string[]>;
   selos: Promise<Selos>;
+  /** Onde buscar os selos de novo, sem recarregar a página. */
+  fonteDosSelos: string;
 }) {
   return (
     <>
@@ -305,6 +358,7 @@ export function Menu({
           aoNavegar={aoFecharNoCelular}
           areas={areas}
           selos={selos}
+          fonteDosSelos={fonteDosSelos}
         />
       </MuiDrawer>
       <TrilhoMenu
@@ -333,7 +387,12 @@ export function Menu({
           </IconButton>
         </Toolbar>
         <Divider />
-        <ItensDoMenu recolhido={!abertoNoDesktop} areas={areas} selos={selos} />
+        <ItensDoMenu
+          recolhido={!abertoNoDesktop}
+          areas={areas}
+          selos={selos}
+          fonteDosSelos={fonteDosSelos}
+        />
       </TrilhoMenu>
     </>
   );

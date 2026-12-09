@@ -39,7 +39,7 @@ interface LinhaMovel<T> {
 }
 
 /** A página que a lista mostra; `pagina` começa em 1, como na URL e na API. */
-export interface Paginacao {
+interface Paginacao {
   pagina: number;
   porPagina: number;
   total: number;

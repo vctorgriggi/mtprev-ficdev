@@ -87,6 +87,25 @@ const components: Components<Theme> = {
     },
   },
   MuiButton: { styleOverrides: { root: { textTransform: 'none' } } },
+  // O rótulo acima do campo (filtros, grupo de opções): o tamanho do texto de apoio, em peso
+  // médio e na cor do texto, com folga até o campo. O rótulo flutuante do TextField também é um
+  // FormLabel por baixo e fica como o MUI o desenha.
+  MuiFormLabel: {
+    styleOverrides: {
+      root: ({ theme }) => ({
+        '&:not(.MuiInputLabel-root)': {
+          fontSize: theme.typography.body2.fontSize,
+          fontWeight: 500,
+          marginBottom: 4,
+          color: theme.vars.palette.text.primary,
+          '& .MuiFormLabel-asterisk': { color: 'inherit' },
+          '&.Mui-error .MuiFormLabel-asterisk': {
+            color: theme.vars.palette.error.main,
+          },
+        },
+      }),
+    },
+  },
   MuiChip: {
     // Chip outlined pinta o texto com o `main`, que no claro reprova 4,5:1: usa o dark (claro) e o light (escuro).
     styleOverrides: {

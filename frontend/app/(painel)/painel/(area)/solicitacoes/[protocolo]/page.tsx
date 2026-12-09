@@ -28,6 +28,7 @@ import { usuarioAtual } from '@/features/autenticacao/api';
 import { ROTULO_PERFIL } from '@/features/autenticacao/tipos';
 import { nomesDosServicos } from '@/features/servicos/api';
 import { obterSolicitacao } from '@/features/solicitacoes/api';
+import { filtroPadrao, urlDaFila } from '@/features/solicitacoes/fila';
 import {
   type Anexo,
   type Complementacao,
@@ -300,7 +301,15 @@ async function Ficha({
 
   return (
     <Stack>
-      <LinkVoltar href="/painel/solicitacoes" rotulo="Solicitações" />
+      <LinkVoltar
+        // Volta à aba em que a solicitação está; filtro e página voltam pelo navegador.
+        href={urlDaFila(
+          filtroPadrao(
+            s.situacao === 'respondida' ? 'respondidas' : 'em_aberto',
+          ),
+        )}
+        rotulo="Solicitações"
+      />
       <GradeFicha>
         <ColunaPrincipal>
           <Cartao>

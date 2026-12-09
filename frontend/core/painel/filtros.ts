@@ -2,10 +2,10 @@
 export type ValoresFiltro<T> = { [K in keyof T]: string };
 
 /** A chave da busca: fica à vista no celular, fora da contagem do botão "Filtros". */
-export const BUSCA = 'busca';
+const BUSCA = 'busca';
 
 /** Largura, em colunas de 12, da busca e de cada filtro, no computador e no tablet. */
-export interface ColunasDosFiltros {
+interface ColunasDosFiltros {
   busca: number;
   filtros: number[];
   tablet: { busca: number; filtros: number[] };

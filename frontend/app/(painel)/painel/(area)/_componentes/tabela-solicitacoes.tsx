@@ -161,7 +161,8 @@ export function FilaDeSolicitacoes({
   const [atualizando, iniciar] = useTransition();
   const ir = (destino: FiltroFila) => {
     avisarNavegacao();
-    iniciar(() => router.push(urlDaFila(destino)));
+    // Sem rolar ao topo: trocar de página ou de filtro mantém a tabela onde estava.
+    iniciar(() => router.push(urlDaFila(destino), { scroll: false }));
   };
   const filtros = useFiltros(
     camposDe(filtro),

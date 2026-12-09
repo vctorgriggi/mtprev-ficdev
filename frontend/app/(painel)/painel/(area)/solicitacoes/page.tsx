@@ -1,5 +1,6 @@
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
+import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { CabecalhoPagina, EstadoErro } from '@/core/painel/textos';
@@ -8,7 +9,7 @@ import {
   contarEmAberto,
   listarSolicitacoes,
 } from '@/features/solicitacoes/api';
-import { filtroDaUrl } from '@/features/solicitacoes/fila';
+import { filtroDaUrl, urlDaFila } from '@/features/solicitacoes/fila';
 
 import { FilaDeSolicitacoes } from '../_componentes/tabela-solicitacoes';
 
@@ -24,6 +25,11 @@ async function Fila({
     nomesDosServicos(),
   ]);
   if (!r.ok) return <EstadoErro mensagem={r.falha.mensagem} />;
+  // A página pedida passou do fim (decisões tiraram itens da fila, ou o link é antigo): vai à
+  // última que existe, em vez de dizer que não há nada.
+  const ultima = Math.max(1, Math.ceil(r.dados.total / filtro.porPagina));
+  if (filtro.pagina > ultima)
+    redirect(urlDaFila({ ...filtro, pagina: ultima }));
   return (
     <FilaDeSolicitacoes
       filtro={filtro}

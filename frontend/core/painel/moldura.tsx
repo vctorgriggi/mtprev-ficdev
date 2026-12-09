@@ -90,6 +90,7 @@ export function MolduraPainel({
   usuario,
   areas,
   selos,
+  fonteDosSelos,
 }: {
   children: ReactNode;
   /** Quem está logado; vem do servidor, que é quem lê a sessão. */
@@ -98,6 +99,8 @@ export function MolduraPainel({
   areas: Promise<readonly string[]>;
   /** O número de cada item do menu: quantos esperam ali. */
   selos: Promise<Selos>;
+  /** Onde o menu busca os selos de novo. */
+  fonteDosSelos: string;
 }) {
   const [abertoNoDesktop, setAbertoNoDesktop] = useState(true);
   const [abertoNoCelular, setAbertoNoCelular] = useState(false);
@@ -165,6 +168,7 @@ export function MolduraPainel({
         aoFecharNoCelular={() => setAbertoNoCelular(false)}
         areas={areas}
         selos={selos}
+        fonteDosSelos={fonteDosSelos}
       />
       <Box
         component="main"

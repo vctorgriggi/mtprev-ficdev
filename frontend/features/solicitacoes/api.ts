@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { cache } from 'react';
+
 import {
   baixarDoPainel,
   chamarApi,
@@ -61,14 +63,17 @@ export async function listarSolicitacoes(
     : r;
 }
 
-/** Quantas esperam resposta, sem filtro: o número da aba "Em aberto". */
-export async function contarEmAberto(): Promise<Resultado<number>> {
+/**
+ * Quantas esperam resposta, sem filtro: o número da aba "Em aberto" e do menu. Uma consulta
+ * por requisição, mesmo com a página e o layout pedindo.
+ */
+export const contarEmAberto = cache(async (): Promise<Resultado<number>> => {
   const r = await listarSolicitacoes({
     ...filtroPadrao('em_aberto'),
     porPagina: 1,
   });
   return r.ok ? sucesso(r.dados.total) : r;
-}
+});
 
 export async function obterSolicitacao(
   protocolo: string,

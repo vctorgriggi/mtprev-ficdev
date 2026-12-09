@@ -1,6 +1,5 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBackRounded';
 import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
 import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
@@ -9,8 +8,8 @@ import type { ReactNode } from 'react';
 
 import type { Tom } from '@/core/lib/tipos';
 
+import { ChipSituacao } from './celulas';
 import { ESCALA_TITULOS } from './tema';
-import { COR_DO_TOM } from './tom';
 
 /** Toda ficha: conteúdo à esquerda, metadados e arquivos à direita (70/30). */
 export function GradeFicha({ children }: { children: ReactNode }) {
@@ -107,12 +106,7 @@ export function CabecalhoFicha({
           {titulo}
         </Typography>
         {situacao && (
-          <Chip
-            size="small"
-            variant="outlined"
-            color={COR_DO_TOM[situacao.tom]}
-            label={situacao.rotulo}
-          />
+          <ChipSituacao rotulo={situacao.rotulo} tom={situacao.tom} />
         )}
       </Box>
       {acoes && (
