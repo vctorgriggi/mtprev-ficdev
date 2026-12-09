@@ -116,4 +116,5 @@ Nas issues abertas, por trilha: `gh issue list --label trilha-b`.
 
 ## Decisões em aberto
 
-Nenhuma.
+- Dashboard (RF07) em Streamlit, exigência da disciplina: a revisão da minuta (RF09), que pede
+  dados e gráficos na mesma tela, fica no painel ou vai para o Streamlit? E como ele respeita os perfis?
