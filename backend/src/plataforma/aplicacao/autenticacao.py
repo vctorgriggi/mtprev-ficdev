@@ -71,7 +71,13 @@ async def buscar_usuario(sessao: AsyncSession, login: str) -> UsuarioModelo | No
 
 
 async def gravar_usuario(
-    sessao: AsyncSession, *, login: str, nome: str, perfil: Perfil, senha: str
+    sessao: AsyncSession,
+    *,
+    login: str,
+    nome: str,
+    perfil: Perfil,
+    senha: str,
+    demonstracao: bool = False,
 ) -> UsuarioModelo:
     """Cria o usuário ou, se o login já existe, troca nome, perfil e senha e o reativa."""
     usuario = await buscar_usuario(sessao, login)
@@ -83,6 +89,7 @@ async def gravar_usuario(
     usuario.senha_hash = await gerar_hash_senha(senha)
     usuario.ativo = True
     usuario.troca_senha_pendente = False
+    usuario.demonstracao = demonstracao
     await sessao.commit()
     return usuario
 
@@ -98,6 +105,10 @@ async def entrar(sessao: AsyncSession, login: str, senha: str) -> tuple[str, Ses
     if usuario is None or not usuario.ativo or not confere:
         return None
     await limites.limpar(sessao, chave)
+    return await _abrir_sessao(sessao, usuario)
+
+
+async def _abrir_sessao(sessao: AsyncSession, usuario: UsuarioModelo) -> tuple[str, SessaoModelo]:
     usuario.ultimo_acesso_em = datetime.now(UTC)
     token = secrets.token_urlsafe(32)
     aberta = SessaoModelo(
@@ -108,6 +119,37 @@ async def entrar(sessao: AsyncSession, login: str, senha: str) -> tuple[str, Ses
     sessao.add(aberta)
     await sessao.commit()
     return token, aberta
+
+
+class SoDemonstracao(Exception):
+    """Só conta de demonstração troca de perfil sem novo login."""
+
+
+class SemContaDeDemonstracao(Exception):
+    """Não há conta de demonstração ativa com o perfil pedido."""
+
+
+async def trocar_para_demonstracao(
+    sessao: AsyncSession, usuario: UsuarioModelo, token: str, perfil: Perfil
+) -> tuple[str, SessaoModelo]:
+    """Encerra a sessão atual e abre uma na conta de demonstração do perfil: cada ação continua
+    registrada com o usuário e o perfil que a fizeram."""
+    if not usuario.demonstracao:
+        raise SoDemonstracao
+    consulta = select(UsuarioModelo).where(
+        UsuarioModelo.perfil == perfil,
+        UsuarioModelo.demonstracao.is_(True),
+        UsuarioModelo.ativo.is_(True),
+    )
+    destino = (await sessao.execute(consulta.limit(1))).scalar_one_or_none()
+    if destino is None:
+        raise SemContaDeDemonstracao
+    await sessao.execute(
+        update(SessaoModelo)
+        .where(SessaoModelo.token_hash == hash_do_token(token))
+        .values(encerrada_em=datetime.now(UTC))
+    )
+    return await _abrir_sessao(sessao, destino)
 
 
 async def usuario_do_token(sessao: AsyncSession, token: str) -> UsuarioModelo | None:

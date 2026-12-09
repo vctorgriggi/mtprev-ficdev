@@ -5,6 +5,7 @@ from plataforma.api.esquemas import (
     Credenciais,
     NovoNome,
     SessaoAberta,
+    TrocaDeDemonstracao,
     TrocaSenha,
     UsuarioLogado,
 )
@@ -24,6 +25,36 @@ async def entrar(credenciais: Credenciais, sessao: Sessao) -> SessaoAberta:
     if resultado is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "login ou senha incorretos")
     token, aberta = resultado
+    return SessaoAberta(
+        token=token,
+        expira_em=aberta.expira_em,
+        usuario=UsuarioLogado.model_validate(aberta.usuario),
+    )
+
+
+@roteador.post(
+    "/demonstracao",
+    responses={
+        403: {"description": "A conta não é de demonstração"},
+        404: {"description": "Não há conta de demonstração ativa com esse perfil"},
+    },
+)
+async def trocar_de_perfil(
+    troca: TrocaDeDemonstracao, usuario: UsuarioLiberado, credencial: Portador, sessao: Sessao
+) -> SessaoAberta:
+    """Contas de `usuarios_demo` passam de um perfil a outro sem novo login. A sessão atual
+    acaba e a nova é da conta do outro perfil: a regra de cada perfil continua valendo."""
+    assert credencial is not None
+    try:
+        token, aberta = await autenticacao.trocar_para_demonstracao(
+            sessao, usuario, credencial.credentials, troca.perfil
+        )
+    except autenticacao.SoDemonstracao:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "conta sem troca de perfil") from None
+    except autenticacao.SemContaDeDemonstracao:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, "sem conta de demonstração com esse perfil"
+        ) from None
     return SessaoAberta(
         token=token,
         expira_em=aberta.expira_em,

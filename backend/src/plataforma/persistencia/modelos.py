@@ -212,6 +212,8 @@ class UsuarioModelo(Base):
     ativo: Mapped[bool] = mapped_column(Boolean, server_default=true())
     # Senha dada pelo admin: até trocar, a API recusa tudo que não seja a troca.
     troca_senha_pendente: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    # Criada por `usuarios_demo`: troca de perfil sem novo login, só para outra conta assim.
+    demonstracao: Mapped[bool] = mapped_column(Boolean, server_default=false())
     ultimo_acesso_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
