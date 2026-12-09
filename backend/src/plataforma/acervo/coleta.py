@@ -131,7 +131,11 @@ async def coletar(cliente: httpx.AsyncClient, doc: DocumentoAcervo, ajuste: Ajus
         return gravar(doc.identificador, await _carta(cliente), "json")
     if ajuste.fonte is FonteEspecial.PORTAL_FAQ:
         return gravar(doc.identificador, await _faq(cliente), "json")
-    r = await cliente.get(str(doc.url))
+    try:
+        r = await cliente.get(str(doc.url))
+    except httpx.TransportError as e:
+        # De IP de datacenter, a SEFAZ corta a conexão em vez de responder com a página de bloqueio.
+        raise Bloqueio(f"a origem cortou a conexão ({type(e).__name__})") from e
     if r.status_code != 200:
         raise Bloqueio(f"HTTP {r.status_code}")
     return gravar(doc.identificador, r.content, conferir(r.content, doc.formato))

@@ -6,6 +6,7 @@ import zlib
 from collections.abc import Sequence
 from pathlib import Path
 
+import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -151,6 +152,17 @@ def test_coleta_reconhece_pagina_de_bloqueio() -> None:
         coleta.conferir(b"<div id=app></div>", FormatoDocumento.HTML)
     assert coleta.conferir(b"%PDF-1.7 ...", FormatoDocumento.PDF) == "pdf"
     assert coleta.conferir(b"<p>" + b"Art. 1. " * 200 + b"</p>", FormatoDocumento.HTML) == "html"
+
+
+async def test_conexao_cortada_pela_origem_e_bloqueio() -> None:
+    def cortar(requisicao: httpx.Request) -> httpx.Response:
+        raise httpx.ReadError("conexão encerrada", request=requisicao)
+
+    doc = carregar_manifesto().por_id("MTPREV-DOC-13")
+    assert doc is not None
+    async with httpx.AsyncClient(transport=httpx.MockTransport(cortar)) as cliente:
+        with pytest.raises(coleta.Bloqueio, match="cortou a conexão"):
+            await coleta.coletar(cliente, doc, carregar_curadoria().de(doc.identificador))
 
 
 def test_gravar_troca_o_arquivo_de_outro_formato(
