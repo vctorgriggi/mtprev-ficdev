@@ -1,5 +1,6 @@
 'use server';
 
+import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { ENTRAR_NA_AREA, PARAM_VOLTA } from '@/core/auth/cookie';
@@ -23,12 +24,13 @@ import {
 
 import {
   abrirSessaoDoSegurado,
+  avaliarAtendimento,
   encerrarSessaoDoSegurado,
   enviarMeuPedido,
   enviarMinhaComplementacao,
 } from './api';
-import { caminhoDoPedido, destinoNaArea } from './tipos';
-import { validarEntrada } from './validacao';
+import { caminhoDoPedido, destinoNaArea, ehNota } from './tipos';
+import { erroNaAvaliacao, validarEntrada } from './validacao';
 
 const texto = (form: FormData, nome: string) => String(form.get(nome) ?? '');
 
@@ -120,4 +122,32 @@ export async function complementarMeuPedido(
       ? { recusas: r.falha.recusas.map(fraseDaRecusa), texto: textoInformado }
       : { erro: r.falha.mensagem, texto: textoInformado };
   redirect(`${caminhoDoPedido(protocolo)}?complementado=1`);
+}
+
+export interface EstadoAvaliacao {
+  erro?: string;
+  nota?: string;
+  comentario?: string;
+}
+
+/** O protocolo vem amarrado pela página; a API confere o dono e se já houve resposta. */
+export async function avaliarMeuAtendimento(
+  protocolo: string,
+  _anterior: EstadoAvaliacao,
+  form: FormData,
+): Promise<EstadoAvaliacao> {
+  const nota = texto(form, 'nota');
+  const comentario = texto(form, 'comentario');
+  const erro = erroNaAvaliacao(nota, comentario);
+  if (erro || !ehNota(nota))
+    return { erro: erro ?? undefined, nota, comentario };
+  const r = await avaliarAtendimento(
+    protocolo,
+    nota,
+    comentario.trim() || null,
+  );
+  if (!r.ok) return { erro: r.falha.mensagem, nota, comentario };
+  // A página relê o pedido e troca o formulário pela avaliação gravada.
+  refresh();
+  return {};
 }

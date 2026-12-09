@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { dataHora } from '@/core/lib/formatos';
 import type { Resultado } from '@/core/lib/resultado';
 import { Aviso, FichaSecao, Pill } from '@/core/publico/blocos';
@@ -76,11 +78,14 @@ export function DetalhesDoPedido({
   andamento: a,
   complementar,
   audioDaResposta,
+  aposResposta,
 }: {
   andamento: Andamento;
   complementar: AcaoComplementacao;
   /** Onde ouvir a resposta; só a área do segurado oferece. */
   audioDaResposta?: string;
+  /** O que vem logo depois da resposta, como a avaliação na área do segurado. */
+  aposResposta?: ReactNode;
 }) {
   return (
     <>
@@ -119,6 +124,7 @@ export function DetalhesDoPedido({
           )}
         </FichaSecao>
       )}
+      {aposResposta}
       {a.pendencias.length > 0 && (
         <Aviso tom="atencao" titulo="O que falta" id="pendencias">
           <ul className="list-disc space-y-1 pl-5">

@@ -209,3 +209,53 @@ async def test_sem_chave_da_openai_o_audio_responde_503(
     ]
     r = await cliente.get(f"/segurado/solicitacoes/{protocolo}/resposta/audio", headers=ana)
     assert r.status_code == 503
+
+
+async def _respondida(
+    cliente: AsyncClient, sessao: AsyncSession, entrar_como: EntrarComo, cabecalho: dict[str, str]
+) -> str:
+    protocolo: str = (
+        await cliente.post("/segurado/solicitacoes", data=NOVA, headers=cabecalho)
+    ).json()["protocolo"]
+    await propor_revisao(sessao, protocolo)
+    analista = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
+    assert await _revisar(cliente, analista, protocolo, decisao="aprovada") == 204
+    return protocolo
+
+
+async def test_avalia_uma_vez_depois_da_resposta_entregue(
+    cliente: AsyncClient, sessao: AsyncSession, entrar_como: EntrarComo
+) -> None:
+    ana = await _entrar(cliente, sessao, ANA)
+    beto = await _entrar(cliente, sessao, BETO)
+    protocolo = await _respondida(cliente, sessao, entrar_como, ana)
+    ficha = f"/segurado/solicitacoes/{protocolo}"
+    caminho = f"{ficha}/avaliacao"
+    corpo = {"nota": "bom", "comentario": "  Resposta clara.  "}
+    # Aprovada ainda não chegou ao cidadão: não há atendimento completo para avaliar.
+    assert (await cliente.post(caminho, json=corpo, headers=ana)).status_code == 409
+    assert await entregar_resposta({}, protocolo) == "respondida"
+    assert (await cliente.get(ficha, headers=ana)).json()["avaliacao"] is None
+
+    assert (await cliente.post(caminho, json=corpo, headers=beto)).status_code == 404
+    r = await cliente.post(caminho, json=corpo, headers=ana)
+    assert r.status_code == 201, r.text
+    assert (r.json()["nota"], r.json()["comentario"]) == ("bom", "Resposta clara.")
+    assert (await cliente.get(ficha, headers=ana)).json()["avaliacao"]["nota"] == "bom"
+
+    outra = await cliente.post(caminho, json={"nota": "pessimo"}, headers=ana)
+    assert outra.status_code == 409
+    assert (await cliente.get(ficha, headers=ana)).json()["avaliacao"]["nota"] == "bom"
+
+
+async def test_avaliacao_recusa_nota_fora_da_escala(
+    cliente: AsyncClient, sessao: AsyncSession
+) -> None:
+    ana = await _entrar(cliente, sessao, ANA)
+    protocolo = (await cliente.post("/segurado/solicitacoes", data=NOVA, headers=ana)).json()[
+        "protocolo"
+    ]
+    r = await cliente.post(
+        f"/segurado/solicitacoes/{protocolo}/avaliacao", json={"nota": "10"}, headers=ana
+    )
+    assert r.status_code == 422

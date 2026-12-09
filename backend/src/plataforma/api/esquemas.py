@@ -2,9 +2,10 @@ from datetime import datetime
 from typing import Annotated, Literal, Self
 
 from fastapi import UploadFile
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from plataforma.contratos.anexos import AnexoResumo, ComplementacaoResumo
+from plataforma.contratos.atendimento import Avaliacao
 from plataforma.contratos.dicionario import PADRAO_PROTOCOLO, DicionarioResposta
 from plataforma.contratos.enums import (
     Canal,
@@ -271,3 +272,29 @@ class MinhaSolicitacao(BaseModel):
     etapa: EtapaPublica
     criada_em: datetime
     atualizada_em: datetime
+
+
+class NovaAvaliacao(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    nota: Avaliacao
+    comentario: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("comentario")
+    @classmethod
+    def _vazio_e_nada(cls, valor: str | None) -> str | None:
+        return valor.strip() or None if valor is not None else None
+
+
+class AvaliacaoDoAtendimento(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    nota: Avaliacao
+    comentario: str | None
+    criada_em: datetime
+
+
+class MeuAndamento(AndamentoPublico):
+    """O andamento do portal e, na área do segurado, a avaliação que a pessoa já deu."""
+
+    avaliacao: AvaliacaoDoAtendimento | None = None

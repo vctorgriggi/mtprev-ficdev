@@ -171,6 +171,19 @@ class DicionarioRespostaModelo(Base):
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class AvaliacaoAtendimentoModelo(Base):
+    """A nota que o solicitante dá ao atendimento depois da resposta entregue. Uma por solicitação,
+    sem troca: a primeira impressão é a que vale para o indicador."""
+
+    __tablename__ = "avaliacoes_atendimento"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    solicitacao_id: Mapped[int] = mapped_column(ForeignKey("solicitacoes.id"), unique=True)
+    nota: Mapped[Avaliacao] = mapped_column(_enum(Avaliacao, "nota"))
+    comentario: Mapped[str | None] = mapped_column(Text)
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class AudioRespostaModelo(Base):
     """Cache da leitura em voz da resposta: a chave junta texto, modelo, voz e instruções, e o
     áudio fica no armazenamento. Resposta editada ou voz trocada gera outra chave."""

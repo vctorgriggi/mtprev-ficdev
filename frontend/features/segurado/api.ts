@@ -16,30 +16,37 @@ import {
   formularioDoEnvio,
   paraEnvio,
 } from '@/features/solicitacoes/api';
+import { type RegistradaCru } from '@/features/solicitacoes/mapper';
 import {
-  type AndamentoCru,
-  paraAndamento,
-  type RegistradaCru,
-} from '@/features/solicitacoes/mapper';
-import {
-  type Andamento,
   type NovaComplementacao,
   type NovaSolicitacao,
   PROTOCOLO,
 } from '@/features/solicitacoes/tipos';
 
 import {
+  type AvaliacaoCru,
   type ComplementacaoCru,
   type CredenciaisCru,
+  type MeuAndamentoCru,
   type MeuPedidoCru,
+  type NovaAvaliacaoCru,
   type NovoPedidoCru,
+  paraAvaliacao,
+  paraMeuAndamento,
   paraMeuPedido,
   paraSegurado,
   paraSessao,
   type SeguradoCru,
   type SessaoCru,
 } from './mapper';
-import type { MeuPedido, SeguradoLogado, SessaoDoSegurado } from './tipos';
+import type {
+  AvaliacaoDoAtendimento,
+  MeuAndamento,
+  MeuPedido,
+  Nota,
+  SeguradoLogado,
+  SessaoDoSegurado,
+} from './tipos';
 
 export async function abrirSessaoDoSegurado(
   cpf: string,
@@ -82,12 +89,34 @@ export async function listarMeusPedidos(): Promise<Resultado<MeuPedido[]>> {
 
 export async function obterMeuPedido(
   protocolo: string,
-): Promise<Resultado<Andamento>> {
+): Promise<Resultado<MeuAndamento>> {
   if (!PROTOCOLO.test(protocolo)) return falha(falhaPorStatus(404));
-  const r = await chamarApiDoSegurado<AndamentoCru>(
+  const r = await chamarApiDoSegurado<MeuAndamentoCru>(
     `/segurado/solicitacoes/${protocolo}`,
   );
-  return r.ok ? sucesso(paraAndamento(r.dados)) : r;
+  return r.ok ? sucesso(paraMeuAndamento(r.dados)) : r;
+}
+
+export async function avaliarAtendimento(
+  protocolo: string,
+  nota: Nota,
+  comentario: string | null,
+): Promise<Resultado<AvaliacaoDoAtendimento>> {
+  if (!PROTOCOLO.test(protocolo)) return falha(falhaPorStatus(404));
+  const corpo: NovaAvaliacaoCru = { nota, comentario };
+  const r = await chamarApiDoSegurado<AvaliacaoCru>(
+    `/segurado/solicitacoes/${protocolo}/avaliacao`,
+    { method: 'POST', body: JSON.stringify(corpo) },
+  );
+  if (r.ok) return sucesso(paraAvaliacao(r.dados));
+  // 409: já avaliado (outra aba) ou a resposta ainda não foi entregue.
+  return r.falha.tipo === 'conflito'
+    ? falha({
+        tipo: 'conflito',
+        mensagem:
+          'Este atendimento já foi avaliado ou ainda não tem resposta. Atualize a página.',
+      })
+    : r;
 }
 
 /** O vínculo com o segurado vem da sessão; não há CPF nem código de acompanhamento. */

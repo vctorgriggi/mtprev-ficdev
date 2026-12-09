@@ -449,6 +449,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/segurado/solicitacoes/{protocolo}/avaliacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Avaliar Atendimento */
+        post: operations["avaliar_atendimento_segurado_solicitacoes__protocolo__avaliacao_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/segurado/solicitacoes/{protocolo}/resposta/audio": {
         parameters: {
             query?: never;
@@ -547,6 +564,22 @@ export interface components {
             criado_em: string;
             /** Complementacao Id */
             complementacao_id: number | null;
+        };
+        /**
+         * Avaliacao
+         * @enum {string}
+         */
+        Avaliacao: "otimo" | "bom" | "regular" | "ruim" | "pessimo";
+        /** AvaliacaoDoAtendimento */
+        AvaliacaoDoAtendimento: {
+            nota: components["schemas"]["Avaliacao"];
+            /** Comentario */
+            comentario: string | null;
+            /**
+             * Criada Em
+             * Format: date-time
+             */
+            criada_em: string;
         };
         /**
          * Bloco
@@ -861,6 +894,30 @@ export interface components {
             leitura: string;
         };
         /**
+         * MeuAndamento
+         * @description O andamento do portal e, na área do segurado, a avaliação que a pessoa já deu.
+         */
+        MeuAndamento: {
+            /** Protocolo */
+            protocolo: string;
+            servico_codigo: components["schemas"]["CodigoServico"];
+            etapa: components["schemas"]["EtapaPublica"];
+            /**
+             * Criada Em
+             * Format: date-time
+             */
+            criada_em: string;
+            /** Etapas */
+            etapas: components["schemas"]["EtapaAndamento"][];
+            /** Resposta */
+            resposta?: string | null;
+            /** Fontes */
+            fontes?: string[];
+            /** Pendencias */
+            pendencias?: string[];
+            avaliacao?: components["schemas"]["AvaliacaoDoAtendimento"] | null;
+        };
+        /**
          * MinhaSolicitacao
          * @description Uma linha de "minhas solicitações": a etapa pública, nunca a situação interna.
          */
@@ -886,6 +943,12 @@ export interface components {
          * @enum {string}
          */
         MotivoRecusa: "formato_nao_aceito" | "extensao_nao_confere" | "vazio" | "grande_demais" | "corrompido" | "protegido_por_senha" | "muitos_arquivos";
+        /** NovaAvaliacao */
+        NovaAvaliacao: {
+            nota: components["schemas"]["Avaliacao"];
+            /** Comentario */
+            comentario?: string | null;
+        };
         /**
          * NovaComplementacao
          * @description Pelo portal, sem login: protocolo e código dizem de quem é o pedido.
@@ -2206,8 +2269,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AndamentoPublico"];
+                    "application/json": components["schemas"]["MeuAndamento"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    avaliar_atendimento_segurado_solicitacoes__protocolo__avaliacao_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                protocolo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovaAvaliacao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvaliacaoDoAtendimento"];
+                };
+            };
+            /** @description Ainda sem resposta entregue, ou já avaliada */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

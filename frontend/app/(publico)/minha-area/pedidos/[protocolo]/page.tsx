@@ -2,10 +2,23 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
-import { Aviso, CabecalhoSecao, Trilha } from '@/core/publico/blocos';
-import { complementarMeuPedido } from '@/features/segurado/acoes';
+import { dataHora } from '@/core/lib/formatos';
+import {
+  Aviso,
+  CabecalhoSecao,
+  FichaSecao,
+  Trilha,
+} from '@/core/publico/blocos';
+import {
+  avaliarMeuAtendimento,
+  complementarMeuPedido,
+} from '@/features/segurado/acoes';
 import { obterMeuPedido } from '@/features/segurado/api';
-import { caminhoDoAudio } from '@/features/segurado/tipos';
+import {
+  caminhoDoAudio,
+  type MeuAndamento,
+  ROTULO_NOTA,
+} from '@/features/segurado/tipos';
 import { obterServico } from '@/features/servicos/api';
 
 import {
@@ -15,10 +28,45 @@ import {
 } from '../../../_componentes/andamento';
 import { BarraDaSessao } from '../../_componentes/sessao';
 
+import { FormularioAvaliacao } from './avaliacao';
+
 type Props = PageProps<'/minha-area/pedidos/[protocolo]'>;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `Pedido ${(await params).protocolo}` };
+}
+
+function Avaliacao({ andamento: a }: { andamento: MeuAndamento }) {
+  return (
+    <FichaSecao
+      id="avaliacao"
+      titulo="Avaliar o atendimento"
+      lead={
+        a.avaliacao
+          ? undefined
+          : 'A sua nota ajuda o MTPrev a melhorar o atendimento. Ela é enviada uma vez e não pode ser trocada.'
+      }
+    >
+      {a.avaliacao ? (
+        <div className="rounded-card border border-border bg-surface p-6 shadow-card">
+          <p className="text-text-strong">
+            Obrigado. Você avaliou este atendimento como{' '}
+            <span className="font-bold">{ROTULO_NOTA[a.avaliacao.nota]}</span>{' '}
+            em {dataHora(a.avaliacao.criadaEm)}.
+          </p>
+          {a.avaliacao.comentario && (
+            <p className="mt-2 whitespace-pre-line text-text-muted">
+              {a.avaliacao.comentario}
+            </p>
+          )}
+        </div>
+      ) : (
+        <FormularioAvaliacao
+          acao={avaliarMeuAtendimento.bind(null, a.protocolo)}
+        />
+      )}
+    </FichaSecao>
+  );
 }
 
 async function Pedido({ params, searchParams }: Props) {
@@ -70,6 +118,7 @@ async function Pedido({ params, searchParams }: Props) {
         andamento={a}
         complementar={complementarMeuPedido.bind(null, a.protocolo)}
         audioDaResposta={caminhoDoAudio(a.protocolo)}
+        aposResposta={a.etapa === 'respondido' && <Avaliacao andamento={a} />}
       />
     </div>
   );

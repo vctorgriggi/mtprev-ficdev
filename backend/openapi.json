@@ -1268,10 +1268,70 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AndamentoPublico"
+                  "$ref": "#/components/schemas/MeuAndamento"
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/segurado/solicitacoes/{protocolo}/avaliacao": {
+      "post": {
+        "tags": [
+          "segurado"
+        ],
+        "summary": "Avaliar Atendimento",
+        "operationId": "avaliar_atendimento_segurado_solicitacoes__protocolo__avaliacao_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "protocolo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Protocolo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaAvaliacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvaliacaoDoAtendimento"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ainda sem resposta entregue, ou já avaliada"
           },
           "422": {
             "description": "Validation Error",
@@ -1552,6 +1612,47 @@
           "complementacao_id"
         ],
         "title": "AnexoResumo"
+      },
+      "Avaliacao": {
+        "type": "string",
+        "enum": [
+          "otimo",
+          "bom",
+          "regular",
+          "ruim",
+          "pessimo"
+        ],
+        "title": "Avaliacao"
+      },
+      "AvaliacaoDoAtendimento": {
+        "properties": {
+          "nota": {
+            "$ref": "#/components/schemas/Avaliacao"
+          },
+          "comentario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comentario"
+          },
+          "criada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criada Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nota",
+          "comentario",
+          "criada_em"
+        ],
+        "title": "AvaliacaoDoAtendimento"
       },
       "Bloco": {
         "type": "string",
@@ -2437,6 +2538,77 @@
         ],
         "title": "LeituraDivergente"
       },
+      "MeuAndamento": {
+        "properties": {
+          "protocolo": {
+            "type": "string",
+            "title": "Protocolo"
+          },
+          "servico_codigo": {
+            "$ref": "#/components/schemas/CodigoServico"
+          },
+          "etapa": {
+            "$ref": "#/components/schemas/EtapaPublica"
+          },
+          "criada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criada Em"
+          },
+          "etapas": {
+            "items": {
+              "$ref": "#/components/schemas/EtapaAndamento"
+            },
+            "type": "array",
+            "title": "Etapas"
+          },
+          "resposta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resposta"
+          },
+          "fontes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fontes"
+          },
+          "pendencias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pendencias"
+          },
+          "avaliacao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AvaliacaoDoAtendimento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "protocolo",
+          "servico_codigo",
+          "etapa",
+          "criada_em",
+          "etapas"
+        ],
+        "title": "MeuAndamento",
+        "description": "O andamento do portal e, na área do segurado, a avaliação que a pessoa já deu."
+      },
       "MinhaSolicitacao": {
         "properties": {
           "protocolo": {
@@ -2484,6 +2656,31 @@
         ],
         "title": "MotivoRecusa",
         "description": "Código, não frase: a tela escolhe o texto (convenção do front)."
+      },
+      "NovaAvaliacao": {
+        "properties": {
+          "nota": {
+            "$ref": "#/components/schemas/Avaliacao"
+          },
+          "comentario": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comentario"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nota"
+        ],
+        "title": "NovaAvaliacao"
       },
       "NovaComplementacao": {
         "properties": {

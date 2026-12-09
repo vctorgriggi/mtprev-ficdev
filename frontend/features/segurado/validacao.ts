@@ -1,3 +1,5 @@
+import { ehNota } from './tipos';
+
 export interface CamposEntrada {
   cpf: string;
   senha: string;
@@ -11,4 +13,17 @@ export function validarEntrada(
   if (cpf.length !== 11 || !campos.senha)
     return { ok: false, erro: 'Informe o CPF, com 11 números, e a senha.' };
   return { ok: true, dados: { cpf, senha: campos.senha } };
+}
+
+export const COMENTARIO_MAXIMO = 1000;
+
+/** As regras da API (`NovaAvaliacao`); `null` quando está bom. */
+export function erroNaAvaliacao(
+  nota: string,
+  comentario: string,
+): string | null {
+  if (!ehNota(nota)) return 'Escolha uma nota para o atendimento.';
+  if (comentario.trim().length > COMENTARIO_MAXIMO)
+    return `Use no máximo ${COMENTARIO_MAXIMO.toLocaleString('pt-BR')} caracteres no comentário.`;
+  return null;
 }

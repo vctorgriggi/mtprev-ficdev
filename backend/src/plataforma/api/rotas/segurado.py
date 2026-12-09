@@ -14,10 +14,12 @@ from plataforma.api.dependencias import (
     obter_locutor,
 )
 from plataforma.api.esquemas import (
-    AndamentoPublico,
+    AvaliacaoDoAtendimento,
     ComplementacaoDoSegurado,
     CredenciaisSegurado,
+    MeuAndamento,
     MinhaSolicitacao,
+    NovaAvaliacao,
     NovaSolicitacaoDoSegurado,
     SeguradoLogado,
     SessaoSeguradoAberta,
@@ -32,7 +34,7 @@ from plataforma.api.rotas.solicitacoes import (
     montar_andamento,
     registrar_complementacao,
 )
-from plataforma.aplicacao import contas_segurado, limites, revisao, voz
+from plataforma.aplicacao import avaliacoes, contas_segurado, limites, revisao, voz
 from plataforma.aplicacao.voz import Locutor
 from plataforma.armazenamento import Armazenamento
 from plataforma.contratos.enums import Canal
@@ -96,8 +98,30 @@ Minha = Annotated[SolicitacaoModelo, Depends(_minha)]
 
 
 @roteador.get("/solicitacoes/{protocolo}")
-async def minha_solicitacao(solicitacao: Minha, sessao: Sessao) -> AndamentoPublico:
-    return await montar_andamento(sessao, solicitacao)
+async def minha_solicitacao(solicitacao: Minha, sessao: Sessao) -> MeuAndamento:
+    andamento = await montar_andamento(sessao, solicitacao)
+    avaliacao = await avaliacoes.avaliacao_de(sessao, solicitacao)
+    return MeuAndamento(
+        **andamento.model_dump(),
+        avaliacao=AvaliacaoDoAtendimento.model_validate(avaliacao) if avaliacao else None,
+    )
+
+
+@roteador.post(
+    "/solicitacoes/{protocolo}/avaliacao",
+    status_code=status.HTTP_201_CREATED,
+    responses={409: {"description": "Ainda sem resposta entregue, ou já avaliada"}},
+)
+async def avaliar_atendimento(
+    dados: NovaAvaliacao, solicitacao: Minha, sessao: Sessao
+) -> AvaliacaoDoAtendimento:
+    try:
+        avaliacao = await avaliacoes.avaliar(sessao, solicitacao, dados.nota, dados.comentario)
+    except avaliacoes.AvaliacaoRecusada:
+        raise HTTPException(
+            409, "só dá para avaliar uma vez, depois da resposta entregue"
+        ) from None
+    return AvaliacaoDoAtendimento.model_validate(avaliacao)
 
 
 @roteador.get(
