@@ -121,6 +121,30 @@ def test_prazo_ou_valor_fora_do_trecho_citado_barra(minuta: str, problema: str) 
     assert problemas and all(problema in p for p in problemas)
 
 
+CARTILHA = Evidencia(
+    texto="vitalícia, para cônjuge com 45 (quarenta e cinco) ou mais anos de idade.",
+    documentos=frozenset({"MTPREV-DOC-15"}),
+)
+VITALICIA = [Citacao("MTPREV-DOC-15", CARTILHA.texto)]
+
+
+@pytest.mark.parametrize(
+    ("resposta", "problemas"),
+    [
+        ("É vitalícia para cônjuge com 45 anos ou mais.", []),
+        ("É vitalícia para cônjuge com quarenta e cinco ou mais anos.", []),
+        (
+            "É vitalícia para cônjuge com 44 ou mais anos.",
+            ['"44 anos": nenhum trecho citado traz esse número com essa unidade'],
+        ),
+    ],
+)
+def test_ou_mais_entre_numero_e_unidade(resposta: str, problemas: list[str]) -> None:
+    assert (
+        verificar(resposta, solicitacao="", evidencias=[CARTILHA], citacoes=VITALICIA) == problemas
+    )
+
+
 def test_prazo_tem_que_estar_no_trecho_citado_nao_basta_estar_na_ficha() -> None:
     # 30 está na ficha, mas a resposta não cita o trecho que o traz.
     assert _verificar("A análise leva até 30 dias corridos.") == [

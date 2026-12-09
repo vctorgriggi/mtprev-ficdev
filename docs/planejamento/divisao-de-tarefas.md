@@ -34,7 +34,7 @@ mtprev/
 └── docs/                                      # D (consolida); cada trilha escreve a sua parte
 ```
 
-Tudo entra na `main` por PR pequeno, com revisão de uma pessoa de outra trilha. O arquivo `CODEOWNERS` aplica a tabela acima.
+Tudo entra na `develop` por PR pequeno, com revisão de uma pessoa de outra trilha; a `main` recebe a `develop` a cada entrega fechada ([fluxo](../../AGENTS.md)). O arquivo `CODEOWNERS` aplica a tabela acima.
 
 ## Trilhas
 
@@ -51,7 +51,8 @@ Cada item abaixo é uma issue com o rótulo da trilha; o progresso é o que est�
 - Next.js inteiro:
   - portal público, simulador, chatbot e área do segurado;
   - painel: filas, ficha da solicitação, revisão e decisão;
-  - telas do dashboard e do relatório gerencial.
+  - telas do relatório gerencial.
+- Dashboard em Streamlit, exigência da disciplina (RF07).
 - Documentos: arquitetura e quadro PEAS.
 
 ### B — Entrada de dados

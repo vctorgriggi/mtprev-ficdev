@@ -60,10 +60,13 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 
 ## Convenções
 
-- Fluxo: todo trabalho entra na `main` por PR pequeno, revisado por alguém de outra trilha. É
-  convenção: o GitHub não protege branch de repositório privado no plano gratuito.
+- Fluxo: a branch de trabalho sai da `develop` e volta a ela por PR pequeno, revisado por alguém
+  de outra trilha. A `main` só recebe a `develop`, por PR, quando o grupo fecha uma entrega; o
+  servidor de demonstração sai dela (`docs/deploy.md`). É convenção: o GitHub não protege branch
+  de repositório privado no plano gratuito.
 - Progresso: cada item da divisão de tarefas é uma issue com o rótulo da trilha (`trilha-a` a
-  `trilha-d`); o PR que entrega um item leva `Closes #N`, e o merge atualiza o quadro sozinho.
+  `trilha-d`); o PR que entrega um item leva `Closes #N`, e o merge atualiza o quadro sozinho
+  porque a `develop` é a branch padrão (o GitHub só fecha issue pelo merge na padrão).
   Trabalho novo que não cabe numa issue aberta ganha uma antes do PR.
 - Contratos: mudou rota ou esquema da API, o mesmo PR roda
   `python -m plataforma.api.exportar_openapi` e `pnpm contrato` (no host ou no `web`, que monta
@@ -116,4 +119,5 @@ Nas issues abertas, por trilha: `gh issue list --label trilha-b`.
 
 ## Decisões em aberto
 
-Nenhuma.
+- Dashboard (RF07) em Streamlit, exigência da disciplina: a revisão da minuta (RF09), que pede
+  dados e gráficos na mesma tela, fica no painel ou vai para o Streamlit? E como ele respeita os perfis?
