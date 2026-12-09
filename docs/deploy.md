@@ -62,6 +62,7 @@ Endereço: https://mtprev.ficdev.tech (registro A para o IP da VPS).
    cd /opt/mtprev && docker compose -f compose.producao.yaml up -d --build --wait
    docker compose -f compose.producao.yaml exec api python -m plataforma.usuarios_demo
    docker compose -f compose.producao.yaml exec api python -m plataforma.segurados_demo
+   docker compose -f compose.producao.yaml exec api python -m plataforma.pedidos_demo
    docker compose -f compose.producao.yaml exec api python -m plataforma.acervo coletar
    docker compose -f compose.producao.yaml exec api python -m plataforma.acervo indexar
    ```

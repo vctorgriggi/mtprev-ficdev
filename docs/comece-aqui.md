@@ -37,6 +37,7 @@ cp .env.example .env    # preencha OPENAI_API_KEY e troque POSTGRES_PASSWORD e S
 docker compose up -d --wait
 docker compose exec api python -m plataforma.usuarios_demo    # um usuário por perfil do painel
 docker compose exec api python -m plataforma.segurados_demo   # três segurados para a área
+docker compose exec api python -m plataforma.pedidos_demo     # nove pedidos, um por situação
 ```
 
 O acervo mora num volume fora do git. Num volume novo, colete e indexe uma vez:
@@ -56,6 +57,10 @@ fora do ar.
 ## Roteiro de 15 minutos
 
 Os passos 1, 6 e 7, e a devolução para correção no 4, chamam a OpenAI: custam pouco, mas custam.
+
+Para ver o painel sem gastar, a vitrine (`pedidos_demo`) deixa um pedido em cada situação: em
+revisão, corrigido, à espera de complementação, respondido, com erro e um com o prazo inventado que a
+barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
 
 1. **Pedido no portal.** Em http://localhost:3000, abra Serviços, escolha um serviço e clique em
    "Fazer um pedido". Escreva com as suas palavras e anote o protocolo e o código que aparecem
