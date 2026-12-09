@@ -19,6 +19,9 @@ import { obterServico } from '@/features/servicos/api';
 
 import { ErroCarga } from '../../_componentes/servicos';
 
+// Aposentadoria e simulação: o simulador do portal adianta a resposta.
+const COM_SIMULADOR = new Set(['MTP01', 'MTP02']);
+
 async function Ficha({
   params,
 }: {
@@ -56,12 +59,19 @@ async function Ficha({
           titulo={s.nome}
           lead={s.perguntaExemplo}
           acao={
-            <Link
-              href={`/solicitar?servico=${s.codigo}`}
-              className={classeBotao()}
-            >
-              Fazer um pedido
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              {COM_SIMULADOR.has(s.codigo) && (
+                <Link href="/simulador" className={classeBotao('ghost')}>
+                  Simular agora
+                </Link>
+              )}
+              <Link
+                href={`/solicitar?servico=${s.codigo}`}
+                className={classeBotao()}
+              >
+                Fazer um pedido
+              </Link>
+            </div>
           }
         />
         <div className="mt-subsection">

@@ -346,6 +346,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/simulacao/aposentadoria": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Simular Aposentadoria */
+        post: operations["simular_aposentadoria_simulacao_aposentadoria_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -408,6 +425,11 @@ export interface components {
             /** Complementacao Id */
             complementacao_id: number | null;
         };
+        /**
+         * Bloco
+         * @enum {string}
+         */
+        Bloco: "transicao" | "geral";
         /** CampoExtraido */
         CampoExtraido: {
             /** Valor */
@@ -419,6 +441,11 @@ export interface components {
          * @enum {string}
          */
         Canal: "portal" | "area_segurado" | "whatsapp" | "presencial";
+        /**
+         * Categoria
+         * @enum {string}
+         */
+        Categoria: "geral" | "professor" | "policial";
         /**
          * CodigoServico
          * @enum {string}
@@ -484,6 +511,13 @@ export interface components {
             /** Senha */
             senha: string;
         };
+        /** Criterio */
+        Criterio: {
+            /** Descricao */
+            descricao: string;
+            /** Fonte */
+            fonte: string;
+        };
         /** DecisaoRevisao */
         DecisaoRevisao: {
             /**
@@ -536,6 +570,22 @@ export interface components {
             situacao: components["schemas"]["SituacaoSolicitacao"];
             revisao?: components["schemas"]["Revisao"] | null;
             edicao?: components["schemas"]["Edicao"] | null;
+        };
+        /** Divergencia */
+        Divergencia: {
+            /** Descricao */
+            descricao: string;
+            /** Fonte */
+            fonte: string;
+            /** Cumpre Em */
+            cumpre_em: string | null;
+        };
+        /** Duracao */
+        Duracao: {
+            /** Anos */
+            anos: number;
+            /** Meses */
+            meses: number;
         };
         /**
          * Edicao
@@ -638,6 +688,24 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** Leitura */
+        Leitura: {
+            /** Criterios */
+            criterios: components["schemas"]["Criterio"][];
+            bloco: components["schemas"]["Bloco"];
+            /** Regras */
+            regras: components["schemas"]["ResultadoRegra"][];
+            /**
+             * Melhor Hoje
+             * @description Código da regra mais vantajosa entre as que já cumpre
+             */
+            melhor_hoje: string | null;
+            /**
+             * Mais Proxima
+             * @description Sem nenhuma cumprida hoje, a que cumpre primeiro
+             */
+            mais_proxima: string | null;
+        };
         /** LeituraDivergente */
         LeituraDivergente: {
             /** Documento Id */
@@ -725,6 +793,41 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * PedidoSimulacao
+         * @description Contribui sem parar desde o ingresso no serviço público e segue no cargo atual: é o que o
+         *     simulador supõe para projetar as datas.
+         */
+        PedidoSimulacao: {
+            /**
+             * Nascimento
+             * Format: date
+             */
+            nascimento: string;
+            sexo: components["schemas"]["Sexo"];
+            categoria: components["schemas"]["Categoria"];
+            /**
+             * Ingresso Servico Publico
+             * Format: date
+             * @description Primeiro cargo público, em qualquer ente
+             */
+            ingresso_servico_publico: string;
+            /**
+             * Ingresso Estado
+             * @description Posse no Estado de MT, se veio de outro ente; sem ela, vale o ingresso
+             */
+            ingresso_estado?: string | null;
+            /**
+             * Ingresso Cargo
+             * Format: date
+             * @description No cargo (ou carreira policial) atual
+             */
+            ingresso_cargo: string;
+            /** @description Contribuição antes do serviço público (INSS e outros regimes) */
+            contribuicao_anterior: components["schemas"]["Duracao"];
+            /** @description Magistério ou atividade policial antes do cargo atual */
+            tempo_especifico_anterior?: components["schemas"]["Duracao"];
+        };
         /** Pendencia */
         Pendencia: {
             /** Descricao */
@@ -737,6 +840,18 @@ export interface components {
          * @enum {string}
          */
         Perfil: "atendente" | "analista_beneficios" | "analista_gestao" | "gestor" | "curador_acervo" | "auditor" | "admin";
+        /** Provento */
+        Provento: {
+            /**
+             * Integral
+             * @description Remuneração do cargo, com paridade
+             */
+            integral: boolean;
+            /** Percentual */
+            percentual?: number | null;
+            /** Media */
+            media?: ("maiores_80" | "todas") | null;
+        };
         /**
          * RecusaDeAnexos
          * @description Corpo do 422 quando algum arquivo é recusado: nada é gravado, nem a solicitação.
@@ -744,6 +859,31 @@ export interface components {
         RecusaDeAnexos: {
             /** Arquivos */
             arquivos: components["schemas"]["AnexoRecusado"][];
+        };
+        /** Requisito */
+        Requisito: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "idade" | "contribuicao" | "magisterio" | "atividade_policial" | "servico_publico" | "cargo" | "pontos";
+            /**
+             * Exigido
+             * @description Em anos, ou em pontos; inclui o pedágio
+             */
+            exigido: number;
+            /**
+             * Pedagio
+             * @description A parte do exigido que é pedágio
+             */
+            pedagio?: number | null;
+            /**
+             * Atual
+             * @description Na data da simulação
+             */
+            atual: number;
+            /** Cumprido */
+            cumprido: boolean;
         };
         /** RespostaOrientacao */
         RespostaOrientacao: {
@@ -762,6 +902,28 @@ export interface components {
             fundamentos?: string[];
             /** Leituras Divergentes */
             leituras_divergentes?: components["schemas"]["LeituraDivergente"][];
+        };
+        /** ResultadoRegra */
+        ResultadoRegra: {
+            /** Codigo */
+            codigo: string;
+            /** Nome */
+            nome: string;
+            /** Fundamento */
+            fundamento: string;
+            /** Cumpre Hoje */
+            cumpre_hoje: boolean;
+            /**
+             * Cumpre Em
+             * @description Primeira data; None se não chega antes da compulsória
+             */
+            cumpre_em: string | null;
+            /** Requisitos */
+            requisitos: components["schemas"]["Requisito"][];
+            /** @description Na data em que cumpre */
+            provento: components["schemas"]["Provento"] | null;
+            /** Divergencias */
+            divergencias: components["schemas"]["Divergencia"][];
         };
         /** Revisao */
         Revisao: {
@@ -841,6 +1003,34 @@ export interface components {
              */
             expira_em: string;
             usuario: components["schemas"]["UsuarioLogado"];
+        };
+        /**
+         * Sexo
+         * @enum {string}
+         */
+        Sexo: "homem" | "mulher";
+        /** Simulacao */
+        Simulacao: {
+            /**
+             * Referencia
+             * Format: date
+             */
+            referencia: string;
+            /**
+             * Compulsoria Em
+             * Format: date
+             */
+            compulsoria_em: string;
+            /**
+             * Leituras
+             * @description A primeira é a do MTPrev
+             */
+            leituras: components["schemas"]["Leitura"][];
+            /**
+             * Conflito De Fontes
+             * @description As leituras divergem, ou a outra fonte muda a melhor regra ou a próxima data
+             */
+            conflito_de_fontes: boolean;
         };
         /**
          * SituacaoOrientacao
@@ -1627,6 +1817,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RespostaOrientacao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    simular_aposentadoria_simulacao_aposentadoria_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoSimulacao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Simulacao"];
                 };
             };
             /** @description Validation Error */

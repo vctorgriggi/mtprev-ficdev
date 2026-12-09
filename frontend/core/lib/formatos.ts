@@ -25,6 +25,9 @@ export const numero = (n: number): string => NUMERO.format(n);
 const DIA = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Cuiaba' });
 const diaEmCuiaba = (d: Date): number => Date.parse(DIA.format(d));
 
+/** "2026-12-08": o dia em Cuiabá, no formato das datas da API. */
+export const diaIso = (d: Date): string => DIA.format(d);
+
 /** "hoje", "ontem", "há 12 dias": dias de calendário em Cuiabá, contados como o prazo. */
 export function haQuantoTempo(iso: string, agora: Date): string {
   const dias = Math.round(

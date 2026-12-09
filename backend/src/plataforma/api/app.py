@@ -14,6 +14,7 @@ from plataforma.api.rotas import (
     orientacao,
     saude,
     servicos,
+    simulacao,
     solicitacoes,
 )
 from plataforma.config import configuracao
@@ -50,6 +51,7 @@ def criar_app(ciclo: bool = True) -> FastAPI:
     app.include_router(servicos.roteador)
     app.include_router(solicitacoes.roteador)
     app.include_router(orientacao.roteador)
+    app.include_router(simulacao.roteador)
     return app
 
 

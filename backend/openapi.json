@@ -1018,6 +1018,47 @@
           }
         }
       }
+    },
+    "/simulacao/aposentadoria": {
+      "post": {
+        "tags": [
+          "simulacao"
+        ],
+        "summary": "Simular Aposentadoria",
+        "operationId": "simular_aposentadoria_simulacao_aposentadoria_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoSimulacao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Simulacao"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1192,6 +1233,14 @@
         ],
         "title": "AnexoResumo"
       },
+      "Bloco": {
+        "type": "string",
+        "enum": [
+          "transicao",
+          "geral"
+        ],
+        "title": "Bloco"
+      },
       "CampoExtraido": {
         "properties": {
           "valor": {
@@ -1235,6 +1284,15 @@
           "presencial"
         ],
         "title": "Canal"
+      },
+      "Categoria": {
+        "type": "string",
+        "enum": [
+          "geral",
+          "professor",
+          "policial"
+        ],
+        "title": "Categoria"
       },
       "CodigoServico": {
         "type": "string",
@@ -1422,6 +1480,25 @@
         ],
         "title": "Credenciais"
       },
+      "Criterio": {
+        "properties": {
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          },
+          "fonte": {
+            "type": "string",
+            "title": "Fonte"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "descricao",
+          "fonte"
+        ],
+        "title": "Criterio"
+      },
       "DecisaoRevisao": {
         "properties": {
           "decisao": {
@@ -1575,6 +1652,60 @@
           "situacao"
         ],
         "title": "DicionarioResposta"
+      },
+      "Divergencia": {
+        "properties": {
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          },
+          "fonte": {
+            "type": "string",
+            "title": "Fonte"
+          },
+          "cumpre_em": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumpre Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "descricao",
+          "fonte",
+          "cumpre_em"
+        ],
+        "title": "Divergencia"
+      },
+      "Duracao": {
+        "properties": {
+          "anos": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Anos"
+          },
+          "meses": {
+            "type": "integer",
+            "maximum": 11.0,
+            "minimum": 0.0,
+            "title": "Meses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "anos",
+          "meses"
+        ],
+        "title": "Duracao"
       },
       "Edicao": {
         "properties": {
@@ -1864,6 +1995,61 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "Leitura": {
+        "properties": {
+          "criterios": {
+            "items": {
+              "$ref": "#/components/schemas/Criterio"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Criterios"
+          },
+          "bloco": {
+            "$ref": "#/components/schemas/Bloco"
+          },
+          "regras": {
+            "items": {
+              "$ref": "#/components/schemas/ResultadoRegra"
+            },
+            "type": "array",
+            "title": "Regras"
+          },
+          "melhor_hoje": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Melhor Hoje",
+            "description": "Código da regra mais vantajosa entre as que já cumpre"
+          },
+          "mais_proxima": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mais Proxima",
+            "description": "Sem nenhuma cumprida hoje, a que cumpre primeiro"
+          }
+        },
+        "type": "object",
+        "required": [
+          "criterios",
+          "bloco",
+          "regras",
+          "melhor_hoje",
+          "mais_proxima"
+        ],
+        "title": "Leitura"
+      },
       "LeituraDivergente": {
         "properties": {
           "documento_id": {
@@ -2115,6 +2301,66 @@
         "title": "PaginaSolicitacoes",
         "description": "Uma página da fila e quantas solicitações o filtro encontrou ao todo."
       },
+      "PedidoSimulacao": {
+        "properties": {
+          "nascimento": {
+            "type": "string",
+            "format": "date",
+            "title": "Nascimento"
+          },
+          "sexo": {
+            "$ref": "#/components/schemas/Sexo"
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/Categoria"
+          },
+          "ingresso_servico_publico": {
+            "type": "string",
+            "format": "date",
+            "title": "Ingresso Servico Publico",
+            "description": "Primeiro cargo público, em qualquer ente"
+          },
+          "ingresso_estado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ingresso Estado",
+            "description": "Posse no Estado de MT, se veio de outro ente; sem ela, vale o ingresso"
+          },
+          "ingresso_cargo": {
+            "type": "string",
+            "format": "date",
+            "title": "Ingresso Cargo",
+            "description": "No cargo (ou carreira policial) atual"
+          },
+          "contribuicao_anterior": {
+            "$ref": "#/components/schemas/Duracao",
+            "description": "Contribuição antes do serviço público (INSS e outros regimes)"
+          },
+          "tempo_especifico_anterior": {
+            "$ref": "#/components/schemas/Duracao",
+            "description": "Magistério ou atividade policial antes do cargo atual"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nascimento",
+          "sexo",
+          "categoria",
+          "ingresso_servico_publico",
+          "ingresso_cargo",
+          "contribuicao_anterior"
+        ],
+        "title": "PedidoSimulacao",
+        "description": "Contribui sem parar desde o ingresso no serviço público e segue no cargo atual: é o que o\nsimulador supõe para projetar as datas."
+      },
       "Pendencia": {
         "properties": {
           "descricao": {
@@ -2154,6 +2400,46 @@
         ],
         "title": "Perfil"
       },
+      "Provento": {
+        "properties": {
+          "integral": {
+            "type": "boolean",
+            "title": "Integral",
+            "description": "Remuneração do cargo, com paridade"
+          },
+          "percentual": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentual"
+          },
+          "media": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "maiores_80",
+                  "todas"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media"
+          }
+        },
+        "type": "object",
+        "required": [
+          "integral"
+        ],
+        "title": "Provento"
+      },
       "RecusaDeAnexos": {
         "properties": {
           "arquivos": {
@@ -2170,6 +2456,57 @@
         ],
         "title": "RecusaDeAnexos",
         "description": "Corpo do 422 quando algum arquivo é recusado: nada é gravado, nem a solicitação."
+      },
+      "Requisito": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "idade",
+              "contribuicao",
+              "magisterio",
+              "atividade_policial",
+              "servico_publico",
+              "cargo",
+              "pontos"
+            ],
+            "title": "Tipo"
+          },
+          "exigido": {
+            "type": "number",
+            "title": "Exigido",
+            "description": "Em anos, ou em pontos; inclui o pedágio"
+          },
+          "pedagio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pedagio",
+            "description": "A parte do exigido que é pedágio"
+          },
+          "atual": {
+            "type": "number",
+            "title": "Atual",
+            "description": "Na data da simulação"
+          },
+          "cumprido": {
+            "type": "boolean",
+            "title": "Cumprido"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "exigido",
+          "atual",
+          "cumprido"
+        ],
+        "title": "Requisito"
       },
       "RespostaOrientacao": {
         "properties": {
@@ -2235,6 +2572,76 @@
           "conclusao"
         ],
         "title": "ResultadoProposto"
+      },
+      "ResultadoRegra": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "fundamento": {
+            "type": "string",
+            "title": "Fundamento"
+          },
+          "cumpre_hoje": {
+            "type": "boolean",
+            "title": "Cumpre Hoje"
+          },
+          "cumpre_em": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumpre Em",
+            "description": "Primeira data; None se não chega antes da compulsória"
+          },
+          "requisitos": {
+            "items": {
+              "$ref": "#/components/schemas/Requisito"
+            },
+            "type": "array",
+            "title": "Requisitos"
+          },
+          "provento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Provento"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Na data em que cumpre"
+          },
+          "divergencias": {
+            "items": {
+              "$ref": "#/components/schemas/Divergencia"
+            },
+            "type": "array",
+            "title": "Divergencias"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "nome",
+          "fundamento",
+          "cumpre_hoje",
+          "cumpre_em",
+          "requisitos",
+          "provento",
+          "divergencias"
+        ],
+        "title": "ResultadoRegra"
       },
       "Revisao": {
         "properties": {
@@ -2456,6 +2863,50 @@
           "usuario"
         ],
         "title": "SessaoAberta"
+      },
+      "Sexo": {
+        "type": "string",
+        "enum": [
+          "homem",
+          "mulher"
+        ],
+        "title": "Sexo"
+      },
+      "Simulacao": {
+        "properties": {
+          "referencia": {
+            "type": "string",
+            "format": "date",
+            "title": "Referencia"
+          },
+          "compulsoria_em": {
+            "type": "string",
+            "format": "date",
+            "title": "Compulsoria Em"
+          },
+          "leituras": {
+            "items": {
+              "$ref": "#/components/schemas/Leitura"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Leituras",
+            "description": "A primeira é a do MTPrev"
+          },
+          "conflito_de_fontes": {
+            "type": "boolean",
+            "title": "Conflito De Fontes",
+            "description": "As leituras divergem, ou a outra fonte muda a melhor regra ou a próxima data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "referencia",
+          "compulsoria_em",
+          "leituras",
+          "conflito_de_fontes"
+        ],
+        "title": "Simulacao"
       },
       "SituacaoOrientacao": {
         "type": "string",

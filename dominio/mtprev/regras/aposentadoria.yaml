@@ -1,0 +1,211 @@
+# Regras de aposentadoria voluntária do RPPS de Mato Grosso que o simulador do portal aplica.
+# Valores, fontes e lacunas: docs/pesquisa/regras-previdenciarias-mt.md (acesso em 2026-12-08).
+# Siglas:
+#   EC92  = https://storage.al.mt.gov.br/api/v1/download/default/469535
+#   EC103 = https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc103.htm
+#   LC51  = https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp51.htm
+#   CART  = cartilha do MTPrev, versão de 12/02/2026
+#   STF7727 = ADI 7727 (redutor de 3 anos da policial mulher)
+#
+# Onde a norma e a cartilha divergem, o valor da regra é o da norma e a cartilha entra em
+# `divergencias`: o simulador calcula as duas e mostra "fontes divergem".
+# Fora do simulador (encaminhadas ao MTPrev): atividade especial, pessoa com deficiência,
+# incapacidade permanente, direito adquirido antes de 21/08/2020 e pensão.
+
+versao: 1
+
+datas:
+  corte: 2020-08-21                  # EC92 art. 11; CART p. 12 e 24
+  corte_dia_anterior: 2020-08-20     # CART p. 20-21 ("até 20/08/2020"); Lacuna 3
+  integralidade: 2003-12-31          # EC103 art. 4º §6º I; art. 20 §2º I
+
+calculo:
+  percentual_base: 60                # EC103 art. 26 §2º
+  acrescimo_por_ano: 2               # EC103 art. 26 §2º
+  anos_sem_acrescimo: 20             # EC103 art. 26 §2º
+
+compulsoria: 75                      # EC92 art. 140-A §1º I
+
+# Quem fica na transição e quem fica na regra geral. O MTPrev usa o primeiro critério; os
+# outros dois estão escritos nas fontes e mudam o resultado de alguns casos (Lacunas 2 e 3).
+criterios_do_corte:
+  mtprev:
+    descricao: Ingresso no serviço público até 21/08/2020, como o MTPrev aplica
+    fonte: Cartilha do MTPrev (fev/2026), p. 12 e 24
+  filiacao:
+    descricao: Filiação ao regime próprio de Mato Grosso até 21/08/2020, como diz o texto da emenda estadual
+    fonte: EC estadual 92/2020, arts. 6º e 9º
+  dia_anterior:
+    descricao: Ingresso até 20/08/2020, data que a cartilha usa na regra da pessoa com deficiência
+    fonte: Cartilha do MTPrev (fev/2026), p. 20 e 21
+
+regras:
+  - codigo: pontos
+    nome: Regra de pontos
+    fundamento: EC 103/2019, art. 4º, aplicada pela EC estadual 92/2020, art. 6º
+    bloco: transicao
+    categorias: [geral, professor, policial]
+    tempo: contribuicao
+    idade: {homem: 62, mulher: 57}               # EC103 art. 4º §1º (desde 2022)
+    idade_ate: {ano: 2021, homem: 61, mulher: 56}    # EC103 art. 4º I
+    contribuicao: {homem: 35, mulher: 30}        # EC103 art. 4º II
+    servico_publico: 20                          # EC103 art. 4º III
+    cargo: 5                                     # EC103 art. 4º IV
+    pontos:
+      base_2019: {homem: 96, mulher: 86}         # EC103 art. 4º V
+      limite: {homem: 105, mulher: 100}          # EC103 art. 4º §2º
+    provento:
+      integral: ingresso_e_idade                 # EC103 art. 4º §6º I
+      idade_integral: {homem: 65, mulher: 62}
+      media: maiores_80                          # EC92 art. 6º §2º
+      percentual: base_mais_acrescimo            # EC103 art. 4º §6º II; art. 26 §2º
+    divergencias:
+      - sexo: mulher
+        pontos_limite: 95
+        descricao: A cartilha do MTPrev encerra a tabela de pontos da mulher em 95; a EC 103/2019 vai até 100.
+        fonte: Cartilha do MTPrev (fev/2026), p. 26; EC 103/2019, art. 4º, § 2º
+
+  - codigo: pontos_professor
+    nome: Regra de pontos do professor
+    fundamento: EC 103/2019, art. 4º, §§ 4º e 5º, aplicada pela EC estadual 92/2020, art. 6º
+    bloco: transicao
+    categorias: [professor]
+    tempo: magisterio
+    idade: {homem: 57, mulher: 52}               # EC103 art. 4º §4º III
+    idade_ate: {ano: 2021, homem: 56, mulher: 51}    # EC103 art. 4º §4º I
+    contribuicao: {homem: 30, mulher: 25}        # EC103 art. 4º §4º II
+    servico_publico: 20
+    cargo: 5
+    pontos:
+      base_2019: {homem: 91, mulher: 81}         # EC103 art. 4º §5º
+      limite: {homem: 100, mulher: 92}           # EC103 art. 4º §5º
+    provento:
+      integral: ingresso_e_idade                 # EC103 art. 4º §6º I
+      idade_integral: {homem: 60, mulher: 57}
+      media: maiores_80
+      percentual: base_mais_acrescimo
+    divergencias:
+      - sexo: mulher
+        pontos_limite: 90
+        descricao: A cartilha do MTPrev encerra a tabela de pontos da professora em 90; a EC 103/2019 vai até 92.
+        fonte: Cartilha do MTPrev (fev/2026), p. 27 e 28; EC 103/2019, art. 4º, § 5º
+
+  - codigo: pedagio
+    nome: Regra do pedágio de 100%
+    fundamento: EC 103/2019, art. 20, aplicada pela EC estadual 92/2020, art. 6º
+    bloco: transicao
+    categorias: [geral, professor, policial]
+    tempo: contribuicao
+    idade: {homem: 60, mulher: 57}               # EC103 art. 20 I
+    contribuicao: {homem: 35, mulher: 30}        # EC103 art. 20 II
+    servico_publico: 20                          # EC103 art. 20 III
+    cargo: 5
+    pedagio: 1.0                                 # EC103 art. 20 IV; CART p. 25
+    provento:
+      integral: ingresso                         # EC103 art. 20 §2º I
+      media: maiores_80
+      percentual: cem                            # EC103 art. 20 §2º II; art. 26 §3º I
+
+  - codigo: pedagio_professor
+    nome: Regra do pedágio do professor
+    fundamento: EC 103/2019, art. 20, § 1º, aplicada pela EC estadual 92/2020, art. 6º
+    bloco: transicao
+    categorias: [professor]
+    tempo: magisterio
+    idade: {homem: 55, mulher: 52}               # EC103 art. 20 §1º
+    contribuicao: {homem: 30, mulher: 25}        # EC103 art. 20 §1º
+    servico_publico: 20
+    cargo: 5
+    pedagio: 1.0
+    provento:
+      integral: ingresso
+      media: maiores_80
+      percentual: cem
+
+  - codigo: policial_1
+    nome: Regra do policial (idade)
+    fundamento: EC 103/2019, art. 5º, e LC federal 51/1985, art. 1º, II
+    bloco: transicao
+    categorias: [policial]
+    tempo: contribuicao
+    idade: {homem: 55, mulher: 52}               # EC103 art. 5º; mulher: STF7727, CART p. 30
+    contribuicao: {homem: 30, mulher: 25}        # LC51 art. 1º II
+    atividade: {homem: 20, mulher: 15}           # LC51 art. 1º II
+    provento:
+      integral: sempre                           # EC92 art. 6º §1º
+
+  - codigo: policial_2
+    nome: Regra do policial com pedágio de 100%
+    fundamento: EC 103/2019, art. 5º, § 3º
+    bloco: transicao
+    categorias: [policial]
+    tempo: contribuicao
+    idade: {homem: 53, mulher: 52}               # EC103 art. 5º §3º
+    contribuicao: {homem: 30, mulher: 25}
+    atividade: {homem: 20, mulher: 15}           # CART p. 31
+    pedagio: 1.0                                 # EC103 art. 5º §3º
+    provento:
+      integral: sempre                           # CART p. 31
+    divergencias:
+      - sexo: mulher
+        idade: 49
+        descricao: A cartilha do MTPrev aplica 49 anos à policial mulher (redutor da ADI 7727); a EC 103/2019 diz 52.
+        fonte: Cartilha do MTPrev (fev/2026), p. 31; EC 103/2019, art. 5º, § 3º
+
+  - codigo: policial_3
+    nome: Regra do policial com pedágio de 50%
+    fundamento: EC estadual 92/2020, art. 7º
+    bloco: transicao
+    categorias: [policial]
+    tempo: contribuicao
+    idade: {homem: 50, mulher: 50}               # EC92 art. 7º I
+    contribuicao: {homem: 30, mulher: 25}        # EC92 art. 7º II
+    atividade: {homem: 20, mulher: 15}           # EC92 art. 7º II
+    pedagio: 0.5                                 # EC92 art. 7º III
+    carreira_ate_o_corte: true                   # EC92 art. 7º, caput
+    provento:
+      integral: sempre                           # EC92 art. 7º, caput
+
+  - codigo: geral
+    nome: Regra geral
+    fundamento: EC estadual 92/2020, art. 140-A, e EC 103/2019, art. 10, aplicado pelo art. 9º da EC 92
+    bloco: geral
+    categorias: [geral, professor, policial]
+    tempo: contribuicao
+    idade: {homem: 65, mulher: 62}               # EC92 art. 140-A §1º III
+    contribuicao: {homem: 25, mulher: 25}        # EC103 art. 10 §1º I b
+    servico_publico: 10
+    cargo: 5
+    provento:
+      integral: nunca
+      media: todas                               # EC103 art. 26, caput
+      percentual: base_mais_acrescimo
+
+  - codigo: professor_geral
+    nome: Regra geral do professor
+    fundamento: EC 103/2019, art. 10, § 2º, III, aplicado pelo art. 9º da EC estadual 92/2020
+    bloco: geral
+    categorias: [professor]
+    tempo: magisterio
+    idade: {homem: 60, mulher: 57}
+    contribuicao: {homem: 25, mulher: 25}
+    servico_publico: 10
+    cargo: 5
+    provento:
+      integral: nunca
+      media: todas
+      percentual: base_mais_acrescimo
+
+  - codigo: policial_geral
+    nome: Regra geral do policial
+    fundamento: EC 103/2019, art. 10, § 2º, I, com o redutor da ADI 7727 para a mulher
+    bloco: geral
+    categorias: [policial]
+    tempo: contribuicao
+    idade: {homem: 55, mulher: 52}               # EC103 art. 10 §2º I; mulher: STF7727, CART p. 16
+    contribuicao: {homem: 30, mulher: 27}        # CART p. 16
+    atividade: {homem: 25, mulher: 22}           # CART p. 16 (na carreira)
+    provento:
+      integral: nunca
+      media: todas
+      percentual: base_mais_acrescimo

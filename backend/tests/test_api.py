@@ -210,3 +210,22 @@ async def test_fila_comeca_por_quem_espera_ha_mais_tempo(
     assert (protocolos_de(segunda), segunda["total"]) == (protocolos[2:], 3)
     assert protocolos_de(await fila(protocolo=protocolos[1][-6:].lower())) == [protocolos[1]]
     assert (await fila(protocolo="%"))["total"] == 0
+
+
+async def test_simulacao_de_aposentadoria(cliente: AsyncClient) -> None:
+    pedido = {
+        "nascimento": "1962-03-15",
+        "sexo": "homem",
+        "categoria": "geral",
+        "ingresso_servico_publico": "1990-02-01",
+        "ingresso_cargo": "1990-02-01",
+        "contribuicao_anterior": {"anos": 2, "meses": 2},
+    }
+    r = await cliente.post("/simulacao/aposentadoria", json=pedido)
+    assert r.status_code == 200
+    assert r.json()["leituras"][0]["melhor_hoje"] == "pedagio"
+
+    futuro = {**pedido, "ingresso_servico_publico": "2999-01-01", "ingresso_cargo": "2999-01-01"}
+    assert (await cliente.post("/simulacao/aposentadoria", json=futuro)).status_code == 422
+    invertido = {**pedido, "ingresso_cargo": "1980-01-01"}
+    assert (await cliente.post("/simulacao/aposentadoria", json=invertido)).status_code == 422
