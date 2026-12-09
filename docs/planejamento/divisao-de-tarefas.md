@@ -38,6 +38,8 @@ Tudo entra na `main` por PR pequeno, com revisão de uma pessoa de outra trilha.
 
 ## Trilhas
 
+Cada item abaixo é uma issue com o rótulo da trilha; o progresso é o que está fechado.
+
 ### A — Núcleo, agente e interfaces
 - Infra: compose, configuração, segredos.
 - API: autenticação e perfis, solicitações, máquina de estados, revisão, entrega.

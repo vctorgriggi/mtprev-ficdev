@@ -59,6 +59,9 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 
 - Fluxo: todo trabalho entra na `main` por PR pequeno, revisado por alguém de outra trilha. É
   convenção: o GitHub não protege branch de repositório privado no plano gratuito.
+- Progresso: cada item da divisão de tarefas é uma issue com o rótulo da trilha (`trilha-a` a
+  `trilha-d`); o PR que entrega um item leva `Closes #N`, e o merge atualiza o quadro sozinho.
+  Trabalho novo que não cabe numa issue aberta ganha uma antes do PR.
 - Contratos: mudou rota ou esquema da API, o mesmo PR roda
   `python -m plataforma.api.exportar_openapi` e `pnpm contrato` (no host ou no `web`, que monta
   só o `openapi.json`). Um teste falha se o `openapi.json` estiver
@@ -74,6 +77,9 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 - Rota do painel: na API, `exigir_perfil(...)`; no front, `chamarApiDoPainel`, nunca `chamarApi`,
   que vai sem token. Exceção: `features/autenticacao/api.ts` põe o token à mão em `eu` e `sair`,
   porque o redirecionamento do 401 impediria apagar o cookie.
+- Rota da área do segurado: no front, `chamarApiDoSegurado` para ler e `enviarComoSegurado` para
+  formulário, que devolve a falha em vez de redirecionar e não apaga o que a pessoa escreveu.
+  `features/segurado/api.ts` põe o token à mão em `sair`, pelo mesmo motivo do painel.
 - Erros no front: leitura da API devolve `Resultado<T>` (`frontend/core/lib/resultado.ts`), nada é
   lançado; a tela escolhe a frase pelo tipo da falha e nunca mostra o texto do servidor.
 - Sistemas visuais: Tailwind no site público (`core/publico`), MUI só no painel
@@ -110,8 +116,7 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 
 ## Em andamento
 
-- [ ] OCR do DOC-32 e do DOC-39 (trilha B) — depois, `indexar` os põe na busca.
-- [ ] Segurados fictícios (trilha B) — `docker compose up` sobe com dados.
+Nas issues abertas, por trilha: `gh issue list --label trilha-b`.
 
 ## Decisões em aberto
 
