@@ -1,0 +1,109 @@
+# Comece aqui
+
+Para quem chega ao projeto: o que o produto faz, como vê-lo funcionando e onde mexer. O detalhe
+fica em outros documentos:
+
+- o que o produto deve fazer e por quê: [plano do produto](planejamento/plano-do-produto.md);
+- como as peças conversam: [arquitetura](arquitetura.md);
+- o agente e o quadro PEAS: [agente](agente.md);
+- regras do código e comandos de verificação: [`AGENTS.md`](../AGENTS.md);
+- quem faz o quê e o que falta: issues com o rótulo da trilha.
+
+## O produto
+
+O cidadão pergunta ou pede algo ao MTPrev, e a IA prepara a resposta. Quem decide o que sai é
+sempre um servidor.
+
+- **Portal público** (`/`), sem login. Tem o catálogo de serviços, o simulador de aposentadoria,
+  o chatbot de dúvidas, o pedido com anexos e o acompanhamento por protocolo e código. O chatbot
+  só orienta com os documentos oficiais do acervo e não fala de nenhum caso.
+- **Área do segurado** (`/minha-area`), com CPF e senha. O segurado faz pedidos, vê os seus,
+  envia o que falta, ouve a resposta e avalia o atendimento. Dependente e representante pedem
+  pelo portal.
+- **Painel** (`/painel`), para os servidores. Cada perfil vê só a sua parte (plano §2).
+
+Um pedido percorre este caminho:
+1. O worker roda o agente, que lê o pedido, consulta o catálogo e o acervo e propõe uma minuta
+   com as fontes.
+2. O código confere se cada dado da minuta tem origem.
+3. Só o `analista_beneficios` aprova a minuta; só então a resposta chega ao cidadão.
+
+Os estados e as voltas (complementação, correção, erro) estão no plano §3.
+
+## Subir com dados
+
+```bash
+cp .env.example .env    # preencha OPENAI_API_KEY e troque POSTGRES_PASSWORD e SENHA_DEMO
+docker compose up -d --wait
+docker compose exec api python -m plataforma.usuarios_demo    # um usuário por perfil do painel
+docker compose exec api python -m plataforma.segurados_demo   # três segurados para a área
+```
+
+O acervo mora num volume fora do git. Num volume novo, colete e indexe uma vez:
+
+```bash
+docker compose exec api python -m plataforma.acervo coletar
+docker compose exec api python -m plataforma.acervo indexar
+```
+
+A indexação gera os embeddings na OpenAI, que são pagos. Alguns sites bloqueiam a coleta
+automática. O arquivo deles se baixa no navegador e entra pelo painel, em Acervo → Atualizar →
+Enviar arquivo baixado.
+
+Sem `OPENAI_API_KEY`, o site e o painel abrem, mas o pedido para em "Em análise" e o chatbot fica
+fora do ar.
+
+## Roteiro de 15 minutos
+
+Os passos 1, 6 e 7, e a devolução para correção no 4, chamam a OpenAI: custam pouco, mas custam.
+
+1. **Pedido no portal.** Em http://localhost:3000, abra Serviços, escolha um serviço e clique em
+   "Fazer um pedido". Escreva com as suas palavras e anote o protocolo e o código que aparecem
+   depois do envio.
+2. **Acompanhar.** Em "Acompanhar pedido", com o protocolo e o código, o pedido aparece "Em
+   análise" assim que o worker roda o agente, em segundos.
+3. **Painel, como atendente.** Em http://localhost:3000/painel, o usuário é `atendente` e a senha
+   é a `SENHA_DEMO`. A fila mostra quem espera há mais tempo primeiro. Na ficha estão o texto, os
+   anexos, quem pediu, a minuta do agente com as fontes e as verificações. O atendente pode pedir
+   complementação, mas não aprova.
+4. **Painel, como analista.** Saia e entre como `analista_beneficios`. Na mesma ficha você pode
+   editar a minuta e decidir: aprovar e enviar, devolver para correção (o agente refaz com a sua
+   observação), pedir complementação ou reprovar.
+5. **Resposta.** Depois de aprovar, volte ao acompanhamento do passo 2: a resposta aparece com as
+   fontes.
+6. **Área do segurado.** Em "Área do segurado", entre com um CPF impresso pelo `segurados_demo` e a
+   `SENHA_DEMO`. Faça um pedido. Ele aparece em "Minhas solicitações" sem precisar do código.
+   Quando houver resposta, ouça e avalie o atendimento.
+7. **Dúvidas e simulador.** Em "Dúvidas", pergunte o que quiser ao chatbot; uma pergunta sobre um
+   pedido abre a consulta por protocolo. Em "Simulador", informe nascimento, ingresso no serviço
+   público e contribuição anterior para ver quando cada regra de aposentadoria se cumpre.
+8. **Acervo.** Entre como `curador_acervo` para ver os 40 documentos, o estado de cada um no
+   índice e o que dá para fazer com eles.
+
+Os perfis `analista_gestao` e `gestor` ainda não têm tela: o dashboard e o relatório gerencial
+dependem dos indicadores (issues da trilha C).
+
+## Onde mexer
+
+| Quero mexer em… | Onde |
+|---|---|
+| Uma tela do site ou da área do segurado | `frontend/app/(publico)/`, com Tailwind |
+| Uma tela do painel | `frontend/app/(painel)/`, com MUI |
+| Uma rota da API | `backend/src/plataforma/api/rotas/`; a regra fica em `aplicacao/` |
+| O que o agente faz ou diz | `backend/src/plataforma/agente/` e `dominio/mtprev/prompts/` |
+| O que o agente não pode dizer | `backend/src/plataforma/nucleo/barreira.py` |
+| Os estados de um pedido | `backend/src/plataforma/nucleo/estados.py` |
+| Serviços, documentos exigidos e regras de aposentadoria | `dominio/mtprev/servicos/` e `dominio/mtprev/regras/` |
+| Documentos do acervo | `dominio/mtprev/acervo/manifesto.yaml` e `curadoria.yaml` |
+| Dados do dashboard | `backend/src/plataforma/camadas/` (bronze e silver) e `indicadores/` (gold) |
+
+Cada pasta tem dono (`.github/CODEOWNERS`). Antes do primeiro PR, leia o `AGENTS.md`: ele traz
+como verificar e o que nunca fazer.
+
+Para ver o que falta na sua trilha:
+
+```bash
+gh issue list --label trilha-b
+```
+
+O PR que entrega um item leva `Closes #N` na descrição.

@@ -1,6 +1,7 @@
 # Atendimento inteligente MTPrev
 
-Projeto final FIC_DEV: plataforma de atendimento ao cidadão do MTPrev com IA. Requisitos em
+Projeto final FIC_DEV: plataforma de atendimento ao cidadão do MTPrev com IA. Chegou agora? Leia
+[`docs/comece-aqui.md`](docs/comece-aqui.md). Requisitos em
 `docs/requisitos/`, produto e divisão em `docs/planejamento/`, fontes sobre o MTPrev em
 `docs/pesquisa/`.
 
@@ -12,6 +13,7 @@ Requer Docker (OrbStack no macOS).
 cp .env.example .env   # troque POSTGRES_PASSWORD e SENHA_DEMO
 docker compose up -d --wait
 docker compose exec api python -m plataforma.usuarios_demo   # um usuário por perfil
+docker compose exec api python -m plataforma.segurados_demo  # três segurados para a área
 ```
 
 - Site público: http://localhost:3000 · painel interno: http://localhost:3000/painel
