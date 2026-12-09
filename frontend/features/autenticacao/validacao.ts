@@ -6,6 +6,7 @@ export interface CamposSenha {
 export type ErrosSenha = Partial<Record<keyof CamposSenha, string>>;
 
 export const SENHA_MINIMA = 12;
+export const SENHA_MAXIMA = 200;
 
 /** As regras da API (`TrocaSenha`) e a confirmação, que só a tela tem. */
 export function validarTrocaSenha(
@@ -15,6 +16,8 @@ export function validarTrocaSenha(
   if (!campos.atual) erros.atual = 'Informe a senha atual.';
   if (campos.nova.length < SENHA_MINIMA)
     erros.nova = `Use pelo menos ${SENHA_MINIMA} caracteres.`;
+  else if (campos.nova.length > SENHA_MAXIMA)
+    erros.nova = `Use no máximo ${SENHA_MAXIMA} caracteres.`;
   else if (campos.nova === campos.atual)
     erros.nova = 'A senha nova precisa ser diferente da atual.';
   if (campos.confirmacao !== campos.nova)

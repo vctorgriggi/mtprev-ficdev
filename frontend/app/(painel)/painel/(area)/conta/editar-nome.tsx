@@ -44,7 +44,7 @@ function Formulario({
           <TextField
             name="nome"
             label="Seu nome"
-            defaultValue={nome}
+            defaultValue={estado.nome ?? nome}
             required
             fullWidth
             autoFocus

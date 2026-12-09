@@ -1,11 +1,13 @@
+import re
 from datetime import UTC, date, datetime
 from typing import Any
 
 import pytest
 from pydantic import ValidationError
 
+from plataforma.aplicacao.solicitacoes import formatar_protocolo
 from plataforma.contratos.acervo import DocumentoAcervo
-from plataforma.contratos.dicionario import DicionarioResposta
+from plataforma.contratos.dicionario import PADRAO_PROTOCOLO, DicionarioResposta
 from plataforma.contratos.enums import Perfil
 from plataforma.contratos.segurado import Segurado, cpf_tem_digitos_validos
 
@@ -140,3 +142,8 @@ def test_documento_do_acervo_com_os_12_campos() -> None:
     )
     assert len(DocumentoAcervo.model_fields) == 12
     assert doc.servicos_relacionados[0] == "MTP01"
+
+
+@pytest.mark.parametrize("numero", [1, 999_999, 1_000_000])
+def test_protocolo_gerado_casa_com_o_que_a_api_aceita(numero: int) -> None:
+    assert re.fullmatch(PADRAO_PROTOCOLO, formatar_protocolo(2026, numero))

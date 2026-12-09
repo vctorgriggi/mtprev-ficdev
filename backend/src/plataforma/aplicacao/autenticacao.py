@@ -1,5 +1,6 @@
 """Senha, sessão e quem é o dono de um token. A API decide; o Next só guarda o token."""
 
+import asyncio
 import hashlib
 import hmac
 import secrets
@@ -24,12 +25,22 @@ def _derivar(senha: str, sal: bytes, n: int, r: int, p: int) -> bytes:
     return hashlib.scrypt(senha.encode(), salt=sal, n=n, r=r, p=p, maxmem=_MEMORIA_MAX, dklen=32)
 
 
-def gerar_hash_senha(senha: str) -> str:
+def _gerar_hash(senha: str) -> str:
     sal = secrets.token_bytes(16)
     return f"scrypt${_N}${_R}${_P}${sal.hex()}${_derivar(senha, sal, _N, _R, _P).hex()}"
 
 
-def senha_confere(senha: str, armazenado: str) -> bool:
+# O scrypt leva dezenas de milissegundos de CPU: no event loop, cada tentativa de login pararia
+# a API inteira.
+async def gerar_hash_senha(senha: str) -> str:
+    return await asyncio.to_thread(_gerar_hash, senha)
+
+
+async def senha_confere(senha: str, armazenado: str) -> bool:
+    return await asyncio.to_thread(_confere, senha, armazenado)
+
+
+def _confere(senha: str, armazenado: str) -> bool:
     try:
         algoritmo, n, r, p, sal, esperado = armazenado.split("$")
         if algoritmo != "scrypt":
@@ -43,7 +54,7 @@ def senha_confere(senha: str, armazenado: str) -> bool:
 @lru_cache
 def _hash_de_ninguem() -> str:
     # Login inexistente também paga o scrypt: o tempo da resposta não revela quem tem conta.
-    return gerar_hash_senha(secrets.token_urlsafe(16))
+    return _gerar_hash(secrets.token_urlsafe(16))
 
 
 def _hash_token(token: str) -> str:
@@ -69,7 +80,7 @@ async def gravar_usuario(
         sessao.add(usuario)
     usuario.nome = nome
     usuario.perfil = perfil
-    usuario.senha_hash = gerar_hash_senha(senha)
+    usuario.senha_hash = await gerar_hash_senha(senha)
     usuario.ativo = True
     usuario.troca_senha_pendente = False
     await sessao.commit()
@@ -80,12 +91,11 @@ async def entrar(sessao: AsyncSession, login: str, senha: str) -> tuple[str, Ses
     """Devolve (token, sessão) ou None. Nunca diz se o erro foi no login ou na senha."""
     # Conta por login, exista ou não: a trava também não revela quem tem conta.
     chave = f"login:{normalizar_login(login)}"
-    if await limites.bloqueado(sessao, chave):
-        raise limites.MuitasTentativas
+    await limites.tentar(sessao, chave)
     usuario = await buscar_usuario(sessao, login)
-    confere = senha_confere(senha, usuario.senha_hash if usuario else _hash_de_ninguem())
+    armazenado = usuario.senha_hash if usuario else await asyncio.to_thread(_hash_de_ninguem)
+    confere = await senha_confere(senha, armazenado)
     if usuario is None or not usuario.ativo or not confere:
-        await limites.registrar_falha(sessao, chave)
         return None
     await limites.limpar(sessao, chave)
     usuario.ultimo_acesso_em = datetime.now(UTC)
@@ -149,13 +159,11 @@ async def trocar_senha(
 ) -> None:
     """Troca a própria senha e encerra as outras sessões; a desta requisição continua."""
     chave = f"senha:{usuario.login}"
-    if await limites.bloqueado(sessao, chave):
-        raise limites.MuitasTentativas
-    if not senha_confere(atual, usuario.senha_hash):
-        await limites.registrar_falha(sessao, chave)
+    await limites.tentar(sessao, chave)
+    if not await senha_confere(atual, usuario.senha_hash):
         raise SenhaAtualErrada
     await limites.limpar(sessao, chave)
-    usuario.senha_hash = gerar_hash_senha(nova)
+    usuario.senha_hash = await gerar_hash_senha(nova)
     usuario.troca_senha_pendente = False
     await encerrar_sessoes(sessao, usuario, exceto_token=token)
     await sessao.commit()

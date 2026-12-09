@@ -1,5 +1,6 @@
 """O que sai do texto do cidadão antes de ir a um modelo externo (Final, requisitos
-transversais: minimizar o que se envia). O chatbot não precisa de dado pessoal para orientar."""
+transversais: minimizar o que se envia). Nem o chatbot nem o agente de pedidos precisam de dado
+pessoal para orientar ou propor; o texto original fica no banco, para o servidor."""
 
 import re
 

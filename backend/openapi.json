@@ -1235,7 +1235,7 @@
         "properties": {
           "protocolo": {
             "type": "string",
-            "pattern": "^MTP-\\d{4}-\\d{6}$",
+            "pattern": "^MTP-\\d{4}-\\d{6,}$",
             "title": "Protocolo"
           },
           "codigo": {
@@ -1428,7 +1428,7 @@
           },
           "protocolo": {
             "type": "string",
-            "pattern": "^MTP-\\d{4}-\\d{6}$",
+            "pattern": "^MTP-\\d{4}-\\d{6,}$",
             "title": "Protocolo"
           },
           "categoria": {
@@ -1849,7 +1849,7 @@
         "properties": {
           "protocolo": {
             "type": "string",
-            "pattern": "^MTP-\\d{4}-\\d{6}$",
+            "pattern": "^MTP-\\d{4}-\\d{6,}$",
             "title": "Protocolo"
           },
           "codigo": {

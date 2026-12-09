@@ -92,6 +92,16 @@ async def test_entrada_do_modelo_e_minimizada(cliente: AsyncClient, sessao: Asyn
     assert ficha is not None and falso.entradas[0].ficha_do_servico == ficha.texto
 
 
+async def test_texto_livre_chega_ao_modelo_sem_dado_pessoal(
+    cliente: AsyncClient, sessao: AsyncSession
+) -> None:
+    falso = Falso()
+    texto = "Meu marido faleceu. CPF 123.456.789-00, telefone (65) 99999-0000, fulana@exemplo.com"
+    await _rodar(cliente, sessao, falso, {**PEDIDO, "texto": texto})
+    entrada = falso.entradas[0].texto_do_solicitante
+    assert entrada == "Meu marido faleceu. CPF [CPF], telefone [telefone], [e-mail]"
+
+
 async def test_dado_inventado_tira_a_minuta(cliente: AsyncClient, sessao: AsyncSession) -> None:
     falso = Falso(_proposta(minuta="O prazo é de 45 dias."))
     _, s = await _rodar(cliente, sessao, falso)

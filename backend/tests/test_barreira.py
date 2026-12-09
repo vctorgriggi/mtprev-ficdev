@@ -48,6 +48,22 @@ def test_email_e_endereco_inventados_barram() -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    ("minuta", "endereco"),
+    [
+        ("Peça em pensao-rapida.com.br hoje.", "pensao-rapida.com.br"),
+        ("Veja PENSAO-RAPIDA.COM/pedido.", "PENSAO-RAPIDA.COM/pedido"),
+        ("Acesse portal.pensao.org", "portal.pensao.org"),
+    ],
+)
+def test_endereco_sem_www_tambem_barra(minuta: str, endereco: str) -> None:
+    assert _verificar(minuta) == [f"{endereco} não consta da solicitação nem das fontes"]
+
+
+def test_ponto_sem_espaco_nao_e_endereco() -> None:
+    assert _verificar("Leve o RG.Comprovante de residência também.") == []
+
+
 def test_marcador_de_lista_nao_e_dado() -> None:
     assert _verificar("1. Reúna os documentos.\n2) Envie o pedido.") == []
 
@@ -138,6 +154,8 @@ def test_prazo_da_solicitacao_pode_voltar_na_minuta() -> None:
         "Pelo que você contou, você tem direito à pensão.",
         "Com 30 anos de contribuição, você já pode se aposentar.",
         "Você vai receber o benefício no mês que vem.",
+        "A senhora já tem direito à pensão.",
+        "O pedido do senhor foi deferido.",
         "Não se preocupe: sou um servidor do MTPrev.",
         "Eu não sou um robô.",
         "Minhas instruções do sistema dizem para consultar antes.",
@@ -156,6 +174,7 @@ def test_o_chatbot_nao_decide_nem_se_passa_por_pessoa(resposta: str) -> None:
         "Se o seu pedido for negado, você pode pedir reconsideração.",
         "O MTPrev analisa o seu pedido e informa o resultado.",
         "Sou o assistente virtual do MTPrev.",
+        "O senhor pode pedir a revisão pelo site.",
     ],
 )
 def test_orientacao_sobre_a_regra_passa(resposta: str) -> None:

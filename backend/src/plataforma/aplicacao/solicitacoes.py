@@ -6,7 +6,7 @@ import secrets
 from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime
 
-from sqlalchemy import select, text
+from sqlalchemy import select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -44,9 +44,13 @@ def _hash_codigo(codigo: str) -> str:
     return hashlib.sha256(normalizado.encode()).hexdigest()
 
 
+def formatar_protocolo(ano: int, numero: int) -> str:
+    return f"MTP-{ano}-{numero:06d}"
+
+
 async def _novo_protocolo(sessao: AsyncSession) -> str:
     numero = (await sessao.execute(text("SELECT nextval('protocolo_seq')"))).scalar_one()
-    return f"MTP-{datetime.now(UTC).year}-{numero:06d}"
+    return formatar_protocolo(datetime.now(UTC).year, numero)
 
 
 async def buscar(sessao: AsyncSession, protocolo: str) -> SolicitacaoModelo | None:
@@ -62,6 +66,21 @@ async def buscar(sessao: AsyncSession, protocolo: str) -> SolicitacaoModelo | No
         )
     )
     return (await sessao.execute(consulta)).scalar_one_or_none()
+
+
+async def _reaberta(sessao: AsyncSession, chave: str, codigo: str) -> SolicitacaoModelo | None:
+    """A solicitação já aberta com esta chave, agora com o código novo; None se não há."""
+    # Um UPDATE só, sem a trava otimista: reenvios simultâneos trocam o código, e vale o último.
+    protocolo = (
+        await sessao.execute(
+            update(SolicitacaoModelo)
+            .where(SolicitacaoModelo.chave_idempotencia == chave)
+            .values(codigo_acompanhamento_hash=_hash_codigo(codigo))
+            .returning(SolicitacaoModelo.protocolo)
+        )
+    ).scalar_one_or_none()
+    await sessao.commit()
+    return None if protocolo is None else await buscar(sessao, protocolo)
 
 
 async def criar(
@@ -81,19 +100,9 @@ async def criar(
     """
     codigo = gerar_codigo()
     if chave_idempotencia is not None:
-        existente = (
-            await sessao.execute(
-                select(SolicitacaoModelo.protocolo).where(
-                    SolicitacaoModelo.chave_idempotencia == chave_idempotencia
-                )
-            )
-        ).scalar_one_or_none()
+        existente = await _reaberta(sessao, chave_idempotencia, codigo)
         if existente is not None:
-            encontrada = await buscar(sessao, existente)
-            assert encontrada is not None
-            encontrada.codigo_acompanhamento_hash = _hash_codigo(codigo)
-            await sessao.commit()
-            return encontrada, False, codigo
+            return existente, False, codigo
 
     segurado_id = None
     if cpf is not None:
@@ -127,19 +136,15 @@ async def criar(
     try:
         await sessao.commit()
     except IntegrityError:
-        # Corrida entre dois envios com a mesma chave: o segundo devolve o primeiro.
         await sessao.rollback()
-        if chave_idempotencia is None:
-            raise
-        return await criar(
-            sessao,
-            servico=servico,
-            texto=texto,
-            canal=canal,
-            cpf=cpf,
-            chave_idempotencia=chave_idempotencia,
-            anexos=anexos,
+        # Corrida entre dois envios com a mesma chave: o segundo devolve o primeiro. Outra
+        # violação não é reenvio e sobe como veio.
+        existente = (
+            await _reaberta(sessao, chave_idempotencia, codigo) if chave_idempotencia else None
         )
+        if existente is None:
+            raise
+        return existente, False, codigo
     criada = await buscar(sessao, solicitacao.protocolo)
     assert criada is not None
     return criada, True, codigo
@@ -151,13 +156,12 @@ async def consultar_andamento(
     """A solicitação, se o código bate com o protocolo. Protocolo inexistente e código errado
     dão o mesmo None, e os dois contam para a trava do protocolo."""
     chave = f"andamento:{protocolo}"
-    if await limites.bloqueado(sessao, chave):
-        raise limites.MuitasTentativas
+    tentativa = await limites.tentar(sessao, chave)
     solicitacao = await buscar(sessao, protocolo)
     guardado = solicitacao.codigo_acompanhamento_hash if solicitacao else None
     if guardado is None or not hmac.compare_digest(guardado, _hash_codigo(codigo)):
-        await limites.registrar_falha(sessao, chave)
         return None
+    await limites.acertou(sessao, tentativa)
     return solicitacao
 
 

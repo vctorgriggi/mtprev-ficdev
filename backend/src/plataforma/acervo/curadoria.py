@@ -2,9 +2,10 @@
 
 from enum import StrEnum
 from functools import lru_cache
+from typing import Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from plataforma.config import configuracao
 
@@ -21,6 +22,14 @@ class Recorte(BaseModel):
 
     inicio: str = Field(min_length=1)
     fim: str | None = Field(default=None, min_length=1)
+    # O ato é o último do arquivo, sem marca do Diário depois: conferido à mão, não presumido.
+    ate_o_fim: bool = False
+
+    @model_validator(mode="after")
+    def _um_fim_so(self) -> Self:
+        if self.fim and self.ate_o_fim:
+            raise ValueError("recorte com `fim` e `ate_o_fim`: escolha um")
+        return self
 
 
 class Ajuste(BaseModel):

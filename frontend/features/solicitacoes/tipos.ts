@@ -91,7 +91,7 @@ export const ROTULO_ATOR: Record<Ator, string> = {
   solicitante: 'Solicitante',
 };
 
-export const PROTOCOLO = /^MTP-\d{4}-\d{6}$/;
+export const PROTOCOLO = /^MTP-\d{4}-\d{6,}$/;
 
 /** O que o cidadão recebe ao abrir o pedido; os dois juntos abrem o andamento. */
 export interface PedidoRegistrado {
@@ -112,7 +112,7 @@ export interface EventoHistorico {
   de: Situacao | null;
   para: Situacao;
   ator: Ator;
-  perfil: string | null;
+  perfil: Perfil | null;
   justificativa: string | null;
   em: string;
 }

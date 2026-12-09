@@ -189,11 +189,24 @@ export function GestaoContas({
         r = await mudarPerfil(conta.login, novoPerfil);
       } else if (acao === 'senha') r = await gerarNovaSenha(conta.login);
       else r = await mudarSituacao(conta.login, acao === 'reativar');
-      setPendente(null);
+      // Nome e perfil recusados ficam no diálogo, com o que foi digitado ou escolhido.
+      const editava = acao === 'nome' || acao === 'perfil';
+      if (r.ok || !editava) setPendente(null);
       if (!r.ok) setErro(r.erro);
       else if (r.senha) setSenha({ login: conta.login, senha: r.senha });
     });
   };
+
+  const fecharEdicao = () => {
+    setPendente(null);
+    setErro(null);
+  };
+
+  const erroNaEdicao = erro && (
+    <Alert severity="error" role="alert" sx={{ mb: 2 }}>
+      {erro}
+    </Alert>
+  );
 
   const colunas: GridColDef<Conta>[] = [
     {
@@ -294,7 +307,7 @@ export function GestaoContas({
           </Button>
         }
       />
-      {erro && (
+      {erro && !pendente && (
         <Alert severity="error" onClose={() => setErro(null)}>
           {erro}
         </Alert>
@@ -323,12 +336,13 @@ export function GestaoContas({
 
       <Dialog
         open={pendente?.acao === 'nome'}
-        onClose={() => setPendente(null)}
+        onClose={fecharEdicao}
         maxWidth="xs"
         fullWidth
       >
         <DialogTitle>Editar nome</DialogTitle>
         <DialogContent>
+          {erroNaEdicao}
           <DialogContentText sx={{ mb: 2 }}>
             Para corrigir o nome de quem não consegue entrar. Cada pessoa também
             muda o próprio nome em Minha conta.
@@ -344,7 +358,7 @@ export function GestaoContas({
           />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setPendente(null)}>Cancelar</Button>
+          <Button onClick={fecharEdicao}>Cancelar</Button>
           <Button
             variant="contained"
             onClick={confirmar}
@@ -361,12 +375,13 @@ export function GestaoContas({
 
       <Dialog
         open={pendente?.acao === 'perfil'}
-        onClose={() => setPendente(null)}
+        onClose={fecharEdicao}
         maxWidth="sm"
         fullWidth
       >
         <DialogTitle>Alterar perfil</DialogTitle>
         <DialogContent>
+          {erroNaEdicao}
           <DialogContentText sx={{ mb: 2 }}>
             O novo perfil vale na próxima ação de {pendente?.conta.nome}, sem
             precisar entrar de novo.
@@ -380,7 +395,7 @@ export function GestaoContas({
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setPendente(null)}>Cancelar</Button>
+          <Button onClick={fecharEdicao}>Cancelar</Button>
           <Button
             variant="contained"
             onClick={confirmar}

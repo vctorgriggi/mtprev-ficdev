@@ -93,8 +93,8 @@ def _padrao(marcador: str) -> re.Pattern[str]:
 
 def recortar(paginas: list[Pagina], recorte: Recorte) -> list[Pagina]:
     """Do marcador de início ao de fim, exclusive; sem `fim`, até a próxima marca de ato do
-    Diário Oficial. Marcador que não aparece é erro: o documento mudou e indexá-lo inteiro
-    traria os outros atos."""
+    Diário Oficial, ou até o fim do arquivo se a curadoria disse `ate_o_fim`. Marcador que não
+    aparece é erro: o documento mudou e indexá-lo inteiro traria os outros atos."""
     abre = _padrao(recorte.inicio)
     fecha = _padrao(recorte.fim) if recorte.fim else _MARCA_DOE
     saida: list[Pagina] = []
@@ -113,6 +113,11 @@ def recortar(paginas: list[Pagina], recorte: Recorte) -> list[Pagina]:
         raise RecorteFalhou(f"início não encontrado: {recorte.inicio!r}")
     if recorte.fim:
         raise RecorteFalhou(f"fim não encontrado: {recorte.fim!r}")
+    if not recorte.ate_o_fim:
+        raise RecorteFalhou(
+            "nenhuma marca do Diário depois do início; sem `fim`, o resto do "
+            "arquivo entraria no índice"
+        )
     return saida
 
 

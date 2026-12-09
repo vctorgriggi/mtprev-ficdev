@@ -83,8 +83,14 @@ export async function complementarPedido(
 ): Promise<EstadoComplementacao> {
   // O protocolo e o código vêm do cookie da consulta, nunca do formulário.
   const pedido = await lerConsulta();
-  if (!pedido) redirect('/acompanhar');
   const textoInformado = texto(form, 'texto');
+  // O cookie vence 30 minutos depois da consulta: quem juntou documentos por mais tempo não
+  // pode perder o que escreveu num redirecionamento mudo.
+  if (!pedido)
+    return {
+      erro: 'A consulta expirou. Copie o que escreveu, consulte o pedido de novo com o protocolo e o código, e envie outra vez.',
+      texto: textoInformado,
+    };
   const escolhidos = arquivosEscolhidos(form);
   const erro = erroNaComplementacao(textoInformado, escolhidos.length);
   if (erro) return { erro, texto: textoInformado };

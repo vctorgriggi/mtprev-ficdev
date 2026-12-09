@@ -4,7 +4,8 @@
 #          pública do Portal de Serviços MT (docs/pesquisa/mtprev-servicos-e-acervo.md).
 #   recorte: {inicio, fim} — extrato do Diário Oficial traz outros atos, com dado pessoal, na
 #          mesma página: só o texto do marcador `inicio` até `fim` (exclusive) ou, sem `fim`,
-#          até a próxima marca de ato do Diário entra no índice.
+#          até a próxima marca de ato do Diário entra no índice. Sem marca nem `fim`, o recorte
+#          falha, a não ser que `ate_o_fim: true` diga que o ato é o último do arquivo.
 #   pendente: motivo — não coleta nem indexa; a busca não devolve o documento.
 versao: 1
 documentos:
@@ -25,8 +26,10 @@ documentos:
     recorte:
       inicio: INSTRUÇÃO NORMATIVA MTPREV Nº 01 DE 01 DE JULHO DE 2021
   MTPREV-DOC-25:
+    # A portaria é o último ato do arquivo.
     recorte:
       inicio: PORTARIA Nº 476/2026/MTPREV
+      ate_o_fim: true
   MTPREV-DOC-26:
     # O Anexo I lista aposentados e pensionistas com nome e CPF.
     recorte:

@@ -1,10 +1,18 @@
+import asyncio
 import re
 from collections.abc import Awaitable, Callable
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from plataforma.aplicacao import contas
+from plataforma.aplicacao.autenticacao import buscar_usuario, gravar_usuario
 from plataforma.contratos.enums import Perfil
+from plataforma.persistencia.modelos import UsuarioModelo
+from plataforma.persistencia.sessao import fabrica_sessoes
+from tests.conftest import SENHA_TESTE
 
 EntrarComo = Callable[[Perfil], Awaitable[dict[str, str]]]
 
@@ -187,3 +195,31 @@ async def test_admin_corrige_o_nome_de_outra_conta(
     assert r.json()["perfil"] == "atendente"
     proprio = await cliente.patch("/contas/admin", json={"nome": "Outro"}, headers=admin)
     assert proprio.status_code == 409
+
+
+async def test_dois_admins_que_se_desativam_ao_mesmo_tempo_nao_esvaziam_o_painel(
+    sessao: AsyncSession,
+) -> None:
+    for login in ("admin.um", "admin.dois"):
+        await gravar_usuario(
+            sessao, login=login, nome="Admin Fictício", perfil=Perfil.ADMIN, senha=SENHA_TESTE
+        )
+
+    async def desativar(quem: str, alvo: str) -> str:
+        async with fabrica_sessoes()() as propria:
+            ator = await buscar_usuario(propria, quem)
+            assert ator is not None
+            try:
+                await contas.alterar(propria, ator, alvo, ativo=False)
+            except contas.DeixouDeSerAdmin:
+                return "recusado"
+            return "desativou"
+
+    resultados = await asyncio.gather(
+        desativar("admin.um", "admin.dois"), desativar("admin.dois", "admin.um")
+    )
+    assert sorted(resultados) == ["desativou", "recusado"]
+    ativos = await sessao.scalars(
+        select(UsuarioModelo.login).where(UsuarioModelo.perfil == Perfil.ADMIN, UsuarioModelo.ativo)
+    )
+    assert len(list(ativos)) == 1

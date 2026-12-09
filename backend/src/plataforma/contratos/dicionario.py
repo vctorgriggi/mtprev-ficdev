@@ -95,9 +95,13 @@ class Edicao(_Base):
     em: datetime
 
 
+# "MTP-2026-000001"; o número cresce além de seis dígitos quando a sequência passa de 999.999.
+PADRAO_PROTOCOLO = r"^MTP-\d{4}-\d{6,}$"
+
+
 class DicionarioResposta(_Base):
     esquema_versao: Literal[1] = 1
-    protocolo: str = Field(pattern=r"^MTP-\d{4}-\d{6}$")
+    protocolo: str = Field(pattern=PADRAO_PROTOCOLO)
     categoria: CodigoServico
     dados_extraidos: dict[str, CampoExtraido] = Field(default_factory=dict)
     verificacoes: list[Verificacao] = Field(default_factory=list)

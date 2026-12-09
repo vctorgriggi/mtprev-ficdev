@@ -33,17 +33,18 @@ from plataforma.contratos.dicionario import (
 )
 from plataforma.contratos.enums import SituacaoSolicitacao
 from plataforma.nucleo import barreira
+from plataforma.nucleo.minimizacao import mascarar
 from plataforma.persistencia.modelos import ArquivoModelo, SolicitacaoModelo
 
 log = logging.getLogger(__name__)
 
 
 def escrito_pelo_solicitante(solicitacao: SolicitacaoModelo) -> str:
-    """Tudo o que o solicitante escreveu: o pedido e cada complementação. É a única fonte que
-    a barreira aceita além das ferramentas."""
+    """Tudo o que o solicitante escreveu: o pedido e cada complementação, mascarados como o
+    modelo os recebe. É a única fonte que a barreira aceita além das ferramentas."""
     return "\n".join(
-        [solicitacao.protocolo, solicitacao.texto_original]
-        + [c.texto for c in solicitacao.complementacoes]
+        [solicitacao.protocolo, mascarar(solicitacao.texto_original)]
+        + [mascarar(c.texto) for c in solicitacao.complementacoes]
     )
 
 
@@ -66,10 +67,12 @@ def montar_entrada(
         protocolo=solicitacao.protocolo,
         servico_escolhido=solicitacao.servico_codigo,
         canal=solicitacao.canal,
-        texto_do_solicitante=solicitacao.texto_original,
+        texto_do_solicitante=mascarar(solicitacao.texto_original),
         complementacoes=[
             ComplementacaoEnviada(
-                pendencias_pedidas=c.pendencias, texto=c.texto, arquivos_enviados=len(c.arquivos)
+                pendencias_pedidas=c.pendencias,
+                texto=mascarar(c.texto),
+                arquivos_enviados=len(c.arquivos),
             )
             for c in solicitacao.complementacoes
         ],

@@ -7,6 +7,7 @@ from typing import Literal
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.exc import StaleDataError
 
 from plataforma.aplicacao import solicitacoes
 from plataforma.contratos.dicionario import DicionarioResposta, Edicao, Revisao, Verificacao
@@ -105,7 +106,8 @@ async def editar_minuta(
     atual = await ultimo_dicionario(sessao, solicitacao)
     if atual is None:
         raise SemMinuta
-    if atual.versao != versao:
+    # Versão com decisão já saiu da revisão, mesmo que a ficha aberta ainda não saiba.
+    if atual.versao != versao or atual.revisao is not None:
         raise VersaoDesatualizada
     edicao = Edicao(responsavel_id=editor.login, perfil=editor.perfil, em=datetime.now(UTC))
     # A barreira conferiu o texto do agente; o texto novo é responsabilidade de quem o escreveu.
@@ -129,10 +131,13 @@ async def editar_minuta(
         }
     )
     novo = await _adicionar(sessao, solicitacao, editado)
+    # A versão nova muda o que vai ser aprovado: passa pela trava otimista da solicitação, ou
+    # uma aprovação da versão anterior, ao mesmo tempo, deixaria a edição por cima dela.
+    solicitacao.atualizada_em = datetime.now(UTC)
     try:
         await sessao.commit()
-    except IntegrityError:
-        # Duas edições da mesma versão ao mesmo tempo: a segunda bate na chave única.
+    except IntegrityError, StaleDataError:
+        # Duas edições da mesma versão batem na chave única; edição e decisão, na trava.
         await sessao.rollback()
         raise VersaoDesatualizada from None
     return novo

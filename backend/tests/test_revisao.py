@@ -11,7 +11,8 @@ from plataforma.aplicacao import revisao, solicitacoes
 from plataforma.contratos.dicionario import DicionarioResposta, Pendencia, Verificacao
 from plataforma.contratos.enums import Perfil, SituacaoSolicitacao, TipoAtor
 from plataforma.nucleo.barreira import REGRA
-from plataforma.persistencia.modelos import DicionarioRespostaModelo
+from plataforma.persistencia.modelos import DicionarioRespostaModelo, UsuarioModelo
+from plataforma.persistencia.sessao import fabrica_sessoes
 from plataforma.worker import entregar_resposta, iniciar_processamento
 from tests.conftest import FilaFalsa
 
@@ -366,3 +367,45 @@ async def test_so_analista_edita_e_so_em_revisao(
     assert await _editar(cliente, analista, protocolo, 1, "   ") == 422
     novo = (await cliente.post("/solicitacoes", data=NOVA)).json()["protocolo"]
     assert await _editar(cliente, analista, novo, 1, "Texto.") == 409
+
+
+@pytest.mark.parametrize("leu_antes", [True, False])
+async def test_edicao_que_cruza_com_a_aprovacao_nao_fica_por_cima(
+    cliente: AsyncClient,
+    sessao: AsyncSession,
+    entrar_como: EntrarComo,
+    monkeypatch: pytest.MonkeyPatch,
+    leu_antes: bool,
+) -> None:
+    """Dois analistas com a mesma ficha aberta: um aprova a v1 enquanto o outro salva a v2.
+    `leu_antes`: a edição leu a v1 antes de a aprovação confirmar, e confirma depois."""
+    protocolo = (await _aguardando_revisao(cliente, sessao))["protocolo"]
+    await entrar_como(Perfil.ANALISTA_BENEFICIOS)
+    async with fabrica_sessoes()() as quem_edita, fabrica_sessoes()() as quem_aprova:
+        editando = await solicitacoes.buscar(quem_edita, protocolo)
+        aprovando = await solicitacoes.buscar(quem_aprova, protocolo)
+        assert editando is not None and aprovando is not None
+        lida = await revisao.ultimo_dicionario(quem_edita, editando)
+        analista = await quem_aprova.scalar(
+            select(UsuarioModelo).where(UsuarioModelo.login == "analista_beneficios")
+        )
+        assert analista is not None
+        await revisao.revisar(quem_aprova, aprovando, analista, "aprovada", None, versao=1)
+        if leu_antes:
+
+            async def a_que_leu(*_: object) -> DicionarioResposta | None:
+                return lida
+
+            monkeypatch.setattr(revisao, "ultimo_dicionario", a_que_leu)
+        with pytest.raises(revisao.VersaoDesatualizada):
+            await revisao.editar_minuta(
+                quem_edita, editando, analista, versao=1, texto="Texto que ninguém aprovou."
+            )
+
+    monkeypatch.undo()
+    sessao.expire_all()
+    versoes = await sessao.scalars(
+        select(DicionarioRespostaModelo.versao).order_by(DicionarioRespostaModelo.versao)
+    )
+    assert list(versoes) == [1]
+    assert await entregar_resposta({}, protocolo) == "respondida"

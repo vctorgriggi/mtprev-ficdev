@@ -87,7 +87,7 @@ export async function trocarSenha(
     method: 'POST',
     body: JSON.stringify(corpo),
   });
-  // A nova já passou pela validação da tela: um 422 aqui é a senha atual.
+  // A nova já passou pela validação da tela (presa ao esquema por teste): um 422 aqui é a senha atual.
   return !r.ok && r.falha.tipo === 'invalido'
     ? falha({ tipo: 'invalido', mensagem: 'A senha atual não confere.' })
     : r;

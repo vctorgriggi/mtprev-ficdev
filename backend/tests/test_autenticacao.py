@@ -1,3 +1,4 @@
+import asyncio
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -5,24 +6,47 @@ from httpx import AsyncClient
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from plataforma.aplicacao.autenticacao import gerar_hash_senha, gravar_usuario, senha_confere
+from plataforma.aplicacao import limites
+from plataforma.aplicacao.autenticacao import (
+    entrar,
+    gerar_hash_senha,
+    gravar_usuario,
+    senha_confere,
+)
 from plataforma.contratos.enums import Perfil
 from plataforma.persistencia.modelos import SessaoModelo, UsuarioModelo
+from plataforma.persistencia.sessao import fabrica_sessoes
 from plataforma.usuarios_demo import semear
 from tests.conftest import SENHA_TESTE
 
 
-def test_hash_confere_so_com_a_senha_certa() -> None:
-    armazenado = gerar_hash_senha("correta-123")
-    assert senha_confere("correta-123", armazenado)
-    assert not senha_confere("errada-123", armazenado)
-    assert armazenado != gerar_hash_senha("correta-123")
+async def test_hash_confere_so_com_a_senha_certa() -> None:
+    armazenado = await gerar_hash_senha("correta-123")
+    assert await senha_confere("correta-123", armazenado)
+    assert not await senha_confere("errada-123", armazenado)
+    assert armazenado != await gerar_hash_senha("correta-123")
     assert "correta" not in armazenado
 
 
 @pytest.mark.parametrize("armazenado", ["", "md5$abc", "scrypt$x$8$1$00$00", "texto-qualquer"])
-def test_hash_malformado_nunca_confere(armazenado: str) -> None:
-    assert not senha_confere("qualquer", armazenado)
+async def test_hash_malformado_nunca_confere(armazenado: str) -> None:
+    assert not await senha_confere("qualquer", armazenado)
+
+
+async def test_conferir_senha_nao_para_o_resto_da_api() -> None:
+    armazenado = await gerar_hash_senha("correta-123")
+    voltas = 0
+
+    async def outra_requisicao() -> None:
+        nonlocal voltas
+        while True:
+            voltas += 1
+            await asyncio.sleep(0)
+
+    vizinha = asyncio.create_task(outra_requisicao())
+    await senha_confere("correta-123", armazenado)
+    vizinha.cancel()
+    assert voltas > 1
 
 
 async def _criar(sessao: AsyncSession, perfil: Perfil = Perfil.ATENDENTE) -> None:
@@ -89,6 +113,21 @@ async def test_cinco_senhas_erradas_travam_o_login(
         await cliente.post("/autenticacao/entrar", json={"login": "ninguem", "senha": "x"})
     ninguem = await cliente.post("/autenticacao/entrar", json={"login": "ninguem", "senha": "x"})
     assert ninguem.status_code == 429
+
+
+async def test_rajada_em_paralelo_nao_passa_da_trava(sessao: AsyncSession) -> None:
+    await _criar(sessao)
+
+    async def tentar() -> str:
+        async with fabrica_sessoes()() as propria:
+            try:
+                await entrar(propria, "maria.teste", "outra-senha")
+            except limites.MuitasTentativas:
+                return "travada"
+            return "conferida"
+
+    resultados = await asyncio.gather(*(tentar() for _ in range(12)))
+    assert resultados.count("conferida") <= limites.MAXIMO
 
 
 async def test_entrar_zera_as_falhas(cliente: AsyncClient, sessao: AsyncSession) -> None:

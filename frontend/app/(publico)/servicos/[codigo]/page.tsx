@@ -98,7 +98,7 @@ async function Ficha({
           <ul className="space-y-2">
             {s.fontes.map((url) => (
               <li key={url}>
-                <LinkExterno href={url}>{decodeURI(url)}</LinkExterno>
+                <LinkExterno href={url}>{legivel(url)}</LinkExterno>
               </li>
             ))}
           </ul>
@@ -113,6 +113,15 @@ export async function generateMetadata({
 }: PageProps<'/servicos/[codigo]'>): Promise<Metadata> {
   const r = await obterServico((await params).codigo);
   return r.ok ? { title: r.dados.nome } : {};
+}
+
+/** A URL com acentos em vez de `%C3%A9`; com `%` malformado, a crua, em vez de derrubar a página. */
+function legivel(url: string): string {
+  try {
+    return decodeURI(url);
+  } catch {
+    return url;
+  }
 }
 
 export default function PaginaServico(props: PageProps<'/servicos/[codigo]'>) {

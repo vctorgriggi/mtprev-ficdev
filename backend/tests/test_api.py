@@ -1,3 +1,4 @@
+import asyncio
 import re
 from collections.abc import Awaitable, Callable
 
@@ -5,7 +6,9 @@ import pytest
 from httpx import AsyncClient, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from plataforma.contratos.enums import Perfil
+from plataforma.aplicacao import solicitacoes
+from plataforma.contratos.enums import Canal, CodigoServico, Perfil
+from plataforma.persistencia.sessao import fabrica_sessoes
 from plataforma.worker import iniciar_processamento
 from tests.conftest import FilaFalsa
 
@@ -58,6 +61,24 @@ async def test_mesma_chave_nao_duplica(
     assert (await consultar(cliente, protocolo, novo)).status_code == 200
     atendente = await entrar_como(Perfil.ATENDENTE)
     assert len((await cliente.get("/solicitacoes", headers=atendente)).json()) == 1
+
+
+async def test_reenvios_simultaneos_com_a_mesma_chave_abrem_um_pedido(sessao: AsyncSession) -> None:
+    async def enviar() -> tuple[str, bool]:
+        async with fabrica_sessoes()() as propria:
+            criada, agora, _ = await solicitacoes.criar(
+                propria,
+                servico=CodigoServico.MTP03,
+                texto="Quero saber da pensão.",
+                canal=Canal.PORTAL,
+                cpf=None,
+                chave_idempotencia="envio-duplo",
+            )
+            return criada.protocolo, agora
+
+    enviados = await asyncio.gather(*(enviar() for _ in range(6)))
+    assert len({protocolo for protocolo, _ in enviados}) == 1
+    assert [agora for _, agora in enviados].count(True) == 1
 
 
 async def test_entrada_invalida(cliente: AsyncClient, entrar_como: EntrarComo) -> None:

@@ -79,6 +79,8 @@ export async function trocarMinhaSenha(
 export interface EstadoNome {
   erro?: string;
   salvo?: boolean;
+  /** O que foi digitado, para o formulário não voltar ao nome antigo depois de um erro. */
+  nome?: string;
 }
 
 export async function mudarMeuNome(
@@ -87,9 +89,9 @@ export async function mudarMeuNome(
 ): Promise<EstadoNome> {
   const nome = campo(form, 'nome').trim();
   const erro = erroNoNome(nome);
-  if (erro) return { erro };
+  if (erro) return { erro, nome };
   const r = await renomear(nome);
-  if (!r.ok) return { erro: r.falha.mensagem };
+  if (!r.ok) return { erro: r.falha.mensagem, nome };
   // O nome também está no menu da conta, na barra.
   refresh();
   return { salvo: true };

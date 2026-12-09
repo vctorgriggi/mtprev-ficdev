@@ -15,26 +15,37 @@ class MuitasTentativas(Exception):
     """Tentativas erradas demais para a mesma chave dentro da janela."""
 
 
-async def bloqueado(sessao: AsyncSession, chave: str) -> bool:
-    desde = datetime.now(UTC) - JANELA
-    falhas = (
+async def tentar(sessao: AsyncSession, chave: str) -> int:
+    """Conta a tentativa antes de conferir a senha ou o código, e devolve o registro dela.
+
+    Contar só depois de errar deixaria uma rajada em paralelo passar inteira: todas leriam a
+    contagem antes de qualquer uma registrar. Errou, o registro fica; acertou, `acertou` o tira.
+    """
+    agora = datetime.now(UTC)
+    await sessao.execute(
+        delete(TentativaFalhaModelo).where(
+            TentativaFalhaModelo.chave == chave, TentativaFalhaModelo.em <= agora - JANELA
+        )
+    )
+    tentativa = TentativaFalhaModelo(chave=chave, em=agora)
+    sessao.add(tentativa)
+    await sessao.commit()
+    contadas = (
         await sessao.execute(
             select(func.count())
             .select_from(TentativaFalhaModelo)
-            .where(TentativaFalhaModelo.chave == chave, TentativaFalhaModelo.em > desde)
+            .where(TentativaFalhaModelo.chave == chave, TentativaFalhaModelo.em > agora - JANELA)
         )
     ).scalar_one()
-    return falhas >= MAXIMO
+    if contadas > MAXIMO:
+        # Bloqueada não conta: martelar durante a trava não a estende.
+        await acertou(sessao, tentativa.id)
+        raise MuitasTentativas
+    return tentativa.id
 
 
-async def registrar_falha(sessao: AsyncSession, chave: str) -> None:
-    await sessao.execute(
-        delete(TentativaFalhaModelo).where(
-            TentativaFalhaModelo.chave == chave,
-            TentativaFalhaModelo.em <= datetime.now(UTC) - JANELA,
-        )
-    )
-    sessao.add(TentativaFalhaModelo(chave=chave))
+async def acertou(sessao: AsyncSession, tentativa: int) -> None:
+    await sessao.execute(delete(TentativaFalhaModelo).where(TentativaFalhaModelo.id == tentativa))
     await sessao.commit()
 
 

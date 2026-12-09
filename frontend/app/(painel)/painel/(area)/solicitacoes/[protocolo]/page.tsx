@@ -25,6 +25,7 @@ import {
   ValorRotulado,
 } from '@/core/painel/textos';
 import { usuarioAtual } from '@/features/autenticacao/api';
+import { ROTULO_PERFIL } from '@/features/autenticacao/tipos';
 import { nomesDosServicos } from '@/features/servicos/api';
 import { obterSolicitacao } from '@/features/solicitacoes/api';
 import {
@@ -377,7 +378,7 @@ async function Ficha({
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
                     {dataHora(h.em)} · {ROTULO_ATOR[h.ator]}
-                    {h.perfil ? ` (${h.perfil})` : ''}
+                    {h.perfil ? ` (${ROTULO_PERFIL[h.perfil]})` : ''}
                   </Typography>
                   {h.justificativa && (
                     <Typography

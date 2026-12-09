@@ -82,13 +82,16 @@ async def _receber(arquivos: list[UploadFile]) -> list[anexos.Anexo]:
 # O Starlette grava o corpo inteiro em arquivo temporário antes de a rota ver os anexos: o teto
 # vem antes. Um pouco acima do permitido, para o excedente ser recusado arquivo a arquivo.
 _LIMITE_DO_CORPO = (configuracao().anexos_por_solicitacao + 1) * configuracao().anexo_max_bytes
+# Pelo mesmo motivo, folga na contagem: quem manda arquivos a mais ouve quais passaram do limite,
+# em vez de o formulário inteiro ser recusado sem explicação.
+_ARQUIVOS_NO_FORMULARIO = configuracao().anexos_por_solicitacao + 15
 
 
 @roteador.post(
     "",
     status_code=status.HTTP_201_CREATED,
     max_body_size=_LIMITE_DO_CORPO,
-    form_limits={"max_files": 20, "max_fields": 20},
+    form_limits={"max_files": _ARQUIVOS_NO_FORMULARIO, "max_fields": 20},
     responses={
         422: {"model": ErroDeAnexos, "description": "Anexo recusado, com o motivo de cada um"}
     },
@@ -184,7 +187,7 @@ async def consultar_andamento(consulta: ConsultaAndamento, sessao: Sessao) -> An
     "/complementacao",
     status_code=status.HTTP_204_NO_CONTENT,
     max_body_size=_LIMITE_DO_CORPO,
-    form_limits={"max_files": 20, "max_fields": 20},
+    form_limits={"max_files": _ARQUIVOS_NO_FORMULARIO, "max_fields": 20},
     responses={
         422: {"model": ErroDeAnexos, "description": "Anexo recusado, com o motivo de cada um"}
     },

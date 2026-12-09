@@ -57,6 +57,8 @@ async def alterar_conta(
         )
     except (contas.ContaInexistente, contas.ContaPropria) as erro:
         raise _recusa(erro) from None
+    except contas.DeixouDeSerAdmin:
+        raise HTTPException(403, "sua conta deixou de ser admin") from None
     return ContaPainel.model_validate(conta)
 
 

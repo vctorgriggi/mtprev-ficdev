@@ -21,6 +21,7 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
+import Snackbar from '@mui/material/Snackbar';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -216,8 +217,38 @@ export function Anexos({
   origem: Record<number, string>;
 }) {
   const [aberto, setAberto] = useState<Anexo | null>(null);
+  const [falha, setFalha] = useState<string | null>(null);
   const endereco = (a: Anexo) =>
     `/painel/solicitacoes/${protocolo}/anexos/${a.id}`;
+
+  // Com `<a download>` direto, uma recusa da API vira um arquivo com o nome do anexo e a frase
+  // de erro dentro (ou um download falho sem motivo): o original passa por fetch e só é salvo
+  // se chegou inteiro. O `href` fica para quem abre em outra aba.
+  const baixar = async (evento: React.MouseEvent, a: Anexo) => {
+    evento.preventDefault();
+    setFalha(null);
+    try {
+      const r = await fetch(endereco(a));
+      if (!r.ok) {
+        setFalha(
+          r.status === 404
+            ? `O anexo ${a.nome} não foi encontrado.`
+            : `Não foi possível baixar ${a.nome}. Tente de novo em instantes.`,
+        );
+        return;
+      }
+      const url = URL.createObjectURL(await r.blob());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = a.nome;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setFalha(
+        `Não foi possível baixar ${a.nome}. Confira a conexão e tente de novo.`,
+      );
+    }
+  };
 
   return (
     <>
@@ -233,6 +264,7 @@ export function Anexos({
                   component="a"
                   href={endereco(a)}
                   download={a.nome}
+                  onClick={(e: React.MouseEvent) => baixar(e, a)}
                   aria-label={`Baixar ${a.nome}`}
                 >
                   <DownloadIcon />
@@ -298,6 +330,7 @@ export function Anexos({
                 startIcon={<DownloadIcon />}
                 href={endereco(aberto)}
                 download={aberto.nome}
+                onClick={(e) => baixar(e, aberto)}
               >
                 Baixar o original
               </Button>
@@ -308,6 +341,20 @@ export function Anexos({
           </>
         )}
       </Dialog>
+      <Snackbar
+        open={falha !== null}
+        onClose={() => setFalha(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          severity="error"
+          variant="filled"
+          onClose={() => setFalha(null)}
+          sx={{ width: '100%' }}
+        >
+          {falha}
+        </Alert>
+      </Snackbar>
     </>
   );
 }

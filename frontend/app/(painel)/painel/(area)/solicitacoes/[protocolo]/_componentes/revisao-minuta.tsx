@@ -108,8 +108,9 @@ export function RevisaoMinuta({
     }
     iniciar(async () => {
       const r = await salvarMinuta(protocolo, versao, rascunho);
-      setEditando(false);
-      if (!r.ok) setErro(r.erro);
+      // Recusado, o diálogo fica aberto: o texto escrito não se perde.
+      if (r.ok) setEditando(false);
+      else setErro(r.erro);
     });
   };
 
@@ -135,8 +136,8 @@ export function RevisaoMinuta({
         justificativa,
         lista,
       );
-      setEscolhida(null);
-      if (!r.ok) setErro(r.erro);
+      if (r.ok) setEscolhida(null);
+      else setErro(r.erro);
     });
   };
 

@@ -13,7 +13,15 @@ from plataforma.nucleo.quantidades import Quantidade, numeros, sem_acento
 REGRA = "Barreira: todo dado da minuta tem origem"
 
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-_URL = re.compile(r"(?:https?://|www\.)[^\s)>\]]+")
+# Endereço com protocolo, com www. ou só o domínio ("pensao-rapida.com.br"); o domínio de um
+# e-mail fica com o _EMAIL.
+_URL = re.compile(
+    r"(?:https?://|www\.)[^\s)>\]]+"
+    r"|(?<![@\w./-])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|gov|edu|info|io|app|site|online)"
+    r"(?:\.br)?\b(?:/[^\s)>\]]*)?"
+    r"|(?<![@\w./-])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.br\b(?:/[^\s)>\]]*)?",
+    re.IGNORECASE,
+)
 # "1. " ou "2) " no começo da linha é marcador de lista, não dado.
 _MARCADOR = re.compile(r"^\s*\d+[.)]\s", re.MULTILINE)
 
@@ -123,7 +131,9 @@ def _numeros_sem_origem(texto: str, base: str, com_quantidade: Sequence[str]) ->
 PALAVRAS_POR_RESPOSTA = 180
 
 _FRASE = re.compile(r"[^.!?\n]+")
-_SEGUNDA_PESSOA = re.compile(r"\b(?:voce|voces|seu|sua|seus|suas|teu|tua)\b")
+_SEGUNDA_PESSOA = re.compile(
+    r"\b(?:voce|voces|seu|sua|seus|suas|teu|tua|(?:[dn]?[oa]s?|aos?|pel[oa]s?)\s+senhor(?:a|es|as)?)\b"
+)
 _DECISAO = re.compile(
     r"\b(?:foi|foram|esta|estao|sera|serao|seria|ficou|ja esta)\s+(?:\w+\s+)?"
     r"(?:aprovad|deferid|concedid|negad|indeferid|homologad|cancelad|suspens|liberad)\w*"

@@ -14,6 +14,10 @@ import {
 /** Só o servidor do Next fala com a API; o navegador nunca vê o endereço dela. */
 const API_URL = process.env.API_URL ?? 'http://localhost:8000';
 
+// O chatbot pode chamar o modelo duas vezes, cada uma com até 60 s (`tempo_limite_modelo_s` da
+// API): passou disso, a API travou, e a tela diz que está fora do ar em vez de ficar pendurada.
+export const ESPERA_MAXIMA_MS = 150_000;
+
 const FRASES: Record<Falha['tipo'], string> = {
   nao_encontrado: 'Não encontramos o que você procurou.',
   invalido: 'Algum dado enviado não foi aceito. Confira e tente de novo.',
@@ -58,10 +62,12 @@ async function buscar(
       ? {}
       : { 'content-type': 'application/json' };
   try {
+    const limite = AbortSignal.timeout(ESPERA_MAXIMA_MS);
     return await fetch(`${API_URL}${caminho}`, {
       ...init,
       headers: { ...json, ...init?.headers },
       cache: 'no-store',
+      signal: init?.signal ? AbortSignal.any([init.signal, limite]) : limite,
     });
   } catch {
     return null;
@@ -93,7 +99,12 @@ export async function chamarApi<T>(
     });
   if (!resposta.ok) return falha(falhaPorStatus(resposta.status));
   if (resposta.status === 204) return sucesso(undefined as T);
-  return sucesso((await resposta.json()) as T);
+  try {
+    return sucesso((await resposta.json()) as T);
+  } catch {
+    // Corpo cortado ou que não é JSON (um proxy no meio, a API caindo): nada é lançado.
+    return falha(falhaPorStatus(null));
+  }
 }
 
 async function token(): Promise<{ authorization: string }> {

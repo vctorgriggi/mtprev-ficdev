@@ -75,6 +75,15 @@ def test_recorte_com_fim_explicito_e_marcador_quebrado_em_linhas() -> None:
     assert "\n".join(p.texto for p in paginas) == "PORTARIA Nº 9/2026\nArt. 1º\nArt. 2º "
 
 
+def test_recorte_sem_fim_nem_marca_do_diario_falha() -> None:
+    ultima = [Pagina(1, None, "PORTARIA Nº 9/2026\nArt. 1º Vigora."), Pagina(2, None, "Outro ato")]
+    with pytest.raises(RecorteFalhou, match="marca do Diário"):
+        extracao.recortar(ultima, Recorte(inicio="PORTARIA Nº 9/2026"))
+    # A curadoria conferiu que o ato é o último do arquivo.
+    paginas = extracao.recortar(ultima, Recorte(inicio="PORTARIA Nº 9/2026", ate_o_fim=True))
+    assert [p.numero for p in paginas] == [1, 2]
+
+
 def test_recorte_sem_marcador_falha_em_vez_de_indexar_tudo() -> None:
     with pytest.raises(RecorteFalhou, match="início"):
         extracao.recortar(DOE, Recorte(inicio="PORTARIA Nº 10/2026"))

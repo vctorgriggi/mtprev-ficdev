@@ -1,6 +1,38 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
-import { erroNoNome, validarTrocaSenha } from './validacao';
+import {
+  erroNoNome,
+  SENHA_MAXIMA,
+  SENHA_MINIMA,
+  validarTrocaSenha,
+} from './validacao';
+
+describe('limites da senha', () => {
+  // `trocarSenha` lê todo 422 da API como "senha atual errada": vale só enquanto a tela barra
+  // antes tudo o que o esquema da API recusa.
+  it('são os do esquema TrocaSenha da API', () => {
+    const contrato = JSON.parse(
+      readFileSync(
+        new URL('../../../backend/openapi.json', import.meta.url),
+        'utf8',
+      ),
+    );
+    const nova = contrato.components.schemas.TrocaSenha.properties.nova;
+    expect([nova.minLength, nova.maxLength]).toEqual([
+      SENHA_MINIMA,
+      SENHA_MAXIMA,
+    ]);
+  });
+
+  it('recusa senha nova acima do máximo', () => {
+    const longa = 'x'.repeat(SENHA_MAXIMA + 1);
+    expect(
+      validarTrocaSenha({ atual: 'a-atual', nova: longa, confirmacao: longa }),
+    ).toEqual({ ok: false, erros: { nova: 'Use no máximo 200 caracteres.' } });
+  });
+});
 
 describe('validarTrocaSenha', () => {
   it('aceita senha nova longa, diferente e confirmada', () => {
