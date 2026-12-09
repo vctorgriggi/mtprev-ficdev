@@ -34,7 +34,7 @@ mtprev/
 └── docs/                                      # D (consolida); cada trilha escreve a sua parte
 ```
 
-Tudo entra na `main` por PR pequeno, com revisão de uma pessoa de outra trilha. O arquivo `CODEOWNERS` aplica a tabela acima.
+Tudo entra na `develop` por PR pequeno, com revisão de uma pessoa de outra trilha; a `main` recebe a `develop` a cada entrega fechada ([fluxo](../../AGENTS.md)). O arquivo `CODEOWNERS` aplica a tabela acima.
 
 ## Trilhas
 
