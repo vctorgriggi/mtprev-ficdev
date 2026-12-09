@@ -9,7 +9,7 @@ import Container from '@mui/material/Container';
 import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
-import { styled } from '@mui/material/styles';
+import { alpha, styled } from '@mui/material/styles';
 import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
@@ -18,16 +18,24 @@ import { type ReactNode, useState, ViewTransition } from 'react';
 import { LARGURA_MENU, Menu, type Selos } from './menu';
 import { RodapeDaPagina } from './rodape-da-pagina';
 import { SeletorTema } from './seletor-tema';
+import { FOCO_NA_MARCA } from './tema';
 
-// Barra na superfície, como o cabeçalho do site: a logo colorida pede fundo claro (ou o escuro do tema).
+// A barra é o petróleo da marca, o mesmo do cabeçalho das tabelas, nos dois temas; a logo colorida
+// fica no menu, sobre a superfície. `enableColorOnDark` impede o MUI de trocá-la pelo cinza do escuro.
 const Barra = styled(MuiAppBar, { shouldForwardProp: (p) => p !== 'open' })<{
   open?: boolean;
 }>(({ theme, open }) => ({
   zIndex: theme.zIndex.drawer + 1,
-  backgroundColor: theme.vars.palette.background.paper,
-  color: theme.vars.palette.text.primary,
+  backgroundColor: theme.vars.palette.marca.main,
+  color: theme.vars.palette.marca.contrastText,
   backgroundImage: 'none',
-  borderBottom: `1px solid ${theme.vars.palette.divider}`,
+  borderBottom: `1px solid ${alpha('#fff', 0.12)}`,
+  '& .MuiIconButton-root, & .MuiButton-text': {
+    color: 'inherit',
+    '&:hover': { backgroundColor: alpha('#fff', 0.12) },
+  },
+  // O anel de foco padrão some sobre o petróleo.
+  '& .MuiButtonBase-root, & a': FOCO_NA_MARCA,
   // A barra acompanha o trilho do menu, na mesma curva e no mesmo tempo.
   transition: theme.transitions.create(['width', 'margin'], {
     easing: theme.transitions.easing.sharp,
@@ -64,7 +72,6 @@ function VerOSite() {
         endIcon={<OpenInNewRoundedIcon fontSize="small" />}
         sx={{
           display: { xs: 'none', sm: 'inline-flex' },
-          color: 'text.secondary',
           textTransform: 'none',
           fontWeight: 500,
         }}
@@ -108,7 +115,12 @@ export function MolduraPainel({
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
-      <Barra position="fixed" open={abertoNoDesktop} elevation={0}>
+      <Barra
+        position="fixed"
+        open={abertoNoDesktop}
+        elevation={0}
+        enableColorOnDark
+      >
         <Toolbar sx={{ gap: 1 }}>
           <IconButton
             edge="start"
@@ -147,7 +159,7 @@ export function MolduraPainel({
               sx={{
                 display: { xs: 'none', sm: 'inline' },
                 fontWeight: 400,
-                color: 'text.secondary',
+                opacity: 0.8,
               }}
             >
               {' · Painel de atendimento'}
@@ -156,7 +168,11 @@ export function MolduraPainel({
           <Box sx={{ flexGrow: 1 }} />
           {/* À direita: o link para fora (o site) e, depois do divisor, o que é da pessoa. */}
           <VerOSite />
-          <Divider orientation="vertical" flexItem sx={{ my: 1.5, mx: 0.5 }} />
+          <Divider
+            orientation="vertical"
+            flexItem
+            sx={{ borderColor: alpha('#fff', 0.24), my: 1.5, mx: 0.5 }}
+          />
           <SeletorTema />
           {usuario}
         </Toolbar>

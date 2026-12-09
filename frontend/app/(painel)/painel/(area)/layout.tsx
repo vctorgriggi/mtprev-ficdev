@@ -22,7 +22,8 @@ export default function LayoutArea({ children }: LayoutProps<'/painel'>) {
               variant="circular"
               width={32}
               height={32}
-              sx={{ m: '5px' }}
+              // Sobre a barra petróleo, o cinza padrão do esqueleto some.
+              sx={{ m: '5px', bgcolor: 'rgba(255, 255, 255, 0.24)' }}
             />
           }
         >

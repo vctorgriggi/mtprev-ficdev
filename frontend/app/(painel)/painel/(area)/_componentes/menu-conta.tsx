@@ -31,13 +31,15 @@ export function MenuConta({ nome, perfil }: { nome: string; perfil: string }) {
         onClick={(e) => setAncora(e.currentTarget)}
         size="small"
       >
+        {/* Sobre a barra petróleo, a inicial ganha fundo branco (contraste). */}
         <Avatar
           sx={{
             width: 32,
             height: 32,
             fontSize: 15,
-            bgcolor: 'marca.main',
-            color: 'marca.contrastText',
+            fontWeight: 600,
+            bgcolor: '#fff',
+            color: 'marca.main',
           }}
         >
           {nome.trim().charAt(0).toUpperCase()}
@@ -59,7 +61,7 @@ export function MenuConta({ nome, perfil }: { nome: string; perfil: string }) {
             {perfil}
           </Typography>
         </Box>
-        <Divider />
+        <Divider sx={{ my: 0.5 }} />
         <MenuItem
           component={Link}
           href="/painel/conta"
@@ -70,6 +72,7 @@ export function MenuConta({ nome, perfil }: { nome: string; perfil: string }) {
           </ListItemIcon>
           Minha conta
         </MenuItem>
+        <Divider sx={{ my: 0.5 }} />
         <MenuItem
           disabled={saindo}
           onClick={() => iniciar(() => sairDoPainel())}

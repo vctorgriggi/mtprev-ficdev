@@ -6,6 +6,8 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { numero, plural } from '@/core/lib/formatos';
+import { EsqueletoFiltros } from '@/core/painel/cartao-filtros';
+import { Carregando, EsqueletoTabela } from '@/core/painel/esqueletos';
 import { CabecalhoPagina, EstadoErro } from '@/core/painel/textos';
 import { listarAcervo } from '@/features/acervo/api';
 import { filtrar, filtroDaUrl, urlDaLista } from '@/features/acervo/lista';
@@ -55,6 +57,14 @@ async function Lista({
   );
 }
 
+const COLUNAS_DO_ACERVO = [
+  { titulo: 'Documento', tipo: 'nome' },
+  { titulo: 'Estado', tipo: 'situacao' },
+  { titulo: 'Trechos', tipo: 'data' },
+  { titulo: 'Indexado em', tipo: 'dataHora' },
+  { titulo: 'Ações', tipo: 'acoes' },
+] as const;
+
 export default function PaginaAcervo(props: PageProps<'/painel/acervo'>) {
   return (
     <Stack spacing={3}>
@@ -64,10 +74,11 @@ export default function PaginaAcervo(props: PageProps<'/painel/acervo'>) {
       />
       <Suspense
         fallback={
-          <Stack spacing={3}>
-            <Skeleton variant="rounded" height={160} />
-            <Skeleton variant="rounded" height={420} />
-          </Stack>
+          <Carregando espaco={2}>
+            <Skeleton variant="text" width="45%" sx={{ typography: 'body2' }} />
+            <EsqueletoFiltros filtros={1} />
+            <EsqueletoTabela colunas={COLUNAS_DO_ACERVO} situacao />
+          </Carregando>
         }
       >
         <Lista searchParams={props.searchParams} />

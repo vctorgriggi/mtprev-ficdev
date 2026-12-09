@@ -1,9 +1,10 @@
+import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
-import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { Carregando, SecaoCarregando } from '@/core/painel/esqueletos';
 import {
   CabecalhoPagina,
   EstadoErro,
@@ -15,6 +16,7 @@ import { usuarioAtual } from '@/features/autenticacao/api';
 import { DESCRICAO_PERFIL, ROTULO_PERFIL } from '@/features/autenticacao/tipos';
 
 import { FormularioSenha } from '../../_componentes/formulario-senha';
+import { ComoFuncionamOsPerfis } from '../_componentes/como-funcionam-os-perfis';
 
 import { EditarMeuNome } from './editar-nome';
 
@@ -42,6 +44,9 @@ async function Dados() {
           valor={`${ROTULO_PERFIL[perfil]}. ${DESCRICAO_PERFIL[perfil]}`}
         />
       </ValoresRotulados>
+      <Box sx={{ mt: 2 }}>
+        <ComoFuncionamOsPerfis />
+      </Box>
     </Paper>
   );
 }
@@ -54,7 +59,15 @@ export default function PaginaMinhaConta() {
         descricao="Usuário e perfil são definidos pela administração do painel."
       />
       <Stack spacing={3} sx={{ maxWidth: 720 }}>
-        <Suspense fallback={<Skeleton variant="rounded" height={160} />}>
+        <Suspense
+          fallback={
+            <Paper variant="outlined" sx={{ p: 3 }}>
+              <Carregando espaco={0}>
+                <SecaoCarregando campos={3} />
+              </Carregando>
+            </Paper>
+          }
+        >
           <Dados />
         </Suspense>
         <Paper variant="outlined" sx={{ p: 3 }}>

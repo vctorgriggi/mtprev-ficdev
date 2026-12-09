@@ -1,6 +1,5 @@
 import Alert from '@mui/material/Alert';
 import Link from '@mui/material/Link';
-import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Metadata } from 'next';
@@ -8,6 +7,11 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { data, dataHora, numero } from '@/core/lib/formatos';
+import {
+  CabecalhoFichaCarregando,
+  Carregando,
+  SecaoCarregando,
+} from '@/core/painel/esqueletos';
 import {
   CabecalhoFicha,
   Cartao,
@@ -241,15 +245,25 @@ export default function PaginaDocumento(
   return (
     <Suspense
       fallback={
-        <GradeFicha>
-          <ColunaPrincipal>
-            <Skeleton variant="rounded" height={480} />
-          </ColunaPrincipal>
-          <ColunaLateral>
-            <Skeleton variant="rounded" height={320} />
-            <Skeleton variant="rounded" height={200} />
-          </ColunaLateral>
-        </GradeFicha>
+        <Carregando espaco={0}>
+          <LinkVoltar href="/painel/acervo" rotulo="Acervo" />
+          <GradeFicha>
+            <ColunaPrincipal>
+              <Cartao>
+                <CabecalhoFichaCarregando acoes={2} />
+                <SecaoCarregando campos={6} linhas={2} />
+              </Cartao>
+            </ColunaPrincipal>
+            <ColunaLateral>
+              <Cartao>
+                <SecaoCarregando itens={6} />
+              </Cartao>
+              <Cartao>
+                <SecaoCarregando itens={3} />
+              </Cartao>
+            </ColunaLateral>
+          </GradeFicha>
+        </Carregando>
       }
     >
       <Ficha params={props.params} />

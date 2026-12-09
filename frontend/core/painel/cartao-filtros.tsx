@@ -8,6 +8,7 @@ import CardActions from '@mui/material/CardActions';
 import CardContent from '@mui/material/CardContent';
 import FormControl from '@mui/material/FormControl';
 import FormLabel from '@mui/material/FormLabel';
+import Skeleton from '@mui/material/Skeleton';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import {
@@ -352,5 +353,90 @@ export function FiltroSelect({
         {children}
       </TextField>
     </FormControl>
+  );
+}
+
+/** A caixa do campo `small` com o texto em body2 (`COMPACTO`), menor que a dos botões. */
+const ALTURA_CAMPO = 37;
+
+/** Um campo da barra: o rótulo e a caixa, nas medidas do campo pronto. */
+function CampoCarregando() {
+  return (
+    <Box>
+      <Skeleton variant="text" width={110} sx={{ typography: 'body2' }} />
+      <Skeleton variant="rounded" height={ALTURA_CAMPO} sx={{ mt: 0.5 }} />
+    </Box>
+  );
+}
+
+/**
+ * A barra de filtros enquanto a lista carrega, na mesma grade e com os mesmos botões: a página
+ * não pula quando o dado chega. No celular, como na pronta, só a busca e o botão "Filtros".
+ */
+export function EsqueletoFiltros({ filtros }: { filtros: number }) {
+  const colunas = colunasDosFiltros(filtros);
+  return (
+    <Card variant="outlined" aria-hidden>
+      <CardContent
+        sx={{
+          p: { xs: 2, sm: 3 },
+          '&:last-child': { pb: { xs: 2, sm: 3 } },
+          display: 'grid',
+          gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
+          alignItems: 'start',
+          columnGap: 2,
+          rowGap: 2.5,
+        }}
+      >
+        <Box
+          sx={{
+            gridColumn: { xs: '1 / -1', lg: `span ${colunas.busca}` },
+            display: 'flex',
+            alignItems: 'flex-end',
+            gap: 1,
+          }}
+        >
+          <Box sx={{ flex: 1 }}>
+            <CampoCarregando />
+          </Box>
+          {filtros > 0 && (
+            <Skeleton
+              variant="rounded"
+              width={104}
+              height={ALTURA_CONTROLE}
+              sx={{ display: { xs: 'block', sm: 'none' }, flexShrink: 0 }}
+            />
+          )}
+        </Box>
+        {Array.from({ length: filtros }, (_, i) => (
+          <Box
+            key={i}
+            sx={{
+              display: { xs: 'none', sm: 'block' },
+              gridColumn: {
+                sm: `span ${colunas.tablet.filtros[i]}`,
+                lg: `span ${colunas.filtros[i]}`,
+              },
+            }}
+          >
+            <CampoCarregando />
+          </Box>
+        ))}
+      </CardContent>
+      <CardActions
+        disableSpacing
+        sx={{
+          px: 3,
+          pt: 1,
+          pb: 3,
+          display: { xs: filtros > 0 ? 'none' : 'flex', sm: 'flex' },
+          justifyContent: 'flex-end',
+          gap: 1,
+        }}
+      >
+        <Skeleton variant="rounded" width={118} height={ALTURA_CONTROLE} />
+        <Skeleton variant="rounded" width={118} height={ALTURA_CONTROLE} />
+      </CardActions>
+    </Card>
   );
 }

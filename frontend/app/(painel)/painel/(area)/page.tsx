@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { TROCAR_SENHA } from '@/core/auth/cookie';
+import { Carregando } from '@/core/painel/esqueletos';
 import { BotaoLink } from '@/core/painel/links';
 import { CabecalhoPagina, EstadoErro } from '@/core/painel/textos';
 import { usuarioAtual } from '@/features/autenticacao/api';
@@ -38,7 +39,14 @@ async function Inicio() {
 
 export default function PaginaInicio() {
   return (
-    <Suspense fallback={<Skeleton variant="rounded" height={120} />}>
+    <Suspense
+      fallback={
+        // Quase sempre redireciona; enquanto isso, só o lugar do título.
+        <Carregando>
+          <Skeleton variant="text" width={240} sx={{ fontSize: '1.375rem' }} />
+        </Carregando>
+      }
+    >
       <Inicio />
     </Suspense>
   );

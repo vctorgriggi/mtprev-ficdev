@@ -16,10 +16,12 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
+import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
@@ -49,6 +51,8 @@ import {
   type ResultadoAcao,
 } from '@/features/contas/acoes';
 import type { Conta } from '@/features/contas/tipos';
+
+import { ComoFuncionamOsPerfis } from '../../_componentes/como-funcionam-os-perfis';
 
 import { DialogoNovaConta } from './dialogo-nova-conta';
 import { OpcoesPerfil } from './opcoes-perfil';
@@ -150,21 +154,28 @@ function MenuAcoes({
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
       >
-        {acoesDa(conta).map((acao) => (
-          <MenuItem
-            key={acao}
-            onClick={() => {
-              setAncora(null);
-              aoEscolher(acao);
-            }}
-            sx={acao === 'desativar' ? { color: 'error.main' } : undefined}
-          >
-            <ListItemIcon sx={{ color: 'inherit' }}>
-              {ICONE_ACAO[acao]}
-            </ListItemIcon>
-            {ROTULO_ACAO[acao]}
-          </MenuItem>
-        ))}
+        {acoesDa(conta).flatMap((acao) => {
+          const destrutiva = acao === 'desativar';
+          const item = (
+            <MenuItem
+              key={acao}
+              onClick={() => {
+                setAncora(null);
+                aoEscolher(acao);
+              }}
+              sx={destrutiva ? { color: 'error.main' } : undefined}
+            >
+              <ListItemIcon sx={{ color: 'inherit' }}>
+                {ICONE_ACAO[acao]}
+              </ListItemIcon>
+              {ROTULO_ACAO[acao]}
+            </MenuItem>
+          );
+          // A linha separa a ação que tira o acesso das que só ajustam a conta.
+          return destrutiva
+            ? [<Divider key="divisor" sx={{ my: 0.5 }} />, item]
+            : [item];
+        })}
       </Menu>
     </>
   );
@@ -336,16 +347,24 @@ export function GestaoContas({
         titulo="Contas do painel"
         descricao="Quem entra no painel e com que perfil. Ninguém altera a própria conta por aqui."
         acao={
-          <Button
-            variant="contained"
-            startIcon={<AddRoundedIcon />}
-            onClick={() => {
-              setChaveNova((k) => k + 1);
-              setNovaAberta(true);
-            }}
+          // O comparativo mora ao lado de "Nova conta": é ali que se escolhe o perfil de alguém.
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}
           >
-            Nova conta
-          </Button>
+            <ComoFuncionamOsPerfis />
+            <Button
+              variant="contained"
+              startIcon={<AddRoundedIcon />}
+              onClick={() => {
+                setChaveNova((k) => k + 1);
+                setNovaAberta(true);
+              }}
+            >
+              Nova conta
+            </Button>
+          </Stack>
         }
       />
       <TabelaLista

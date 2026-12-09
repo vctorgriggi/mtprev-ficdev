@@ -2,7 +2,6 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Divider from '@mui/material/Divider';
-import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Metadata } from 'next';
@@ -10,6 +9,11 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { cpf, dataHora } from '@/core/lib/formatos';
+import {
+  CabecalhoFichaCarregando,
+  Carregando,
+  SecaoCarregando,
+} from '@/core/painel/esqueletos';
 import {
   CabecalhoFicha,
   Cartao,
@@ -455,16 +459,37 @@ export default function PaginaSolicitacao(
   return (
     <Suspense
       fallback={
-        <GradeFicha>
-          <ColunaPrincipal>
-            <Skeleton variant="rounded" height={420} />
-            <Skeleton variant="rounded" height={320} />
-          </ColunaPrincipal>
-          <ColunaLateral>
-            <Skeleton variant="rounded" height={160} />
-            <Skeleton variant="rounded" height={260} />
-          </ColunaLateral>
-        </GradeFicha>
+        <Carregando espaco={0}>
+          <LinkVoltar
+            href={urlDaFila(filtroPadrao('em_aberto'))}
+            rotulo="Solicitações"
+          />
+          <GradeFicha>
+            <ColunaPrincipal>
+              <Cartao>
+                <CabecalhoFichaCarregando acoes={1} />
+                <SecaoCarregando campos={3} linhas={3} />
+              </Cartao>
+              <Cartao>
+                <Stack spacing={3}>
+                  <SecaoCarregando linhas={10} />
+                  <SecaoCarregando itens={2} />
+                </Stack>
+              </Cartao>
+            </ColunaPrincipal>
+            <ColunaLateral>
+              <Cartao>
+                <SecaoCarregando linhas={1} />
+              </Cartao>
+              <Cartao>
+                <SecaoCarregando itens={5} />
+              </Cartao>
+              <Cartao>
+                <SecaoCarregando itens={2} />
+              </Cartao>
+            </ColunaLateral>
+          </GradeFicha>
+        </Carregando>
       }
     >
       <Ficha params={props.params} />

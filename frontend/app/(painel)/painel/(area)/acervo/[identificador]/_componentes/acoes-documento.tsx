@@ -3,7 +3,12 @@
 import ArrowDropDownRoundedIcon from '@mui/icons-material/ArrowDropDownRounded';
 import BlockRoundedIcon from '@mui/icons-material/BlockRounded';
 import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
+import CloudDownloadRoundedIcon from '@mui/icons-material/CloudDownloadRounded';
+import ManageSearchRoundedIcon from '@mui/icons-material/ManageSearchRounded';
+import UploadFileRoundedIcon from '@mui/icons-material/UploadFileRounded';
 import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
+import ListItemIcon from '@mui/material/ListItemIcon';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
@@ -273,6 +278,9 @@ export function AcoesDocumento({
             )
           }
         >
+          <ListItemIcon>
+            <CloudDownloadRoundedIcon fontSize="small" />
+          </ListItemIcon>
           Coletar de novo na origem
         </MenuItem>
         <MenuItem
@@ -284,8 +292,13 @@ export function AcoesDocumento({
             )
           }
         >
+          <ListItemIcon>
+            <ManageSearchRoundedIcon fontSize="small" />
+          </ListItemIcon>
           Reindexar o arquivo atual
         </MenuItem>
+        {/* A linha separa o que o sistema faz sozinho do arquivo que a pessoa traz. */}
+        {recebeArquivo && <Divider sx={{ my: 0.5 }} />}
         {recebeArquivo && (
           <MenuItem
             onClick={() => {
@@ -293,6 +306,9 @@ export function AcoesDocumento({
               setDialogo('arquivo');
             }}
           >
+            <ListItemIcon>
+              <UploadFileRoundedIcon fontSize="small" />
+            </ListItemIcon>
             Enviar arquivo baixado…
           </MenuItem>
         )}

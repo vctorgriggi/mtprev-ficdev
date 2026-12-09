@@ -4,6 +4,12 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { EsqueletoFiltros } from '@/core/painel/cartao-filtros';
+import {
+  Carregando,
+  EsqueletoAbas,
+  EsqueletoTabela,
+} from '@/core/painel/esqueletos';
 import { CabecalhoPagina, EstadoErro } from '@/core/painel/textos';
 import { nomesDosServicos } from '@/features/servicos/api';
 import {
@@ -44,6 +50,15 @@ async function Fila({
   );
 }
 
+/** As colunas da aba "Em aberto", a que abre por padrão. */
+const COLUNAS_DA_FILA = [
+  { titulo: 'Solicitação', tipo: 'nome' },
+  { titulo: 'Canal', tipo: 'tipo' },
+  { titulo: 'Situação', tipo: 'situacao' },
+  { titulo: 'Aberta em', tipo: 'dataHora' },
+  { titulo: 'Ações', tipo: 'acoes' },
+] as const;
+
 export default function PaginaSolicitacoes(
   props: PageProps<'/painel/solicitacoes'>,
 ) {
@@ -55,11 +70,18 @@ export default function PaginaSolicitacoes(
       />
       <Suspense
         fallback={
-          <Stack spacing={3}>
-            <Skeleton variant="rounded" height={48} />
-            <Skeleton variant="rounded" height={160} />
-            <Skeleton variant="rounded" height={420} />
-          </Stack>
+          <Carregando espaco={0}>
+            <EsqueletoAbas abas={2} />
+            <Stack spacing={2} sx={{ pt: 3 }}>
+              <Skeleton
+                variant="text"
+                width="70%"
+                sx={{ typography: 'body2' }}
+              />
+              <EsqueletoFiltros filtros={2} />
+              <EsqueletoTabela colunas={COLUNAS_DA_FILA} situacao />
+            </Stack>
+          </Carregando>
         }
       >
         <Fila searchParams={props.searchParams} />
