@@ -42,6 +42,30 @@ export const TOM_SITUACAO: Record<Situacao, Tom> = {
   erro_processamento: 'danger',
 };
 
+/** O que o cidadão vê: a situação interna (revisão, correção, reprovação, erro) aparece como
+ * análise. A API decide a etapa (`nucleo/estados.py`); aqui só o rótulo. */
+export const ETAPAS = [
+  'protocolado',
+  'em_analise',
+  'aguardando_complementacao',
+  'respondido',
+] as const;
+export type Etapa = (typeof ETAPAS)[number];
+
+export const ROTULO_ETAPA: Record<Etapa, string> = {
+  protocolado: 'Protocolado',
+  em_analise: 'Em análise',
+  aguardando_complementacao: 'Aguardando complementação',
+  respondido: 'Respondido',
+};
+
+export const TOM_ETAPA: Record<Etapa, Tom> = {
+  protocolado: 'info',
+  em_analise: 'info',
+  aguardando_complementacao: 'warning',
+  respondido: 'success',
+};
+
 export const CANAIS = [
   'portal',
   'area_segurado',
@@ -117,6 +141,12 @@ export const DECISOES_DO_PERFIL: Partial<Record<Perfil, readonly Decisao[]>> = {
   atendente: ['aguardando_complementacao'],
 };
 
+/** Quem põe de volta na fila o pedido em erro de processamento; a API decide. */
+export const REPROCESSAM: readonly Perfil[] = [
+  'atendente',
+  'analista_beneficios',
+];
+
 export interface FonteCitada {
   documento: string;
   titulo: string;
@@ -146,6 +176,8 @@ export interface Minuta {
     responsavel: string;
     em: string;
     justificativa: string | null;
+    /** No pedido de complementação: o que o solicitante vê. */
+    pendencias: string[];
   } | null;
   /** Presente quando um servidor reescreveu a minuta nesta versão. */
   edicao: { responsavel: string; em: string } | null;
@@ -181,10 +213,10 @@ export interface SolicitacaoDetalhe extends SolicitacaoResumo {
 export interface Andamento {
   protocolo: string;
   servico: CodigoServico;
-  situacao: Situacao;
+  etapa: Etapa;
   criadaEm: string;
-  etapas: { situacao: Situacao; em: string }[];
-  /** Só depois da aprovação de um analista. */
+  etapas: { etapa: Etapa; em: string }[];
+  /** Só depois de aprovada por um analista e entregue. */
   resposta: string | null;
   fontes: string[];
   pendencias: string[];

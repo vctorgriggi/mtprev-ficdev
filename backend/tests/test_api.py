@@ -99,15 +99,16 @@ async def test_andamento_publico_nao_expoe_texto_nem_quem_mexeu(cliente: AsyncCl
     assert set(andamento) == {
         "protocolo",
         "servico_codigo",
-        "situacao",
+        "etapa",
         "criada_em",
         "etapas",
         "resposta",
         "fontes",
         "pendencias",
     }
-    assert [e["situacao"] for e in andamento["etapas"]] == ["recebida", "em_processamento"]
-    assert set(andamento["etapas"][0]) == {"situacao", "em"}
+    assert andamento["etapa"] == "em_analise"
+    assert [e["etapa"] for e in andamento["etapas"]] == ["protocolado", "em_analise"]
+    assert set(andamento["etapas"][0]) == {"etapa", "em"}
 
 
 async def test_andamento_exige_o_codigo_do_protocolo(cliente: AsyncClient) -> None:

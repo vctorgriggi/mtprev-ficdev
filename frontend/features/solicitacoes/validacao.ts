@@ -79,6 +79,23 @@ export function erroNaJustificativa(
   return null;
 }
 
+/** Um item por linha, sem as vazias: é a lista que o solicitante vê. */
+export const pendenciasDoTexto = (texto: string): string[] =>
+  texto
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+/** Os limites da API (`DecisaoRevisao.pendencias`). */
+export function erroNasPendencias(pendencias: string[]): string | null {
+  if (pendencias.length === 0)
+    return 'Diga ao solicitante o que falta, um item por linha.';
+  if (pendencias.length > 20) return 'Use no máximo 20 itens.';
+  if (pendencias.some((p) => p.length > 500))
+    return 'Cada item pode ter no máximo 500 caracteres.';
+  return null;
+}
+
 /** Os limites da API (`EdicaoMinuta`). */
 export function erroNaMinuta(texto: string): string | null {
   const t = texto.trim();

@@ -285,6 +285,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/solicitacoes/{protocolo}/reprocessamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reprocessar
+         * @description Põe de volta na fila do agente o pedido que parou em erro de processamento.
+         */
+        post: operations["reprocessar_solicitacoes__protocolo__reprocessamento_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/solicitacoes/{protocolo}/minuta": {
         parameters: {
             query?: never;
@@ -336,13 +356,14 @@ export interface components {
         };
         /**
          * AndamentoPublico
-         * @description O que o cidadão vê com protocolo e código: sem texto, sem quem mexeu, sem justificativa.
+         * @description O que o cidadão vê com protocolo e código: a etapa, nunca a situação interna; sem texto,
+         *     sem quem mexeu, sem justificativa.
          */
         AndamentoPublico: {
             /** Protocolo */
             protocolo: string;
             servico_codigo: components["schemas"]["CodigoServico"];
-            situacao: components["schemas"]["SituacaoSolicitacao"];
+            etapa: components["schemas"]["EtapaPublica"];
             /**
              * Criada Em
              * Format: date-time
@@ -473,6 +494,11 @@ export interface components {
              * @description A versão do dicionário que o revisor leu
              */
             versao: number;
+            /**
+             * Pendencias
+             * @description Só no pedido de complementação: o que o solicitante vai ver
+             */
+            pendencias?: string[];
         };
         /** DicionarioResposta */
         DicionarioResposta: {
@@ -537,13 +563,20 @@ export interface components {
         };
         /** EtapaAndamento */
         EtapaAndamento: {
-            situacao: components["schemas"]["SituacaoSolicitacao"];
+            etapa: components["schemas"]["EtapaPublica"];
             /**
              * Em
              * Format: date-time
              */
             em: string;
         };
+        /**
+         * EtapaPublica
+         * @description O que o cidadão vê. Revisão, correção, reprovação e erro são trabalho interno: aparecem
+         *     como análise, para a etiqueta não anunciar decisão que ninguém aprovou.
+         * @enum {string}
+         */
+        EtapaPublica: "protocolado" | "em_analise" | "aguardando_complementacao" | "respondido";
         /** EventoHistorico */
         EventoHistorico: {
             de: components["schemas"]["SituacaoSolicitacao"] | null;
@@ -735,6 +768,8 @@ export interface components {
             versao_revisada: number;
             /** Justificativa */
             justificativa?: string | null;
+            /** Pendencias */
+            pendencias?: string[];
         };
         /** SenhaTemporaria */
         SenhaTemporaria: {
@@ -1469,6 +1504,35 @@ export interface operations {
                 "application/json": components["schemas"]["DecisaoRevisao"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reprocessar_solicitacoes__protocolo__reprocessamento_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                protocolo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             204: {

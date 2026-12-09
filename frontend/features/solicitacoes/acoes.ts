@@ -4,12 +4,13 @@ import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { apagarConsulta, gravarConsulta, lerConsulta } from './acompanhamento';
-import { fraseDaRecusa, recusasNaEscolha } from './anexos';
+import { arquivosEscolhidos, fraseDaRecusa, recusasNaEscolha } from './anexos';
 import {
   consultarAndamento,
   editarMinuta,
   enviarComplementacao,
   enviarSolicitacao,
+  reprocessarSolicitacao,
   revisarSolicitacao,
 } from './api';
 import { type Andamento, type Decisao, DECISOES } from './tipos';
@@ -19,6 +20,7 @@ import {
   erroNaComplementacao,
   erroNaJustificativa,
   erroNaMinuta,
+  erroNasPendencias,
   type ErrosConsulta,
   type ErrosPedido,
   validarConsulta,
@@ -35,12 +37,6 @@ export interface EstadoPedido {
 
 const texto = (form: FormData, nome: string) => String(form.get(nome) ?? '');
 
-// Campo de arquivo sem escolha chega como um File vazio e sem nome.
-const anexos = (form: FormData): File[] =>
-  form
-    .getAll('arquivos')
-    .filter((a): a is File => a instanceof File && a.name !== '');
-
 export async function registrarPedido(
   _anterior: EstadoPedido,
   form: FormData,
@@ -51,7 +47,7 @@ export async function registrarPedido(
     cpf: texto(form, 'cpf'),
   };
   const validado = validarPedido(campos);
-  const escolhidos = anexos(form);
+  const escolhidos = arquivosEscolhidos(form);
   const recusados = recusasNaEscolha(escolhidos);
   if (!validado.ok || recusados.length > 0)
     return {
@@ -89,7 +85,7 @@ export async function complementarPedido(
   const pedido = await lerConsulta();
   if (!pedido) redirect('/acompanhar');
   const textoInformado = texto(form, 'texto');
-  const escolhidos = anexos(form);
+  const escolhidos = arquivosEscolhidos(form);
   const erro = erroNaComplementacao(textoInformado, escolhidos.length);
   if (erro) return { erro, texto: textoInformado };
   const recusados = recusasNaEscolha(escolhidos);
@@ -166,17 +162,32 @@ export async function revisarMinuta(
   versao: number,
   decisao: Decisao,
   justificativa: string,
+  pendencias: string[] = [],
 ): Promise<ResultadoAcao> {
   if (!DECISOES.includes(decisao))
     return { ok: false, erro: 'Decisão inválida.' };
-  const erro = erroNaJustificativa(decisao, justificativa);
+  const pedeComplementacao = decisao === 'aguardando_complementacao';
+  const lista = pedeComplementacao
+    ? pendencias.map((p) => p.trim()).filter(Boolean)
+    : [];
+  const erro =
+    erroNaJustificativa(decisao, justificativa) ??
+    (pedeComplementacao ? erroNasPendencias(lista) : null);
   if (erro) return { ok: false, erro };
   const r = await revisarSolicitacao(
     protocolo,
     versao,
     decisao,
     justificativa.trim() || null,
+    lista,
   );
+  if (!r.ok) return { ok: false, erro: r.falha.mensagem };
+  refresh();
+  return { ok: true };
+}
+
+export async function reprocessar(protocolo: string): Promise<ResultadoAcao> {
+  const r = await reprocessarSolicitacao(protocolo);
   if (!r.ok) return { ok: false, erro: r.falha.mensagem };
   refresh();
   return { ok: true };

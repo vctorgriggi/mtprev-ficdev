@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from plataforma.acervo.manifesto import carregar_manifesto
 from plataforma.agente.contratos import (
     ComplementacaoEnviada,
+    CorrecaoPedida,
     Entrada,
     Proponente,
     Proposicao,
@@ -46,8 +47,21 @@ def escrito_pelo_solicitante(solicitacao: SolicitacaoModelo) -> str:
     )
 
 
-def montar_entrada(solicitacao: SolicitacaoModelo) -> Entrada:
+def montar_entrada(
+    solicitacao: SolicitacaoModelo, anterior: DicionarioResposta | None = None
+) -> Entrada:
+    """`anterior` é o último dicionário: se o revisor o devolveu para correção, o agente recebe
+    a minuta e o pedido dele, para não refazer a mesma."""
     ficha = consultar_servico(solicitacao.servico_codigo)
+    devolvida = anterior.revisao if anterior else None
+    correcao = (
+        CorrecaoPedida(
+            minuta_anterior=anterior.minuta_resposta,
+            pedido_do_revisor=devolvida.justificativa or "",
+        )
+        if anterior and devolvida and devolvida.decisao == "em_correcao"
+        else None
+    )
     return Entrada(
         protocolo=solicitacao.protocolo,
         servico_escolhido=solicitacao.servico_codigo,
@@ -59,6 +73,7 @@ def montar_entrada(solicitacao: SolicitacaoModelo) -> Entrada:
             )
             for c in solicitacao.complementacoes
         ],
+        correcao=correcao,
         ficha_do_servico=ficha.texto if ficha else None,
         servicos=[
             ServicoListado(codigo=s.codigo, nome=s.nome) for s in carregar_catalogo().servicos
@@ -144,7 +159,7 @@ def montar_dicionario(
 async def processar(
     sessao: AsyncSession, solicitacao: SolicitacaoModelo, proponente: Proponente
 ) -> DicionarioResposta:
-    entrada = montar_entrada(solicitacao)
+    entrada = montar_entrada(solicitacao, await revisao.ultimo_dicionario(sessao, solicitacao))
     proposicao = await proponente(entrada)
     anexos = await sessao.scalar(
         select(func.count()).where(ArquivoModelo.solicitacao_id == solicitacao.id)

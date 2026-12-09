@@ -23,6 +23,7 @@ from plataforma.api.esquemas import (
     ConsultaAndamento,
     DecisaoRevisao,
     EdicaoMinuta,
+    EtapaAndamento,
     NovaComplementacao,
     NovaSolicitacao,
     SolicitacaoDetalhe,
@@ -35,7 +36,7 @@ from plataforma.armazenamento import Armazenamento
 from plataforma.config import configuracao
 from plataforma.contratos.anexos import AnexoRecusado, MotivoRecusa, RecusaDeAnexos
 from plataforma.contratos.enums import CodigoServico, Perfil, SituacaoSolicitacao
-from plataforma.nucleo.estados import TransicaoInvalida
+from plataforma.nucleo.estados import ETAPA_PUBLICA, TransicaoInvalida, etapas_publicas
 from plataforma.persistencia.modelos import ArquivoModelo, SolicitacaoModelo, UsuarioModelo
 
 roteador = APIRouter(prefix="/solicitacoes", tags=["solicitacoes"])
@@ -116,7 +117,7 @@ async def criar_solicitacao(
         anexos=list(guardados.values()),
     )
     if criada:
-        await fila.processar(solicitacao.protocolo)
+        await fila.processar(solicitacao.protocolo, solicitacoes.rodada(solicitacao))
     else:
         resposta.status_code = status.HTTP_200_OK
     return SolicitacaoRegistrada(
@@ -156,7 +157,16 @@ async def consultar_andamento(consulta: ConsultaAndamento, sessao: Sessao) -> An
         ) from None
     if solicitacao is None:
         raise HTTPException(404, "protocolo ou código não conferem")
-    andamento = AndamentoPublico.model_validate(solicitacao)
+    andamento = AndamentoPublico(
+        protocolo=solicitacao.protocolo,
+        servico_codigo=solicitacao.servico_codigo,
+        etapa=ETAPA_PUBLICA[solicitacao.situacao],
+        criada_em=solicitacao.criada_em,
+        etapas=[
+            EtapaAndamento(etapa=etapa, em=em)
+            for etapa, em in etapas_publicas((h.para, h.em) for h in solicitacao.historico)
+        ],
+    )
     dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
     if dicionario is None:
         return andamento
@@ -201,7 +211,7 @@ async def complementar_solicitacao(
     guardados = [await anexos.guardar(armazenamento, a) for a in recebidos]
     dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
     try:
-        rodada = await solicitacoes.complementar(
+        await solicitacoes.complementar(
             sessao,
             solicitacao,
             texto=dados.texto,
@@ -211,7 +221,7 @@ async def complementar_solicitacao(
     except solicitacoes.ForaDaComplementacao, StaleDataError:
         # Duas complementações ao mesmo tempo: a segunda chega com o pedido já em processamento.
         raise HTTPException(409, "o pedido não está esperando complementação") from None
-    await fila.processar(solicitacao.protocolo, rodada)
+    await fila.processar(solicitacao.protocolo, solicitacoes.rodada(solicitacao))
 
 
 @roteador.get("/{protocolo}", dependencies=[Depends(LEEM_SOLICITACOES)])
@@ -275,6 +285,7 @@ async def revisar_minuta(
             decisao.decisao,
             decisao.justificativa,
             versao=decisao.versao,
+            pendencias=decisao.pendencias,
         )
     except revisao.ForaDaRevisao:
         raise HTTPException(409, "a solicitação não está aguardando revisão") from None
@@ -287,7 +298,29 @@ async def revisar_minuta(
     except TransicaoInvalida:
         raise HTTPException(403, "seu perfil não toma essa decisão") from None
     if decisao.decisao == "aprovada":
-        await fila.entregar(protocolo)
+        await fila.entregar(protocolo, solicitacoes.rodada(solicitacao))
+    elif decisao.decisao == "em_correcao":
+        await fila.processar(protocolo, solicitacoes.rodada(solicitacao))
+
+
+@roteador.post("/{protocolo}/reprocessamento", status_code=status.HTTP_204_NO_CONTENT)
+async def reprocessar(
+    protocolo: str,
+    quem: Revisor,
+    sessao: Sessao,
+    fila: Annotated[Fila, Depends(obter_fila)],
+) -> None:
+    """Põe de volta na fila do agente o pedido que parou em erro de processamento."""
+    solicitacao = await solicitacoes.buscar(sessao, protocolo)
+    if solicitacao is None:
+        raise HTTPException(404, "protocolo não encontrado")
+    try:
+        await solicitacoes.reprocessar(sessao, solicitacao, quem)
+    except solicitacoes.ForaDoErro, StaleDataError:
+        raise HTTPException(409, "a solicitação não está em erro de processamento") from None
+    except TransicaoInvalida:
+        raise HTTPException(403, "seu perfil não reprocessa solicitações") from None
+    await fila.processar(protocolo, solicitacoes.rodada(solicitacao))
 
 
 @roteador.put("/{protocolo}/minuta", status_code=status.HTTP_204_NO_CONTENT)

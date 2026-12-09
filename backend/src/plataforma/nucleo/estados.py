@@ -1,8 +1,9 @@
 """Máquina de estados da solicitação (Final §9). O código decide; o agente só propõe."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
-from plataforma.contratos.enums import Perfil, SituacaoSolicitacao, TipoAtor
+from plataforma.contratos.enums import EtapaPublica, Perfil, SituacaoSolicitacao, TipoAtor
 
 S = SituacaoSolicitacao
 A = TipoAtor
@@ -41,6 +42,8 @@ TRANSICOES: dict[tuple[SituacaoSolicitacao, SituacaoSolicitacao], Regra] = {
         A.HUMANO, perfis=_TRIAGEM, justificativa=True
     ),
     (S.REPROVADA, S.EM_PROCESSAMENTO): _regra(A.SISTEMA, A.HUMANO, perfis=_ANALISTA),
+    # A minuta do agente sai e o analista escreve a resposta: o pedido não fica sem decisão.
+    (S.REPROVADA, S.AGUARDANDO_REVISAO): _regra(A.SISTEMA),
     (S.EM_CORRECAO, S.EM_PROCESSAMENTO): _regra(A.SISTEMA, A.AGENTE, A.HUMANO, perfis=_ANALISTA),
     (S.APROVADA, S.RESPONDIDA): _regra(A.SISTEMA),
     # Edição depois da aprovação: nova versão do dicionário e nova revisão (RF10).
@@ -73,3 +76,30 @@ def validar_transicao(
 
 def proximas(de: SituacaoSolicitacao) -> list[SituacaoSolicitacao]:
     return [para for (origem, para) in TRANSICOES if origem == de]
+
+
+ETAPA_PUBLICA: dict[SituacaoSolicitacao, EtapaPublica] = {
+    S.RECEBIDA: EtapaPublica.PROTOCOLADO,
+    S.EM_PROCESSAMENTO: EtapaPublica.EM_ANALISE,
+    S.AGUARDANDO_REVISAO: EtapaPublica.EM_ANALISE,
+    S.EM_CORRECAO: EtapaPublica.EM_ANALISE,
+    S.REPROVADA: EtapaPublica.EM_ANALISE,
+    S.ERRO_PROCESSAMENTO: EtapaPublica.EM_ANALISE,
+    # A resposta aprovada só é do cidadão depois de entregue.
+    S.APROVADA: EtapaPublica.EM_ANALISE,
+    S.AGUARDANDO_COMPLEMENTACAO: EtapaPublica.AGUARDANDO_COMPLEMENTACAO,
+    S.RESPONDIDA: EtapaPublica.RESPONDIDO,
+}
+
+
+def etapas_publicas[T](
+    historico: Iterable[tuple[SituacaoSolicitacao, T]],
+) -> list[tuple[EtapaPublica, T]]:
+    """A linha do tempo do cidadão: cada passagem pela mesma etapa aparece uma vez, na primeira
+    situação que a abriu."""
+    etapas: list[tuple[EtapaPublica, T]] = []
+    for situacao, quando in historico:
+        etapa = ETAPA_PUBLICA[situacao]
+        if not etapas or etapas[-1][0] is not etapa:
+            etapas.append((etapa, quando))
+    return etapas

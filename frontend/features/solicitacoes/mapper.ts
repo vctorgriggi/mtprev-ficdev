@@ -11,6 +11,7 @@ import type {
   Ator,
   Canal,
   Decisao,
+  Etapa,
   Minuta,
   Situacao,
   SolicitacaoDetalhe,
@@ -32,6 +33,7 @@ type RecusaCru = Esquemas['RecusaDeAnexos'];
 
 // Falham no typecheck se a API mudar a lista; os rótulos são Record e acompanham.
 const _situacoes: Igual<Esquemas['SituacaoSolicitacao'], Situacao> = true;
+const _etapas: Igual<Esquemas['EtapaPublica'], Etapa> = true;
 const _canais: Igual<Esquemas['Canal'], Canal> = true;
 const _atores: Igual<Esquemas['TipoAtor'], Ator> = true;
 const _decisoes: Igual<DecisaoCru['decisao'], Decisao> = true;
@@ -62,6 +64,7 @@ export const paraMinuta = (cru: DicionarioCru): Minuta => ({
         responsavel: cru.revisao.responsavel_id,
         em: cru.revisao.em,
         justificativa: cru.revisao.justificativa ?? null,
+        pendencias: cru.revisao.pendencias ?? [],
       }
     : null,
   edicao: cru.edicao
@@ -124,12 +127,12 @@ export function paraRecusas(detalhe: unknown): AnexoRecusado[] | null {
 export const paraAndamento = (cru: AndamentoCru): Andamento => ({
   protocolo: cru.protocolo,
   servico: cru.servico_codigo,
-  situacao: cru.situacao,
+  etapa: cru.etapa,
   criadaEm: cru.criada_em,
-  etapas: cru.etapas.map((e) => ({ situacao: e.situacao, em: e.em })),
+  etapas: cru.etapas.map((e) => ({ etapa: e.etapa, em: e.em })),
   resposta: cru.resposta ?? null,
   fontes: cru.fontes ?? [],
   // Só quando o pedido espera o cidadão; antes disso a lista ainda não passou por revisão.
   pendencias:
-    cru.situacao === 'aguardando_complementacao' ? (cru.pendencias ?? []) : [],
+    cru.etapa === 'aguardando_complementacao' ? (cru.pendencias ?? []) : [],
 });

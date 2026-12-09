@@ -21,6 +21,8 @@ import { type Decisao, ROTULO_DECISAO } from '@/features/solicitacoes/tipos';
 import {
   erroNaJustificativa,
   erroNaMinuta,
+  erroNasPendencias,
+  pendenciasDoTexto,
 } from '@/features/solicitacoes/validacao';
 
 const ICONE: Record<Decisao, ReactNode> = {
@@ -42,11 +44,17 @@ const EXPLICACAO: Record<Decisao, string> = {
   aprovada:
     'A minuta vai para o solicitante como está, com as fontes citadas. A aprovação fica registrada em seu nome.',
   em_correcao:
-    'A minuta volta para ser refeita. Diga o que precisa mudar; o motivo fica no histórico.',
+    'A minuta volta ao agente de IA, que a refaz seguindo o seu pedido. Nada vai para o solicitante até nova aprovação.',
   aguardando_complementacao:
-    'O solicitante é avisado de que faltam informações ou documentos. Diga o que falta.',
+    'O solicitante vê, no acompanhamento do pedido, só a lista do que falta. O motivo fica no histórico interno.',
   reprovada:
-    'A minuta é recusada e nada vai para o solicitante. Diga por quê; o motivo fica no histórico.',
+    'A minuta do agente é descartada e nada vai para o solicitante. O pedido volta para a revisão sem minuta, para um analista escrever a resposta.',
+};
+
+const ROTULO_MOTIVO: Record<Exclude<Decisao, 'aprovada'>, string> = {
+  em_correcao: 'O que o agente deve corrigir',
+  aguardando_complementacao: 'Motivo (interno)',
+  reprovada: 'Motivo da reprovação (interno)',
 };
 
 export function RevisaoMinuta({
@@ -55,6 +63,7 @@ export function RevisaoMinuta({
   texto,
   podeEditar,
   decisoes,
+  pendenciasPropostas,
 }: {
   protocolo: string;
   /** A versão do dicionário mostrada na ficha: toda decisão e edição se refere a ela. */
@@ -62,19 +71,25 @@ export function RevisaoMinuta({
   texto: string | null;
   podeEditar: boolean;
   decisoes: readonly Decisao[];
+  /** As do agente: o revisor confere, corrige e completa antes de o solicitante ver. */
+  pendenciasPropostas: string[];
 }) {
   const [editando, setEditando] = useState(false);
   const [rascunho, setRascunho] = useState('');
   const [escolhida, setEscolhida] = useState<Decisao | null>(null);
   const [justificativa, setJustificativa] = useState('');
+  const [pendencias, setPendencias] = useState('');
   const [erroCampo, setErroCampo] = useState<string | null>(null);
+  const [erroLista, setErroLista] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [executando, iniciar] = useTransition();
 
   const abrir = (decisao: Decisao) => {
     setErro(null);
     setErroCampo(null);
+    setErroLista(null);
     setJustificativa('');
+    setPendencias(pendenciasPropostas.join('\n'));
     setEscolhida(decisao);
   };
 
@@ -100,17 +115,25 @@ export function RevisaoMinuta({
 
   const confirmar = () => {
     if (!escolhida) return;
-    const invalida = erroNaJustificativa(escolhida, justificativa);
-    if (invalida) {
-      setErroCampo(invalida);
-      return;
-    }
+    const lista =
+      escolhida === 'aguardando_complementacao'
+        ? pendenciasDoTexto(pendencias)
+        : [];
+    const naLista =
+      escolhida === 'aguardando_complementacao'
+        ? erroNasPendencias(lista)
+        : null;
+    const noMotivo = erroNaJustificativa(escolhida, justificativa);
+    setErroLista(naLista);
+    setErroCampo(noMotivo);
+    if (naLista || noMotivo) return;
     iniciar(async () => {
       const r = await revisarMinuta(
         protocolo,
         versao,
         escolhida,
         justificativa,
+        lista,
       );
       setEscolhida(null);
       if (!r.ok) setErro(r.erro);
@@ -209,14 +232,37 @@ export function RevisaoMinuta({
             <DialogTitle>{ROTULO_DECISAO[escolhida]}?</DialogTitle>
             <DialogContent>
               <DialogContentText>{EXPLICACAO[escolhida]}</DialogContentText>
-              {escolhida !== 'aprovada' && (
+              {escolhida === 'aguardando_complementacao' && (
                 <TextField
                   autoFocus
                   required
                   fullWidth
                   multiline
+                  minRows={4}
+                  label="O que falta (o solicitante vê)"
+                  value={pendencias}
+                  onChange={(e) => {
+                    setPendencias(e.target.value);
+                    setErroLista(null);
+                  }}
+                  error={erroLista !== null}
+                  helperText={
+                    erroLista ??
+                    (pendenciasPropostas.length > 0
+                      ? 'Um item por linha. Veio com o que o agente propôs: confira, corrija e complete.'
+                      : 'Um item por linha. O agente não propôs pendências.')
+                  }
+                  sx={{ mt: 2 }}
+                />
+              )}
+              {escolhida !== 'aprovada' && (
+                <TextField
+                  autoFocus={escolhida !== 'aguardando_complementacao'}
+                  required
+                  fullWidth
+                  multiline
                   minRows={3}
-                  label="Motivo"
+                  label={ROTULO_MOTIVO[escolhida]}
                   value={justificativa}
                   onChange={(e) => {
                     setJustificativa(e.target.value);

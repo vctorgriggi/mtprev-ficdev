@@ -14,7 +14,7 @@ import { obterServico } from '@/features/servicos/api';
 import { consultarOutroPedido } from '@/features/solicitacoes/acoes';
 import { lerConsulta } from '@/features/solicitacoes/acompanhamento';
 import { consultarAndamento } from '@/features/solicitacoes/api';
-import { ROTULO_SITUACAO, TOM_SITUACAO } from '@/features/solicitacoes/tipos';
+import { ROTULO_ETAPA, TOM_ETAPA } from '@/features/solicitacoes/tipos';
 
 import { ConsultaPedido } from '../_componentes/consulta-pedido';
 
@@ -103,9 +103,7 @@ async function Resultado({ searchParams }: { searchParams: Busca }) {
         </p>
         <p className="mt-1 text-xl font-bold text-text-strong">{nomeServico}</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <Pill tom={TOM_SITUACAO[a.situacao]}>
-            {ROTULO_SITUACAO[a.situacao]}
-          </Pill>
+          <Pill tom={TOM_ETAPA[a.etapa]}>{ROTULO_ETAPA[a.etapa]}</Pill>
           <span className="text-sm text-text-muted">
             Aberto em {dataHora(a.criadaEm)}
           </span>
@@ -137,7 +135,7 @@ async function Resultado({ searchParams }: { searchParams: Busca }) {
           </ul>
         </Aviso>
       )}
-      {a.situacao === 'aguardando_complementacao' && (
+      {a.etapa === 'aguardando_complementacao' && (
         <FichaSecao
           id="complementar"
           titulo="Enviar o que falta"
@@ -149,13 +147,13 @@ async function Resultado({ searchParams }: { searchParams: Busca }) {
       <FichaSecao id="etapas" titulo="Etapas">
         <ol className="space-y-4 border-l-2 border-border pl-5">
           {a.etapas.map((e, i) => (
-            <li key={`${e.situacao}-${i}`} className="relative">
+            <li key={`${e.etapa}-${i}`} className="relative">
               <span
                 className="absolute top-1.5 -left-[1.6rem] size-3 rounded-full bg-primary"
                 aria-hidden="true"
               />
               <p className="font-semibold text-text-strong">
-                {ROTULO_SITUACAO[e.situacao]}
+                {ROTULO_ETAPA[e.etapa]}
               </p>
               <p className="text-sm text-text-muted">{dataHora(e.em)}</p>
             </li>

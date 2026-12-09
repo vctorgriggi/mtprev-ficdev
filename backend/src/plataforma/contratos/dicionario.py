@@ -73,6 +73,8 @@ class Revisao(_Base):
     em: datetime
     versao_revisada: int = Field(ge=1)
     justificativa: str | None = None
+    # O que o revisor confirmou para o solicitante ver. A justificativa fica no histórico interno.
+    pendencias: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _regras(self) -> Self:
@@ -80,6 +82,8 @@ class Revisao(_Base):
             raise ValueError("só analista_beneficios aprova resposta individual")
         if self.decisao != "aprovada" and not (self.justificativa or "").strip():
             raise ValueError(f"decisão {self.decisao} exige justificativa")
+        if self.pendencias and self.decisao != "aguardando_complementacao":
+            raise ValueError("só o pedido de complementação leva pendências")
         return self
 
 
@@ -120,7 +124,8 @@ class DicionarioResposta(_Base):
 
     def resposta_publica(self) -> RespostaPublica:
         """Só os campos autorizados ao solicitante (Final §9); nunca dados_extraidos."""
-        liberada = self.situacao in {SituacaoSolicitacao.APROVADA, SituacaoSolicitacao.RESPONDIDA}
+        # Aprovada ainda não é do cidadão: a resposta é dele quando entregue.
+        liberada = self.situacao is SituacaoSolicitacao.RESPONDIDA
         espera_o_cidadao = self.situacao is SituacaoSolicitacao.AGUARDANDO_COMPLEMENTACAO
         return RespostaPublica(
             protocolo=self.protocolo,
@@ -128,8 +133,8 @@ class DicionarioResposta(_Base):
             resposta=self.minuta_resposta if liberada else None,
             # Um título por documento, mesmo que a minuta cite vários trechos dele.
             fontes=list(dict.fromkeys(f.titulo for f in self.fontes)) if liberada else [],
-            # Só quando o pedido espera o cidadão: antes, a lista é proposta que ninguém revisou.
-            pendencias=[p.descricao for p in self.pendencias] if espera_o_cidadao else [],
+            # A lista que o revisor confirmou; as pendências do agente são proposta interna.
+            pendencias=self.revisao.pendencias if espera_o_cidadao and self.revisao else [],
         )
 
 

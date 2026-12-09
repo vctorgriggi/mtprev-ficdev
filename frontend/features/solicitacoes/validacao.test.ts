@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   erroNaJustificativa,
   erroNaMinuta,
+  erroNasPendencias,
+  pendenciasDoTexto,
   validarConsulta,
   validarPedido,
 } from './validacao';
@@ -85,5 +87,20 @@ describe('erroNaMinuta', () => {
   it('aceita texto e limita o tamanho', () => {
     expect(erroNaMinuta('Resposta revisada.')).toBeNull();
     expect(erroNaMinuta('x'.repeat(5001))).toMatch(/5.000/);
+  });
+});
+
+describe('pendências do pedido de complementação', () => {
+  it('um item por linha, sem as vazias', () => {
+    expect(
+      pendenciasDoTexto(' Certidão de óbito \n\n  \nRG do falecido'),
+    ).toEqual(['Certidão de óbito', 'RG do falecido']);
+  });
+
+  it('a lista não vai vazia nem passa dos limites da API', () => {
+    expect(erroNasPendencias([])).toMatch(/o que falta/);
+    expect(erroNasPendencias(['RG'])).toBeNull();
+    expect(erroNasPendencias(Array(21).fill('RG'))).toMatch(/20/);
+    expect(erroNasPendencias(['x'.repeat(501)])).toMatch(/500/);
   });
 });

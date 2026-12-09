@@ -813,6 +813,47 @@
         }
       }
     },
+    "/solicitacoes/{protocolo}/reprocessamento": {
+      "post": {
+        "tags": [
+          "solicitacoes"
+        ],
+        "summary": "Reprocessar",
+        "description": "Põe de volta na fila do agente o pedido que parou em erro de processamento.",
+        "operationId": "reprocessar_solicitacoes__protocolo__reprocessamento_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "protocolo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Protocolo"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/solicitacoes/{protocolo}/minuta": {
       "put": {
         "tags": [
@@ -977,8 +1018,8 @@
           "servico_codigo": {
             "$ref": "#/components/schemas/CodigoServico"
           },
-          "situacao": {
-            "$ref": "#/components/schemas/SituacaoSolicitacao"
+          "etapa": {
+            "$ref": "#/components/schemas/EtapaPublica"
           },
           "criada_em": {
             "type": "string",
@@ -1022,12 +1063,12 @@
         "required": [
           "protocolo",
           "servico_codigo",
-          "situacao",
+          "etapa",
           "criada_em",
           "etapas"
         ],
         "title": "AndamentoPublico",
-        "description": "O que o cidadão vê com protocolo e código: sem texto, sem quem mexeu, sem justificativa."
+        "description": "O que o cidadão vê com protocolo e código: a etapa, nunca a situação interna; sem texto,\nsem quem mexeu, sem justificativa."
       },
       "AnexoRecusado": {
         "properties": {
@@ -1356,6 +1397,17 @@
             "minimum": 1.0,
             "title": "Versao",
             "description": "A versão do dicionário que o revisor leu"
+          },
+          "pendencias": {
+            "items": {
+              "type": "string",
+              "maxLength": 500,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Pendencias",
+            "description": "Só no pedido de complementação: o que o solicitante vai ver"
           }
         },
         "additionalProperties": false,
@@ -1533,8 +1585,8 @@
       },
       "EtapaAndamento": {
         "properties": {
-          "situacao": {
-            "$ref": "#/components/schemas/SituacaoSolicitacao"
+          "etapa": {
+            "$ref": "#/components/schemas/EtapaPublica"
           },
           "em": {
             "type": "string",
@@ -1544,10 +1596,21 @@
         },
         "type": "object",
         "required": [
-          "situacao",
+          "etapa",
           "em"
         ],
         "title": "EtapaAndamento"
+      },
+      "EtapaPublica": {
+        "type": "string",
+        "enum": [
+          "protocolado",
+          "em_analise",
+          "aguardando_complementacao",
+          "respondido"
+        ],
+        "title": "EtapaPublica",
+        "description": "O que o cidadão vê. Revisão, correção, reprovação e erro são trabalho interno: aparecem\ncomo análise, para a etiqueta não anunciar decisão que ninguém aprovou."
       },
       "EventoHistorico": {
         "properties": {
@@ -2137,6 +2200,13 @@
               }
             ],
             "title": "Justificativa"
+          },
+          "pendencias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pendencias"
           }
         },
         "additionalProperties": false,

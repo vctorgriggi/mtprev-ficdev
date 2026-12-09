@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   ANEXO_MAX_BYTES,
+  arquivosEscolhidos,
   fraseDaRecusa,
   recusasNaEscolha,
   tamanhoLegivel,
@@ -55,4 +56,24 @@ it('tamanho legível', () => {
   expect(tamanhoLegivel(512)).toBe('512 B');
   expect(tamanhoLegivel(2048)).toBe('2 KB');
   expect(tamanhoLegivel(1.5 * 1024 * 1024)).toBe('1,5 MB');
+});
+
+describe('arquivosEscolhidos', () => {
+  it('ignora o campo sem escolha, como o navegador e o servidor de actions o mandam', () => {
+    const form = new FormData();
+    form.append('texto', 'Segue.');
+    form.append('arquivos', new File([], ''));
+    form.append('arquivos', new File([], 'undefined'));
+    expect(arquivosEscolhidos(form)).toEqual([]);
+  });
+
+  it('mantém o arquivo escolhido, mesmo vazio, para a recusa dizer qual é', () => {
+    const form = new FormData();
+    form.append('arquivos', new File(['%PDF'], 'certidao.pdf'));
+    form.append('arquivos', new File([], 'vazio.pdf'));
+    expect(arquivosEscolhidos(form).map((a) => a.name)).toEqual([
+      'certidao.pdf',
+      'vazio.pdf',
+    ]);
+  });
 });

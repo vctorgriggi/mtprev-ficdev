@@ -1,5 +1,6 @@
 """Dicionário de resposta (Final §9) e a decisão humana sobre a minuta."""
 
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Literal
 
@@ -145,9 +146,13 @@ async def revisar(
     justificativa: str | None,
     *,
     versao: int,
+    pendencias: Sequence[str] = (),
 ) -> None:
     """Registra a decisão na versão revisada do dicionário e transiciona a solicitação.
-    Quem pode decidir o quê é da tabela de transições; aqui não se repete."""
+    Quem pode decidir o quê é da tabela de transições; aqui não se repete.
+
+    Reprovar descarta a minuta do agente: uma versão nova, sem minuta, volta à revisão para o
+    analista escrever a resposta. O pedido não fica sem resposta."""
     if solicitacao.situacao is not SituacaoSolicitacao.AGUARDANDO_REVISAO:
         raise ForaDaRevisao
     linha = await _ultimo(sessao, solicitacao)
@@ -168,17 +173,51 @@ async def revisar(
         em=datetime.now(UTC),
         versao_revisada=dicionario.versao,
         justificativa=justificativa,
+        pendencias=list(pendencias),
     )
     revisado = {**dicionario.model_dump(), "situacao": para, "revisao": revisao.model_dump()}
     linha.conteudo = DicionarioResposta.model_validate(revisado).model_dump(mode="json")
-    await solicitacoes.transicionar(
-        sessao,
+    solicitacoes.registrar_transicao(
         solicitacao,
         para,
         ator=TipoAtor.HUMANO,
         ator_id=revisor.login,
         perfil=revisor.perfil,
         justificativa=justificativa,
+    )
+    if para is SituacaoSolicitacao.REPROVADA:
+        await _adicionar(sessao, solicitacao, _sem_minuta(dicionario, revisor))
+        solicitacoes.registrar_transicao(
+            solicitacao, SituacaoSolicitacao.AGUARDANDO_REVISAO, ator=TipoAtor.SISTEMA
+        )
+    try:
+        await sessao.commit()
+    except IntegrityError:
+        # Uma edição gravou a mesma versão nova ao mesmo tempo que a reprovação.
+        await sessao.rollback()
+        raise VersaoDesatualizada from None
+
+
+def _sem_minuta(dicionario: DicionarioResposta, revisor: UsuarioModelo) -> DicionarioResposta:
+    verificacoes = [
+        Verificacao(
+            regra=barreira.REGRA,
+            resultado="inconclusivo",
+            detalhe=f"minuta do agente reprovada por {revisor.login}; a resposta é do analista",
+        )
+        if v.regra == barreira.REGRA
+        else v
+        for v in dicionario.verificacoes
+    ]
+    return DicionarioResposta.model_validate(
+        {
+            **dicionario.model_dump(),
+            "minuta_resposta": None,
+            "verificacoes": [v.model_dump() for v in verificacoes],
+            "situacao": SituacaoSolicitacao.AGUARDANDO_REVISAO,
+            "revisao": None,
+            "edicao": None,
+        }
     )
 
 

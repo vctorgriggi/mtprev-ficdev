@@ -132,17 +132,20 @@ describe('mapper de solicitações', () => {
     expect(paraDetalhe(cru).minuta).toBeNull();
   });
 
-  it('o andamento público vira etapas com situação e data', () => {
+  it('o andamento público vira etapas com data', () => {
     const andamentoCru: AndamentoCru = {
       protocolo: cru.protocolo,
       servico_codigo: cru.servico_codigo,
-      situacao: cru.situacao,
+      etapa: 'aguardando_complementacao',
       criada_em: cru.criada_em,
-      etapas: cru.historico.map((h) => ({ situacao: h.para, em: h.em })),
+      etapas: [
+        { etapa: 'protocolado', em: '2026-12-08T12:00:00Z' },
+        { etapa: 'aguardando_complementacao', em: '2026-12-08T13:00:00Z' },
+      ],
     };
     expect(paraAndamento(andamentoCru).etapas).toEqual([
-      { situacao: 'recebida', em: '2026-12-08T12:00:00Z' },
-      { situacao: 'aguardando_complementacao', em: '2026-12-08T13:00:00Z' },
+      { etapa: 'protocolado', em: '2026-12-08T12:00:00Z' },
+      { etapa: 'aguardando_complementacao', em: '2026-12-08T13:00:00Z' },
     ]);
   });
 
@@ -150,16 +153,14 @@ describe('mapper de solicitações', () => {
     const base: AndamentoCru = {
       protocolo: cru.protocolo,
       servico_codigo: cru.servico_codigo,
-      situacao: 'aguardando_revisao',
+      etapa: 'em_analise',
       criada_em: cru.criada_em,
       etapas: [],
       pendencias: ['Falta a certidão'],
     };
-    // Antes da complementação, a lista é proposta do agente que ninguém revisou.
     expect(paraAndamento(base).pendencias).toEqual([]);
     expect(
-      paraAndamento({ ...base, situacao: 'aguardando_complementacao' })
-        .pendencias,
+      paraAndamento({ ...base, etapa: 'aguardando_complementacao' }).pendencias,
     ).toEqual(['Falta a certidão']);
   });
 });

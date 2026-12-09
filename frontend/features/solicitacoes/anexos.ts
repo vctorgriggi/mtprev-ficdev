@@ -56,6 +56,18 @@ const extensao = (nome: string): string => {
   return ponto < 0 ? '' : nome.slice(ponto).toLowerCase();
 };
 
+/** Os arquivos do campo `arquivos`. Campo sem escolha manda uma parte vazia com `filename=""`;
+ * no servidor de actions do Next (busboy + React) ela vira um File de 0 bytes chamado
+ * "undefined", e o navegador a mostra com nome vazio. */
+export const arquivosEscolhidos = (form: FormData): File[] =>
+  form
+    .getAll('arquivos')
+    .filter(
+      (a): a is File =>
+        a instanceof File &&
+        !(a.size === 0 && (a.name === '' || a.name === 'undefined')),
+    );
+
 /** O que dá para saber sem abrir o arquivo: quantidade, tamanho e extensão. */
 export function recusasNaEscolha(
   arquivos: readonly { name: string; size: number }[],

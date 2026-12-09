@@ -6,6 +6,7 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from plataforma.agente.processar import montar_entrada
 from plataforma.aplicacao import revisao, solicitacoes
 from plataforma.contratos.dicionario import DicionarioResposta, Pendencia, Verificacao
 from plataforma.contratos.enums import Perfil, SituacaoSolicitacao, TipoAtor
@@ -63,7 +64,7 @@ async def _revisar(
     cabecalho: dict[str, str],
     protocolo: str,
     versao: int = 1,
-    **corpo: str,
+    **corpo: Any,
 ) -> int:
     r = await cliente.post(
         f"/solicitacoes/{protocolo}/revisao",
@@ -113,11 +114,14 @@ async def test_analista_aprova_e_o_worker_entrega(
     analista = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
     assert await _revisar(cliente, analista, protocolo, decisao="aprovada") == 204
     assert fila.entregas == [protocolo]
+    # Aprovada e ainda não entregue: para o cidadão, segue em análise e sem resposta.
+    andamento = await _andamento(cliente, criada)
+    assert (andamento["etapa"], andamento["resposta"]) == ("em_analise", None)
 
     assert await entregar_resposta({}, protocolo) == "respondida"
     assert (await entregar_resposta({}, protocolo)).startswith("ignorado")
     andamento = await _andamento(cliente, criada)
-    assert andamento["situacao"] == "respondida"
+    assert andamento["etapa"] == "respondido"
     assert andamento["resposta"] == MINUTA
     assert andamento["fontes"] == ["Solicitar Benefício de Pensão por Morte"]
 
@@ -142,12 +146,13 @@ async def test_atendente_so_pede_complementacao(
             protocolo,
             decisao="aguardando_complementacao",
             justificativa="Falta a certidão de óbito.",
+            pendencias=["Certidão de óbito"],
         )
         == 204
     )
 
 
-async def test_pendencias_so_chegam_ao_cidadao_na_complementacao(
+async def test_cidadao_ve_as_pendencias_que_o_revisor_confirmou(
     cliente: AsyncClient, sessao: AsyncSession, entrar_como: EntrarComo
 ) -> None:
     criada = await _aguardando_revisao(cliente, sessao, pendencias=("Certidão de óbito",))
@@ -161,11 +166,35 @@ async def test_pendencias_so_chegam_ao_cidadao_na_complementacao(
             atendente,
             criada["protocolo"],
             decisao="aguardando_complementacao",
-            justificativa="Falta a certidão de óbito.",
+            justificativa="O agente não pediu a prova do vínculo.",
+            pendencias=["Certidão de óbito", "  Certidão de casamento  ", " "],
         )
         == 204
     )
-    assert (await _andamento(cliente, criada))["pendencias"] == ["Certidão de óbito"]
+    andamento = await _andamento(cliente, criada)
+    assert andamento["etapa"] == "aguardando_complementacao"
+    assert andamento["pendencias"] == ["Certidão de óbito", "Certidão de casamento"]
+
+
+@pytest.mark.parametrize(
+    ("decisao", "pendencias"),
+    [
+        ("aguardando_complementacao", []),
+        ("aguardando_complementacao", [" "]),
+        ("em_correcao", ["x"]),
+    ],
+)
+async def test_pendencias_so_no_pedido_de_complementacao_e_nunca_vazias(
+    cliente: AsyncClient,
+    sessao: AsyncSession,
+    entrar_como: EntrarComo,
+    decisao: str,
+    pendencias: list[str],
+) -> None:
+    protocolo = (await _aguardando_revisao(cliente, sessao))["protocolo"]
+    analista = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
+    corpo: dict[str, Any] = {"decisao": decisao, "justificativa": "x", "pendencias": pendencias}
+    assert await _revisar(cliente, analista, protocolo, **corpo) == 422
 
 
 @pytest.mark.parametrize("perfil", [Perfil.AUDITOR, Perfil.GESTOR, Perfil.ADMIN])
@@ -177,7 +206,7 @@ async def test_outros_perfis_nao_revisam(
     assert await _revisar(cliente, cabecalho, protocolo, decisao="aprovada") == 403
 
 
-async def test_reprovar_exige_justificativa_e_nao_libera_resposta(
+async def test_reprovar_descarta_a_minuta_e_devolve_ao_analista(
     cliente: AsyncClient, sessao: AsyncSession, entrar_como: EntrarComo, fila: FilaFalsa
 ) -> None:
     criada = await _aguardando_revisao(cliente, sessao)
@@ -192,8 +221,64 @@ async def test_reprovar_exige_justificativa_e_nao_libera_resposta(
     )
     assert fila.entregas == []
     andamento = await _andamento(cliente, criada)
-    assert andamento["situacao"] == "reprovada"
-    assert andamento["resposta"] is None
+    assert (andamento["etapa"], andamento["resposta"]) == ("em_analise", None)
+
+    ficha = (await cliente.get(f"/solicitacoes/{protocolo}", headers=analista)).json()
+    assert ficha["situacao"] == "aguardando_revisao"
+    assert [(h["para"], h["ator_tipo"]) for h in ficha["historico"][-2:]] == [
+        ("reprovada", "humano"),
+        ("aguardando_revisao", "sistema"),
+    ]
+    assert ficha["dicionario"]["versao"] == 2
+    assert ficha["dicionario"]["minuta_resposta"] is None
+    assert ficha["dicionario"]["revisao"] is None
+    [barreira] = [v for v in ficha["dicionario"]["verificacoes"] if v["regra"] == REGRA]
+    assert barreira["resultado"] == "inconclusivo"
+
+    # A reprovada fica como estava, com a decisão; o analista escreve a resposta na versão nova.
+    sessao.expire_all()
+    anterior = await sessao.scalar(
+        select(DicionarioRespostaModelo.conteudo).where(DicionarioRespostaModelo.versao == 1)
+    )
+    assert anterior is not None
+    assert (anterior["minuta_resposta"], anterior["revisao"]["decisao"]) == (MINUTA, "reprovada")
+    assert await _editar(cliente, analista, protocolo, 2, "Resposta do analista.") == 204
+    assert await _revisar(cliente, analista, protocolo, versao=3, decisao="aprovada") == 204
+
+
+async def test_correcao_volta_ao_agente_com_o_pedido_do_revisor(
+    cliente: AsyncClient, sessao: AsyncSession, entrar_como: EntrarComo, fila: FilaFalsa
+) -> None:
+    criada = await _aguardando_revisao(cliente, sessao)
+    protocolo = criada["protocolo"]
+    analista = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
+    corpo: dict[str, Any] = {"decisao": "em_correcao", "justificativa": "Cite o prazo de 30 dias."}
+    assert await _revisar(cliente, analista, protocolo, **corpo) == 204
+    # A abertura foi uma rodada; a correção é outra, com outro id de job.
+    assert len(set(fila.rodadas)) == 2
+
+    assert await iniciar_processamento({}, protocolo) == "em_processamento"
+    sessao.expire_all()
+    solicitacao = await solicitacoes.buscar(sessao, protocolo)
+    assert solicitacao is not None
+    assert solicitacao.situacao is SituacaoSolicitacao.EM_PROCESSAMENTO
+    assert solicitacao.historico[-1].de is SituacaoSolicitacao.EM_CORRECAO
+    entrada = montar_entrada(solicitacao, await revisao.ultimo_dicionario(sessao, solicitacao))
+    assert entrada.correcao is not None
+    assert entrada.correcao.model_dump() == {
+        "minuta_anterior": MINUTA,
+        "pedido_do_revisor": "Cite o prazo de 30 dias.",
+    }
+
+
+async def test_sem_correcao_pedida_a_entrada_nao_traz_correcao(
+    cliente: AsyncClient, sessao: AsyncSession
+) -> None:
+    criada = await _aguardando_revisao(cliente, sessao)
+    solicitacao = await solicitacoes.buscar(sessao, criada["protocolo"])
+    assert solicitacao is not None
+    anterior = await revisao.ultimo_dicionario(sessao, solicitacao)
+    assert montar_entrada(solicitacao, anterior).correcao is None
 
 
 async def test_so_revisa_o_que_aguarda_revisao(

@@ -81,8 +81,12 @@ def test_resposta_publica_nao_expoe_dados_extraidos_nem_minuta_antes_da_aprovaca
     assert "dados_extraidos" not in publica.model_dump()
 
 
-def test_resposta_publica_depois_da_aprovacao() -> None:
-    d = DicionarioResposta.model_validate(_dicionario(situacao="aprovada", revisao=_revisao()))
+def test_resposta_publica_so_depois_de_entregue() -> None:
+    aprovada = DicionarioResposta.model_validate(
+        _dicionario(situacao="aprovada", revisao=_revisao())
+    )
+    assert aprovada.resposta_publica().resposta is None
+    d = DicionarioResposta.model_validate(_dicionario(situacao="respondida", revisao=_revisao()))
     publica = d.resposta_publica()
     assert publica.resposta == "Para pedir pensão por morte..."
     assert publica.fontes == ["Ficha pensão"]
@@ -92,7 +96,7 @@ def test_resposta_publica_lista_cada_documento_uma_vez() -> None:
     fonte = {"documento_id": "MTPREV-DOC-03", "titulo": "Ficha pensão"}
     d = DicionarioResposta.model_validate(
         _dicionario(
-            situacao="aprovada",
+            situacao="respondida",
             revisao=_revisao(),
             fontes=[{**fonte, "trecho": "Até 30 dias"}, {**fonte, "trecho": "Certidão de óbito"}],
         )

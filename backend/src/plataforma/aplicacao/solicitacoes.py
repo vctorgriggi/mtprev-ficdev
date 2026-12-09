@@ -3,7 +3,7 @@
 import hashlib
 import hmac
 import secrets
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime
 
 from sqlalchemy import select, text
@@ -27,6 +27,7 @@ from plataforma.persistencia.modelos import (
     HistoricoSituacaoModelo,
     SeguradoModelo,
     SolicitacaoModelo,
+    UsuarioModelo,
 )
 
 # Sem 0/O, 1/I: o código é lido em voz alta e digitado à mão. 32 símbolos, 8 posições: 40 bits.
@@ -171,9 +172,8 @@ async def complementar(
     texto: str,
     pendencias: Sequence[str],
     anexos: Sequence[AnexoGuardado] = (),
-) -> int:
-    """Grava a complementação e devolve o pedido ao processamento, numa transação só. Devolve
-    quantas complementações o pedido já teve: cada uma é uma rodada nova do agente."""
+) -> None:
+    """Grava a complementação e devolve o pedido ao processamento, numa transação só."""
     if solicitacao.situacao is not SituacaoSolicitacao.AGUARDANDO_COMPLEMENTACAO:
         raise ForaDaComplementacao
     complementacao = ComplementacaoModelo(texto=texto.strip(), pendencias=list(pendencias))
@@ -192,7 +192,49 @@ async def complementar(
     await transicionar(
         sessao, solicitacao, SituacaoSolicitacao.EM_PROCESSAMENTO, ator=TipoAtor.SOLICITANTE
     )
-    return len(solicitacao.complementacoes)
+
+
+class ForaDoErro(Exception):
+    """O pedido não está em erro de processamento."""
+
+
+async def reprocessar(
+    sessao: AsyncSession, solicitacao: SolicitacaoModelo, quem: UsuarioModelo
+) -> None:
+    """Erro de processamento → em processamento, por quem faz a triagem. O worker retoma dali."""
+    if solicitacao.situacao is not SituacaoSolicitacao.ERRO_PROCESSAMENTO:
+        raise ForaDoErro
+    await transicionar(
+        sessao,
+        solicitacao,
+        SituacaoSolicitacao.EM_PROCESSAMENTO,
+        ator=TipoAtor.HUMANO,
+        ator_id=quem.login,
+        perfil=quem.perfil,
+    )
+
+
+async def paradas(
+    sessao: AsyncSession, situacoes: Iterable[SituacaoSolicitacao], *, antes_de: datetime
+) -> Sequence[SolicitacaoModelo]:
+    """As que estão numa dessas situações sem mudar desde `antes_de`, com o histórico."""
+    consulta = (
+        select(SolicitacaoModelo)
+        .where(
+            SolicitacaoModelo.situacao.in_(list(situacoes)),
+            SolicitacaoModelo.atualizada_em < antes_de,
+        )
+        .options(selectinload(SolicitacaoModelo.historico))
+    )
+    return (await sessao.execute(consulta)).scalars().all()
+
+
+def rodada(solicitacao: SolicitacaoModelo) -> int:
+    """Quantas vezes alguém de fora do worker mexeu no pedido. O worker e o agente não mudam
+    esse número: a varredura reenfileira com o mesmo id de job que talvez ainda esteja na fila,
+    e o arq não cria o segundo. Abertura, complementação, correção e reprocessamento mudam."""
+    de_fora = {TipoAtor.SOLICITANTE, TipoAtor.HUMANO}
+    return sum(1 for h in solicitacao.historico if h.ator_tipo in de_fora)
 
 
 async def transicionar(
@@ -205,6 +247,22 @@ async def transicionar(
     perfil: Perfil | None = None,
     justificativa: str | None = None,
 ) -> None:
+    registrar_transicao(
+        solicitacao, para, ator=ator, ator_id=ator_id, perfil=perfil, justificativa=justificativa
+    )
+    await sessao.commit()
+
+
+def registrar_transicao(
+    solicitacao: SolicitacaoModelo,
+    para: SituacaoSolicitacao,
+    *,
+    ator: TipoAtor,
+    ator_id: str | None = None,
+    perfil: Perfil | None = None,
+    justificativa: str | None = None,
+) -> None:
+    """Como `transicionar`, sem confirmar: para duas transições na mesma transação."""
     validar_transicao(solicitacao.situacao, para, ator, perfil, justificativa)
     solicitacao.historico.append(
         HistoricoSituacaoModelo(
@@ -217,4 +275,3 @@ async def transicionar(
         )
     )
     solicitacao.situacao = para
-    await sessao.commit()

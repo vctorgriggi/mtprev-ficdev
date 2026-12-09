@@ -24,6 +24,13 @@ class ComplementacaoEnviada(BaseModel):
     arquivos_enviados: int
 
 
+class CorrecaoPedida(BaseModel):
+    """O revisor devolveu a minuta anterior: o que ela dizia e o que ele pediu para corrigir."""
+
+    minuta_anterior: str | None
+    pedido_do_revisor: str
+
+
 class Entrada(BaseModel):
     """Dados minimizados: sem CPF, sem contato, sem dado funcional."""
 
@@ -32,6 +39,7 @@ class Entrada(BaseModel):
     canal: Canal
     texto_do_solicitante: str
     complementacoes: list[ComplementacaoEnviada] = []
+    correcao: CorrecaoPedida | None = None
     ficha_do_servico: str | None
     servicos: list[ServicoListado]
 

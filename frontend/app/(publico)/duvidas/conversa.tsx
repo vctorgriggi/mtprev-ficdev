@@ -18,8 +18,8 @@ import { erroNaPergunta } from '@/features/orientacao/validacao';
 import { consultarPedidoNoChat } from '@/features/solicitacoes/acoes';
 import {
   type Andamento,
-  ROTULO_SITUACAO,
-  TOM_SITUACAO,
+  ROTULO_ETAPA,
+  TOM_ETAPA,
 } from '@/features/solicitacoes/tipos';
 
 import { ConsultaPedido } from '../_componentes/consulta-pedido';
@@ -88,8 +88,8 @@ function Pedido({ andamento }: { andamento: Andamento }) {
     <div className="space-y-2">
       <p className="flex flex-wrap items-center gap-2 text-text-strong">
         Pedido <strong className="font-bold">{andamento.protocolo}</strong>
-        <Pill tom={TOM_SITUACAO[andamento.situacao]}>
-          {ROTULO_SITUACAO[andamento.situacao]}
+        <Pill tom={TOM_ETAPA[andamento.etapa]}>
+          {ROTULO_ETAPA[andamento.etapa]}
         </Pill>
       </p>
       <p className={DICA}>Última atualização em {dataHora(atualizado)}.</p>

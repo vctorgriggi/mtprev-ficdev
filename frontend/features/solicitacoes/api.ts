@@ -71,14 +71,29 @@ export async function revisarSolicitacao(
   versao: number,
   decisao: Decisao,
   justificativa: string | null,
+  pendencias: string[],
 ): Promise<Resultado<void>> {
   if (!PROTOCOLO.test(protocolo)) return falha(falhaPorStatus(404));
-  const corpo: DecisaoCru = { decisao, justificativa, versao };
+  const corpo: DecisaoCru = { decisao, justificativa, versao, pendencias };
   return seDesatualizada(
     await chamarApiDoPainel<void>(`/solicitacoes/${protocolo}/revisao`, {
       method: 'POST',
       body: JSON.stringify(corpo),
     }),
+  );
+}
+
+export async function reprocessarSolicitacao(
+  protocolo: string,
+): Promise<Resultado<void>> {
+  if (!PROTOCOLO.test(protocolo)) return falha(falhaPorStatus(404));
+  return seDesatualizada(
+    await chamarApiDoPainel<void>(
+      `/solicitacoes/${protocolo}/reprocessamento`,
+      {
+        method: 'POST',
+      },
+    ),
   );
 }
 

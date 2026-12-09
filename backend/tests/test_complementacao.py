@@ -31,6 +31,7 @@ async def _aguardando_complementacao(
         criada["protocolo"],
         decisao="aguardando_complementacao",
         justificativa="Faltam documentos.",
+        pendencias=list(PENDENCIAS),
     )
     assert situacao == 204
     return criada
@@ -54,8 +55,8 @@ async def test_complementacao_volta_ao_agente_com_texto_e_anexos(
         files=_arquivos(("certidao.pdf", PDF), ("vinculo.csv", CSV)),
     )
     assert r.status_code == 204, r.text
-    # A abertura foi a rodada 0; a complementação é um job novo, não o mesmo id.
-    assert fila.rodadas == [0, 1]
+    # A complementação é um job novo, não o mesmo id da abertura.
+    assert fila.rodadas == [1, 3]
 
     sessao.expire_all()
     solicitacao = await solicitacoes.buscar(sessao, criada["protocolo"])
@@ -142,7 +143,7 @@ async def test_anexo_recusado_nao_move_o_pedido(
     assert r.status_code == 422
     assert r.json()["detail"]["arquivos"][0]["motivo"] == "extensao_nao_confere"
     assert await _contar(sessao, ComplementacaoModelo) == 0
-    assert fila.rodadas == [0]
+    assert fila.rodadas == [1]
 
 
 async def test_codigo_errado_nao_complementa(
@@ -170,4 +171,4 @@ async def test_pedido_que_nao_espera_o_solicitante_recusa(
     )
     assert segunda.status_code == 409
     assert await _contar(sessao, ComplementacaoModelo) == 1
-    assert fila.rodadas == [0, 1]
+    assert fila.rodadas == [1, 3]

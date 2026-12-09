@@ -13,6 +13,16 @@ class SituacaoSolicitacao(StrEnum):
     ERRO_PROCESSAMENTO = "erro_processamento"
 
 
+class EtapaPublica(StrEnum):
+    """O que o cidadão vê. Revisão, correção, reprovação e erro são trabalho interno: aparecem
+    como análise, para a etiqueta não anunciar decisão que ninguém aprovou."""
+
+    PROTOCOLADO = "protocolado"
+    EM_ANALISE = "em_analise"
+    AGUARDANDO_COMPLEMENTACAO = "aguardando_complementacao"
+    RESPONDIDO = "respondido"
+
+
 class CodigoServico(StrEnum):
     MTP01 = "MTP01"
     MTP02 = "MTP02"

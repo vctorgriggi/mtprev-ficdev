@@ -33,6 +33,7 @@ import {
   DECISOES_DO_PERFIL,
   EDITA_MINUTA,
   type Minuta,
+  REPROCESSAM,
   ROTULO_ATOR,
   ROTULO_CANAL,
   ROTULO_SITUACAO,
@@ -40,6 +41,7 @@ import {
 } from '@/features/solicitacoes/tipos';
 
 import { Anexos } from './_componentes/anexos';
+import { Reprocessar } from './_componentes/reprocessar';
 import { RevisaoMinuta } from './_componentes/revisao-minuta';
 
 const COR_VERIFICACAO = {
@@ -78,7 +80,8 @@ function SecaoMinuta({ minuta }: { minuta: Minuta }) {
         </Typography>
       ) : (
         <Typography color="text.secondary">
-          O agente não redigiu minuta para esta solicitação.
+          Esta versão não tem minuta. Um analista escreve a resposta em
+          “Escrever minuta”.
         </Typography>
       )}
       {minuta.edicao && (
@@ -176,7 +179,7 @@ function SecaoMinuta({ minuta }: { minuta: Minuta }) {
         <>
           <Divider sx={{ my: 3 }} />
           <Typography component="h3" sx={{ fontWeight: 600, mb: 1 }}>
-            Pendências
+            Pendências propostas pelo agente
           </Typography>
           <Stack component="ul" spacing={0.5} sx={{ m: 0, pl: 2.5 }}>
             {minuta.pendencias.map((p, i) => (
@@ -196,6 +199,18 @@ function SecaoMinuta({ minuta }: { minuta: Minuta }) {
           {ROTULO_SITUACAO[minuta.revisao.decisao]} por{' '}
           {minuta.revisao.responsavel} em {dataHora(minuta.revisao.em)}
           {minuta.revisao.justificativa && `: ${minuta.revisao.justificativa}`}
+          {minuta.revisao.pendencias.length > 0 && (
+            <>
+              <Typography variant="body2" sx={{ mt: 1, fontWeight: 600 }}>
+                O solicitante vê:
+              </Typography>
+              <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
+                {minuta.revisao.pendencias.map((p, i) => (
+                  <li key={`${p}-${i}`}>{p}</li>
+                ))}
+              </Box>
+            </>
+          )}
         </Alert>
       )}
     </Cartao>
@@ -270,6 +285,10 @@ async function Ficha({
     s.situacao === 'aguardando_revisao' && s.minuta && eu.ok
       ? (DECISOES_DO_PERFIL[eu.dados.perfil] ?? [])
       : [];
+  const reprocessa =
+    s.situacao === 'erro_processamento' &&
+    eu.ok &&
+    REPROCESSAM.includes(eu.dados.perfil);
   const quando = new Map(s.complementacoes.map((c) => [c.id, c.em]));
   const origem = Object.fromEntries(
     s.anexos.map((a) => {
@@ -291,15 +310,17 @@ async function Ficha({
                 tom: TOM_SITUACAO[s.situacao],
               }}
               acoes={
-                decisoes.length > 0 && (
+                (decisoes.length > 0 && (
                   <RevisaoMinuta
                     protocolo={s.protocolo}
                     versao={s.minuta?.versao ?? 1}
                     texto={s.minuta?.texto ?? null}
                     podeEditar={eu.ok && eu.dados.perfil === EDITA_MINUTA}
                     decisoes={decisoes}
+                    pendenciasPropostas={s.minuta?.pendencias ?? []}
                   />
-                )
+                )) ||
+                (reprocessa && <Reprocessar protocolo={s.protocolo} />)
               }
             />
             <TituloSecao>Pedido</TituloSecao>

@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 from fastapi import UploadFile
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -9,6 +9,7 @@ from plataforma.contratos.dicionario import DicionarioResposta
 from plataforma.contratos.enums import (
     Canal,
     CodigoServico,
+    EtapaPublica,
     Perfil,
     SituacaoSolicitacao,
     TipoAtor,
@@ -70,11 +71,22 @@ class DecisaoRevisao(BaseModel):
     decisao: Literal["aprovada", "reprovada", "em_correcao", "aguardando_complementacao"]
     justificativa: str | None = Field(default=None, max_length=2000)
     versao: int = Field(ge=1, description="A versão do dicionário que o revisor leu")
+    pendencias: list[Annotated[str, Field(min_length=1, max_length=500)]] = Field(
+        default_factory=list,
+        max_length=20,
+        description="Só no pedido de complementação: o que o solicitante vai ver",
+    )
 
     @model_validator(mode="after")
     def _justifica(self) -> Self:
         if self.decisao != "aprovada" and not (self.justificativa or "").strip():
             raise ValueError("só a aprovação dispensa justificativa")
+        self.pendencias = [p.strip() for p in self.pendencias if p.strip()]
+        pede_complementacao = self.decisao == "aguardando_complementacao"
+        if pede_complementacao and not self.pendencias:
+            raise ValueError("diga ao solicitante o que falta")
+        if not pede_complementacao and self.pendencias:
+            raise ValueError("só o pedido de complementação leva pendências")
         return self
 
 
@@ -114,23 +126,20 @@ class NovaComplementacao(BaseModel):
 
 
 class EtapaAndamento(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    situacao: SituacaoSolicitacao = Field(validation_alias="para")
+    etapa: EtapaPublica
     em: datetime
 
 
 class AndamentoPublico(BaseModel):
-    """O que o cidadão vê com protocolo e código: sem texto, sem quem mexeu, sem justificativa."""
-
-    model_config = ConfigDict(from_attributes=True)
+    """O que o cidadão vê com protocolo e código: a etapa, nunca a situação interna; sem texto,
+    sem quem mexeu, sem justificativa."""
 
     protocolo: str
     servico_codigo: CodigoServico
-    situacao: SituacaoSolicitacao
+    etapa: EtapaPublica
     criada_em: datetime
-    etapas: list[EtapaAndamento] = Field(validation_alias="historico")
-    # De `DicionarioResposta.resposta_publica`: a resposta só depois da aprovação.
+    etapas: list[EtapaAndamento]
+    # De `DicionarioResposta.resposta_publica`: a resposta só depois de entregue.
     resposta: str | None = None
     fontes: list[str] = Field(default_factory=list)
     pendencias: list[str] = Field(default_factory=list)

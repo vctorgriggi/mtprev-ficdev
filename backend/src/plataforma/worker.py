@@ -1,11 +1,13 @@
 import logging
+from datetime import UTC, datetime, timedelta
 from typing import Any, ClassVar
 
-from arq import Retry
+from arq import Retry, cron
 from arq.connections import RedisSettings
 
 from plataforma.agente.modelo import proponente_configurado
 from plataforma.agente.processar import processar
+from plataforma.api.fila import FilaArq
 from plataforma.aplicacao import revisao, solicitacoes
 from plataforma.config import configuracao
 from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
@@ -26,12 +28,12 @@ async def ao_iniciar(ctx: dict[str, Any]) -> None:
 
 
 async def iniciar_processamento(ctx: dict[str, Any], protocolo: str) -> str:
-    """Recebida → em processamento → agente → aguardando revisão."""
+    """Recebida ou em correção → em processamento → agente → aguardando revisão."""
     async with fabrica_sessoes()() as sessao:
         solicitacao = await solicitacoes.buscar(sessao, protocolo)
         if solicitacao is None:
             return "protocolo inexistente"
-        if solicitacao.situacao is SituacaoSolicitacao.RECEBIDA:
+        if solicitacao.situacao in _PEDEM_O_AGENTE:
             await solicitacoes.transicionar(
                 sessao, solicitacao, SituacaoSolicitacao.EM_PROCESSAMENTO, ator=TipoAtor.SISTEMA
             )
@@ -75,8 +77,33 @@ async def entregar_resposta(ctx: dict[str, Any], protocolo: str) -> str:
         return "respondida"
 
 
+_PEDEM_O_AGENTE = {SituacaoSolicitacao.RECEBIDA, SituacaoSolicitacao.EM_CORRECAO}
+_PEDEM_PROCESSAMENTO = _PEDEM_O_AGENTE | {SituacaoSolicitacao.EM_PROCESSAMENTO}
+# Mais que o intervalo entre o commit da API e o enfileiramento; o id do job evita o segundo.
+PARADO_HA = timedelta(minutes=2)
+
+
+async def varrer_parados(ctx: dict[str, Any]) -> int:
+    """Reenfileira o pedido que ficou sem job: a fila estava fora quando a API o gravou, ou o
+    worker caiu no meio. Mesmo id de job (`solicitacoes.rodada`): o que ainda está na fila não
+    roda duas vezes."""
+    fila = FilaArq(ctx["redis"])
+    limite = datetime.now(UTC) - PARADO_HA
+    async with fabrica_sessoes()() as sessao:
+        parados = await solicitacoes.paradas(
+            sessao, _PEDEM_PROCESSAMENTO | {SituacaoSolicitacao.APROVADA}, antes_de=limite
+        )
+    for s in parados:
+        if s.situacao is SituacaoSolicitacao.APROVADA:
+            await fila.entregar(s.protocolo, solicitacoes.rodada(s))
+        else:
+            await fila.processar(s.protocolo, solicitacoes.rodada(s))
+    return len(parados)
+
+
 class Configuracoes:
     functions: ClassVar = [iniciar_processamento, entregar_resposta]
+    cron_jobs: ClassVar = [cron(varrer_parados, second=0, run_at_startup=True)]
     on_startup = ao_iniciar
     redis_settings = RedisSettings.from_dsn(configuracao().redis_url)
     max_tries = TENTATIVAS

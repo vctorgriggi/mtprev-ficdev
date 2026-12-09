@@ -49,11 +49,11 @@ class FilaFalsa:
         self.rodadas: list[int] = []
         self.entregas: list[str] = []
 
-    async def processar(self, protocolo: str, rodada: int = 0) -> None:
+    async def processar(self, protocolo: str, rodada: int) -> None:
         self.protocolos.append(protocolo)
         self.rodadas.append(rodada)
 
-    async def entregar(self, protocolo: str) -> None:
+    async def entregar(self, protocolo: str, rodada: int) -> None:
         self.entregas.append(protocolo)
 
 

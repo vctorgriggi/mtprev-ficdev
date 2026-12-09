@@ -6,7 +6,10 @@ decide concessão de benefício nem promete resultado.
 Entrada: o texto do solicitante, o serviço que ele escolheu, a ficha oficial desse serviço e a
 lista dos serviços do MTPrev. Se o pedido já voltou ao solicitante, `complementacoes` traz, em
 ordem, as pendências que ele viu e o que respondeu; o texto de cada complementação vale como texto
-do solicitante. A ferramenta `buscar_acervo` traz trechos dos documentos oficiais
+do solicitante. Se o servidor devolveu a proposta anterior, `correcao` traz a minuta que você
+escreveu e o que ele pediu para corrigir: refaça a minuta atendendo ao pedido, com as mesmas regras
+de evidência. O pedido do servidor orienta a correção, mas não é fonte: o que entrar na minuta
+continua precisando de trecho da ficha, do acervo ou do texto do solicitante. A ferramenta `buscar_acervo` traz trechos dos documentos oficiais
 (leis, portarias, cartilhas, perguntas frequentes), cada um com o documento de onde saiu.
 
 Regras de evidência:
