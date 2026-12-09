@@ -154,9 +154,10 @@ das camadas: o RF11 exige que a mudança de situação seja transação da aplic
 | Agno | Sim | Agente com ferramentas, saída estruturada e filtro de dados pessoais (Agentes 1) |
 | Pydantic / JSON Schema | Sim | Dicionário de resposta e contratos das ferramentas |
 | API OpenAI (LLM, embeddings, STT, TTS) | Sim | Chave do usuário; `gpt-6-luna` no agente (escolha medida com `python -m plataforma.agente.comparar`); `text-embedding-3-large` reduzido a 1536 dimensões, com trechos de 1200 caracteres e 200 de sobreposição (escolha medida com `python -m plataforma.acervo.avaliar`) |
-| Superset | Não | O dashboard é nativo no Next, sobre views SQL: o RF09 pede que o revisor veja dados e gráficos na mesma tela da minuta |
+| Streamlit | Sim | Exigência da disciplina para o dashboard (RF07), sobre as mesmas views `gold`. Em aberto: se a revisão da minuta (RF09), que pede dados e gráficos na mesma tela, fica no painel ou vai para o Streamlit, e como o Streamlit respeita os perfis |
+| Superset | Não | O dashboard é em Streamlit, exigência da disciplina |
 | n8n | Não | A Evolution liga direto no FastAPI; o nó da comunidade não tem trigger no n8n 2.x |
-| MongoDB, Streamlit, Hop, Beam, OpenMetadata | Não | JSONB no Postgres cobre o semiestruturado; o Next substitui o Streamlit; as camadas de dados são schemas do Postgres e um comando Python, sem orquestrador |
+| MongoDB, Hop, Beam, OpenMetadata | Não | JSONB no Postgres cobre o semiestruturado; as camadas de dados são schemas do Postgres e um comando Python, sem orquestrador |
 
 ## 7. Cobertura dos requisitos
 
@@ -167,7 +168,7 @@ das camadas: o RF11 exige que a mudança de situação seja transação da aplic
 | RF04 | Postgres + volume de arquivos por sha256; acervo separado da base operacional |
 | RF05 | Pipeline do acervo + `buscar_acervo`/`responder_com_fontes` |
 | RF06 | Chatbot no portal e no WhatsApp |
-| RF07 | Dashboard: 5 tabelas, 5 gráficos, filtros de período, categoria e situação, sobre as views `gold` |
+| RF07 | Dashboard em Streamlit: 5 tabelas, 5 gráficos, filtros de período, categoria e situação, sobre as views `gold` |
 | RF08–RF09 | Relatório gerencial com fila do `analista_gestao` |
 | RF10 | Dicionário de resposta versionado + aprovação do `analista_beneficios` |
 | RF11 | Agente Agno + ferramentas com contrato e teste; [PEAS](../agente.md) |

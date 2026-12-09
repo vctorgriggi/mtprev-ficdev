@@ -72,7 +72,7 @@ Endereço: https://mtprev.ficdev.tech (registro A para o IP da VPS).
 
 ## Atualizar
 
-Depois do merge na `main`, rode no seu Mac:
+Depois que a `develop` entrar na `main` (fluxo no `AGENTS.md`), rode no seu Mac:
 
 ```bash
 infra/implantar.sh root@mtprev.ficdev.tech

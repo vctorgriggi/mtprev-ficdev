@@ -1582,7 +1582,7 @@ export interface components {
          * SituacaoOrientacao
          * @enum {string}
          */
-        SituacaoOrientacao: "respondida" | "sem_base" | "esclarecimento" | "andamento" | "fora_do_escopo";
+        SituacaoOrientacao: "respondida" | "sem_base" | "esclarecimento" | "andamento" | "fora_do_escopo" | "apoio";
         /**
          * SituacaoSolicitacao
          * @enum {string}

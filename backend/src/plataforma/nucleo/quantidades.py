@@ -205,6 +205,9 @@ def numeros(texto: str) -> Iterator[Numero]:
                 quantidade = Quantidade(valor, "R$")
             else:
                 depois = _pula_repeticao(tokens, j, valor)
+                # "45 (quarenta e cinco) ou mais anos": o limite é do mesmo número e unidade.
+                if tokens[depois : depois + 2] in (["ou", "mais"], ["ou", "menos"]):
+                    depois += 2
                 if (achada := _unidade(tokens, depois)) is not None:
                     unidade, qualificador, fim = achada
                     quantidade = Quantidade(valor, unidade, qualificador)

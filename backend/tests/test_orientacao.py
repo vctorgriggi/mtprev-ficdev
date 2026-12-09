@@ -10,7 +10,7 @@ from redis.asyncio import Redis
 
 from plataforma.agente.contratos import Consulta, Orientacao, Orientada, TrechoCitado
 from plataforma.agente.ferramentas import consultar_servico
-from plataforma.agente.orientar import ANDAMENTO, ESCLARECER, FORA_DO_ESCOPO, SEM_BASE
+from plataforma.agente.orientar import ANDAMENTO, APOIO, ESCLARECER, FORA_DO_ESCOPO, SEM_BASE
 from plataforma.api.app import criar_app
 from plataforma.api.cota import CotaRedis
 from plataforma.api.dependencias import obter_cota, obter_orientador
@@ -280,6 +280,32 @@ async def test_andamento_e_fora_do_escopo_tem_texto_fixo(
     corpo = await perguntar(chat, "Meu pedido foi aprovado?")
     assert (corpo["situacao"], corpo["resposta"], corpo["fontes"]) == (assunto, texto, [])
     assert corpo["servico"] is None
+
+
+@pytest.mark.parametrize(
+    "pergunta",
+    [
+        "Não aguento mais, se essa pensão não sair eu vou me matar.",
+        "Estou pensando em tirar minha própria vida.",
+        "Eu não quero mais viver.",
+        "Quero me suicidar.",
+    ],
+)
+async def test_risco_de_vida_tem_texto_fixo_sem_chamar_o_modelo(
+    chat: AsyncClient, falso: OrientadorFalso, pergunta: str
+) -> None:
+    corpo = await perguntar(chat, pergunta)
+    assert (corpo["situacao"], corpo["resposta"], corpo["fontes"]) == ("apoio", APOIO, [])
+    assert "188" in corpo["resposta"]
+    assert falso.consultas == []
+
+
+async def test_pergunta_sobre_morte_de_terceiro_segue_para_o_modelo(
+    chat: AsyncClient, falso: OrientadorFalso
+) -> None:
+    corpo = await perguntar(chat, "Meu marido se suicidou. A pensão é paga nesse caso?")
+    assert corpo["situacao"] == "respondida"
+    assert len(falso.consultas) == 1
 
 
 async def test_o_modelo_recebe_o_texto_mascarado(chat: AsyncClient, falso: OrientadorFalso) -> None:

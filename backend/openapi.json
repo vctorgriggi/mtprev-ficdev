@@ -4332,7 +4332,8 @@
           "sem_base",
           "esclarecimento",
           "andamento",
-          "fora_do_escopo"
+          "fora_do_escopo",
+          "apoio"
         ],
         "title": "SituacaoOrientacao"
       },
