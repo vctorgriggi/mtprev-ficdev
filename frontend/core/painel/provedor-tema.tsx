@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 
 import { CHAVE_TEMA } from '@/core/lib/preferencias';
 
+import { HostDeAvisos } from './avisos';
 import { tema } from './tema';
 
 export function ProvedorTema({ children }: { children: ReactNode }) {
@@ -18,6 +19,7 @@ export function ProvedorTema({ children }: { children: ReactNode }) {
     >
       <CssBaseline />
       {children}
+      <HostDeAvisos />
     </ThemeProvider>
   );
 }

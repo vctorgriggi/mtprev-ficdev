@@ -21,7 +21,6 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import Snackbar from '@mui/material/Snackbar';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -32,6 +31,7 @@ import Typography from '@mui/material/Typography';
 import { useEffect, useState } from 'react';
 
 import { plural } from '@/core/lib/formatos';
+import { avisarErro } from '@/core/painel/avisos';
 import { tamanhoLegivel } from '@/features/solicitacoes/anexos';
 import {
   decodificar,
@@ -217,7 +217,6 @@ export function Anexos({
   origem: Record<number, string>;
 }) {
   const [aberto, setAberto] = useState<Anexo | null>(null);
-  const [falha, setFalha] = useState<string | null>(null);
   const endereco = (a: Anexo) =>
     `/painel/solicitacoes/${protocolo}/anexos/${a.id}`;
 
@@ -226,11 +225,10 @@ export function Anexos({
   // se chegou inteiro. O `href` fica para quem abre em outra aba.
   const baixar = async (evento: React.MouseEvent, a: Anexo) => {
     evento.preventDefault();
-    setFalha(null);
     try {
       const r = await fetch(endereco(a));
       if (!r.ok) {
-        setFalha(
+        avisarErro(
           r.status === 404
             ? `O anexo ${a.nome} não foi encontrado.`
             : `Não foi possível baixar ${a.nome}. Tente de novo em instantes.`,
@@ -244,7 +242,7 @@ export function Anexos({
       link.click();
       URL.revokeObjectURL(url);
     } catch {
-      setFalha(
+      avisarErro(
         `Não foi possível baixar ${a.nome}. Confira a conexão e tente de novo.`,
       );
     }
@@ -341,20 +339,6 @@ export function Anexos({
           </>
         )}
       </Dialog>
-      <Snackbar
-        open={falha !== null}
-        onClose={() => setFalha(null)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      >
-        <Alert
-          severity="error"
-          variant="filled"
-          onClose={() => setFalha(null)}
-          sx={{ width: '100%' }}
-        >
-          {falha}
-        </Alert>
-      </Snackbar>
     </>
   );
 }

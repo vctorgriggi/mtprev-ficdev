@@ -7,14 +7,12 @@ import ForwardToInboxIcon from '@mui/icons-material/ForwardToInboxRounded';
 import UndoIcon from '@mui/icons-material/UndoRounded';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
-import DialogTitle from '@mui/material/DialogTitle';
 import TextField from '@mui/material/TextField';
 import { type ReactNode, useState, useTransition } from 'react';
 
+import { avisarSucesso } from '@/core/painel/avisos';
+import { DialogoFormulario } from '@/core/painel/dialogo-formulario';
 import { BarraDoRodape } from '@/core/painel/rodape-da-pagina';
 import { revisarMinuta, salvarMinuta } from '@/features/solicitacoes/acoes';
 import { type Decisao, ROTULO_DECISAO } from '@/features/solicitacoes/tipos';
@@ -50,6 +48,14 @@ const EXPLICACAO: Record<Decisao, string> = {
     'A minuta do agente é descartada e nada vai para o solicitante. O pedido volta para a revisão sem minuta, para um analista escrever a resposta.',
 };
 
+const FEITO: Record<Decisao, string> = {
+  aprovada: 'Resposta aprovada e enviada ao solicitante.',
+  em_correcao: 'Minuta devolvida ao agente para correção.',
+  aguardando_complementacao: 'Pedido de complementação enviado ao solicitante.',
+  reprovada:
+    'Minuta reprovada. O pedido aguarda uma resposta escrita por um analista.',
+};
+
 const ROTULO_MOTIVO: Record<Exclude<Decisao, 'aprovada'>, string> = {
   em_correcao: 'O que o agente deve corrigir',
   aguardando_complementacao: 'Motivo (interno)',
@@ -76,6 +82,8 @@ export function RevisaoMinuta({
   const [editando, setEditando] = useState(false);
   const [rascunho, setRascunho] = useState('');
   const [escolhida, setEscolhida] = useState<Decisao | null>(null);
+  // A última escolhida segue desenhada enquanto o diálogo fecha, sem esvaziar na animação.
+  const [mostrada, setMostrada] = useState<Decisao>('aprovada');
   const [justificativa, setJustificativa] = useState('');
   const [pendencias, setPendencias] = useState('');
   const [erroCampo, setErroCampo] = useState<string | null>(null);
@@ -90,6 +98,7 @@ export function RevisaoMinuta({
     setJustificativa('');
     setPendencias(pendenciasPropostas.join('\n'));
     setEscolhida(decisao);
+    setMostrada(decisao);
   };
 
   const abrirEdicao = () => {
@@ -108,8 +117,10 @@ export function RevisaoMinuta({
     iniciar(async () => {
       const r = await salvarMinuta(protocolo, versao, rascunho);
       // Recusado, o diálogo fica aberto: o texto escrito não se perde.
-      if (r.ok) setEditando(false);
-      else setErro(r.erro);
+      if (r.ok) {
+        setEditando(false);
+        avisarSucesso(`Versão ${versao + 1} da minuta salva.`);
+      } else setErro(r.erro);
     });
   };
 
@@ -135,8 +146,10 @@ export function RevisaoMinuta({
         justificativa,
         lista,
       );
-      if (r.ok) setEscolhida(null);
-      else setErro(r.erro);
+      if (r.ok) {
+        setEscolhida(null);
+        avisarSucesso(FEITO[escolhida]);
+      } else setErro(r.erro);
     });
   };
 
@@ -173,129 +186,121 @@ export function RevisaoMinuta({
         {DEVOLVEM.map((d) => botao(d, 'outlined'))}
         {botao('aprovada', 'contained')}
       </BarraDoRodape>
-      <Dialog
-        open={editando}
-        onClose={() => !executando && setEditando(false)}
-        fullWidth
+      <DialogoFormulario
+        aberto={editando}
+        titulo={texto ? 'Editar minuta' : 'Escrever minuta'}
+        enviando={executando}
+        sujo={rascunho !== (texto ?? '')}
+        aoFechar={() => setEditando(false)}
         maxWidth="md"
+        botao={
+          <Button variant="contained" onClick={salvar} loading={executando}>
+            Salvar nova versão
+          </Button>
+        }
       >
-        <DialogTitle>{texto ? 'Editar minuta' : 'Escrever minuta'}</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            Salvar cria a versão {versao + 1} da resposta, em seu nome. Ela
-            precisa ser aprovada de novo antes de ir para o solicitante.
-          </DialogContentText>
-          {erro && (
-            <Alert severity="error" sx={{ mt: 2 }}>
-              {erro}
-            </Alert>
-          )}
+        <DialogContentText>
+          Salvar cria a versão {versao + 1} da resposta, em seu nome. Ela
+          precisa ser aprovada de novo antes de ir para o solicitante.
+        </DialogContentText>
+        {erro && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            {erro}
+          </Alert>
+        )}
+        <TextField
+          autoFocus
+          required
+          fullWidth
+          multiline
+          minRows={8}
+          label="Resposta ao solicitante"
+          value={rascunho}
+          onChange={(e) => {
+            setRascunho(e.target.value);
+            setErroCampo(null);
+          }}
+          error={erroCampo !== null}
+          helperText={
+            erroCampo ?? `${rascunho.trim().length} de 5.000 caracteres`
+          }
+          slotProps={{ htmlInput: { maxLength: 5000 } }}
+          sx={{ mt: 2 }}
+        />
+      </DialogoFormulario>
+      <DialogoFormulario
+        aberto={escolhida !== null}
+        titulo={`${ROTULO_DECISAO[mostrada]}?`}
+        enviando={executando}
+        sujo={
+          justificativa.trim() !== '' ||
+          pendencias !== pendenciasPropostas.join('\n')
+        }
+        // Aprovar não tem campo: o foco começa no Cancelar, e enviar ao solicitante pede um clique.
+        focoNoCancelar={mostrada === 'aprovada'}
+        aoFechar={() => setEscolhida(null)}
+        botao={
+          <Button
+            variant="contained"
+            color={mostrada === 'reprovada' ? 'error' : 'primary'}
+            onClick={confirmar}
+            loading={executando}
+          >
+            {ROTULO_DECISAO[mostrada]}
+          </Button>
+        }
+      >
+        <DialogContentText>
+          {`Sobre a versão ${versao} da minuta. ${EXPLICACAO[mostrada]}`}
+        </DialogContentText>
+        {erro && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            {erro}
+          </Alert>
+        )}
+        {mostrada === 'aguardando_complementacao' && (
           <TextField
             autoFocus
             required
             fullWidth
             multiline
-            minRows={8}
-            label="Resposta ao solicitante"
-            value={rascunho}
+            minRows={4}
+            label="O que falta (o solicitante vê)"
+            value={pendencias}
             onChange={(e) => {
-              setRascunho(e.target.value);
+              setPendencias(e.target.value);
+              setErroLista(null);
+            }}
+            error={erroLista !== null}
+            helperText={
+              erroLista ??
+              (pendenciasPropostas.length > 0
+                ? 'Um item por linha. Veio com o que o agente propôs: confira, corrija e complete.'
+                : 'Um item por linha. O agente não propôs pendências.')
+            }
+            sx={{ mt: 2 }}
+          />
+        )}
+        {mostrada !== 'aprovada' && (
+          <TextField
+            autoFocus={mostrada !== 'aguardando_complementacao'}
+            required
+            fullWidth
+            multiline
+            minRows={3}
+            label={ROTULO_MOTIVO[mostrada]}
+            value={justificativa}
+            onChange={(e) => {
+              setJustificativa(e.target.value);
               setErroCampo(null);
             }}
             error={erroCampo !== null}
-            helperText={
-              erroCampo ?? `${rascunho.trim().length} de 5.000 caracteres`
-            }
-            slotProps={{ htmlInput: { maxLength: 5000 } }}
+            helperText={erroCampo ?? ' '}
+            slotProps={{ htmlInput: { maxLength: 2000 } }}
             sx={{ mt: 2 }}
           />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setEditando(false)} disabled={executando}>
-            Cancelar
-          </Button>
-          <Button variant="contained" onClick={salvar} loading={executando}>
-            Salvar nova versão
-          </Button>
-        </DialogActions>
-      </Dialog>
-      <Dialog
-        open={escolhida !== null}
-        onClose={() => !executando && setEscolhida(null)}
-        fullWidth
-        maxWidth="sm"
-      >
-        {escolhida && (
-          <>
-            <DialogTitle>{`${ROTULO_DECISAO[escolhida]}?`}</DialogTitle>
-            <DialogContent>
-              <DialogContentText>
-                {`Sobre a versão ${versao} da minuta. ${EXPLICACAO[escolhida]}`}
-              </DialogContentText>
-              {erro && (
-                <Alert severity="error" sx={{ mt: 2 }}>
-                  {erro}
-                </Alert>
-              )}
-              {escolhida === 'aguardando_complementacao' && (
-                <TextField
-                  autoFocus
-                  required
-                  fullWidth
-                  multiline
-                  minRows={4}
-                  label="O que falta (o solicitante vê)"
-                  value={pendencias}
-                  onChange={(e) => {
-                    setPendencias(e.target.value);
-                    setErroLista(null);
-                  }}
-                  error={erroLista !== null}
-                  helperText={
-                    erroLista ??
-                    (pendenciasPropostas.length > 0
-                      ? 'Um item por linha. Veio com o que o agente propôs: confira, corrija e complete.'
-                      : 'Um item por linha. O agente não propôs pendências.')
-                  }
-                  sx={{ mt: 2 }}
-                />
-              )}
-              {escolhida !== 'aprovada' && (
-                <TextField
-                  autoFocus={escolhida !== 'aguardando_complementacao'}
-                  required
-                  fullWidth
-                  multiline
-                  minRows={3}
-                  label={ROTULO_MOTIVO[escolhida]}
-                  value={justificativa}
-                  onChange={(e) => {
-                    setJustificativa(e.target.value);
-                    setErroCampo(null);
-                  }}
-                  error={erroCampo !== null}
-                  helperText={erroCampo ?? ' '}
-                  slotProps={{ htmlInput: { maxLength: 2000 } }}
-                  sx={{ mt: 2 }}
-                />
-              )}
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={() => setEscolhida(null)} disabled={executando}>
-                Cancelar
-              </Button>
-              <Button
-                variant="contained"
-                color={escolhida === 'reprovada' ? 'error' : 'primary'}
-                onClick={confirmar}
-                loading={executando}
-              >
-                {ROTULO_DECISAO[escolhida]}
-              </Button>
-            </DialogActions>
-          </>
         )}
-      </Dialog>
+      </DialogoFormulario>
     </>
   );
 }

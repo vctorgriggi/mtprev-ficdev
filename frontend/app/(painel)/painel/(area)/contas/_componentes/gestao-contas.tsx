@@ -28,6 +28,8 @@ import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import { type ReactNode, useState, useTransition } from 'react';
 
 import { dataHora } from '@/core/lib/formatos';
+import { avisarErro, avisarSucesso } from '@/core/painel/avisos';
+import { DialogoFormulario } from '@/core/painel/dialogo-formulario';
 import { COLUNAS, GRADE_PADRAO } from '@/core/painel/grade';
 import { CabecalhoPagina } from '@/core/painel/textos';
 import {
@@ -36,6 +38,7 @@ import {
   ROTULO_PERFIL,
 } from '@/features/autenticacao/tipos';
 import {
+  type ContaCriada,
   gerarNovaSenha,
   mudarNome,
   mudarPerfil,
@@ -81,7 +84,13 @@ function situacao(conta: Conta): {
 
 const CONFIRMACAO: Record<
   Exclude<Acao, 'nome' | 'perfil'>,
-  { titulo: string; texto: (nome: string) => string; cor: 'primary' | 'error' }
+  {
+    titulo: string;
+    texto: (nome: string) => string;
+    cor: 'primary' | 'error';
+    /** Sem aviso quando o resultado já aparece num diálogo (a senha nova). */
+    feito?: (nome: string) => string;
+  }
 > = {
   senha: {
     titulo: 'Redefinir senha?',
@@ -94,12 +103,14 @@ const CONFIRMACAO: Record<
     texto: (nome) =>
       `${nome} sai do painel agora e não entra mais. O histórico do que fez continua registrado, e o acesso pode ser reativado.`,
     cor: 'error',
+    feito: (nome) => `Acesso de ${nome} desativado.`,
   },
   reativar: {
     titulo: 'Reativar acesso?',
     texto: (nome) =>
       `${nome} volta a entrar no painel, com o perfil e a senha que tinha.`,
     cor: 'primary',
+    feito: (nome) => `Acesso de ${nome} reativado.`,
   },
 };
 
@@ -161,10 +172,19 @@ export function GestaoContas({
   const [pendente, setPendente] = useState<{ conta: Conta; acao: Acao } | null>(
     null,
   );
-  const [novoPerfil, setNovoPerfil] = useState<Perfil | ''>('');
-  const [senha, setSenha] = useState<{ login: string; senha: string } | null>(
+  // A última escolhida segue desenhada enquanto o diálogo fecha, sem esvaziar na animação.
+  const [mostrada, setMostrada] = useState<{ conta: Conta; acao: Acao } | null>(
     null,
   );
+  const [novoPerfil, setNovoPerfil] = useState<Perfil | ''>('');
+  const [senha, setSenha] = useState<(ContaCriada & { titulo: string }) | null>(
+    null,
+  );
+  const [senhaAberta, setSenhaAberta] = useState(false);
+  const mostrarSenha = (titulo: string, criada: ContaCriada) => {
+    setSenha({ titulo, ...criada });
+    setSenhaAberta(true);
+  };
   const [novoNome, setNovoNome] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [executando, iniciar] = useTransition();
@@ -174,6 +194,7 @@ export function GestaoContas({
     setNovoPerfil(conta.perfil);
     setNovoNome(conta.nome);
     setPendente({ conta, acao });
+    setMostrada({ conta, acao });
   };
 
   const confirmar = () => {
@@ -181,26 +202,44 @@ export function GestaoContas({
     const { conta, acao } = pendente;
     iniciar(async () => {
       let r: ResultadoAcao;
+      let feito: string | undefined;
       if (acao === 'nome') {
         if (!novoNome.trim() || novoNome.trim() === conta.nome) return;
         r = await mudarNome(conta.login, novoNome);
+        feito = `Nome de ${novoNome.trim()} atualizado.`;
       } else if (acao === 'perfil') {
         if (!novoPerfil || novoPerfil === conta.perfil) return;
         r = await mudarPerfil(conta.login, novoPerfil);
-      } else if (acao === 'senha') r = await gerarNovaSenha(conta.login);
-      else r = await mudarSituacao(conta.login, acao === 'reativar');
-      // Nome e perfil recusados ficam no diálogo, com o que foi digitado ou escolhido.
+        feito = `${conta.nome} agora é ${ROTULO_PERFIL[novoPerfil]}.`;
+      } else {
+        r =
+          acao === 'senha'
+            ? await gerarNovaSenha(conta.login)
+            : await mudarSituacao(conta.login, acao === 'reativar');
+        feito = CONFIRMACAO[acao].feito?.(conta.nome);
+      }
+      // Nome e perfil recusados ficam no diálogo, com o que foi digitado ou escolhido; as
+      // confirmações fecham e avisam.
       const editava = acao === 'nome' || acao === 'perfil';
-      if (r.ok || !editava) setPendente(null);
-      if (!r.ok) setErro(r.erro);
-      else if (r.senha) setSenha({ login: conta.login, senha: r.senha });
+      if (!r.ok) {
+        if (editava) setErro(r.erro);
+        else {
+          setPendente(null);
+          avisarErro(r.erro);
+        }
+        return;
+      }
+      setPendente(null);
+      if (r.senha)
+        mostrarSenha('Senha redefinida', {
+          login: conta.login,
+          senha: r.senha,
+        });
+      if (feito) avisarSucesso(feito);
     });
   };
 
-  const fecharEdicao = () => {
-    setPendente(null);
-    setErro(null);
-  };
+  const fechar = () => setPendente(null);
 
   const erroNaEdicao = erro && (
     <Alert severity="error" role="alert" sx={{ mb: 2 }}>
@@ -285,8 +324,8 @@ export function GestaoContas({
   ];
 
   const confirmacao =
-    pendente && pendente.acao !== 'perfil' && pendente.acao !== 'nome'
-      ? CONFIRMACAO[pendente.acao]
+    mostrada && mostrada.acao !== 'perfil' && mostrada.acao !== 'nome'
+      ? CONFIRMACAO[mostrada.acao]
       : null;
 
   return (
@@ -307,11 +346,6 @@ export function GestaoContas({
           </Button>
         }
       />
-      {erro && !pendente && (
-        <Alert severity="error" onClose={() => setErro(null)}>
-          {erro}
-        </Alert>
-      )}
       <Paper variant="outlined">
         <DataGrid
           {...GRADE_PADRAO}
@@ -332,119 +366,114 @@ export function GestaoContas({
         key={chaveNova}
         aberto={novaAberta}
         aoFechar={() => setNovaAberta(false)}
+        aoCriar={(criada) => {
+          setNovaAberta(false);
+          mostrarSenha('Conta criada', criada);
+        }}
       />
 
-      <Dialog
-        open={pendente?.acao === 'nome'}
-        onClose={fecharEdicao}
+      <DialogoFormulario
+        aberto={pendente?.acao === 'nome'}
+        titulo="Editar nome"
+        enviando={executando}
+        sujo={novoNome.trim() !== mostrada?.conta.nome}
+        aoFechar={fechar}
         maxWidth="xs"
-        fullWidth
-      >
-        <DialogTitle>Editar nome</DialogTitle>
-        <DialogContent>
-          {erroNaEdicao}
-          <DialogContentText sx={{ mb: 2 }}>
-            Para corrigir o nome de quem não consegue entrar. Cada pessoa também
-            muda o próprio nome em Minha conta.
-          </DialogContentText>
-          <TextField
-            label="Nome"
-            value={novoNome}
-            onChange={(e) => setNovoNome(e.target.value)}
-            required
-            fullWidth
-            autoFocus
-            slotProps={{ htmlInput: { maxLength: 120 } }}
-          />
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={fecharEdicao}>Cancelar</Button>
+        botao={
           <Button
             variant="contained"
             onClick={confirmar}
+            loading={executando}
             disabled={
-              executando ||
               novoNome.trim().length < 3 ||
-              novoNome.trim() === pendente?.conta.nome
+              novoNome.trim() === mostrada?.conta.nome
             }
           >
             Salvar
           </Button>
-        </DialogActions>
-      </Dialog>
-
-      <Dialog
-        open={pendente?.acao === 'perfil'}
-        onClose={fecharEdicao}
-        maxWidth="sm"
-        fullWidth
+        }
       >
-        <DialogTitle>Alterar perfil</DialogTitle>
-        <DialogContent>
-          {erroNaEdicao}
-          <DialogContentText sx={{ mb: 2 }}>
-            O novo perfil vale na próxima ação de {pendente?.conta.nome}, sem
-            precisar entrar de novo.
-          </DialogContentText>
-          {pendente && (
-            <OpcoesPerfil
-              valor={novoPerfil}
-              aoMudar={setNovoPerfil}
-              atual={pendente.conta.perfil}
-            />
-          )}
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={fecharEdicao}>Cancelar</Button>
+        {erroNaEdicao}
+        <DialogContentText sx={{ mb: 2 }}>
+          Para corrigir o nome de quem não consegue entrar. Cada pessoa também
+          muda o próprio nome em Minha conta.
+        </DialogContentText>
+        <TextField
+          label="Nome"
+          value={novoNome}
+          onChange={(e) => setNovoNome(e.target.value)}
+          required
+          fullWidth
+          autoFocus
+          slotProps={{ htmlInput: { maxLength: 120 } }}
+        />
+      </DialogoFormulario>
+
+      <DialogoFormulario
+        aberto={pendente?.acao === 'perfil'}
+        titulo="Alterar perfil"
+        enviando={executando}
+        aoFechar={fechar}
+        botao={
           <Button
             variant="contained"
             onClick={confirmar}
-            disabled={
-              executando || !novoPerfil || novoPerfil === pendente?.conta.perfil
-            }
+            loading={executando}
+            disabled={!novoPerfil || novoPerfil === mostrada?.conta.perfil}
           >
             Alterar perfil
           </Button>
-        </DialogActions>
-      </Dialog>
-
-      <Dialog
-        open={confirmacao !== null}
-        onClose={() => setPendente(null)}
-        maxWidth="xs"
-        fullWidth
+        }
       >
-        <DialogTitle>{confirmacao?.titulo}</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            {pendente && confirmacao?.texto(pendente.conta.nome)}
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setPendente(null)}>Cancelar</Button>
+        {erroNaEdicao}
+        <DialogContentText sx={{ mb: 2 }}>
+          O novo perfil vale na próxima ação de {mostrada?.conta.nome}, sem
+          precisar entrar de novo.
+        </DialogContentText>
+        {mostrada && (
+          <OpcoesPerfil
+            valor={novoPerfil}
+            aoMudar={setNovoPerfil}
+            atual={mostrada.conta.perfil}
+          />
+        )}
+      </DialogoFormulario>
+
+      <DialogoFormulario
+        aberto={pendente !== null && confirmacao !== null}
+        titulo={confirmacao?.titulo ?? ''}
+        enviando={executando}
+        focoNoCancelar
+        aoFechar={fechar}
+        maxWidth="xs"
+        botao={
           <Button
             variant="contained"
             color={confirmacao?.cor}
             onClick={confirmar}
-            disabled={executando}
+            loading={executando}
           >
-            {pendente ? ROTULO_ACAO[pendente.acao] : ''}
+            {mostrada ? ROTULO_ACAO[mostrada.acao] : ''}
           </Button>
-        </DialogActions>
-      </Dialog>
+        }
+      >
+        <DialogContentText>
+          {mostrada && confirmacao?.texto(mostrada.conta.nome)}
+        </DialogContentText>
+      </DialogoFormulario>
 
       <Dialog
-        open={senha !== null}
-        onClose={() => setSenha(null)}
+        open={senhaAberta}
+        onClose={() => setSenhaAberta(false)}
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle>Senha redefinida</DialogTitle>
+        <DialogTitle>{senha?.titulo}</DialogTitle>
         <DialogContent>
           {senha && <SenhaGerada login={senha.login} senha={senha.senha} />}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button variant="contained" onClick={() => setSenha(null)}>
+          <Button variant="contained" onClick={() => setSenhaAberta(false)}>
             Concluir
           </Button>
         </DialogActions>

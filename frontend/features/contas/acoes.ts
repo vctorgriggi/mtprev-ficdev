@@ -13,7 +13,12 @@ export interface EstadoNovaConta {
   erro?: string;
   campos?: CamposConta;
   /** Só nesta resposta: o admin passa a senha à pessoa, que a troca no primeiro acesso. */
-  criada?: { login: string; senha: string };
+  criada?: ContaCriada;
+}
+
+export interface ContaCriada {
+  login: string;
+  senha: string;
 }
 
 const campo = (form: FormData, nome: string) => String(form.get(nome) ?? '');
