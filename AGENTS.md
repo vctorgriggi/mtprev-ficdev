@@ -99,7 +99,7 @@ Dono de cada pasta: `.github/CODEOWNERS`.
   o arq não recarrega, e um job com o código antigo falha com o dado novo.
 - Acervo vazio num volume novo → os arquivos ficam no volume `arquivos`, fora do git:
   `python -m plataforma.acervo coletar` e `indexar`. O que a SEFAZ e a AL-MT bloqueiam se baixa
-  no navegador e entra por `importar`.
+  no navegador e entra por `importar` ou pelo painel (Acervo → Atualizar → Enviar arquivo baixado).
 
 ## Gaps conhecidos
 
