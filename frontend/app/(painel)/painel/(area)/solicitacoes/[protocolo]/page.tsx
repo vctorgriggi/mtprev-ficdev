@@ -97,48 +97,6 @@ function SecaoMinuta({ minuta }: { minuta: Minuta }) {
         </Typography>
       )}
 
-      <Divider sx={{ my: 3 }} />
-      <Typography component="h3" sx={{ fontWeight: 600, mb: 1 }}>
-        Fontes citadas
-      </Typography>
-      {minuta.fontes.length === 0 ? (
-        <Typography variant="body2" color="text.secondary">
-          Nenhuma fonte citada.
-        </Typography>
-      ) : (
-        <Stack component="ul" spacing={2.5} sx={{ m: 0, pl: 2.5 }}>
-          {porDocumento(minuta.fontes).map(([primeira, ...demais]) => (
-            <li key={primeira.documento}>
-              <Typography sx={{ fontWeight: 600 }}>
-                {primeira.titulo}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {primeira.documento}
-                {primeira.versao && ` · versão ${primeira.versao}`}
-              </Typography>
-              <Stack spacing={0.75} sx={{ mt: 1 }}>
-                {[primeira, ...demais].map((f, i) => (
-                  <Typography
-                    key={`${f.trecho}-${i}`}
-                    variant="body2"
-                    component="blockquote"
-                    sx={{
-                      m: 0,
-                      pl: 1.5,
-                      borderLeft: 2,
-                      borderColor: 'divider',
-                    }}
-                  >
-                    {f.trecho}
-                    {lugar(f) && ` (${lugar(f)})`}
-                  </Typography>
-                ))}
-              </Stack>
-            </li>
-          ))}
-        </Stack>
-      )}
-
       {minuta.verificacoes.length > 0 && (
         <>
           <Divider sx={{ my: 3 }} />
@@ -190,6 +148,48 @@ function SecaoMinuta({ minuta }: { minuta: Minuta }) {
             ))}
           </Stack>
         </>
+      )}
+
+      <Divider sx={{ my: 3 }} />
+      <Typography component="h3" sx={{ fontWeight: 600, mb: 1 }}>
+        Fontes citadas
+      </Typography>
+      {minuta.fontes.length === 0 ? (
+        <Typography variant="body2" color="text.secondary">
+          Nenhuma fonte citada.
+        </Typography>
+      ) : (
+        <Stack component="ul" spacing={2.5} sx={{ m: 0, pl: 2.5 }}>
+          {porDocumento(minuta.fontes).map(([primeira, ...demais]) => (
+            <li key={primeira.documento}>
+              <Typography sx={{ fontWeight: 600 }}>
+                {primeira.titulo}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {primeira.documento}
+                {primeira.versao && ` · versão ${primeira.versao}`}
+              </Typography>
+              <Stack spacing={0.75} sx={{ mt: 1 }}>
+                {[primeira, ...demais].map((f, i) => (
+                  <Typography
+                    key={`${f.trecho}-${i}`}
+                    variant="body2"
+                    component="blockquote"
+                    sx={{
+                      m: 0,
+                      pl: 1.5,
+                      borderLeft: 2,
+                      borderColor: 'divider',
+                    }}
+                  >
+                    {f.trecho}
+                    {lugar(f) && ` (${lugar(f)})`}
+                  </Typography>
+                ))}
+              </Stack>
+            </li>
+          ))}
+        </Stack>
       )}
 
       {minuta.revisao && (

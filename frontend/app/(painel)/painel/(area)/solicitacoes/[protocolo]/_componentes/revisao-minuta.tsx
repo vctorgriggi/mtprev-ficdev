@@ -12,10 +12,10 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
-import Snackbar from '@mui/material/Snackbar';
 import TextField from '@mui/material/TextField';
 import { type ReactNode, useState, useTransition } from 'react';
 
+import { BarraDoRodape } from '@/core/painel/rodape-da-pagina';
 import { revisarMinuta, salvarMinuta } from '@/features/solicitacoes/acoes';
 import { type Decisao, ROTULO_DECISAO } from '@/features/solicitacoes/tipos';
 import {
@@ -32,12 +32,11 @@ const ICONE: Record<Decisao, ReactNode> = {
   reprovada: <CloseIcon />,
 };
 
-// O destrutivo sempre por último.
-const ORDEM: readonly Decisao[] = [
-  'aprovada',
+// "Aprovar e enviar" na ponta direita, como a ação principal de toda barra; "Reprovar" na ponta
+// esquerda, longe dele, para não ser clicado no lugar de outra.
+const DEVOLVEM: readonly Decisao[] = [
   'em_correcao',
   'aguardando_complementacao',
-  'reprovada',
 ];
 
 const EXPLICACAO: Record<Decisao, string> = {
@@ -141,8 +140,22 @@ export function RevisaoMinuta({
     });
   };
 
-  // Fica no cabeçalho da ficha: só os botões, que descem de linha inteiros; a recusa do
-  // servidor aparece num aviso fixo, sem empurrar o cabeçalho.
+  const botao = (decisao: Decisao, variante: 'outlined' | 'contained') =>
+    decisoes.includes(decisao) && (
+      <Button
+        key={decisao}
+        variant={variante}
+        color={decisao === 'reprovada' ? 'error' : 'primary'}
+        startIcon={ICONE[decisao]}
+        onClick={() => abrir(decisao)}
+        sx={decisao === 'reprovada' ? { mr: 'auto' } : undefined}
+      >
+        {ROTULO_DECISAO[decisao]}
+      </Button>
+    );
+
+  // No cabeçalho da ficha fica só "Escrever minuta", que muda o texto; a decisão vai para a
+  // barra do rodapé, à vista enquanto se lê a minuta inteira.
   return (
     <>
       {podeEditar && (
@@ -155,32 +168,11 @@ export function RevisaoMinuta({
           {texto ? 'Editar minuta' : 'Escrever minuta'}
         </Button>
       )}
-      {ORDEM.filter((d) => decisoes.includes(d)).map((decisao) => (
-        <Button
-          key={decisao}
-          size="small"
-          variant="outlined"
-          color={decisao === 'reprovada' ? 'error' : 'primary'}
-          startIcon={ICONE[decisao]}
-          onClick={() => abrir(decisao)}
-        >
-          {ROTULO_DECISAO[decisao]}
-        </Button>
-      ))}
-      <Snackbar
-        open={erro !== null}
-        onClose={() => setErro(null)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      >
-        <Alert
-          severity="error"
-          variant="filled"
-          onClose={() => setErro(null)}
-          sx={{ width: '100%' }}
-        >
-          {erro}
-        </Alert>
-      </Snackbar>
+      <BarraDoRodape>
+        {botao('reprovada', 'outlined')}
+        {DEVOLVEM.map((d) => botao(d, 'outlined'))}
+        {botao('aprovada', 'contained')}
+      </BarraDoRodape>
       <Dialog
         open={editando}
         onClose={() => !executando && setEditando(false)}
@@ -193,6 +185,11 @@ export function RevisaoMinuta({
             Salvar cria a versão {versao + 1} da resposta, em seu nome. Ela
             precisa ser aprovada de novo antes de ir para o solicitante.
           </DialogContentText>
+          {erro && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {erro}
+            </Alert>
+          )}
           <TextField
             autoFocus
             required
@@ -230,9 +227,16 @@ export function RevisaoMinuta({
       >
         {escolhida && (
           <>
-            <DialogTitle>{ROTULO_DECISAO[escolhida]}?</DialogTitle>
+            <DialogTitle>{`${ROTULO_DECISAO[escolhida]}?`}</DialogTitle>
             <DialogContent>
-              <DialogContentText>{EXPLICACAO[escolhida]}</DialogContentText>
+              <DialogContentText>
+                {`Sobre a versão ${versao} da minuta. ${EXPLICACAO[escolhida]}`}
+              </DialogContentText>
+              {erro && (
+                <Alert severity="error" sx={{ mt: 2 }}>
+                  {erro}
+                </Alert>
+              )}
               {escolhida === 'aguardando_complementacao' && (
                 <TextField
                   autoFocus

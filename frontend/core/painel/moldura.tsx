@@ -15,6 +15,7 @@ import { type ReactNode, useState, ViewTransition } from 'react';
 
 import { MarcaPainel } from './marca';
 import { LARGURA_MENU, Menu } from './menu';
+import { RodapeDaPagina } from './rodape-da-pagina';
 import { SeletorTema } from './seletor-tema';
 
 // Barra na superfície, como o cabeçalho do site: a logo colorida pede fundo claro (ou o escuro do tema).
@@ -47,6 +48,7 @@ export function MolduraPainel({
 }) {
   const [abertoNoDesktop, setAbertoNoDesktop] = useState(true);
   const [abertoNoCelular, setAbertoNoCelular] = useState(false);
+  const [rodape, setRodape] = useState<HTMLElement | null>(null);
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
@@ -111,19 +113,33 @@ export function MolduraPainel({
         sx={{
           flexGrow: 1,
           minWidth: 0,
+          display: 'flex',
+          flexDirection: 'column',
           bgcolor: 'background.default',
+          // `clip`, não `auto`: corta o que vazar de lado sem virar contêiner de rolagem, senão o
+          // rodapé sticky grudaria no <main>, que não rola, e não na janela.
           overflowX: 'clip',
         }}
       >
         <Toolbar />
         <Container
           maxWidth="xl"
-          sx={{ my: { xs: 2, sm: 4 }, px: { xs: 2, sm: 3 } }}
+          sx={{ my: { xs: 2, sm: 4 }, px: { xs: 2, sm: 3 }, flexGrow: 1 }}
         >
-          <ViewTransition>
-            <Stack spacing={3}>{children}</Stack>
-          </ViewTransition>
+          <RodapeDaPagina value={rodape}>
+            <ViewTransition>
+              <Stack spacing={3}>{children}</Stack>
+            </ViewTransition>
+          </RodapeDaPagina>
         </Container>
+        <Box
+          ref={setRodape}
+          sx={{
+            position: 'sticky',
+            bottom: 0,
+            zIndex: (theme) => theme.zIndex.appBar,
+          }}
+        />
       </Box>
     </Box>
   );
