@@ -4,7 +4,7 @@ from typing import Literal, Self
 from fastapi import UploadFile
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from plataforma.contratos.anexos import AnexoResumo
+from plataforma.contratos.anexos import AnexoResumo, ComplementacaoResumo
 from plataforma.contratos.dicionario import DicionarioResposta
 from plataforma.contratos.enums import (
     Canal,
@@ -53,6 +53,7 @@ class SolicitacaoDetalhe(SolicitacaoResumo):
     texto_original: str
     historico: list[EventoHistorico]
     arquivos: list[AnexoResumo]
+    complementacoes: list[ComplementacaoResumo]
     dicionario: DicionarioResposta | None = None
 
 
@@ -91,6 +92,25 @@ class ConsultaAndamento(BaseModel):
 
     protocolo: str = Field(pattern=r"^MTP-\d{4}-\d{6}$")
     codigo: str = Field(min_length=8, max_length=20)
+
+
+class NovaComplementacao(BaseModel):
+    """O que o solicitante responde às pendências: texto, arquivos ou os dois."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    protocolo: str = Field(pattern=r"^MTP-\d{4}-\d{6}$")
+    codigo: str = Field(min_length=8, max_length=20)
+    texto: str = Field(default="", max_length=5000)
+    arquivos: list[UploadFile] = Field(
+        default_factory=list, description="PDF, DOCX, XLSX, CSV, JSON ou áudio"
+    )
+
+    @model_validator(mode="after")
+    def _algo_enviado(self) -> Self:
+        if not self.texto.strip() and not self.arquivos:
+            raise ValueError("envie um texto ou um arquivo")
+        return self
 
 
 class EtapaAndamento(BaseModel):

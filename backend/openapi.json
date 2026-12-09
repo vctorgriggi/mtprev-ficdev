@@ -629,6 +629,41 @@
         }
       }
     },
+    "/solicitacoes/complementacao": {
+      "post": {
+        "tags": [
+          "solicitacoes"
+        ],
+        "summary": "Complementar Solicitacao",
+        "description": "O solicitante responde às pendências com protocolo e código; o agente refaz a minuta.",
+        "operationId": "complementar_solicitacao_solicitacoes_complementacao_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaComplementacao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Anexo recusado, com o motivo de cada um",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeAnexos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/solicitacoes/{protocolo}": {
       "get": {
         "tags": [
@@ -1038,6 +1073,17 @@
             "type": "string",
             "format": "date-time",
             "title": "Criado Em"
+          },
+          "complementacao_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complementacao Id"
           }
         },
         "type": "object",
@@ -1046,7 +1092,8 @@
           "nome_original",
           "tipo_mime",
           "tamanho_bytes",
-          "criado_em"
+          "criado_em",
+          "complementacao_id"
         ],
         "title": "AnexoResumo"
       },
@@ -1110,6 +1157,38 @@
           "OUTROS"
         ],
         "title": "CodigoServico"
+      },
+      "ComplementacaoResumo": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "pendencias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pendencias"
+          },
+          "criada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criada Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "texto",
+          "pendencias",
+          "criada_em"
+        ],
+        "title": "ComplementacaoResumo"
       },
       "ConsultaAndamento": {
         "properties": {
@@ -1703,6 +1782,45 @@
         "title": "MotivoRecusa",
         "description": "Código, não frase: a tela escolhe o texto (convenção do front)."
       },
+      "NovaComplementacao": {
+        "properties": {
+          "protocolo": {
+            "type": "string",
+            "pattern": "^MTP-\\d{4}-\\d{6}$",
+            "title": "Protocolo"
+          },
+          "codigo": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 8,
+            "title": "Codigo"
+          },
+          "texto": {
+            "type": "string",
+            "maxLength": 5000,
+            "title": "Texto",
+            "default": ""
+          },
+          "arquivos": {
+            "items": {
+              "type": "string",
+              "format": "binary",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Arquivos",
+            "description": "PDF, DOCX, XLSX, CSV, JSON ou áudio"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "protocolo",
+          "codigo"
+        ],
+        "title": "NovaComplementacao",
+        "description": "O que o solicitante responde às pendências: texto, arquivos ou os dois."
+      },
       "NovaConta": {
         "properties": {
           "login": {
@@ -2262,6 +2380,13 @@
             "type": "array",
             "title": "Arquivos"
           },
+          "complementacoes": {
+            "items": {
+              "$ref": "#/components/schemas/ComplementacaoResumo"
+            },
+            "type": "array",
+            "title": "Complementacoes"
+          },
           "dicionario": {
             "anyOf": [
               {
@@ -2283,7 +2408,8 @@
           "atualizada_em",
           "texto_original",
           "historico",
-          "arquivos"
+          "arquivos",
+          "complementacoes"
         ],
         "title": "SolicitacaoDetalhe"
       },

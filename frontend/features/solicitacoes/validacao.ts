@@ -86,3 +86,15 @@ export function erroNaMinuta(texto: string): string | null {
   if (t.length > 5000) return 'Use no máximo 5.000 caracteres.';
   return null;
 }
+
+/** O limite da API (`NovaComplementacao`): texto, arquivo ou os dois. */
+export function erroNaComplementacao(
+  texto: string,
+  arquivos: number,
+): string | null {
+  const t = texto.trim();
+  if (!t && arquivos === 0)
+    return 'Escreva o que falta ou escolha ao menos um arquivo.';
+  if (t.length > 5000) return 'Use no máximo 5.000 caracteres.';
+  return null;
+}

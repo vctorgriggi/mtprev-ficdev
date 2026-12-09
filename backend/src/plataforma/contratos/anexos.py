@@ -48,3 +48,13 @@ class AnexoResumo(BaseModel):
     tipo_mime: str
     tamanho_bytes: int
     criado_em: datetime
+    complementacao_id: int | None
+
+
+class ComplementacaoResumo(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    texto: str
+    pendencias: list[str]
+    criada_em: datetime

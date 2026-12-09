@@ -41,6 +41,23 @@ const cru: DetalheCru = {
       tipo_mime: 'application/pdf',
       tamanho_bytes: 2048,
       criado_em: '2026-12-08T12:00:00Z',
+      complementacao_id: null,
+    },
+    {
+      id: 8,
+      nome_original: 'vinculo.pdf',
+      tipo_mime: 'application/pdf',
+      tamanho_bytes: 1024,
+      criado_em: '2026-12-08T14:00:00Z',
+      complementacao_id: 3,
+    },
+  ],
+  complementacoes: [
+    {
+      id: 3,
+      texto: 'Segue o documento do vínculo.',
+      pendencias: ['Documento que comprove o vínculo'],
+      criada_em: '2026-12-08T14:00:00Z',
     },
   ],
 };
@@ -53,8 +70,17 @@ describe('mapper de solicitações', () => {
       ator: 'humano',
       justificativa: 'Nota interna',
     });
-    expect(detalhe.anexos).toEqual([
-      { id: 7, nome: 'certidao.pdf', tipo: 'application/pdf', tamanho: 2048 },
+    expect(detalhe.anexos.map((a) => [a.nome, a.complementacaoId])).toEqual([
+      ['certidao.pdf', null],
+      ['vinculo.pdf', 3],
+    ]);
+    expect(detalhe.complementacoes).toEqual([
+      {
+        id: 3,
+        texto: 'Segue o documento do vínculo.',
+        pendencias: ['Documento que comprove o vínculo'],
+        em: '2026-12-08T14:00:00Z',
+      },
     ]);
   });
 

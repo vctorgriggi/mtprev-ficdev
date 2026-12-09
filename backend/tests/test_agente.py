@@ -142,3 +142,13 @@ async def test_falha_do_modelo_tenta_de_novo_e_depois_vira_erro(
         "em_processamento",
         "erro_processamento",
     ]
+
+
+def test_conferencia_de_anexos_concorda_em_numero() -> None:
+    from plataforma.agente.ferramentas import verificar_documentacao
+    from plataforma.contratos.enums import CodigoServico
+
+    [um] = verificar_documentacao(CodigoServico.MTP03, 1)
+    [dois] = verificar_documentacao(CodigoServico.MTP03, 2)
+    assert um.detalhe.startswith("1 anexo recebido;")
+    assert dois.detalhe.startswith("2 anexos recebidos;")

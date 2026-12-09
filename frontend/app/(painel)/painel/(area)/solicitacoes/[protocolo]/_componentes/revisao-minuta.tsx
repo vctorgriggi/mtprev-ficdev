@@ -1,5 +1,10 @@
 'use client';
 
+import CheckIcon from '@mui/icons-material/CheckRounded';
+import CloseIcon from '@mui/icons-material/CloseRounded';
+import EditIcon from '@mui/icons-material/EditRounded';
+import ForwardToInboxIcon from '@mui/icons-material/ForwardToInboxRounded';
+import UndoIcon from '@mui/icons-material/UndoRounded';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -7,9 +12,9 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
-import Stack from '@mui/material/Stack';
+import Snackbar from '@mui/material/Snackbar';
 import TextField from '@mui/material/TextField';
-import { useState, useTransition } from 'react';
+import { type ReactNode, useState, useTransition } from 'react';
 
 import { revisarMinuta, salvarMinuta } from '@/features/solicitacoes/acoes';
 import { type Decisao, ROTULO_DECISAO } from '@/features/solicitacoes/tipos';
@@ -17,6 +22,21 @@ import {
   erroNaJustificativa,
   erroNaMinuta,
 } from '@/features/solicitacoes/validacao';
+
+const ICONE: Record<Decisao, ReactNode> = {
+  aprovada: <CheckIcon />,
+  em_correcao: <UndoIcon />,
+  aguardando_complementacao: <ForwardToInboxIcon />,
+  reprovada: <CloseIcon />,
+};
+
+// O destrutivo sempre por último.
+const ORDEM: readonly Decisao[] = [
+  'aprovada',
+  'em_correcao',
+  'aguardando_complementacao',
+  'reprovada',
+];
 
 const EXPLICACAO: Record<Decisao, string> = {
   aprovada:
@@ -97,30 +117,46 @@ export function RevisaoMinuta({
     });
   };
 
+  // Fica no cabeçalho da ficha: só os botões, que descem de linha inteiros; a recusa do
+  // servidor aparece num aviso fixo, sem empurrar o cabeçalho.
   return (
     <>
-      {erro && (
-        <Alert severity="error" sx={{ mb: 2 }}>
+      {podeEditar && (
+        <Button
+          size="small"
+          variant="outlined"
+          startIcon={<EditIcon />}
+          onClick={abrirEdicao}
+        >
+          {texto ? 'Editar minuta' : 'Escrever minuta'}
+        </Button>
+      )}
+      {ORDEM.filter((d) => decisoes.includes(d)).map((decisao) => (
+        <Button
+          key={decisao}
+          size="small"
+          variant="outlined"
+          color={decisao === 'reprovada' ? 'error' : 'primary'}
+          startIcon={ICONE[decisao]}
+          onClick={() => abrir(decisao)}
+        >
+          {ROTULO_DECISAO[decisao]}
+        </Button>
+      ))}
+      <Snackbar
+        open={erro !== null}
+        onClose={() => setErro(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          severity="error"
+          variant="filled"
+          onClose={() => setErro(null)}
+          sx={{ width: '100%' }}
+        >
           {erro}
         </Alert>
-      )}
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-        {podeEditar && (
-          <Button variant="outlined" onClick={abrirEdicao}>
-            {texto ? 'Editar minuta' : 'Escrever minuta'}
-          </Button>
-        )}
-        {decisoes.map((decisao) => (
-          <Button
-            key={decisao}
-            variant={decisao === 'aprovada' ? 'contained' : 'outlined'}
-            color={decisao === 'reprovada' ? 'error' : 'primary'}
-            onClick={() => abrir(decisao)}
-          >
-            {ROTULO_DECISAO[decisao]}
-          </Button>
-        ))}
-      </Stack>
+      </Snackbar>
       <Dialog
         open={editando}
         onClose={() => !executando && setEditando(false)}
@@ -157,7 +193,7 @@ export function RevisaoMinuta({
           <Button onClick={() => setEditando(false)} disabled={executando}>
             Cancelar
           </Button>
-          <Button variant="contained" onClick={salvar} disabled={executando}>
+          <Button variant="contained" onClick={salvar} loading={executando}>
             Salvar nova versão
           </Button>
         </DialogActions>
@@ -201,7 +237,7 @@ export function RevisaoMinuta({
                 variant="contained"
                 color={escolhida === 'reprovada' ? 'error' : 'primary'}
                 onClick={confirmar}
-                disabled={executando}
+                loading={executando}
               >
                 {ROTULO_DECISAO[escolhida]}
               </Button>

@@ -11,6 +11,7 @@ import { falha, type Resultado, sucesso } from '@/core/lib/resultado';
 import type { AnexoRecusado } from './anexos';
 import {
   type AndamentoCru,
+  type ComplementacaoCru,
   type ConsultaCru,
   type DecisaoCru,
   type DetalheCru,
@@ -26,6 +27,7 @@ import {
 import {
   type Andamento,
   type Decisao,
+  type NovaComplementacao,
   type NovaSolicitacao,
   type PedidoRegistrado,
   PROTOCOLO,
@@ -148,6 +150,43 @@ export async function enviarSolicitacao(
     falha: recusas
       ? { tipo: 'anexos', recusas }
       : { tipo: 'outra', mensagem: r.falha.mensagem },
+  };
+}
+
+/** Responde às pendências; protocolo e código vão no corpo, como na consulta. */
+export async function enviarComplementacao(
+  pedido: PedidoRegistrado,
+  nova: NovaComplementacao,
+): Promise<{ ok: true } | { ok: false; falha: FalhaNoEnvio }> {
+  const campos: Omit<ComplementacaoCru, 'arquivos'> = {
+    protocolo: pedido.protocolo,
+    codigo: pedido.codigo,
+    texto: nova.texto,
+  };
+  const corpo = new FormData();
+  for (const [nome, valor] of Object.entries(campos))
+    if (valor != null) corpo.append(nome, valor);
+  for (const anexo of nova.anexos) corpo.append('arquivos', anexo, anexo.name);
+
+  const r = await chamarApi<void>('/solicitacoes/complementacao', {
+    method: 'POST',
+    body: corpo,
+  });
+  if (r.ok) return { ok: true };
+  const recusas =
+    r.falha.tipo === 'invalido' ? paraRecusas(r.falha.detalhe) : null;
+  return {
+    ok: false,
+    falha: recusas
+      ? { tipo: 'anexos', recusas }
+      : {
+          tipo: 'outra',
+          // 409: alguém já respondeu, ou o pedido andou desde que a página abriu.
+          mensagem:
+            r.falha.tipo === 'conflito'
+              ? 'Este pedido não está mais esperando complementação. Atualize a página.'
+              : r.falha.mensagem,
+        },
   };
 }
 

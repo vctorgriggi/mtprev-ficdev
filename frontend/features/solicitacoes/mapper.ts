@@ -22,6 +22,7 @@ export type ResumoCru = Esquemas['SolicitacaoResumo'];
 export type DetalheCru = Esquemas['SolicitacaoDetalhe'];
 export type AndamentoCru = Esquemas['AndamentoPublico'];
 export type NovaSolicitacaoCru = Esquemas['NovaSolicitacao'];
+export type ComplementacaoCru = Esquemas['NovaComplementacao'];
 export type RegistradaCru = Esquemas['SolicitacaoRegistrada'];
 export type ConsultaCru = Esquemas['ConsultaAndamento'];
 export type DecisaoCru = Esquemas['DecisaoRevisao'];
@@ -94,6 +95,13 @@ export const paraDetalhe = (cru: DetalheCru): SolicitacaoDetalhe => ({
     nome: a.nome_original,
     tipo: a.tipo_mime,
     tamanho: a.tamanho_bytes,
+    complementacaoId: a.complementacao_id ?? null,
+  })),
+  complementacoes: cru.complementacoes.map((c) => ({
+    id: c.id,
+    texto: c.texto,
+    pendencias: c.pendencias,
+    em: c.criada_em,
   })),
 });
 

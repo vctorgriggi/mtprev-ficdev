@@ -13,3 +13,9 @@ const DATA_HORA = new Intl.DateTimeFormat('pt-BR', {
 
 export const dataHora = (iso: string): string =>
   DATA_HORA.format(new Date(iso));
+
+const NUMERO = new Intl.NumberFormat('pt-BR');
+
+/** "1 anexo", "2 anexos": nunca "anexo(s)". */
+export const plural = (n: number, um: string, varios: string): string =>
+  `${NUMERO.format(n)} ${n === 1 ? um : varios}`;

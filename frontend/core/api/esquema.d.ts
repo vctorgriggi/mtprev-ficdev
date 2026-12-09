@@ -214,6 +214,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/solicitacoes/complementacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complementar Solicitacao
+         * @description O solicitante responde às pendências com protocolo e código; o agente refaz a minuta.
+         */
+        post: operations["complementar_solicitacao_solicitacoes_complementacao_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/solicitacoes/{protocolo}": {
         parameters: {
             query?: never;
@@ -360,6 +380,8 @@ export interface components {
              * Format: date-time
              */
             criado_em: string;
+            /** Complementacao Id */
+            complementacao_id: number | null;
         };
         /** CampoExtraido */
         CampoExtraido: {
@@ -377,6 +399,20 @@ export interface components {
          * @enum {string}
          */
         CodigoServico: "MTP01" | "MTP02" | "MTP03" | "MTP04" | "MTP05" | "MTP06" | "MTP07" | "MTP08" | "MTP09" | "MTP10" | "OUTROS";
+        /** ComplementacaoResumo */
+        ComplementacaoResumo: {
+            /** Id */
+            id: number;
+            /** Texto */
+            texto: string;
+            /** Pendencias */
+            pendencias: string[];
+            /**
+             * Criada Em
+             * Format: date-time
+             */
+            criada_em: string;
+        };
         /** ConsultaAndamento */
         ConsultaAndamento: {
             /** Protocolo */
@@ -578,6 +614,26 @@ export interface components {
          * @enum {string}
          */
         MotivoRecusa: "formato_nao_aceito" | "extensao_nao_confere" | "vazio" | "grande_demais" | "corrompido" | "protegido_por_senha" | "muitos_arquivos";
+        /**
+         * NovaComplementacao
+         * @description O que o solicitante responde às pendências: texto, arquivos ou os dois.
+         */
+        NovaComplementacao: {
+            /** Protocolo */
+            protocolo: string;
+            /** Codigo */
+            codigo: string;
+            /**
+             * Texto
+             * @default
+             */
+            texto: string;
+            /**
+             * Arquivos
+             * @description PDF, DOCX, XLSX, CSV, JSON ou áudio
+             */
+            arquivos?: string[];
+        };
         /** NovaConta */
         NovaConta: {
             /** Login */
@@ -770,6 +826,8 @@ export interface components {
             historico: components["schemas"]["EventoHistorico"][];
             /** Arquivos */
             arquivos: components["schemas"]["AnexoResumo"][];
+            /** Complementacoes */
+            complementacoes: components["schemas"]["ComplementacaoResumo"][];
             dicionario?: components["schemas"]["DicionarioResposta"] | null;
         };
         /**
@@ -1299,6 +1357,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complementar_solicitacao_solicitacoes_complementacao_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["NovaComplementacao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Anexo recusado, com o motivo de cada um */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeAnexos"];
                 };
             };
         };

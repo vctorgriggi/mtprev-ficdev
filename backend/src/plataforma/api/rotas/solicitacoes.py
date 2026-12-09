@@ -23,6 +23,7 @@ from plataforma.api.esquemas import (
     ConsultaAndamento,
     DecisaoRevisao,
     EdicaoMinuta,
+    NovaComplementacao,
     NovaSolicitacao,
     SolicitacaoDetalhe,
     SolicitacaoRegistrada,
@@ -167,6 +168,50 @@ async def consultar_andamento(consulta: ConsultaAndamento, sessao: Sessao) -> An
             "pendencias": publica.pendencias,
         }
     )
+
+
+@roteador.post(
+    "/complementacao",
+    status_code=status.HTTP_204_NO_CONTENT,
+    max_body_size=_LIMITE_DO_CORPO,
+    form_limits={"max_files": 20, "max_fields": 20},
+    responses={
+        422: {"model": ErroDeAnexos, "description": "Anexo recusado, com o motivo de cada um"}
+    },
+)
+async def complementar_solicitacao(
+    dados: Annotated[NovaComplementacao, Form(media_type="multipart/form-data")],
+    sessao: Sessao,
+    fila: Annotated[Fila, Depends(obter_fila)],
+    armazenamento: Annotated[Armazenamento, Depends(obter_armazenamento)],
+) -> None:
+    """O solicitante responde às pendências com protocolo e código; o agente refaz a minuta."""
+    try:
+        solicitacao = await solicitacoes.consultar_andamento(sessao, dados.protocolo, dados.codigo)
+    except limites.MuitasTentativas:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS, "muitas tentativas; espere alguns minutos"
+        ) from None
+    if solicitacao is None:
+        raise HTTPException(404, "protocolo ou código não conferem")
+    if solicitacao.situacao is not SituacaoSolicitacao.AGUARDANDO_COMPLEMENTACAO:
+        raise HTTPException(409, "o pedido não está esperando complementação")
+
+    recebidos = await _receber(dados.arquivos)
+    guardados = [await anexos.guardar(armazenamento, a) for a in recebidos]
+    dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
+    try:
+        rodada = await solicitacoes.complementar(
+            sessao,
+            solicitacao,
+            texto=dados.texto,
+            pendencias=dicionario.resposta_publica().pendencias if dicionario else [],
+            anexos=guardados,
+        )
+    except solicitacoes.ForaDaComplementacao, StaleDataError:
+        # Duas complementações ao mesmo tempo: a segunda chega com o pedido já em processamento.
+        raise HTTPException(409, "o pedido não está esperando complementação") from None
+    await fila.processar(solicitacao.protocolo, rodada)
 
 
 @roteador.get("/{protocolo}", dependencies=[Depends(LEEM_SOLICITACOES)])

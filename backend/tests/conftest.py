@@ -46,10 +46,12 @@ def banco_migrado() -> Iterator[None]:
 class FilaFalsa:
     def __init__(self) -> None:
         self.protocolos: list[str] = []
+        self.rodadas: list[int] = []
         self.entregas: list[str] = []
 
-    async def processar(self, protocolo: str) -> None:
+    async def processar(self, protocolo: str, rodada: int = 0) -> None:
         self.protocolos.append(protocolo)
+        self.rodadas.append(rodada)
 
     async def entregar(self, protocolo: str) -> None:
         self.entregas.append(protocolo)
@@ -60,8 +62,8 @@ async def sessao() -> AsyncIterator[AsyncSession]:
     async with fabrica_sessoes()() as s:
         yield s
         tabelas = (
-            "historico_situacao, arquivos, dicionarios_resposta, solicitacoes, segurados, "
-            "sessoes, usuarios, tentativas_falhas, acervo_trechos, acervo_documentos, "
+            "historico_situacao, arquivos, complementacoes, dicionarios_resposta, solicitacoes, "
+            "segurados, sessoes, usuarios, tentativas_falhas, acervo_trechos, acervo_documentos, "
             "silver.atendimentos, silver.rejeitados, bronze.registros, bronze.lotes"
         )
         await s.execute(text(f"TRUNCATE {tabelas}"))

@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState } from 'react';
 
 import { Aviso } from '@/core/publico/blocos';
 import {
@@ -14,12 +14,8 @@ import {
   type EstadoPedido,
   registrarPedido,
 } from '@/features/solicitacoes/acoes';
-import {
-  ANEXOS_POR_PEDIDO,
-  EXTENSOES_ACEITAS,
-  fraseDaRecusa,
-  recusasNaEscolha,
-} from '@/features/solicitacoes/anexos';
+
+import { CampoArquivos } from '../_componentes/campo-arquivos';
 
 interface Opcao {
   codigo: string;
@@ -47,20 +43,12 @@ export function FormularioPedido({
     registrarPedido,
     {},
   );
-  // A escolha conferida na hora; ao enviar, vale o que o servidor devolveu.
-  const [naEscolha, setNaEscolha] = useState<string[] | null>(null);
-  const recusas = naEscolha ?? estado.recusas ?? [];
   const erros = estado.erros ?? {};
   const borda = (campo: keyof typeof erros) =>
     erros[campo] ? CONTROLE_ERRO : '';
 
   return (
-    <form
-      action={enviar}
-      onSubmit={() => setNaEscolha(null)}
-      noValidate
-      className="max-w-2xl space-y-6"
-    >
+    <form action={enviar} noValidate className="max-w-2xl space-y-6">
       <input type="hidden" name="chave" value={chave} />
       {estado.erro && (
         <Aviso tom="erro" titulo="O pedido não foi enviado" id="erro-envio">
@@ -133,47 +121,7 @@ export function FormularioPedido({
         <Erro id="cpf-erro" texto={erros.cpf} />
       </div>
 
-      <div>
-        <label htmlFor="arquivos" className={ROTULO}>
-          Documentos{' '}
-          <span className="font-normal text-text-muted">(opcional)</span>
-        </label>
-        <p id="arquivos-dica" className={DICA}>
-          Até {ANEXOS_POR_PEDIDO} arquivos de até 10 MB cada: PDF, Word (.docx),
-          Excel (.xlsx), CSV, JSON ou áudio.
-        </p>
-        <input
-          id="arquivos"
-          name="arquivos"
-          type="file"
-          multiple
-          accept={EXTENSOES_ACEITAS.join(',')}
-          onChange={(e) =>
-            setNaEscolha(
-              recusasNaEscolha([...(e.target.files ?? [])]).map(fraseDaRecusa),
-            )
-          }
-          aria-invalid={recusas.length > 0}
-          aria-describedby={
-            recusas.length > 0 ? 'arquivos-dica arquivos-erro' : 'arquivos-dica'
-          }
-          className={`mt-1.5 ${CONTROLE} ${recusas.length > 0 ? CONTROLE_ERRO : ''} file:mr-3 file:rounded-btn file:border-0 file:bg-surface-muted file:px-3 file:py-1.5 file:font-semibold`}
-        />
-        {recusas.length > 0 && (
-          <div id="arquivos-erro" className="mt-1.5 text-sm text-danger">
-            <p className="font-semibold">
-              {naEscolha
-                ? 'Troque estes arquivos antes de enviar:'
-                : 'Nenhum arquivo foi guardado. Escolha os arquivos de novo, sem estes:'}
-            </p>
-            <ul className="mt-1 list-disc pl-5">
-              {recusas.map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+      <CampoArquivos rotulo="Documentos" recusasDoServidor={estado.recusas} />
 
       <button type="submit" disabled={enviando} className={classeBotao()}>
         {enviando ? 'Enviando…' : 'Enviar pedido'}

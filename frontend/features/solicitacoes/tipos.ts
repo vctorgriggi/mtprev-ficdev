@@ -156,12 +156,24 @@ export interface Anexo {
   nome: string;
   tipo: string;
   tamanho: number;
+  /** Nulo: veio na abertura do pedido. */
+  complementacaoId: number | null;
+}
+
+/** O que o solicitante respondeu quando o pedido esperava por ele. */
+export interface Complementacao {
+  id: number;
+  texto: string;
+  /** As pendências como ele as viu. */
+  pendencias: string[];
+  em: string;
 }
 
 export interface SolicitacaoDetalhe extends SolicitacaoResumo {
   texto: string;
   historico: EventoHistorico[];
   anexos: Anexo[];
+  complementacoes: Complementacao[];
   minuta: Minuta | null;
 }
 
@@ -182,5 +194,10 @@ export interface NovaSolicitacao {
   servico: CodigoServico;
   texto: string;
   cpf: string | null;
+  anexos: File[];
+}
+
+export interface NovaComplementacao {
+  texto: string;
   anexos: File[];
 }

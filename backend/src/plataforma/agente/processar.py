@@ -7,7 +7,13 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.acervo.manifesto import carregar_manifesto
-from plataforma.agente.contratos import Entrada, Proponente, Proposicao, ServicoListado
+from plataforma.agente.contratos import (
+    ComplementacaoEnviada,
+    Entrada,
+    Proponente,
+    Proposicao,
+    ServicoListado,
+)
 from plataforma.agente.ferramentas import (
     consultar_servico,
     trecho_citado,
@@ -31,6 +37,15 @@ from plataforma.persistencia.modelos import ArquivoModelo, SolicitacaoModelo
 log = logging.getLogger(__name__)
 
 
+def escrito_pelo_solicitante(solicitacao: SolicitacaoModelo) -> str:
+    """Tudo o que o solicitante escreveu: o pedido e cada complementação. É a única fonte que
+    a barreira aceita além das ferramentas."""
+    return "\n".join(
+        [solicitacao.protocolo, solicitacao.texto_original]
+        + [c.texto for c in solicitacao.complementacoes]
+    )
+
+
 def montar_entrada(solicitacao: SolicitacaoModelo) -> Entrada:
     ficha = consultar_servico(solicitacao.servico_codigo)
     return Entrada(
@@ -38,6 +53,12 @@ def montar_entrada(solicitacao: SolicitacaoModelo) -> Entrada:
         servico_escolhido=solicitacao.servico_codigo,
         canal=solicitacao.canal,
         texto_do_solicitante=solicitacao.texto_original,
+        complementacoes=[
+            ComplementacaoEnviada(
+                pendencias_pedidas=c.pendencias, texto=c.texto, arquivos_enviados=len(c.arquivos)
+            )
+            for c in solicitacao.complementacoes
+        ],
         ficha_do_servico=ficha.texto if ficha else None,
         servicos=[
             ServicoListado(codigo=s.codigo, nome=s.nome) for s in carregar_catalogo().servicos
@@ -57,7 +78,7 @@ def montar_dicionario(
 
     problemas = barreira.verificar(
         p.minuta,
-        solicitacao=f"{solicitacao.protocolo}\n{solicitacao.texto_original}",
+        solicitacao=escrito_pelo_solicitante(solicitacao),
         evidencias=evidencias,
         citacoes=[barreira.Citacao(f.documento_id, trecho_citado(f.trecho)) for f in p.fontes],
         campos=[barreira.CampoLido(c.nome, c.trecho) for c in p.campos],

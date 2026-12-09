@@ -74,7 +74,10 @@ def verificar_documentacao(codigo: CodigoServico, anexos: int) -> list[Verificac
         Verificacao(
             regra="Documentos do checklist do serviço",
             resultado="inconclusivo",
-            detalhe=f"{anexos} anexo(s) recebido(s); a conferência item a item vem com a extração",
+            detalhe=(
+                f"{'1 anexo recebido' if anexos == 1 else f'{anexos} anexos recebidos'}; "
+                "a conferência item a item vem com a extração"
+            ),
         )
     ]
 

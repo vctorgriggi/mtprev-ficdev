@@ -1,8 +1,7 @@
 import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Divider from '@mui/material/Divider';
-import Link from '@mui/material/Link';
-import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -11,18 +10,26 @@ import { Suspense } from 'react';
 
 import { dataHora } from '@/core/lib/formatos';
 import {
-  CabecalhoPagina,
+  CabecalhoFicha,
+  Cartao,
+  ColunaLateral,
+  ColunaPrincipal,
+  GradeFicha,
+  LinhaVazia,
+  LinkVoltar,
+} from '@/core/painel/ficha';
+import {
   EstadoErro,
   TituloSecao,
   ValoresRotulados,
   ValorRotulado,
 } from '@/core/painel/textos';
-import { COR_DO_TOM } from '@/core/painel/tom';
 import { usuarioAtual } from '@/features/autenticacao/api';
 import { nomesDosServicos } from '@/features/servicos/api';
-import { tamanhoLegivel } from '@/features/solicitacoes/anexos';
 import { obterSolicitacao } from '@/features/solicitacoes/api';
 import {
+  type Anexo,
+  type Complementacao,
   DECISOES_DO_PERFIL,
   EDITA_MINUTA,
   type Minuta,
@@ -32,6 +39,7 @@ import {
   TOM_SITUACAO,
 } from '@/features/solicitacoes/tipos';
 
+import { Anexos } from './_componentes/anexos';
 import { RevisaoMinuta } from './_componentes/revisao-minuta';
 
 const COR_VERIFICACAO = {
@@ -62,7 +70,7 @@ function porDocumento(fontes: Fonte[]): Fonte[][] {
 
 function SecaoMinuta({ minuta }: { minuta: Minuta }) {
   return (
-    <Paper variant="outlined" sx={{ p: 3 }}>
+    <Cartao>
       <TituloSecao>{`Minuta da resposta (versão ${minuta.versao})`}</TituloSecao>
       {minuta.texto ? (
         <Typography sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
@@ -143,16 +151,18 @@ function SecaoMinuta({ minuta }: { minuta: Minuta }) {
                 component="li"
                 key={`${v.regra}-${i}`}
                 direction="row"
-                spacing={1}
-                sx={{ alignItems: 'baseline' }}
+                spacing={1.5}
+                sx={{ alignItems: 'flex-start' }}
               >
                 <Chip
                   size="small"
                   variant="outlined"
                   color={COR_VERIFICACAO[v.resultado]}
                   label={ROTULO_VERIFICACAO[v.resultado]}
+                  sx={{ flexShrink: 0, minWidth: 96 }}
                 />
-                <Typography variant="body2">
+                {/* Alinha a primeira linha do texto ao centro do chip (24px). */}
+                <Typography variant="body2" sx={{ pt: '2px', minWidth: 0 }}>
                   {v.regra}
                   {v.detalhe && ` — ${v.detalhe}`}
                 </Typography>
@@ -188,7 +198,55 @@ function SecaoMinuta({ minuta }: { minuta: Minuta }) {
           {minuta.revisao.justificativa && `: ${minuta.revisao.justificativa}`}
         </Alert>
       )}
-    </Paper>
+    </Cartao>
+  );
+}
+
+function Complementacoes({
+  complementacoes,
+  anexos,
+}: {
+  complementacoes: Complementacao[];
+  anexos: Anexo[];
+}) {
+  return (
+    <Stack spacing={3}>
+      {complementacoes.map((c) => {
+        const arquivos = anexos.filter((a) => a.complementacaoId === c.id);
+        return (
+          <Box key={c.id}>
+            <Typography sx={{ fontWeight: 600 }}>
+              Enviada em {dataHora(c.em)}
+            </Typography>
+            {c.pendencias.length > 0 && (
+              <Box sx={{ mt: 1.5 }}>
+                <Typography variant="body2" color="text.secondary">
+                  O que foi pedido
+                </Typography>
+                <Box component="ul" sx={{ m: 0, mt: 0.5, pl: 2.5 }}>
+                  {c.pendencias.map((p, i) => (
+                    <Typography component="li" key={`${p}-${i}`}>
+                      {p}
+                    </Typography>
+                  ))}
+                </Box>
+              </Box>
+            )}
+            <Stack spacing={1.5} sx={{ mt: 1.5 }}>
+              <ValorRotulado rotulo="Resposta do solicitante" valor={c.texto} />
+              <ValorRotulado
+                rotulo="Arquivos"
+                valor={
+                  arquivos.length > 0
+                    ? `${arquivos.map((a) => a.nome).join(', ')} (em Anexos)`
+                    : 'Nenhum arquivo nesta complementação.'
+                }
+              />
+            </Stack>
+          </Box>
+        );
+      })}
+    </Stack>
   );
 }
 
@@ -212,110 +270,119 @@ async function Ficha({
     s.situacao === 'aguardando_revisao' && s.minuta && eu.ok
       ? (DECISOES_DO_PERFIL[eu.dados.perfil] ?? [])
       : [];
-  const situacao = (
-    <Chip
-      size="small"
-      variant="outlined"
-      color={COR_DO_TOM[TOM_SITUACAO[s.situacao]]}
-      label={ROTULO_SITUACAO[s.situacao]}
-    />
+  const quando = new Map(s.complementacoes.map((c) => [c.id, c.em]));
+  const origem = Object.fromEntries(
+    s.anexos.map((a) => {
+      const em = a.complementacaoId ? quando.get(a.complementacaoId) : null;
+      return [a.id, em ? `Complementação de ${dataHora(em)}` : 'Na abertura'];
+    }),
   );
 
   return (
-    <>
-      <CabecalhoPagina
-        titulo={`Solicitação ${s.protocolo}`}
-        descricao={`Aberta em ${dataHora(s.criadaEm)}`}
-      />
-      <Paper variant="outlined" sx={{ p: 3 }}>
-        <TituloSecao>Dados</TituloSecao>
-        <ValoresRotulados>
-          <ValorRotulado
-            rotulo="Serviço"
-            valor={
-              nomes[s.servico]
-                ? `${nomes[s.servico]} (${s.servico})`
-                : s.servico
-            }
-          />
-          <ValorRotulado rotulo="Situação" valor={situacao} />
-          <ValorRotulado rotulo="Canal" valor={ROTULO_CANAL[s.canal]} />
-          <ValorRotulado
-            rotulo="Atualizada em"
-            valor={dataHora(s.atualizadaEm)}
-          />
-        </ValoresRotulados>
-      </Paper>
-      <Paper variant="outlined" sx={{ p: 3 }}>
-        <TituloSecao>Texto do solicitante</TituloSecao>
-        <Typography sx={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
-          {s.texto}
-        </Typography>
-      </Paper>
-      <Paper variant="outlined" sx={{ p: 3 }}>
-        <TituloSecao>Anexos</TituloSecao>
-        {s.anexos.length === 0 ? (
-          <Typography color="text.secondary">
-            O solicitante não enviou arquivos.
-          </Typography>
-        ) : (
-          <Stack component="ul" spacing={1} sx={{ m: 0, pl: 2.5 }}>
-            {s.anexos.map((a) => (
-              <li key={a.id}>
-                <Link
-                  href={`/painel/solicitacoes/${s.protocolo}/anexos/${a.id}`}
-                  download={a.nome}
-                  sx={{ overflowWrap: 'anywhere' }}
-                >
-                  {a.nome}
-                </Link>
-                <Typography
-                  component="span"
-                  variant="body2"
-                  color="text.secondary"
-                >
-                  {` · ${a.tipo} · ${tamanhoLegivel(a.tamanho)}`}
-                </Typography>
-              </li>
-            ))}
-          </Stack>
-        )}
-      </Paper>
-      {s.minuta && <SecaoMinuta minuta={s.minuta} />}
-      {decisoes.length > 0 && (
-        <Paper variant="outlined" sx={{ p: 3 }}>
-          <TituloSecao>Revisão</TituloSecao>
-          <RevisaoMinuta
-            protocolo={s.protocolo}
-            versao={s.minuta?.versao ?? 1}
-            texto={s.minuta?.texto ?? null}
-            podeEditar={eu.ok && eu.dados.perfil === EDITA_MINUTA}
-            decisoes={decisoes}
-          />
-        </Paper>
-      )}
-      <Paper variant="outlined" sx={{ p: 3 }}>
-        <TituloSecao>Histórico</TituloSecao>
-        <Stack component="ol" spacing={2} sx={{ m: 0, pl: 2.5 }}>
-          {s.historico.map((h, i) => (
-            <li key={`${h.para}-${i}`}>
-              <Typography sx={{ fontWeight: 600 }}>
-                {h.de
-                  ? `${ROTULO_SITUACAO[h.de]} → ${ROTULO_SITUACAO[h.para]}`
-                  : ROTULO_SITUACAO[h.para]}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {dataHora(h.em)} · {ROTULO_ATOR[h.ator]}
-                {h.perfil ? ` (${h.perfil})` : ''}
-              </Typography>
-              {h.justificativa && (
-                <Typography variant="body2">{h.justificativa}</Typography>
-              )}
-            </li>
-          ))}
-        </Stack>
-      </Paper>
-    </>
+    <Stack>
+      <LinkVoltar href="/painel/solicitacoes" rotulo="Solicitações" />
+      <GradeFicha>
+        <ColunaPrincipal>
+          <Cartao>
+            <CabecalhoFicha
+              titulo={`Solicitação ${s.protocolo}`}
+              situacao={{
+                rotulo: ROTULO_SITUACAO[s.situacao],
+                tom: TOM_SITUACAO[s.situacao],
+              }}
+              acoes={
+                decisoes.length > 0 && (
+                  <RevisaoMinuta
+                    protocolo={s.protocolo}
+                    versao={s.minuta?.versao ?? 1}
+                    texto={s.minuta?.texto ?? null}
+                    podeEditar={eu.ok && eu.dados.perfil === EDITA_MINUTA}
+                    decisoes={decisoes}
+                  />
+                )
+              }
+            />
+            <TituloSecao>Pedido</TituloSecao>
+            <ValoresRotulados>
+              <ValorRotulado
+                rotulo="Serviço"
+                valor={
+                  nomes[s.servico]
+                    ? `${nomes[s.servico]} (${s.servico})`
+                    : s.servico
+                }
+              />
+              <ValorRotulado rotulo="Canal" valor={ROTULO_CANAL[s.canal]} />
+            </ValoresRotulados>
+            <Box sx={{ mt: 2 }}>
+              <ValorRotulado rotulo="Texto do solicitante" valor={s.texto} />
+            </Box>
+            {s.complementacoes.length > 0 && (
+              <>
+                <Divider sx={{ my: 3 }} />
+                <TituloSecao>Complementações</TituloSecao>
+                <Complementacoes
+                  complementacoes={s.complementacoes}
+                  anexos={s.anexos}
+                />
+              </>
+            )}
+          </Cartao>
+          {s.minuta && <SecaoMinuta minuta={s.minuta} />}
+        </ColunaPrincipal>
+
+        <ColunaLateral>
+          <Cartao>
+            <TituloSecao>Anexos</TituloSecao>
+            {s.anexos.length === 0 ? (
+              <LinhaVazia>Nenhum arquivo enviado.</LinhaVazia>
+            ) : (
+              <Anexos
+                protocolo={s.protocolo}
+                anexos={s.anexos}
+                origem={origem}
+              />
+            )}
+          </Cartao>
+          <Cartao>
+            <TituloSecao>Histórico</TituloSecao>
+            <Stack component="ol" spacing={2} sx={{ m: 0, pl: 2.5 }}>
+              {s.historico.map((h, i) => (
+                <li key={`${h.para}-${i}`}>
+                  <Typography sx={{ fontWeight: 600 }}>
+                    {h.de
+                      ? `${ROTULO_SITUACAO[h.de]} → ${ROTULO_SITUACAO[h.para]}`
+                      : ROTULO_SITUACAO[h.para]}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {dataHora(h.em)} · {ROTULO_ATOR[h.ator]}
+                    {h.perfil ? ` (${h.perfil})` : ''}
+                  </Typography>
+                  {h.justificativa && (
+                    <Typography
+                      variant="body2"
+                      sx={{ mt: 0.5, overflowWrap: 'anywhere' }}
+                    >
+                      {h.justificativa}
+                    </Typography>
+                  )}
+                </li>
+              ))}
+            </Stack>
+          </Cartao>
+          <Cartao>
+            <TituloSecao>Recebimento</TituloSecao>
+            <Stack spacing={2}>
+              <ValorRotulado rotulo="Aberta em" valor={dataHora(s.criadaEm)} />
+              <ValorRotulado
+                rotulo="Atualizada em"
+                valor={dataHora(s.atualizadaEm)}
+              />
+            </Stack>
+          </Cartao>
+        </ColunaLateral>
+      </GradeFicha>
+    </Stack>
   );
 }
 
@@ -323,7 +390,20 @@ export default function PaginaSolicitacao(
   props: PageProps<'/painel/solicitacoes/[protocolo]'>,
 ) {
   return (
-    <Suspense fallback={<Skeleton variant="rounded" height={480} />}>
+    <Suspense
+      fallback={
+        <GradeFicha>
+          <ColunaPrincipal>
+            <Skeleton variant="rounded" height={420} />
+            <Skeleton variant="rounded" height={320} />
+          </ColunaPrincipal>
+          <ColunaLateral>
+            <Skeleton variant="rounded" height={160} />
+            <Skeleton variant="rounded" height={260} />
+          </ColunaLateral>
+        </GradeFicha>
+      }
+    >
       <Ficha params={props.params} />
     </Suspense>
   );

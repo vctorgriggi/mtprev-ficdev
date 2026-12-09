@@ -18,6 +18,8 @@ import { ROTULO_SITUACAO, TOM_SITUACAO } from '@/features/solicitacoes/tipos';
 
 import { ConsultaPedido } from '../_componentes/consulta-pedido';
 
+import { FormularioComplementacao } from './complementacao';
+
 export const metadata: Metadata = { title: 'Acompanhar pedido' };
 
 type Busca = PageProps<'/acompanhar'>['searchParams'];
@@ -49,7 +51,7 @@ function OutroPedido() {
 async function Resultado({ searchParams }: { searchParams: Busca }) {
   const consulta = await lerConsulta();
   if (!consulta) return <Consulta />;
-  const { novo } = await searchParams;
+  const { novo, complementado } = await searchParams;
 
   const r = await consultarAndamento(consulta);
   if (!r.ok) {
@@ -72,6 +74,18 @@ async function Resultado({ searchParams }: { searchParams: Busca }) {
 
   return (
     <div className="space-y-8">
+      {complementado === '1' && (
+        <Aviso
+          tom="sucesso"
+          titulo="Complementação enviada"
+          id="complementacao-enviada"
+        >
+          <p>
+            Recebemos o que você enviou. O pedido voltou para análise; acompanhe
+            por aqui.
+          </p>
+        </Aviso>
+      )}
       {novo === '1' && (
         <Aviso tom="sucesso" titulo="Pedido registrado" id="pedido-registrado">
           <p>
@@ -122,6 +136,15 @@ async function Resultado({ searchParams }: { searchParams: Busca }) {
             ))}
           </ul>
         </Aviso>
+      )}
+      {a.situacao === 'aguardando_complementacao' && (
+        <FichaSecao
+          id="complementar"
+          titulo="Enviar o que falta"
+          lead="Quando você enviar, o pedido volta para análise. Um servidor do MTPrev confere tudo antes de responder."
+        >
+          <FormularioComplementacao />
+        </FichaSecao>
       )}
       <FichaSecao id="etapas" titulo="Etapas">
         <ol className="space-y-4 border-l-2 border-border pl-5">

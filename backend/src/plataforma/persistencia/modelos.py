@@ -105,6 +105,9 @@ class SolicitacaoModelo(Base):
         back_populates="solicitacao", order_by="HistoricoSituacaoModelo.id"
     )
     arquivos: Mapped[list[ArquivoModelo]] = relationship(order_by="ArquivoModelo.id")
+    complementacoes: Mapped[list[ComplementacaoModelo]] = relationship(
+        order_by="ComplementacaoModelo.id"
+    )
 
     __mapper_args__ = {"version_id_col": versao_registro}
 
@@ -136,6 +139,24 @@ class ArquivoModelo(Base):
     tipo_mime: Mapped[str] = mapped_column(String(100))
     tamanho_bytes: Mapped[int] = mapped_column(Integer)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Vazio: veio na abertura do pedido.
+    complementacao_id: Mapped[int | None] = mapped_column(
+        ForeignKey("complementacoes.id"), index=True
+    )
+
+
+class ComplementacaoModelo(Base):
+    """O que o solicitante enviou quando o pedido esperava por ele."""
+
+    __tablename__ = "complementacoes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    solicitacao_id: Mapped[int] = mapped_column(ForeignKey("solicitacoes.id"), index=True)
+    texto: Mapped[str] = mapped_column(Text)
+    # As pendências como o solicitante as viu: a minuta seguinte pode trocá-las.
+    pendencias: Mapped[list[str]] = mapped_column(JSONB)
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    arquivos: Mapped[list[ArquivoModelo]] = relationship(order_by="ArquivoModelo.id")
 
 
 class DicionarioRespostaModelo(Base):

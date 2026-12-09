@@ -3,11 +3,12 @@
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 
-import { apagarConsulta, gravarConsulta } from './acompanhamento';
+import { apagarConsulta, gravarConsulta, lerConsulta } from './acompanhamento';
 import { fraseDaRecusa, recusasNaEscolha } from './anexos';
 import {
   consultarAndamento,
   editarMinuta,
+  enviarComplementacao,
   enviarSolicitacao,
   revisarSolicitacao,
 } from './api';
@@ -15,6 +16,7 @@ import { type Andamento, type Decisao, DECISOES } from './tipos';
 import {
   type CamposConsulta,
   type CamposPedido,
+  erroNaComplementacao,
   erroNaJustificativa,
   erroNaMinuta,
   type ErrosConsulta,
@@ -71,6 +73,38 @@ export async function registrarPedido(
 
   await gravarConsulta(r.dados);
   redirect('/acompanhar?novo=1');
+}
+
+export interface EstadoComplementacao {
+  erro?: string;
+  recusas?: string[];
+  texto?: string;
+}
+
+export async function complementarPedido(
+  _anterior: EstadoComplementacao,
+  form: FormData,
+): Promise<EstadoComplementacao> {
+  // O protocolo e o código vêm do cookie da consulta, nunca do formulário.
+  const pedido = await lerConsulta();
+  if (!pedido) redirect('/acompanhar');
+  const textoInformado = texto(form, 'texto');
+  const escolhidos = anexos(form);
+  const erro = erroNaComplementacao(textoInformado, escolhidos.length);
+  if (erro) return { erro, texto: textoInformado };
+  const recusados = recusasNaEscolha(escolhidos);
+  if (recusados.length > 0)
+    return { recusas: recusados.map(fraseDaRecusa), texto: textoInformado };
+
+  const r = await enviarComplementacao(pedido, {
+    texto: textoInformado.trim(),
+    anexos: escolhidos,
+  });
+  if (!r.ok)
+    return r.falha.tipo === 'anexos'
+      ? { recusas: r.falha.recusas.map(fraseDaRecusa), texto: textoInformado }
+      : { erro: r.falha.mensagem, texto: textoInformado };
+  redirect('/acompanhar?complementado=1');
 }
 
 export interface EstadoConsulta {

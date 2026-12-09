@@ -23,6 +23,7 @@ from plataforma.contratos.enums import (
 from plataforma.nucleo.estados import validar_transicao
 from plataforma.persistencia.modelos import (
     ArquivoModelo,
+    ComplementacaoModelo,
     HistoricoSituacaoModelo,
     SeguradoModelo,
     SolicitacaoModelo,
@@ -52,7 +53,11 @@ async def buscar(sessao: AsyncSession, protocolo: str) -> SolicitacaoModelo | No
         select(SolicitacaoModelo)
         .where(SolicitacaoModelo.protocolo == protocolo)
         .options(
-            selectinload(SolicitacaoModelo.historico), selectinload(SolicitacaoModelo.arquivos)
+            selectinload(SolicitacaoModelo.historico),
+            selectinload(SolicitacaoModelo.arquivos),
+            selectinload(SolicitacaoModelo.complementacoes).selectinload(
+                ComplementacaoModelo.arquivos
+            ),
         )
     )
     return (await sessao.execute(consulta)).scalar_one_or_none()
@@ -153,6 +158,41 @@ async def consultar_andamento(
         await limites.registrar_falha(sessao, chave)
         return None
     return solicitacao
+
+
+class ForaDaComplementacao(Exception):
+    """O pedido não está esperando o solicitante."""
+
+
+async def complementar(
+    sessao: AsyncSession,
+    solicitacao: SolicitacaoModelo,
+    *,
+    texto: str,
+    pendencias: Sequence[str],
+    anexos: Sequence[AnexoGuardado] = (),
+) -> int:
+    """Grava a complementação e devolve o pedido ao processamento, numa transação só. Devolve
+    quantas complementações o pedido já teve: cada uma é uma rodada nova do agente."""
+    if solicitacao.situacao is not SituacaoSolicitacao.AGUARDANDO_COMPLEMENTACAO:
+        raise ForaDaComplementacao
+    complementacao = ComplementacaoModelo(texto=texto.strip(), pendencias=list(pendencias))
+    # O arquivo que já veio antes não entra de novo: o anexo é o mesmo.
+    ja_recebidos = {a.sha256 for a in solicitacao.arquivos}
+    for a in anexos:
+        if a.sha256 in ja_recebidos:
+            continue
+        ja_recebidos.add(a.sha256)
+        arquivo = ArquivoModelo(
+            sha256=a.sha256, nome_original=a.nome, tipo_mime=a.tipo_mime, tamanho_bytes=a.tamanho
+        )
+        solicitacao.arquivos.append(arquivo)
+        complementacao.arquivos.append(arquivo)
+    solicitacao.complementacoes.append(complementacao)
+    await transicionar(
+        sessao, solicitacao, SituacaoSolicitacao.EM_PROCESSAMENTO, ator=TipoAtor.SOLICITANTE
+    )
+    return len(solicitacao.complementacoes)
 
 
 async def transicionar(

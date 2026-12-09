@@ -1,0 +1,76 @@
+'use client';
+
+import { useState } from 'react';
+
+import { CONTROLE, CONTROLE_ERRO, DICA, ROTULO } from '@/core/publico/estilos';
+import {
+  ANEXOS_POR_PEDIDO,
+  EXTENSOES_ACEITAS,
+  fraseDaRecusa,
+  recusasNaEscolha,
+} from '@/features/solicitacoes/anexos';
+
+/**
+ * O campo `arquivos` dos formulários do site. Confere na escolha o que dá para saber sem abrir o
+ * arquivo; depois de enviar, mostra o que o servidor recusou. O navegador limpa a escolha ao
+ * enviar, então a recusa pede que o cidadão escolha de novo.
+ */
+export function CampoArquivos({
+  rotulo,
+  recusasDoServidor,
+}: {
+  rotulo: string;
+  recusasDoServidor?: string[];
+}) {
+  const [naEscolha, setNaEscolha] = useState<string[] | null>(null);
+  // Resposta nova do servidor vale mais que a escolha conferida antes dela.
+  const [anterior, setAnterior] = useState(recusasDoServidor);
+  if (recusasDoServidor !== anterior) {
+    setAnterior(recusasDoServidor);
+    setNaEscolha(null);
+  }
+  const recusas = naEscolha ?? recusasDoServidor ?? [];
+
+  return (
+    <div>
+      <label htmlFor="arquivos" className={ROTULO}>
+        {rotulo} <span className="font-normal text-text-muted">(opcional)</span>
+      </label>
+      <p id="arquivos-dica" className={DICA}>
+        Até {ANEXOS_POR_PEDIDO} arquivos de até 10 MB cada: PDF, Word (.docx),
+        Excel (.xlsx), CSV, JSON ou áudio.
+      </p>
+      <input
+        id="arquivos"
+        name="arquivos"
+        type="file"
+        multiple
+        accept={EXTENSOES_ACEITAS.join(',')}
+        onChange={(e) =>
+          setNaEscolha(
+            recusasNaEscolha([...(e.target.files ?? [])]).map(fraseDaRecusa),
+          )
+        }
+        aria-invalid={recusas.length > 0}
+        aria-describedby={
+          recusas.length > 0 ? 'arquivos-dica arquivos-erro' : 'arquivos-dica'
+        }
+        className={`mt-1.5 ${CONTROLE} ${recusas.length > 0 ? CONTROLE_ERRO : ''} file:mr-3 file:rounded-btn file:border-0 file:bg-surface-muted file:px-3 file:py-1.5 file:font-semibold`}
+      />
+      {recusas.length > 0 && (
+        <div id="arquivos-erro" className="mt-1.5 text-sm text-danger">
+          <p className="font-semibold">
+            {naEscolha
+              ? 'Troque estes arquivos antes de enviar:'
+              : 'Nenhum arquivo foi guardado. Escolha os arquivos de novo, sem estes:'}
+          </p>
+          <ul className="mt-1 list-disc pl-5">
+            {recusas.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}

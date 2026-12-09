@@ -16,6 +16,14 @@ class ServicoListado(BaseModel):
     nome: str
 
 
+class ComplementacaoEnviada(BaseModel):
+    """Resposta do solicitante às pendências; os arquivos só contam, o conteúdo vem da extração."""
+
+    pendencias_pedidas: list[str]
+    texto: str
+    arquivos_enviados: int
+
+
 class Entrada(BaseModel):
     """Dados minimizados: sem CPF, sem contato, sem dado funcional."""
 
@@ -23,6 +31,7 @@ class Entrada(BaseModel):
     servico_escolhido: CodigoServico
     canal: Canal
     texto_do_solicitante: str
+    complementacoes: list[ComplementacaoEnviada] = []
     ficha_do_servico: str | None
     servicos: list[ServicoListado]
 
