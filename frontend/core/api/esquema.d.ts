@@ -503,10 +503,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/acervo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Acervo
+         * @description Os documentos do manifesto, na ordem dele, com o estado de cada um no índice.
+         */
+        get: operations["listar_acervo_acervo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/acervo/{identificador}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ficha Do Acervo */
+        get: operations["ficha_do_acervo_acervo__identificador__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/acervo/{identificador}/suspensao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suspender Documento
+         * @description Tira o documento da busca do agente na hora, sem apagar o índice.
+         */
+        post: operations["suspender_documento_acervo__identificador__suspensao_post"];
+        /**
+         * Autorizar Documento
+         * @description Devolve à busca o documento suspenso, com o índice que já tinha.
+         */
+        delete: operations["autorizar_documento_acervo__identificador__suspensao_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/acervo/{identificador}/atualizacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Atualizar Documento
+         * @description Põe na fila do worker a coleta (se pedida) e a indexação. Texto igual ao já indexado não
+         *     gera embeddings de novo.
+         */
+        post: operations["atualizar_documento_acervo__identificador__atualizacao_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/acervo/{identificador}/arquivo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enviar Arquivo
+         * @description O arquivo que a pessoa baixou no navegador quando a origem bloqueia a coleta: passa pelas
+         *     mesmas conferências e vai para a fila de indexação.
+         */
+        post: operations["enviar_arquivo_acervo__identificador__arquivo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AcaoAcervo
+         * @enum {string}
+         */
+        AcaoAcervo: "suspendeu" | "autorizou" | "enviou_arquivo" | "pediu_coleta" | "pediu_indexacao" | "concluiu" | "falhou";
         /** AlteracaoConta */
         AlteracaoConta: {
             /** Nome */
@@ -586,6 +694,14 @@ export interface components {
          * @enum {string}
          */
         Bloco: "transicao" | "geral";
+        /** Body_enviar_arquivo_acervo__identificador__arquivo_post */
+        Body_enviar_arquivo_acervo__identificador__arquivo_post: {
+            /**
+             * Arquivo
+             * Format: binary
+             */
+            arquivo: string;
+        };
         /** CampoExtraido */
         CampoExtraido: {
             /** Valor */
@@ -760,6 +876,70 @@ export interface components {
             /** Cumpre Em */
             cumpre_em: string | null;
         };
+        /** DocumentoAcervo */
+        DocumentoAcervo: {
+            /** Identificador */
+            identificador: string;
+            /** Titulo */
+            titulo: string;
+            /** Orgao */
+            orgao: string;
+            /**
+             * Tipo
+             * @description Lei, decreto, cartilha, formulário etc.
+             */
+            tipo: string;
+            formato: components["schemas"]["FormatoDocumento"];
+            /**
+             * Url
+             * Format: uri
+             */
+            url: string;
+            /**
+             * Data Publicacao
+             * @description None quando o documento não informa
+             */
+            data_publicacao: string | null;
+            /**
+             * Data Acesso
+             * Format: date
+             */
+            data_acesso: string;
+            /** Versao */
+            versao?: string | null;
+            /**
+             * Vigencia
+             * @description Texto como consta; None se não há
+             */
+            vigencia?: string | null;
+            /**
+             * Servicos Relacionados
+             * @description Vazio para documento só institucional
+             */
+            servicos_relacionados?: components["schemas"]["CodigoServico"][];
+            /** Finalidade */
+            finalidade: string;
+        };
+        /** DocumentoNoAcervo */
+        DocumentoNoAcervo: {
+            documento: components["schemas"]["DocumentoAcervo"];
+            estado: components["schemas"]["EstadoNoIndice"];
+            /**
+             * Pendente Na Curadoria
+             * @description Motivo registrado na curadoria; enquanto houver, o painel não atualiza
+             */
+            pendente_na_curadoria: string | null;
+            /**
+             * Recorte
+             * @description Só um ato do extrato do Diário Oficial entra no índice
+             */
+            recorte: boolean;
+            /**
+             * Recebe Arquivo
+             * @description Falso quando o documento vem da API do portal
+             */
+            recebe_arquivo: boolean;
+        };
         /** Duracao */
         Duracao: {
             /** Anos */
@@ -795,6 +975,38 @@ export interface components {
         ErroDeAnexos: {
             detail: components["schemas"]["RecusaDeAnexos"];
         };
+        /** EstadoNoIndice */
+        EstadoNoIndice: {
+            situacao: components["schemas"]["SituacaoAcervo"];
+            /**
+             * Motivo
+             * @description Por que está pendente, quando está
+             */
+            motivo: string | null;
+            /** Paginas */
+            paginas: number;
+            /** Trechos */
+            trechos: number;
+            /**
+             * Suspenso
+             * @description Tirado da busca pelo curador; o índice fica
+             */
+            suspenso: boolean;
+            /**
+             * Na Fila
+             * @description Há coleta ou indexação pedida e ainda não concluída
+             */
+            na_fila: boolean;
+            /**
+             * Arquivo
+             * @description Nome do arquivo no volume; nenhum antes da coleta
+             */
+            arquivo: string | null;
+            /** Coletado Em */
+            coletado_em: string | null;
+            /** Indexado Em */
+            indexado_em: string | null;
+        };
         /** EtapaAndamento */
         EtapaAndamento: {
             etapa: components["schemas"]["EtapaPublica"];
@@ -811,6 +1023,22 @@ export interface components {
          * @enum {string}
          */
         EtapaPublica: "protocolado" | "em_analise" | "aguardando_complementacao" | "respondido";
+        /** EventoDoAcervo */
+        EventoDoAcervo: {
+            acao: components["schemas"]["AcaoAcervo"];
+            /** Detalhe */
+            detalhe: string | null;
+            /**
+             * Autor
+             * @description Nome de quem fez; nenhum quando foi o worker
+             */
+            autor: string | null;
+            /**
+             * Em
+             * Format: date-time
+             */
+            em: string;
+        };
         /** EventoHistorico */
         EventoHistorico: {
             de: components["schemas"]["SituacaoSolicitacao"] | null;
@@ -824,6 +1052,31 @@ export interface components {
              * Format: date-time
              */
             em: string;
+        };
+        /** FichaDoAcervo */
+        FichaDoAcervo: {
+            documento: components["schemas"]["DocumentoAcervo"];
+            estado: components["schemas"]["EstadoNoIndice"];
+            /**
+             * Pendente Na Curadoria
+             * @description Motivo registrado na curadoria; enquanto houver, o painel não atualiza
+             */
+            pendente_na_curadoria: string | null;
+            /**
+             * Recorte
+             * @description Só um ato do extrato do Diário Oficial entra no índice
+             */
+            recorte: boolean;
+            /**
+             * Recebe Arquivo
+             * @description Falso quando o documento vem da API do portal
+             */
+            recebe_arquivo: boolean;
+            /**
+             * Eventos
+             * @description Do mais recente ao mais antigo
+             */
+            eventos: components["schemas"]["EventoDoAcervo"][];
         };
         /** FonteCitada */
         FonteCitada: {
@@ -863,6 +1116,11 @@ export interface components {
             /** Trecho */
             trecho: string;
         };
+        /**
+         * FormatoDocumento
+         * @enum {string}
+         */
+        FormatoDocumento: "pdf" | "docx" | "xlsx" | "csv" | "json" | "html" | "outro";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1039,6 +1297,14 @@ export interface components {
             itens: components["schemas"]["SolicitacaoResumo"][];
             /** Total */
             total: number;
+        };
+        /** PedidoDeAtualizacao */
+        PedidoDeAtualizacao: {
+            /**
+             * Coletar
+             * @description Baixar de novo da origem antes de indexar
+             */
+            coletar: boolean;
         };
         /**
          * PedidoSimulacao
@@ -1299,6 +1565,11 @@ export interface components {
             conflito_de_fontes: boolean;
         };
         /**
+         * SituacaoAcervo
+         * @enum {string}
+         */
+        SituacaoAcervo: "pendente" | "coletado" | "indexado" | "desautorizado";
+        /**
          * SituacaoOrientacao
          * @enum {string}
          */
@@ -1368,6 +1639,11 @@ export interface components {
              * Format: date-time
              */
             atualizada_em: string;
+        };
+        /** Suspensao */
+        Suspensao: {
+            /** Motivo */
+            motivo: string;
         };
         /**
          * TipoAtor
@@ -2389,6 +2665,268 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErroDeAnexos"];
                 };
+            };
+        };
+    };
+    listar_acervo_acervo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentoNoAcervo"][];
+                };
+            };
+        };
+    };
+    ficha_do_acervo_acervo__identificador__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identificador: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDoAcervo"];
+                };
+            };
+            /** @description Fora do manifesto */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Não cabe no estado do documento */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suspender_documento_acervo__identificador__suspensao_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identificador: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Suspensao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDoAcervo"];
+                };
+            };
+            /** @description Fora do manifesto */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Não cabe no estado do documento */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    autorizar_documento_acervo__identificador__suspensao_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identificador: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDoAcervo"];
+                };
+            };
+            /** @description Fora do manifesto */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Não cabe no estado do documento */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    atualizar_documento_acervo__identificador__atualizacao_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identificador: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeAtualizacao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDoAcervo"];
+                };
+            };
+            /** @description Fora do manifesto */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Não cabe no estado do documento */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enviar_arquivo_acervo__identificador__arquivo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identificador: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_enviar_arquivo_acervo__identificador__arquivo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FichaDoAcervo"];
+                };
+            };
+            /** @description Fora do manifesto */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Não cabe no estado do documento */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Arquivo grande demais */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O arquivo não é o documento (bloqueio ou formato trocado) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

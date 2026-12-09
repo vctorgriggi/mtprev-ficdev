@@ -23,7 +23,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
-from plataforma.contratos.acervo import SituacaoAcervo
+from plataforma.contratos.acervo import AcaoAcervo, SituacaoAcervo
 from plataforma.contratos.atendimento import Avaliacao, CanalAtendimento, MeioDigital
 from plataforma.contratos.camadas import BRONZE, SILVER, FormatoBruto
 from plataforma.contratos.enums import (
@@ -288,6 +288,10 @@ class AcervoDocumentoModelo(Base):
     parametros: Mapped[str | None] = mapped_column(String(80))
     coletado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     indexado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Suspenso pelo curador: some da busca na hora e volta sem gastar embeddings.
+    suspenso: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    # Pedido do painel na fila do worker; outro só entra quando este termina ou envelhece.
+    atualizacao_pedida_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class AcervoTrechoModelo(Base):
@@ -313,6 +317,22 @@ class AcervoTrechoModelo(Base):
     embedding: Mapped[list[float]] = mapped_column(Vector(DIMENSOES_EMBEDDING))
 
     documento: Mapped[AcervoDocumentoModelo] = relationship()
+
+
+class AcervoEventoModelo(Base):
+    """O que o curador fez no painel e o que o worker respondeu: a trilha de cada documento."""
+
+    __tablename__ = "acervo_eventos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    documento_id: Mapped[int] = mapped_column(ForeignKey("acervo_documentos.id"), index=True)
+    acao: Mapped[AcaoAcervo] = mapped_column(_enum(AcaoAcervo, "acao"))
+    detalhe: Mapped[str | None] = mapped_column(Text)
+    # Vazio quando quem fez foi o worker.
+    usuario_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    usuario: Mapped[UsuarioModelo | None] = relationship()
 
 
 class LoteBronzeModelo(Base):

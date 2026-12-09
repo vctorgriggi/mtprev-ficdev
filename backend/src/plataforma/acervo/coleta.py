@@ -137,7 +137,10 @@ async def coletar(cliente: httpx.AsyncClient, doc: DocumentoAcervo, ajuste: Ajus
     return gravar(doc.identificador, r.content, conferir(r.content, doc.formato))
 
 
-def importar(doc: DocumentoAcervo, origem: Path) -> Coletado:
+def receber(doc: DocumentoAcervo, conteudo: bytes) -> Coletado:
     """O arquivo que a pessoa baixou no navegador, com as mesmas conferências da coleta."""
-    conteudo = origem.read_bytes()
     return gravar(doc.identificador, conteudo, conferir(conteudo, doc.formato))
+
+
+def importar(doc: DocumentoAcervo, origem: Path) -> Coletado:
+    return receber(doc, origem.read_bytes())

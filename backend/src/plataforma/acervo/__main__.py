@@ -14,12 +14,12 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from plataforma.acervo import coleta, extracao, indice
+from plataforma.acervo import coleta, indice, operacoes
 from plataforma.acervo.curadoria import carregar_curadoria
 from plataforma.acervo.embeddings import embutidor_configurado
 from plataforma.acervo.manifesto import carregar_manifesto
 from plataforma.acervo.trechos import Parametros
-from plataforma.contratos.acervo import DocumentoAcervo, SituacaoAcervo
+from plataforma.contratos.acervo import DocumentoAcervo
 from plataforma.persistencia.modelos import AcervoDocumentoModelo
 from plataforma.persistencia.sessao import fabrica_sessoes
 
@@ -39,25 +39,10 @@ async def coletar(sessao: AsyncSession, ids: list[str]) -> None:
     curadoria = carregar_curadoria()
     async with coleta.novo_cliente() as cliente:
         for doc in _documentos(ids):
-            ajuste = curadoria.de(doc.identificador)
-            if ajuste.pendente:
-                await indice.marcar(
-                    sessao, doc.identificador, SituacaoAcervo.PENDENTE, ajuste.pendente
-                )
-                print(f"{doc.identificador}  pendente  {ajuste.pendente}")
-                continue
-            try:
-                coletado = await coleta.coletar(cliente, doc, ajuste)
-            except coleta.Bloqueio as e:
-                if coleta.localizar(doc.identificador):
-                    print(f"{doc.identificador}  bloqueado ({e}); mantém o arquivo do volume")
-                    continue
-                motivo = f"bloqueado: {e}; baixe no navegador e use importar"
-                await indice.marcar(sessao, doc.identificador, SituacaoAcervo.PENDENTE, motivo)
-                print(f"{doc.identificador}  BLOQUEADO  {e}  ({doc.url})")
-                continue
-            await indice.registrar_coleta(sessao, doc.identificador)
-            print(f"{doc.identificador}  coletado  {coletado.caminho.name}")
+            resultado = await operacoes.coletar(
+                sessao, cliente, doc, curadoria.de(doc.identificador)
+            )
+            print(f"{doc.identificador}  {resultado}")
 
 
 async def importar(sessao: AsyncSession, identificador: str, origem: Path) -> None:
@@ -74,29 +59,10 @@ async def indexar(sessao: AsyncSession, ids: list[str], parametros: Parametros) 
     curadoria = carregar_curadoria()
     embutidor = embutidor_configurado()
     for doc in _documentos(ids):
-        ajuste = curadoria.de(doc.identificador)
-        caminho = coleta.localizar(doc.identificador)
-        if ajuste.pendente or caminho is None:
-            atual = await indice.registro(sessao, doc.identificador)
-            motivo = ajuste.pendente or atual.motivo or "não coletado"
-            await indice.marcar(sessao, doc.identificador, SituacaoAcervo.PENDENTE, motivo)
-            print(f"{doc.identificador}  pendente  {motivo}")
-            continue
-        try:
-            paginas = extracao.extrair(caminho, ajuste)
-        except extracao.RecorteFalhou as e:
-            await indice.marcar(sessao, doc.identificador, SituacaoAcervo.PENDENTE, f"recorte: {e}")
-            print(f"{doc.identificador}  pendente  recorte: {e}")
-            continue
-        if not paginas:
-            await indice.marcar(sessao, doc.identificador, SituacaoAcervo.PENDENTE, "sem texto")
-            print(f"{doc.identificador}  pendente  sem texto extraído")
-            continue
-        mudou = await indice.indexar(sessao, doc, paginas, embutidor, parametros)
-        atual = await indice.registro(sessao, doc.identificador)
-        rotulo = "indexado" if mudou else "inalterado"
-        partes = f"{atual.paginas} páginas ou seções, {atual.trechos} trechos"
-        print(f"{doc.identificador}  {rotulo}  {partes}")
+        resultado = await operacoes.indexar(
+            sessao, doc, curadoria.de(doc.identificador), embutidor, parametros
+        )
+        print(f"{doc.identificador}  {resultado}")
     if not ids:
         for identificador in await indice.desautorizar_fora_do_manifesto(
             sessao, carregar_manifesto()
@@ -120,7 +86,9 @@ async def situacao(sessao: AsyncSession) -> None:
         )
     ).all()
     for d in docs:
-        print(f"{d.identificador}  {d.situacao:<13} {d.trechos:>4} trechos  {d.motivo or ''}")
+        suspenso = "suspenso  " if d.suspenso else ""
+        motivo = d.motivo or ""
+        print(f"{d.identificador}  {d.situacao:<13} {d.trechos:>4} trechos  {suspenso}{motivo}")
 
 
 def main() -> None:

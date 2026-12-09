@@ -4,6 +4,7 @@ from typing import Annotated, Literal, Self
 from fastapi import UploadFile
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from plataforma.contratos.acervo import AcaoAcervo, DocumentoAcervo, SituacaoAcervo
 from plataforma.contratos.anexos import AnexoResumo, ComplementacaoResumo
 from plataforma.contratos.atendimento import Avaliacao
 from plataforma.contratos.dicionario import PADRAO_PROTOCOLO, DicionarioResposta
@@ -302,3 +303,53 @@ class MeuAndamento(AndamentoPublico):
     """O andamento do portal e, na área do segurado, a avaliação que a pessoa já deu."""
 
     avaliacao: AvaliacaoDoAtendimento | None = None
+
+
+class EstadoNoIndice(BaseModel):
+    situacao: SituacaoAcervo
+    motivo: str | None = Field(description="Por que está pendente, quando está")
+    paginas: int
+    trechos: int
+    suspenso: bool = Field(description="Tirado da busca pelo curador; o índice fica")
+    na_fila: bool = Field(description="Há coleta ou indexação pedida e ainda não concluída")
+    arquivo: str | None = Field(description="Nome do arquivo no volume; nenhum antes da coleta")
+    coletado_em: datetime | None
+    indexado_em: datetime | None
+
+
+class DocumentoNoAcervo(BaseModel):
+    documento: DocumentoAcervo
+    estado: EstadoNoIndice
+    pendente_na_curadoria: str | None = Field(
+        description="Motivo registrado na curadoria; enquanto houver, o painel não atualiza"
+    )
+    recorte: bool = Field(description="Só um ato do extrato do Diário Oficial entra no índice")
+    recebe_arquivo: bool = Field(description="Falso quando o documento vem da API do portal")
+
+
+class EventoDoAcervo(BaseModel):
+    acao: AcaoAcervo
+    detalhe: str | None
+    autor: str | None = Field(description="Nome de quem fez; nenhum quando foi o worker")
+    em: datetime
+
+
+class FichaDoAcervo(DocumentoNoAcervo):
+    eventos: list[EventoDoAcervo] = Field(description="Do mais recente ao mais antigo")
+
+
+class Suspensao(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    motivo: str = Field(min_length=3, max_length=500)
+
+    @field_validator("motivo", mode="before")
+    @classmethod
+    def _aparar(cls, valor: object) -> object:
+        return valor.strip() if isinstance(valor, str) else valor
+
+
+class PedidoDeAtualizacao(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    coletar: bool = Field(description="Baixar de novo da origem antes de indexar")

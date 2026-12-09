@@ -8,6 +8,8 @@ class Fila(Protocol):
 
     async def entregar(self, protocolo: str, rodada: int) -> None: ...
 
+    async def atualizar_acervo(self, identificador: str, coletar: bool, pedido: int) -> None: ...
+
 
 class FilaArq:
     """O id do job leva a rodada (`solicitacoes.rodada`): reenfileirar a mesma rodada não cria um
@@ -24,4 +26,10 @@ class FilaArq:
     async def entregar(self, protocolo: str, rodada: int) -> None:
         await self.redis.enqueue_job(
             "entregar_resposta", protocolo, _job_id=f"entregar:{protocolo}:{rodada}"
+        )
+
+    async def atualizar_acervo(self, identificador: str, coletar: bool, pedido: int) -> None:
+        # O pedido é o evento do painel: cada clique aceito vira um job, e só um.
+        await self.redis.enqueue_job(
+            "atualizar_acervo", identificador, coletar, _job_id=f"acervo:{identificador}:{pedido}"
         )

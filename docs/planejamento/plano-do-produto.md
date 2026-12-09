@@ -25,7 +25,7 @@ Os nomes seguem as unidades reais do Decreto 2.231/2026. O perfil é o que o có
 | `analista_beneficios` | Coordenadorias de Concessão, CTC e Compensação, Cadastro | Analisar a solicitação, editar a minuta, **aprovar ou reprovar a resposta individual** (RF10) |
 | `analista_gestao` | NGER (gestão estratégica) | Gerar a minuta do relatório e **aprovar ou reprovar o relatório gerencial** (RF09) |
 | `gestor` | Superintendências e Diretoria de Benefícios | Dashboard e relatórios aprovados; não aprova resposta individual |
-| `curador_acervo` | Unidade de Normas | Cadastrar documento com os 12 campos, autorizar, versionar, indexar, excluir |
+| `curador_acervo` | Unidade de Normas | No painel: ver o estado de cada documento no índice, suspender e devolver à busca, enviar o arquivo que a origem bloqueia, coletar e reindexar. Cadastrar, versionar e excluir (os 12 campos) é PR no manifesto do acervo, revisado como código |
 | `auditor` | UNISECI (controle interno) | Somente leitura: trilha por protocolo, execuções do agente, custos |
 | `admin` | — | Usuários e perfis |
 

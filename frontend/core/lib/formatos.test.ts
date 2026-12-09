@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { dataHora, haQuantoTempo, ouTraco, TRACO } from './formatos';
+import { data, dataHora, haQuantoTempo, ouTraco, TRACO } from './formatos';
 
 describe('formatos', () => {
   it('mostra a hora de Cuiabá, não a do servidor', () => {
     expect(dataHora('2026-12-08T03:30:00Z')).toBe('07/12/2026, 23:30');
+  });
+
+  it('mostra a data sem hora da API no formato daqui', () => {
+    expect(data('2026-05-01')).toBe('01/05/2026');
+    expect(data(null)).toBe(TRACO);
+    expect(data('01/05/2026')).toBe(TRACO);
   });
 
   it('sem data, ou com data que não se lê, mostra traço', () => {

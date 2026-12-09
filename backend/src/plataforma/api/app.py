@@ -9,6 +9,7 @@ from plataforma.agente.modelo import orientador_configurado
 from plataforma.api.cota import CotaRedis
 from plataforma.api.fila import FilaArq
 from plataforma.api.rotas import (
+    acervo,
     autenticacao,
     contas,
     orientacao,
@@ -56,6 +57,7 @@ def criar_app(ciclo: bool = True) -> FastAPI:
     app.include_router(orientacao.roteador)
     app.include_router(simulacao.roteador)
     app.include_router(segurado.roteador)
+    app.include_router(acervo.roteador)
     return app
 
 

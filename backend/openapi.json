@@ -1439,10 +1439,347 @@
           }
         }
       }
+    },
+    "/acervo": {
+      "get": {
+        "tags": [
+          "acervo"
+        ],
+        "summary": "Listar Acervo",
+        "description": "Os documentos do manifesto, na ordem dele, com o estado de cada um no índice.",
+        "operationId": "listar_acervo_acervo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentoNoAcervo"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Acervo Acervo Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/acervo/{identificador}": {
+      "get": {
+        "tags": [
+          "acervo"
+        ],
+        "summary": "Ficha Do Acervo",
+        "operationId": "ficha_do_acervo_acervo__identificador__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "identificador",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identificador"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaDoAcervo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fora do manifesto"
+          },
+          "409": {
+            "description": "Não cabe no estado do documento"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/acervo/{identificador}/suspensao": {
+      "post": {
+        "tags": [
+          "acervo"
+        ],
+        "summary": "Suspender Documento",
+        "description": "Tira o documento da busca do agente na hora, sem apagar o índice.",
+        "operationId": "suspender_documento_acervo__identificador__suspensao_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "identificador",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identificador"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Suspensao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaDoAcervo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fora do manifesto"
+          },
+          "409": {
+            "description": "Não cabe no estado do documento"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "acervo"
+        ],
+        "summary": "Autorizar Documento",
+        "description": "Devolve à busca o documento suspenso, com o índice que já tinha.",
+        "operationId": "autorizar_documento_acervo__identificador__suspensao_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "identificador",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identificador"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaDoAcervo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fora do manifesto"
+          },
+          "409": {
+            "description": "Não cabe no estado do documento"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/acervo/{identificador}/atualizacao": {
+      "post": {
+        "tags": [
+          "acervo"
+        ],
+        "summary": "Atualizar Documento",
+        "description": "Põe na fila do worker a coleta (se pedida) e a indexação. Texto igual ao já indexado não\ngera embeddings de novo.",
+        "operationId": "atualizar_documento_acervo__identificador__atualizacao_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "identificador",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identificador"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeAtualizacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaDoAcervo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fora do manifesto"
+          },
+          "409": {
+            "description": "Não cabe no estado do documento"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/acervo/{identificador}/arquivo": {
+      "post": {
+        "tags": [
+          "acervo"
+        ],
+        "summary": "Enviar Arquivo",
+        "description": "O arquivo que a pessoa baixou no navegador quando a origem bloqueia a coleta: passa pelas\nmesmas conferências e vai para a fila de indexação.",
+        "operationId": "enviar_arquivo_acervo__identificador__arquivo_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "identificador",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identificador"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_enviar_arquivo_acervo__identificador__arquivo_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichaDoAcervo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fora do manifesto"
+          },
+          "409": {
+            "description": "Não cabe no estado do documento"
+          },
+          "413": {
+            "description": "Arquivo grande demais"
+          },
+          "422": {
+            "description": "O arquivo não é o documento (bloqueio ou formato trocado)"
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AcaoAcervo": {
+        "type": "string",
+        "enum": [
+          "suspendeu",
+          "autorizou",
+          "enviou_arquivo",
+          "pediu_coleta",
+          "pediu_indexacao",
+          "concluiu",
+          "falhou"
+        ],
+        "title": "AcaoAcervo"
+      },
       "AlteracaoConta": {
         "properties": {
           "nome": {
@@ -1661,6 +1998,21 @@
           "geral"
         ],
         "title": "Bloco"
+      },
+      "Body_enviar_arquivo_acervo__identificador__arquivo_post": {
+        "properties": {
+          "arquivo": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Arquivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivo"
+        ],
+        "title": "Body_enviar_arquivo_acervo__identificador__arquivo_post"
       },
       "CampoExtraido": {
         "properties": {
@@ -2151,6 +2503,150 @@
         ],
         "title": "Divergencia"
       },
+      "DocumentoAcervo": {
+        "properties": {
+          "identificador": {
+            "type": "string",
+            "pattern": "^MTPREV-DOC-\\d{2,}$",
+            "title": "Identificador"
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Titulo"
+          },
+          "orgao": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Orgao"
+          },
+          "tipo": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Tipo",
+            "description": "Lei, decreto, cartilha, formulário etc."
+          },
+          "formato": {
+            "$ref": "#/components/schemas/FormatoDocumento"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url"
+          },
+          "data_publicacao": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Publicacao",
+            "description": "None quando o documento não informa"
+          },
+          "data_acesso": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Acesso"
+          },
+          "versao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao"
+          },
+          "vigencia": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia",
+            "description": "Texto como consta; None se não há"
+          },
+          "servicos_relacionados": {
+            "items": {
+              "$ref": "#/components/schemas/CodigoServico"
+            },
+            "type": "array",
+            "title": "Servicos Relacionados",
+            "description": "Vazio para documento só institucional"
+          },
+          "finalidade": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Finalidade"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "identificador",
+          "titulo",
+          "orgao",
+          "tipo",
+          "formato",
+          "url",
+          "data_publicacao",
+          "data_acesso",
+          "finalidade"
+        ],
+        "title": "DocumentoAcervo"
+      },
+      "DocumentoNoAcervo": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/DocumentoAcervo"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoNoIndice"
+          },
+          "pendente_na_curadoria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pendente Na Curadoria",
+            "description": "Motivo registrado na curadoria; enquanto houver, o painel não atualiza"
+          },
+          "recorte": {
+            "type": "boolean",
+            "title": "Recorte",
+            "description": "Só um ato do extrato do Diário Oficial entra no índice"
+          },
+          "recebe_arquivo": {
+            "type": "boolean",
+            "title": "Recebe Arquivo",
+            "description": "Falso quando o documento vem da API do portal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "estado",
+          "pendente_na_curadoria",
+          "recorte",
+          "recebe_arquivo"
+        ],
+        "title": "DocumentoNoAcervo"
+      },
       "Duracao": {
         "properties": {
           "anos": {
@@ -2235,6 +2731,92 @@
         ],
         "title": "ErroDeAnexos"
       },
+      "EstadoNoIndice": {
+        "properties": {
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoAcervo"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo",
+            "description": "Por que está pendente, quando está"
+          },
+          "paginas": {
+            "type": "integer",
+            "title": "Paginas"
+          },
+          "trechos": {
+            "type": "integer",
+            "title": "Trechos"
+          },
+          "suspenso": {
+            "type": "boolean",
+            "title": "Suspenso",
+            "description": "Tirado da busca pelo curador; o índice fica"
+          },
+          "na_fila": {
+            "type": "boolean",
+            "title": "Na Fila",
+            "description": "Há coleta ou indexação pedida e ainda não concluída"
+          },
+          "arquivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arquivo",
+            "description": "Nome do arquivo no volume; nenhum antes da coleta"
+          },
+          "coletado_em": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coletado Em"
+          },
+          "indexado_em": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indexado Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "situacao",
+          "motivo",
+          "paginas",
+          "trechos",
+          "suspenso",
+          "na_fila",
+          "arquivo",
+          "coletado_em",
+          "indexado_em"
+        ],
+        "title": "EstadoNoIndice"
+      },
       "EtapaAndamento": {
         "properties": {
           "etapa": {
@@ -2263,6 +2845,49 @@
         ],
         "title": "EtapaPublica",
         "description": "O que o cidadão vê. Revisão, correção, reprovação e erro são trabalho interno: aparecem\ncomo análise, para a etiqueta não anunciar decisão que ninguém aprovou."
+      },
+      "EventoDoAcervo": {
+        "properties": {
+          "acao": {
+            "$ref": "#/components/schemas/AcaoAcervo"
+          },
+          "detalhe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detalhe"
+          },
+          "autor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Autor",
+            "description": "Nome de quem fez; nenhum quando foi o worker"
+          },
+          "em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "acao",
+          "detalhe",
+          "autor",
+          "em"
+        ],
+        "title": "EventoDoAcervo"
       },
       "EventoHistorico": {
         "properties": {
@@ -2319,6 +2944,56 @@
           "em"
         ],
         "title": "EventoHistorico"
+      },
+      "FichaDoAcervo": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/DocumentoAcervo"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoNoIndice"
+          },
+          "pendente_na_curadoria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pendente Na Curadoria",
+            "description": "Motivo registrado na curadoria; enquanto houver, o painel não atualiza"
+          },
+          "recorte": {
+            "type": "boolean",
+            "title": "Recorte",
+            "description": "Só um ato do extrato do Diário Oficial entra no índice"
+          },
+          "recebe_arquivo": {
+            "type": "boolean",
+            "title": "Recebe Arquivo",
+            "description": "Falso quando o documento vem da API do portal"
+          },
+          "eventos": {
+            "items": {
+              "$ref": "#/components/schemas/EventoDoAcervo"
+            },
+            "type": "array",
+            "title": "Eventos",
+            "description": "Do mais recente ao mais antigo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "estado",
+          "pendente_na_curadoria",
+          "recorte",
+          "recebe_arquivo",
+          "eventos"
+        ],
+        "title": "FichaDoAcervo"
       },
       "FonteCitada": {
         "properties": {
@@ -2448,6 +3123,19 @@
           "trecho"
         ],
         "title": "FonteOrientacao"
+      },
+      "FormatoDocumento": {
+        "type": "string",
+        "enum": [
+          "pdf",
+          "docx",
+          "xlsx",
+          "csv",
+          "json",
+          "html",
+          "outro"
+        ],
+        "title": "FormatoDocumento"
       },
       "HTTPValidationError": {
         "properties": {
@@ -2929,6 +3617,21 @@
         ],
         "title": "PaginaSolicitacoes",
         "description": "Uma página da fila e quantas solicitações o filtro encontrou ao todo."
+      },
+      "PedidoDeAtualizacao": {
+        "properties": {
+          "coletar": {
+            "type": "boolean",
+            "title": "Coletar",
+            "description": "Baixar de novo da origem antes de indexar"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "coletar"
+        ],
+        "title": "PedidoDeAtualizacao"
       },
       "PedidoSimulacao": {
         "properties": {
@@ -3574,6 +4277,16 @@
         ],
         "title": "Simulacao"
       },
+      "SituacaoAcervo": {
+        "type": "string",
+        "enum": [
+          "pendente",
+          "coletado",
+          "indexado",
+          "desautorizado"
+        ],
+        "title": "SituacaoAcervo"
+      },
       "SituacaoOrientacao": {
         "type": "string",
         "enum": [
@@ -3741,6 +4454,22 @@
           "atualizada_em"
         ],
         "title": "SolicitacaoResumo"
+      },
+      "Suspensao": {
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Motivo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "motivo"
+        ],
+        "title": "Suspensao"
       },
       "TipoAtor": {
         "type": "string",

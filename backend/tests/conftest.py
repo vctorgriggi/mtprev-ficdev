@@ -49,6 +49,7 @@ class FilaFalsa:
         self.protocolos: list[str] = []
         self.rodadas: list[int] = []
         self.entregas: list[str] = []
+        self.acervo: list[tuple[str, bool]] = []
 
     async def processar(self, protocolo: str, rodada: int) -> None:
         self.protocolos.append(protocolo)
@@ -56,6 +57,9 @@ class FilaFalsa:
 
     async def entregar(self, protocolo: str, rodada: int) -> None:
         self.entregas.append(protocolo)
+
+    async def atualizar_acervo(self, identificador: str, coletar: bool, pedido: int) -> None:
+        self.acervo.append((identificador, coletar))
 
 
 @pytest.fixture
@@ -66,7 +70,7 @@ async def sessao() -> AsyncIterator[AsyncSession]:
             "historico_situacao, arquivos, complementacoes, dicionarios_resposta, solicitacoes, "
             "audios_resposta, avaliacoes_atendimento, "
             "sessoes_segurado, contas_segurado, segurados, sessoes, usuarios, tentativas_falhas, "
-            "acervo_trechos, acervo_documentos, "
+            "acervo_eventos, acervo_trechos, acervo_documentos, "
             "silver.atendimentos, silver.rejeitados, bronze.registros, bronze.lotes"
         )
         await s.execute(text(f"TRUNCATE {tabelas}"))

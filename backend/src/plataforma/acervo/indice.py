@@ -1,5 +1,5 @@
 """Índice do acervo no Postgres com pgvector: a situação de cada documento, os trechos e a busca.
-A busca só devolve documento indexado que ainda está no manifesto."""
+A busca só devolve documento indexado, não suspenso e que ainda está no manifesto."""
 
 import hashlib
 from collections.abc import Awaitable, Callable
@@ -162,6 +162,7 @@ async def buscar(
         .join(AcervoDocumentoModelo)
         .where(
             AcervoDocumentoModelo.situacao == SituacaoAcervo.INDEXADO,
+            AcervoDocumentoModelo.suspenso.is_(False),
             AcervoDocumentoModelo.modelo_embedding == embutidor.modelo,
             AcervoDocumentoModelo.identificador.in_(
                 [d.identificador for d in manifesto.documentos]

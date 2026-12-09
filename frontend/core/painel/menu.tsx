@@ -2,6 +2,7 @@
 
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import InboxRoundedIcon from '@mui/icons-material/InboxRounded';
+import LibraryBooksRoundedIcon from '@mui/icons-material/LibraryBooksRounded';
 import ManageAccountsRoundedIcon from '@mui/icons-material/ManageAccountsRounded';
 import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
@@ -46,6 +47,17 @@ const SECOES: {
         href: '/painel/solicitacoes',
         rotulo: 'Solicitações',
         Icone: InboxRoundedIcon,
+      },
+    ],
+  },
+  {
+    chave: 'conhecimento',
+    titulo: 'Base de conhecimento',
+    itens: [
+      {
+        href: '/painel/acervo',
+        rotulo: 'Acervo',
+        Icone: LibraryBooksRoundedIcon,
       },
     ],
   },

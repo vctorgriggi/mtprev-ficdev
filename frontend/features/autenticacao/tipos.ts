@@ -47,7 +47,7 @@ export const AREAS_DO_PERFIL: Record<Perfil, readonly string[]> = {
   admin: ['/painel/contas'],
   analista_gestao: [],
   gestor: [],
-  curador_acervo: [],
+  curador_acervo: ['/painel/acervo'],
 };
 
 export const inicioDoPerfil = (perfil: Perfil): string =>

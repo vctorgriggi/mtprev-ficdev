@@ -17,6 +17,12 @@ export function dataHora(iso: string | null | undefined): string {
   return d && !Number.isNaN(d.getTime()) ? DATA_HORA.format(d) : TRACO;
 }
 
+/** A data sem hora da API ("2026-05-01") como se lê aqui ("01/05/2026"); sem data, traço. */
+export function data(iso: string | null | undefined): string {
+  const partes = iso?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : TRACO;
+}
+
 const NUMERO = new Intl.NumberFormat('pt-BR');
 
 /** "1.234": separador de milhar do Brasil. */

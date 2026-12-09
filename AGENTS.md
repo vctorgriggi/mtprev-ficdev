@@ -37,7 +37,7 @@ frontend/
   app/(painel)/    # painel interno, MUI
   core/            # infraestrutura do front; nunca importa features/
   features/*/      # só api.ts e mapper.ts veem o formato cru da API
-dominio/mtprev/    # domínio em arquivo (catálogo de serviços); a API lê daqui, não do banco
+dominio/mtprev/    # domínio em arquivo (serviços, acervo, regras de aposentadoria); a API lê daqui, não do banco
 docs/              # requisitos, planejamento e pesquisa
 ```
 

@@ -5,10 +5,15 @@ from typing import Any, ClassVar
 from arq import Retry, cron
 from arq.connections import RedisSettings
 
+from plataforma.acervo import coleta, operacoes
+from plataforma.acervo.curadoria import carregar_curadoria
+from plataforma.acervo.embeddings import embutidor_configurado
+from plataforma.acervo.manifesto import carregar_manifesto
+from plataforma.acervo.trechos import Parametros
 from plataforma.agente.modelo import proponente_configurado
 from plataforma.agente.processar import processar
 from plataforma.api.fila import FilaArq
-from plataforma.aplicacao import revisao, solicitacoes
+from plataforma.aplicacao import acervo, revisao, solicitacoes
 from plataforma.config import configuracao
 from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
 from plataforma.logs import mostrar_logs
@@ -25,6 +30,7 @@ async def ao_iniciar(ctx: dict[str, Any]) -> None:
         log.warning("sem OPENAI_API_KEY: as solicitações param em em_processamento")
         return
     ctx["proponente"] = proponente_configurado()
+    ctx["embutidor"] = embutidor_configurado()
 
 
 async def iniciar_processamento(ctx: dict[str, Any], protocolo: str) -> str:
@@ -77,6 +83,35 @@ async def entregar_resposta(ctx: dict[str, Any], protocolo: str) -> str:
         return "respondida"
 
 
+async def atualizar_acervo(ctx: dict[str, Any], identificador: str, coletar: bool) -> str:
+    """O pedido do curador no painel: coleta da origem (se pedida) e indexação de um documento."""
+    doc = carregar_manifesto().por_id(identificador)
+    if doc is None:
+        resultado, falhou = "saiu do manifesto antes de o pedido rodar", True
+    elif (embutidor := ctx.get("embutidor")) is None:
+        resultado, falhou = "worker sem chave da OpenAI: nada foi indexado", True
+    else:
+        ajuste = carregar_curadoria().de(identificador)
+        try:
+            async with fabrica_sessoes()() as sessao:
+                partes = []
+                if coletar:
+                    async with coleta.novo_cliente() as cliente:
+                        partes.append(await operacoes.coletar(sessao, cliente, doc, ajuste))
+                partes.append(await operacoes.indexar(sessao, doc, ajuste, embutidor, Parametros()))
+            resultado, falhou = "; ".join(partes), False
+        except Exception:
+            tentativa = int(ctx.get("job_try", 1))
+            if tentativa < TENTATIVAS:
+                log.warning("acervo falhou em %s (tentativa %s)", identificador, tentativa)
+                raise Retry(defer=15 * tentativa) from None
+            log.exception("acervo falhou em %s", identificador)
+            resultado, falhou = "a coleta ou a indexação falhou; tente de novo", True
+    async with fabrica_sessoes()() as sessao:
+        await acervo.concluir_atualizacao(sessao, identificador, resultado, falhou=falhou)
+    return resultado
+
+
 _PEDEM_O_AGENTE = {SituacaoSolicitacao.RECEBIDA, SituacaoSolicitacao.EM_CORRECAO}
 _PEDEM_PROCESSAMENTO = _PEDEM_O_AGENTE | {SituacaoSolicitacao.EM_PROCESSAMENTO}
 # Mais que o intervalo entre o commit da API e o enfileiramento; o id do job evita o segundo.
@@ -102,7 +137,7 @@ async def varrer_parados(ctx: dict[str, Any]) -> int:
 
 
 class Configuracoes:
-    functions: ClassVar = [iniciar_processamento, entregar_resposta]
+    functions: ClassVar = [iniciar_processamento, entregar_resposta, atualizar_acervo]
     cron_jobs: ClassVar = [cron(varrer_parados, second=0, run_at_startup=True)]
     on_startup = ao_iniciar
     redis_settings = RedisSettings.from_dsn(configuracao().redis_url)

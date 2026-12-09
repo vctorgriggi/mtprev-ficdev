@@ -25,6 +25,16 @@ class SituacaoAcervo(StrEnum):
     DESAUTORIZADO = "desautorizado"  # saiu do manifesto; a busca não devolve mais
 
 
+class AcaoAcervo(StrEnum):
+    SUSPENDEU = "suspendeu"  # tirou da busca; o índice fica e volta sem reindexar
+    AUTORIZOU = "autorizou"
+    ENVIOU_ARQUIVO = "enviou_arquivo"
+    PEDIU_COLETA = "pediu_coleta"
+    PEDIU_INDEXACAO = "pediu_indexacao"
+    CONCLUIU = "concluiu"  # o worker, com o resultado no detalhe
+    FALHOU = "falhou"
+
+
 class DocumentoAcervo(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
