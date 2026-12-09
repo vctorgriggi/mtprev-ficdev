@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   },
   description:
     'Orientação sobre aposentadoria, pensão, certidões e o andamento do seu pedido no Mato Grosso Previdência.',
+  // Protótipo: fora da busca, para ninguém chegar aqui procurando o MTPrev.
+  robots: { index: false, follow: false },
 };
 
 export default function LayoutPublico({ children }: LayoutProps<'/'>) {

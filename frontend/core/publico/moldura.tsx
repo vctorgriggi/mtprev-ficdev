@@ -63,6 +63,10 @@ function BarraTopo() {
   return (
     // Impresso, a página leva só o conteúdo: topo, menu e rodapé ficam de fora.
     <header id="topo" className="print:hidden">
+      {/* O site imita o atendimento do MTPrev: quem chegar por engano não pode confundi-lo com o oficial. */}
+      <p className="bg-warning-bg py-1.5 text-center text-sm font-semibold text-warning">
+        Protótipo acadêmico, sem vínculo com o MTPrev. Não informe dados reais.
+      </p>
       <div className="bg-primary text-primary-fg [&_:is(a,button):focus-visible]:outline-primary-fg">
         <div className="container-page flex items-center justify-between gap-4 py-0.5 text-sm">
           <nav aria-label="Sites oficiais">

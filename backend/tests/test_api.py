@@ -11,7 +11,7 @@ from plataforma.aplicacao import solicitacoes
 from plataforma.contratos.enums import Canal, CodigoServico, Perfil, SituacaoSolicitacao
 from plataforma.persistencia.sessao import fabrica_sessoes
 from plataforma.worker import iniciar_processamento
-from tests.conftest import FilaFalsa
+from tests.conftest import CotaFalsa, FilaFalsa
 
 EntrarComo = Callable[[Perfil], Awaitable[dict[str, str]]]
 
@@ -43,6 +43,20 @@ async def test_criar_gera_protocolo_historico_e_enfileira(
     # A resposta é pública: nada do que o cidadão escreveu volta nela.
     assert set(corpo) == {"protocolo", "situacao", "criada_em", "codigo_acompanhamento"}
     assert fila.protocolos == [corpo["protocolo"]]
+
+
+async def test_pedidos_demais_do_mesmo_endereco_nao_abrem_nem_rodam_o_agente(
+    cliente: AsyncClient, fila: FilaFalsa, cota_de_pedidos: CotaFalsa, entrar_como: EntrarComo
+) -> None:
+    cota_de_pedidos.livre = False
+    r = await cliente.post(
+        "/solicitacoes", data=NOVA, headers={"x-forwarded-for": "203.0.113.7, 10.0.0.2"}
+    )
+    assert r.status_code == 429
+    assert cota_de_pedidos.clientes == ["203.0.113.7"]
+    assert fila.protocolos == []
+    auditor = await entrar_como(Perfil.AUDITOR)
+    assert (await cliente.get("/solicitacoes", headers=auditor)).json()["total"] == 0
 
 
 async def test_mesma_chave_nao_duplica(

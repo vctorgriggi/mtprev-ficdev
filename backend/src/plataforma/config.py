@@ -32,6 +32,10 @@ class Configuracao(BaseSettings):
     orientacao_por_cliente: int = 20
     orientacao_janela_s: int = 600
     orientacao_por_dia: int = 1000
+    # Pedido do portal, sem login: cada um roda o agente.
+    pedidos_por_cliente: int = 10
+    pedidos_janela_s: int = 3600
+    pedidos_por_dia: int = 300
     # Anexos de uma solicitação; o Next tem de aceitar o corpo (`next.config.ts`).
     anexo_max_bytes: int = 10 * 1024 * 1024
     anexos_por_solicitacao: int = 5

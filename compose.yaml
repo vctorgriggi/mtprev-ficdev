@@ -60,7 +60,9 @@ services:
 
 
   web:
-    build: ./frontend
+    build:
+      context: ./frontend
+      target: dev
     environment:
       API_URL: http://api:8000
       # No bind mount o Next não recebe evento de arquivo criado ou removido.

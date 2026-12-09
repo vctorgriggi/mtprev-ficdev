@@ -376,7 +376,7 @@ class RedisFalso:
 
 async def test_cota_por_cliente_e_por_dia() -> None:
     redis = RedisFalso()
-    cota = CotaRedis(cast(Redis, redis), por_cliente=2, janela_s=600, por_dia=3)
+    cota = CotaRedis(cast(Redis, redis), "orientacao", por_cliente=2, janela_s=600, por_dia=3)
     assert [await cota.consumir("a") for _ in range(3)] == [True, True, False]
     # O terceiro pedido de "a" foi recusado antes de contar no dia: sobra uma para "b".
     assert [await cota.consumir("b") for _ in range(2)] == [True, False]
@@ -384,6 +384,9 @@ async def test_cota_por_cliente_e_por_dia() -> None:
     assert sorted(redis.validade.values()) == [600, 600, 2 * 86400]
     # Contagem e validade vão sempre juntas, na mesma transação.
     assert all(t == ["incr", "expire"] for t in redis.transacoes)
+    # O pedido do portal conta à parte: quem esgotou as perguntas ainda pode pedir.
+    pedidos = CotaRedis(cast(Redis, redis), "pedido", por_cliente=2, janela_s=600, por_dia=3)
+    assert await pedidos.consumir("a")
 
 
 def test_mostrar_logs_nao_duplica_a_saida() -> None:

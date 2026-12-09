@@ -1,0 +1,96 @@
+# Servidor de demonstração: docker compose -f compose.producao.yaml up -d --build --wait
+# Só o Caddy publica porta: o Docker abre a porta publicada por cima do firewall do sistema (ufw),
+# então banco, Redis, API e worker ficam só na rede interna.
+name: mtprev-producao
+
+x-backend: &backend
+  build: ./backend
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    REDIS_URL: redis://redis:6379/0
+    DOMINIO_DIR: /dominio/mtprev
+    ARQUIVOS_DIR: /var/lib/mtprev/arquivos
+  volumes:
+    - ./dominio:/dominio:ro
+    - ./dados:/dados:ro
+    - arquivos:/var/lib/mtprev/arquivos
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:8.8-alpine
+    restart: unless-stopped
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  api:
+    <<: *backend
+    command: sh -c "alembic upgrade head && uvicorn plataforma.api.app:app --host 0.0.0.0 --port 8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/saude')"]
+      interval: 5s
+      retries: 20
+
+  worker:
+    <<: *backend
+    command: arq plataforma.worker.Configuracoes
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      target: producao
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2.11
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO}
+      ACESSO_USUARIO: ${ACESSO_USUARIO}
+      ACESSO_SENHA_HASH: ${ACESSO_SENHA_HASH}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    depends_on:
+      - web
+
+volumes:
+  pgdata:
+  redis:
+  arquivos:
+  caddy_data:
+  caddy_config:

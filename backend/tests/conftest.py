@@ -21,7 +21,11 @@ from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
 from plataforma.api.app import criar_app  # noqa: E402
-from plataforma.api.dependencias import obter_armazenamento, obter_fila  # noqa: E402
+from plataforma.api.dependencias import (  # noqa: E402
+    obter_armazenamento,
+    obter_cota_de_pedidos,
+    obter_fila,
+)
 from plataforma.aplicacao.autenticacao import gravar_usuario  # noqa: E402
 from plataforma.armazenamento import ArmazenamentoLocal  # noqa: E402
 from plataforma.contratos.enums import Perfil  # noqa: E402
@@ -87,12 +91,28 @@ def armazenamento(tmp_path: Path) -> ArmazenamentoLocal:
     return ArmazenamentoLocal(tmp_path / "anexos")
 
 
+class CotaFalsa:
+    def __init__(self) -> None:
+        self.livre = True
+        self.clientes: list[str] = []
+
+    async def consumir(self, cliente: str) -> bool:
+        self.clientes.append(cliente)
+        return self.livre
+
+
 @pytest.fixture
-def app(fila: FilaFalsa, armazenamento: ArmazenamentoLocal) -> FastAPI:
+def cota_de_pedidos() -> CotaFalsa:
+    return CotaFalsa()
+
+
+@pytest.fixture
+def app(fila: FilaFalsa, armazenamento: ArmazenamentoLocal, cota_de_pedidos: CotaFalsa) -> FastAPI:
     """Sem o ciclo de vida: nada de Redis nem OpenAI; o teste sobrepõe o que precisar."""
     app = criar_app(ciclo=False)
     app.dependency_overrides[obter_fila] = lambda: fila
     app.dependency_overrides[obter_armazenamento] = lambda: armazenamento
+    app.dependency_overrides[obter_cota_de_pedidos] = lambda: cota_de_pedidos
     return app
 
 

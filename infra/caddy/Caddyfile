@@ -1,0 +1,14 @@
+# Produção (compose.producao.yaml). O certificado sai sozinho para o domínio, que tem de apontar
+# para o servidor com as portas 80 e 443 abertas.
+{$DOMINIO} {
+	encode
+
+	# Protótipo fechado: uma senha na frente de tudo, antes dos logins do painel e da área.
+	basic_auth {
+		{$ACESSO_USUARIO} {$ACESSO_SENHA_HASH}
+	}
+
+	# O Caddy descarta o X-Forwarded-For que o navegador manda e põe o endereço real: é dele que
+	# as cotas do chatbot e do pedido dependem.
+	reverse_proxy web:3000
+}

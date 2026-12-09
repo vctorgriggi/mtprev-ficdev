@@ -468,6 +468,23 @@
               ],
               "title": "Chave-Idempotencia"
             }
+          },
+          {
+            "name": "x-forwarded-for",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forwarded-For"
+            }
           }
         ],
         "requestBody": {
@@ -500,6 +517,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Muitos pedidos do mesmo endereço, ou do dia"
           }
         }
       },

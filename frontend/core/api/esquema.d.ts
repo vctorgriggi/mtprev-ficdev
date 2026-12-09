@@ -2107,6 +2107,7 @@ export interface operations {
             query?: never;
             header?: {
                 "chave-idempotencia"?: string | null;
+                "x-forwarded-for"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -2134,6 +2135,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErroDeAnexos"];
                 };
+            };
+            /** @description Muitos pedidos do mesmo endereço, ou do dia */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -192,9 +192,14 @@ export function paraEnvio<T, D>(
 export const COMPLEMENTACAO_FORA_DE_HORA =
   'Este pedido não está mais esperando complementação. Atualize a página.';
 
+// 429: a cota de pedidos por endereço, ou a do dia.
+const PEDIDOS_DEMAIS =
+  'Recebemos muitos pedidos em pouco tempo. Tente de novo mais tarde.';
+
 export async function enviarSolicitacao(
   nova: NovaSolicitacao,
   chaveIdempotencia: string,
+  cliente: string | null,
 ): Promise<Envio<PedidoRegistrado>> {
   const campos: Omit<NovaSolicitacaoCru, 'arquivos'> = {
     servico: nova.servico,
@@ -204,8 +209,13 @@ export async function enviarSolicitacao(
   const r = await chamarApi<RegistradaCru>('/solicitacoes', {
     method: 'POST',
     body: formularioDoEnvio(campos, nova.anexos),
-    headers: { 'chave-idempotencia': chaveIdempotencia },
+    headers: {
+      'chave-idempotencia': chaveIdempotencia,
+      ...(cliente ? { 'x-forwarded-for': cliente } : {}),
+    },
   });
+  if (!r.ok && r.falha.tipo === 'muitas_tentativas')
+    return { ok: false, falha: { tipo: 'outra', mensagem: PEDIDOS_DEMAIS } };
   return paraEnvio(r, (cru) => ({
     protocolo: cru.protocolo,
     codigo: cru.codigo_acompanhamento,

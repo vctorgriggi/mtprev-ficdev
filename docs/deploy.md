@@ -1,0 +1,103 @@
+# Servidor de demonstração
+
+O protótipo roda numa VPS Debian com `compose.producao.yaml`. Na frente de tudo fica o Caddy, que
+cuida de três coisas:
+
+- emite o certificado HTTPS;
+- pede uma senha única antes de qualquer página;
+- põe no `X-Forwarded-For` o endereço real de quem acessa.
+
+O site imita o atendimento do MTPrev, então não fica aberto. Cada página leva o aviso de protótipo
+e o `noindex`, e a senha do Caddy só vai para o grupo e para a banca.
+
+Endereço: https://mtprev.ficdev.tech (registro A para o IP da VPS).
+
+## O que difere do ambiente de desenvolvimento
+
+- **Imagens:** o front roda o build de produção (`target: producao`, `output: 'standalone'`), e a
+  API roda sem `--reload`. Nenhuma pasta de código é montada.
+- **Portas:** só o Caddy publica porta (80 e 443). O Docker abre porta publicada por cima do ufw,
+  então banco, Redis, API e worker ficam na rede interna.
+- **Volumes:** os do servidor são outros (projeto `mtprev-producao`). Acervo, usuários e pedidos
+  de lá não vêm do seu Mac.
+
+## Primeira vez
+
+1. **Docker, pelo repositório oficial**, como manda a documentação do Docker para Debian:
+
+   ```bash
+   apt update && apt install -y ca-certificates curl rsync
+   install -m 0755 -d /etc/apt/keyrings
+   curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+   chmod a+r /etc/apt/keyrings/docker.asc
+   tee /etc/apt/sources.list.d/docker.sources <<EOF
+   Types: deb
+   URIs: https://download.docker.com/linux/debian
+   Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+   Components: stable
+   Architectures: $(dpkg --print-architecture)
+   Signed-By: /etc/apt/keyrings/docker.asc
+   EOF
+   apt update && apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+   ```
+
+   (fonte: docs oficiais Docker Engine, Debian 12 e 13, dez/2026)
+
+2. **O código**, a partir do seu Mac: `infra/implantar.sh root@mtprev.ficdev.tech`. A primeira
+   subida falha por falta do `.env`; é o passo seguinte.
+
+3. **O `.env` em `/opt/mtprev`**:
+   - comece pelo `.env.example`, com senhas novas para o banco e para a `SENHA_DEMO`;
+   - preencha `DOMINIO`, `ACESSO_USUARIO` e `ACESSO_SENHA_HASH`, este entre aspas simples;
+   - o hash sai de `docker compose -f compose.producao.yaml run --rm caddy caddy hash-password`,
+     que pede a senha sem ecoá-la;
+   - a `OPENAI_API_KEY` quem cola é o dono da chave.
+
+   Antes de colar a chave, defina um teto de gasto no painel da OpenAI: o teto do servidor é por
+   endereço e por dia, não por conta.
+
+4. **Subir e carregar os dados:**
+
+   ```bash
+   cd /opt/mtprev && docker compose -f compose.producao.yaml up -d --build --wait
+   docker compose -f compose.producao.yaml exec api python -m plataforma.usuarios_demo
+   docker compose -f compose.producao.yaml exec api python -m plataforma.segurados_demo
+   docker compose -f compose.producao.yaml exec api python -m plataforma.acervo coletar
+   docker compose -f compose.producao.yaml exec api python -m plataforma.acervo indexar
+   ```
+
+   A indexação gera embeddings pagos. Os documentos que a origem bloqueia entram pelo painel do
+   curador, em Acervo → Atualizar → Enviar arquivo baixado.
+
+## Atualizar
+
+Depois do merge na `main`, rode no seu Mac:
+
+```bash
+infra/implantar.sh root@mtprev.ficdev.tech
+```
+
+O script copia o que está na `main` do GitHub (não a sua cópia local), apaga no servidor o que
+saiu do repositório (menos o `.env`) e reconstrói. As migrações rodam quando a API sobe.
+
+## No dia a dia
+
+- **Ver o que está acontecendo:**
+
+  ```bash
+  docker compose -f compose.producao.yaml logs -f --tail 100 api worker
+  ```
+
+- **Cópia do banco:**
+
+  ```bash
+  docker compose -f compose.producao.yaml exec postgres sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' | gzip > mtprev.sql.gz
+  ```
+
+- **Trocar a senha de acesso:** gere outro hash, troque no `.env` e recrie o Caddy:
+
+  ```bash
+  docker compose -f compose.producao.yaml up -d caddy
+  ```
+
+- **Sem `OPENAI_API_KEY`:** o site abre, o pedido para em "Em análise" e o chatbot fica fora do ar.

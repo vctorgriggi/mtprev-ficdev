@@ -1,7 +1,7 @@
 from collections.abc import Awaitable, Callable
 from typing import Annotated, cast
 
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, Header, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -30,6 +30,21 @@ def obter_armazenamento() -> Armazenamento:
 
 def obter_cota(request: Request) -> Cota:
     return cast(Cota, request.app.state.cota)
+
+
+def obter_cota_de_pedidos(request: Request) -> Cota:
+    return cast(Cota, request.app.state.cota_de_pedidos)
+
+
+def obter_cliente(
+    request: Request,
+    # Só o servidor do Next chama a API: ele repassa o endereço de quem usa o site.
+    x_forwarded_for: Annotated[str | None, Header(max_length=200)] = None,
+) -> str:
+    cliente = (x_forwarded_for or "").split(",")[0].strip()
+    if not cliente and request.client:
+        cliente = request.client.host
+    return cliente or "desconhecido"
 
 
 def obter_orientador(request: Request) -> Orientador:

@@ -32,9 +32,17 @@ async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
     app.state.fila = FilaArq(redis)
     app.state.cota = CotaRedis(
         redis,
+        "orientacao",
         por_cliente=cfg.orientacao_por_cliente,
         janela_s=cfg.orientacao_janela_s,
         por_dia=cfg.orientacao_por_dia,
+    )
+    app.state.cota_de_pedidos = CotaRedis(
+        redis,
+        "pedido",
+        por_cliente=cfg.pedidos_por_cliente,
+        janela_s=cfg.pedidos_janela_s,
+        por_dia=cfg.pedidos_por_dia,
     )
     # Sem chave da OpenAI a API sobe do mesmo jeito; só o chatbot responde 503.
     app.state.orientador = orientador_configurado() if cfg.openai_api_key else None

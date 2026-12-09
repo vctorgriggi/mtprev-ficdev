@@ -1,6 +1,7 @@
 'use server';
 
 import { refresh } from 'next/cache';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { apagarConsulta, gravarConsulta, lerConsulta } from './acompanhamento';
@@ -61,6 +62,7 @@ export async function registrarPedido(
   const r = await enviarSolicitacao(
     { ...validado.dados, anexos: escolhidos },
     chave || crypto.randomUUID(),
+    (await headers()).get('x-forwarded-for'),
   );
   if (!r.ok)
     return r.falha.tipo === 'anexos'
