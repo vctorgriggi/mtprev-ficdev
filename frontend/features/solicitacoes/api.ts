@@ -9,6 +9,7 @@ import {
 import { falha, type Resultado, sucesso } from '@/core/lib/resultado';
 
 import type { AnexoRecusado } from './anexos';
+import type { FiltroFila, PaginaFila } from './fila';
 import {
   type AndamentoCru,
   type ComplementacaoCru,
@@ -17,12 +18,12 @@ import {
   type DetalheCru,
   type EdicaoCru,
   type NovaSolicitacaoCru,
+  type PaginaCru,
   paraAndamento,
   paraDetalhe,
   paraRecusas,
   paraResumo,
   type RegistradaCru,
-  type ResumoCru,
 } from './mapper';
 import {
   type Andamento,
@@ -31,18 +32,24 @@ import {
   type NovaSolicitacao,
   type PedidoRegistrado,
   PROTOCOLO,
-  type Situacao,
   type SolicitacaoDetalhe,
-  type SolicitacaoResumo,
 } from './tipos';
 
 export async function listarSolicitacoes(
-  situacao?: Situacao,
-): Promise<Resultado<SolicitacaoResumo[]>> {
-  const consulta = new URLSearchParams({ limite: '200' });
-  if (situacao) consulta.set('situacao', situacao);
-  const r = await chamarApiDoPainel<ResumoCru[]>(`/solicitacoes?${consulta}`);
-  return r.ok ? sucesso(r.dados.map(paraResumo)) : r;
+  filtro: FiltroFila,
+): Promise<Resultado<PaginaFila>> {
+  const consulta = new URLSearchParams({
+    ordem: filtro.ordem,
+    pagina: String(filtro.pagina),
+    por_pagina: String(filtro.porPagina),
+  });
+  if (filtro.situacao === 'em_aberto') consulta.set('em_aberto', 'true');
+  else if (filtro.situacao) consulta.set('situacao', filtro.situacao);
+  if (filtro.protocolo) consulta.set('protocolo', filtro.protocolo);
+  const r = await chamarApiDoPainel<PaginaCru>(`/solicitacoes?${consulta}`);
+  return r.ok
+    ? sucesso({ itens: r.dados.itens.map(paraResumo), total: r.dados.total })
+    : r;
 }
 
 export async function obterSolicitacao(

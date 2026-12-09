@@ -14,6 +14,19 @@ const DATA_HORA = new Intl.DateTimeFormat('pt-BR', {
 export const dataHora = (iso: string): string =>
   DATA_HORA.format(new Date(iso));
 
+const DIA = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Cuiaba' });
+const diaEmCuiaba = (d: Date): number => Date.parse(DIA.format(d));
+
+/** "hoje", "ontem", "há 12 dias": dias de calendário em Cuiabá, contados como o prazo. */
+export function haQuantoTempo(iso: string, agora: Date): string {
+  const dias = Math.round(
+    (diaEmCuiaba(agora) - diaEmCuiaba(new Date(iso))) / 86_400_000,
+  );
+  if (dias <= 0) return 'hoje';
+  if (dias === 1) return 'ontem';
+  return `há ${NUMERO.format(dias)} dias`;
+}
+
 const NUMERO = new Intl.NumberFormat('pt-BR');
 
 /** "1 anexo", "2 anexos": nunca "anexo(s)". */

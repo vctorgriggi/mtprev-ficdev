@@ -186,7 +186,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Listar Solicitacoes */
+        /**
+         * Listar Solicitacoes
+         * @description A fila. Por padrão, da mais antiga para a mais nova: o prazo corre desde a abertura, e
+         *     quem espera há mais tempo vem primeiro.
+         */
         get: operations["listar_solicitacoes_solicitacoes_get"];
         put?: never;
         /** Criar Solicitacao */
@@ -710,6 +714,16 @@ export interface components {
             linha?: number | null;
             /** Trecho */
             trecho?: string | null;
+        };
+        /**
+         * PaginaSolicitacoes
+         * @description Uma página da fila e quantas solicitações o filtro encontrou ao todo.
+         */
+        PaginaSolicitacoes: {
+            /** Itens */
+            itens: components["schemas"]["SolicitacaoResumo"][];
+            /** Total */
+            total: number;
         };
         /** Pendencia */
         Pendencia: {
@@ -1300,7 +1314,13 @@ export interface operations {
             query?: {
                 situacao?: components["schemas"]["SituacaoSolicitacao"] | null;
                 servico?: components["schemas"]["CodigoServico"] | null;
-                limite?: number;
+                /** @description Só as que ainda não foram respondidas */
+                em_aberto?: boolean;
+                /** @description Parte do protocolo */
+                protocolo?: string | null;
+                ordem?: "mais_antigas" | "mais_recentes";
+                pagina?: number;
+                por_pagina?: number;
             };
             header?: never;
             path?: never;
@@ -1314,7 +1334,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SolicitacaoResumo"][];
+                    "application/json": components["schemas"]["PaginaSolicitacoes"];
                 };
             };
             /** @description Validation Error */

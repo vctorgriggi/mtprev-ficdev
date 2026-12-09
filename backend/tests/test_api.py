@@ -1,13 +1,14 @@
 import asyncio
 import re
 from collections.abc import Awaitable, Callable
+from typing import Any
 
 import pytest
 from httpx import AsyncClient, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.aplicacao import solicitacoes
-from plataforma.contratos.enums import Canal, CodigoServico, Perfil
+from plataforma.contratos.enums import Canal, CodigoServico, Perfil, SituacaoSolicitacao
 from plataforma.persistencia.sessao import fabrica_sessoes
 from plataforma.worker import iniciar_processamento
 from tests.conftest import FilaFalsa
@@ -60,7 +61,7 @@ async def test_mesma_chave_nao_duplica(
     assert (await consultar(cliente, protocolo, velho)).status_code == 404
     assert (await consultar(cliente, protocolo, novo)).status_code == 200
     atendente = await entrar_como(Perfil.ATENDENTE)
-    assert len((await cliente.get("/solicitacoes", headers=atendente)).json()) == 1
+    assert (await cliente.get("/solicitacoes", headers=atendente)).json()["total"] == 1
 
 
 async def test_reenvios_simultaneos_com_a_mesma_chave_abrem_um_pedido(sessao: AsyncSession) -> None:
@@ -95,8 +96,9 @@ async def test_filtro_por_situacao(cliente: AsyncClient, entrar_como: EntrarComo
     await cliente.post("/solicitacoes", data=NOVA)
     auditor = await entrar_como(Perfil.AUDITOR)
     recebidas = await cliente.get("/solicitacoes?situacao=recebida", headers=auditor)
-    assert len(recebidas.json()) == 1
-    assert (await cliente.get("/solicitacoes?situacao=aprovada", headers=auditor)).json() == []
+    assert recebidas.json()["total"] == 1
+    aprovadas = await cliente.get("/solicitacoes?situacao=aprovada", headers=auditor)
+    assert aprovadas.json() == {"itens": [], "total": 0}
 
 
 async def test_worker_inicia_processamento_uma_vez(
@@ -177,3 +179,34 @@ async def test_outros_perfis_nao_leem_solicitacoes(
     cabecalho = await entrar_como(perfil)
     assert (await cliente.get("/solicitacoes", headers=cabecalho)).status_code == 403
     assert (await cliente.get(f"/solicitacoes/{protocolo}", headers=cabecalho)).status_code == 403
+
+
+async def test_fila_comeca_por_quem_espera_ha_mais_tempo(
+    cliente: AsyncClient, sessao: AsyncSession, entrar_como: EntrarComo
+) -> None:
+    protocolos = [
+        (await cliente.post("/solicitacoes", data=NOVA)).json()["protocolo"] for _ in range(3)
+    ]
+    respondida = await solicitacoes.buscar(sessao, protocolos[0])
+    assert respondida is not None
+    respondida.situacao = SituacaoSolicitacao.RESPONDIDA
+    await sessao.commit()
+    cabecalho = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
+
+    async def fila(**parametros: str | int) -> dict[str, Any]:
+        r = await cliente.get("/solicitacoes", params=parametros, headers=cabecalho)
+        assert r.status_code == 200
+        corpo: dict[str, Any] = r.json()
+        return corpo
+
+    def protocolos_de(pagina: dict[str, Any]) -> list[str]:
+        return [s["protocolo"] for s in pagina["itens"]]
+
+    assert protocolos_de(await fila()) == protocolos
+    assert protocolos_de(await fila(ordem="mais_recentes")) == protocolos[::-1]
+    abertas = await fila(em_aberto="true")
+    assert (protocolos_de(abertas), abertas["total"]) == (protocolos[1:], 2)
+    segunda = await fila(por_pagina=2, pagina=2)
+    assert (protocolos_de(segunda), segunda["total"]) == (protocolos[2:], 3)
+    assert protocolos_de(await fila(protocolo=protocolos[1][-6:].lower())) == [protocolos[1]]
+    assert (await fila(protocolo="%"))["total"] == 0

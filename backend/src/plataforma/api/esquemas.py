@@ -50,6 +50,13 @@ class SolicitacaoResumo(BaseModel):
     atualizada_em: datetime
 
 
+class PaginaSolicitacoes(BaseModel):
+    """Uma página da fila e quantas solicitações o filtro encontrou ao todo."""
+
+    itens: list[SolicitacaoResumo]
+    total: int
+
+
 class SolicitacaoDetalhe(SolicitacaoResumo):
     texto_original: str
     historico: list[EventoHistorico]

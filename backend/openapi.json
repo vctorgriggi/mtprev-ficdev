@@ -508,6 +508,7 @@
           "solicitacoes"
         ],
         "summary": "Listar Solicitacoes",
+        "description": "A fila. Por padrão, da mais antiga para a mais nova: o prazo corre desde a abertura, e\nquem espera há mais tempo vem primeiro.",
         "operationId": "listar_solicitacoes_solicitacoes_get",
         "security": [
           {
@@ -548,15 +549,72 @@
             }
           },
           {
-            "name": "limite",
+            "name": "em_aberto",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Só as que ainda não foram respondidas",
+              "default": false,
+              "title": "Em Aberto"
+            },
+            "description": "Só as que ainda não foram respondidas"
+          },
+          {
+            "name": "protocolo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Parte do protocolo",
+              "title": "Protocolo"
+            },
+            "description": "Parte do protocolo"
+          },
+          {
+            "name": "ordem",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "mais_antigas",
+                "mais_recentes"
+              ],
+              "type": "string",
+              "default": "mais_antigas",
+              "title": "Ordem"
+            }
+          },
+          {
+            "name": "pagina",
             "in": "query",
             "required": false,
             "schema": {
               "type": "integer",
-              "maximum": 200,
               "minimum": 1,
-              "default": 50,
-              "title": "Limite"
+              "default": 1,
+              "title": "Pagina"
+            }
+          },
+          {
+            "name": "por_pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Por Pagina"
             }
           }
         ],
@@ -566,11 +624,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SolicitacaoResumo"
-                  },
-                  "title": "Response Listar Solicitacoes Solicitacoes Get"
+                  "$ref": "#/components/schemas/PaginaSolicitacoes"
                 }
               }
             }
@@ -2038,6 +2092,28 @@
           "tipo"
         ],
         "title": "Origem"
+      },
+      "PaginaSolicitacoes": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/SolicitacaoResumo"
+            },
+            "type": "array",
+            "title": "Itens"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "itens",
+          "total"
+        ],
+        "title": "PaginaSolicitacoes",
+        "description": "Uma página da fila e quantas solicitações o filtro encontrou ao todo."
       },
       "Pendencia": {
         "properties": {

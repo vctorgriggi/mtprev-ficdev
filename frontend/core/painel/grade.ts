@@ -39,6 +39,12 @@ export const GRADE_PADRAO = {
     [`& .${gridClasses.columnSeparator}`]: {
       color: 'rgba(255, 255, 255, 0.24)',
     },
+    // O separador da última coluna passa da borda e cria rolagem lateral quando as colunas
+    // ocupam a largura exata da tabela.
+    [`& .${gridClasses['columnHeader--last']} .${gridClasses.columnSeparator}`]:
+      {
+        display: 'none',
+      },
     [`& .${gridClasses.columnHeader} .MuiSvgIcon-root`]: {
       color: 'rgba(255, 255, 255, 0.85)',
     },

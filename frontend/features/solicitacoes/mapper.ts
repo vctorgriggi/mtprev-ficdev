@@ -20,6 +20,7 @@ import type {
 
 type Esquemas = components['schemas'];
 export type ResumoCru = Esquemas['SolicitacaoResumo'];
+export type PaginaCru = Esquemas['PaginaSolicitacoes'];
 export type DetalheCru = Esquemas['SolicitacaoDetalhe'];
 export type AndamentoCru = Esquemas['AndamentoPublico'];
 export type NovaSolicitacaoCru = Esquemas['NovaSolicitacao'];

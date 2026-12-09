@@ -1,5 +1,5 @@
 import asyncio
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import quote
 
 from fastapi import (
@@ -14,7 +14,7 @@ from fastapi import (
     status,
 )
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm.exc import StaleDataError
 
 from plataforma.api.dependencias import Sessao, exigir_perfil, obter_armazenamento, obter_fila
@@ -26,6 +26,7 @@ from plataforma.api.esquemas import (
     EtapaAndamento,
     NovaComplementacao,
     NovaSolicitacao,
+    PaginaSolicitacoes,
     SolicitacaoDetalhe,
     SolicitacaoRegistrada,
     SolicitacaoResumo,
@@ -136,15 +137,43 @@ async def listar_solicitacoes(
     sessao: Sessao,
     situacao: SituacaoSolicitacao | None = None,
     servico: CodigoServico | None = None,
-    limite: Annotated[int, Query(ge=1, le=200)] = 50,
-) -> list[SolicitacaoResumo]:
-    consulta = select(SolicitacaoModelo).order_by(SolicitacaoModelo.id.desc()).limit(limite)
+    em_aberto: Annotated[bool, Query(description="Só as que ainda não foram respondidas")] = False,
+    protocolo: Annotated[
+        str | None, Query(min_length=1, max_length=20, description="Parte do protocolo")
+    ] = None,
+    ordem: Literal["mais_antigas", "mais_recentes"] = "mais_antigas",
+    pagina: Annotated[int, Query(ge=1)] = 1,
+    por_pagina: Annotated[int, Query(ge=1, le=100)] = 25,
+) -> PaginaSolicitacoes:
+    """A fila. Por padrão, da mais antiga para a mais nova: o prazo corre desde a abertura, e
+    quem espera há mais tempo vem primeiro."""
+    filtros = []
     if situacao is not None:
-        consulta = consulta.where(SolicitacaoModelo.situacao == situacao)
+        filtros.append(SolicitacaoModelo.situacao == situacao)
+    if em_aberto:
+        filtros.append(SolicitacaoModelo.situacao != SituacaoSolicitacao.RESPONDIDA)
     if servico is not None:
-        consulta = consulta.where(SolicitacaoModelo.servico_codigo == servico)
-    linhas = (await sessao.execute(consulta)).scalars().all()
-    return [SolicitacaoResumo.model_validate(s) for s in linhas]
+        filtros.append(SolicitacaoModelo.servico_codigo == servico)
+    if protocolo is not None:
+        filtros.append(
+            SolicitacaoModelo.protocolo.contains(protocolo.strip().upper(), autoescape=True)
+        )
+    total = await sessao.scalar(select(func.count()).select_from(SolicitacaoModelo).where(*filtros))
+    criterio = (
+        (SolicitacaoModelo.criada_em.asc(), SolicitacaoModelo.id.asc())
+        if ordem == "mais_antigas"
+        else (SolicitacaoModelo.criada_em.desc(), SolicitacaoModelo.id.desc())
+    )
+    linhas = await sessao.scalars(
+        select(SolicitacaoModelo)
+        .where(*filtros)
+        .order_by(*criterio)
+        .offset((pagina - 1) * por_pagina)
+        .limit(por_pagina)
+    )
+    return PaginaSolicitacoes(
+        itens=[SolicitacaoResumo.model_validate(s) for s in linhas], total=total or 0
+    )
 
 
 # POST: o código vai no corpo, não na URL, que acaba em log.
