@@ -1,40 +1,27 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { dataHora } from '@/core/lib/formatos';
-import {
-  Aviso,
-  CabecalhoSecao,
-  FichaSecao,
-  Pill,
-  Trilha,
-} from '@/core/publico/blocos';
+import { Aviso, CabecalhoSecao, Trilha } from '@/core/publico/blocos';
 import { TELEFONE } from '@/core/publico/contato';
 import { classeBotao, DICA } from '@/core/publico/estilos';
 import { obterServico } from '@/features/servicos/api';
-import { consultarOutroPedido } from '@/features/solicitacoes/acoes';
+import {
+  complementarPedido,
+  consultarOutroPedido,
+} from '@/features/solicitacoes/acoes';
 import { lerConsulta } from '@/features/solicitacoes/acompanhamento';
 import { consultarAndamento } from '@/features/solicitacoes/api';
-import {
-  type Etapa,
-  ROTULO_ETAPA,
-  TOM_ETAPA,
-} from '@/features/solicitacoes/tipos';
 
+import {
+  ComplementacaoEnviada,
+  DetalhesDoPedido,
+  ResumoDoPedido,
+} from '../_componentes/andamento';
 import { ConsultaPedido } from '../_componentes/consulta-pedido';
 
-import { FormularioComplementacao } from './complementacao';
 import { GuardarDados } from './guardar-dados';
 
 type Busca = PageProps<'/acompanhar'>['searchParams'];
-
-/** O que acontece a seguir, em cada etapa; na complementação, o formulário diz. */
-const PROXIMO_PASSO: Partial<Record<Etapa, string>> = {
-  protocolado:
-    'O pedido chegou ao MTPrev e entra na fila de análise. Um servidor confere tudo antes de responder.',
-  em_analise:
-    'Um servidor do MTPrev está analisando o pedido. Se faltar algum documento, o pedido aparece aqui como "Aguardando complementação". A resposta também aparece aqui.',
-};
 
 function Consulta() {
   return (
@@ -83,23 +70,10 @@ async function Resultado({ searchParams }: { searchParams: Busca }) {
   }
   const a = r.dados;
   const servico = await obterServico(a.servico);
-  const nomeServico = servico.ok ? servico.dados.nome : a.servico;
-  const prazo = servico.ok ? servico.dados.prazo : null;
 
   return (
     <div className="space-y-8">
-      {complementado === '1' && (
-        <Aviso
-          tom="sucesso"
-          titulo="Complementação enviada"
-          id="complementacao-enviada"
-        >
-          <p>
-            Recebemos o que você enviou. O pedido voltou para análise; acompanhe
-            por aqui.
-          </p>
-        </Aviso>
-      )}
+      {complementado === '1' && <ComplementacaoEnviada />}
       <div className="rounded-card border border-border bg-surface p-6 shadow-card">
         <dl className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -126,76 +100,10 @@ async function Resultado({ searchParams }: { searchParams: Busca }) {
         )}
         <GuardarDados protocolo={a.protocolo} codigo={consulta.codigo} />
         <div className="mt-6 border-t border-border pt-5">
-          <p className="text-xl font-bold text-text-strong">{nomeServico}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Pill tom={TOM_ETAPA[a.etapa]}>{ROTULO_ETAPA[a.etapa]}</Pill>
-            <span className="text-sm text-text-muted">
-              Aberto em {dataHora(a.criadaEm)}
-            </span>
-          </div>
-          {PROXIMO_PASSO[a.etapa] && (
-            <p className="mt-4 text-pretty text-text-strong">
-              {PROXIMO_PASSO[a.etapa]}
-            </p>
-          )}
-          {prazo && a.etapa !== 'respondido' && (
-            <p className="mt-2 text-sm text-pretty text-text-muted">
-              Prazo informado pelo MTPrev para este serviço: {prazo}.
-            </p>
-          )}
+          <ResumoDoPedido andamento={a} servico={servico} />
         </div>
       </div>
-      {a.resposta && (
-        <FichaSecao id="resposta" titulo="Resposta do MTPrev">
-          <p className="whitespace-pre-line text-text-strong">{a.resposta}</p>
-          {a.fontes.length > 0 && (
-            <div className="mt-5">
-              <p className="text-sm font-semibold text-text-muted">
-                Com base em
-              </p>
-              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-text-muted">
-                {a.fontes.map((f, i) => (
-                  <li key={`${f}-${i}`}>{f}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </FichaSecao>
-      )}
-      {a.pendencias.length > 0 && (
-        <Aviso tom="atencao" titulo="O que falta" id="pendencias">
-          <ul className="list-disc space-y-1 pl-5">
-            {a.pendencias.map((p, i) => (
-              <li key={`${p}-${i}`}>{p}</li>
-            ))}
-          </ul>
-        </Aviso>
-      )}
-      {a.etapa === 'aguardando_complementacao' && (
-        <FichaSecao
-          id="complementar"
-          titulo="Enviar o que falta"
-          lead="Quando você enviar, o pedido volta para análise. Um servidor do MTPrev confere tudo antes de responder."
-        >
-          <FormularioComplementacao />
-        </FichaSecao>
-      )}
-      <FichaSecao id="etapas" titulo="Etapas">
-        <ol className="space-y-4 border-l-2 border-border pl-5">
-          {a.etapas.map((e, i) => (
-            <li key={`${e.etapa}-${i}`} className="relative">
-              <span
-                className="absolute top-1.5 -left-[1.6rem] size-3 rounded-full bg-primary"
-                aria-hidden="true"
-              />
-              <p className="font-semibold text-text-strong">
-                {ROTULO_ETAPA[e.etapa]}
-              </p>
-              <p className="text-sm text-text-muted">{dataHora(e.em)}</p>
-            </li>
-          ))}
-        </ol>
-      </FichaSecao>
+      <DetalhesDoPedido andamento={a} complementar={complementarPedido} />
       <OutroPedido />
     </div>
   );

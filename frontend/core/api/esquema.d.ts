@@ -363,6 +363,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/segurado/entrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Entrar */
+        post: operations["entrar_segurado_entrar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/segurado/eu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Eu */
+        get: operations["eu_segurado_eu_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/segurado/sair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sair */
+        post: operations["sair_segurado_sair_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/segurado/solicitacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Minhas Solicitacoes */
+        get: operations["minhas_solicitacoes_segurado_solicitacoes_get"];
+        put?: never;
+        /** Nova Solicitacao */
+        post: operations["nova_solicitacao_segurado_solicitacoes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/segurado/solicitacoes/{protocolo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Minha Solicitacao */
+        get: operations["minha_solicitacao_segurado_solicitacoes__protocolo__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/segurado/solicitacoes/{protocolo}/complementacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complementar */
+        post: operations["complementar_segurado_solicitacoes__protocolo__complementacao_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -451,6 +554,23 @@ export interface components {
          * @enum {string}
          */
         CodigoServico: "MTP01" | "MTP02" | "MTP03" | "MTP04" | "MTP05" | "MTP06" | "MTP07" | "MTP08" | "MTP09" | "MTP10" | "OUTROS";
+        /**
+         * ComplementacaoDoSegurado
+         * @description O que o solicitante responde às pendências: texto, arquivos ou os dois. Na área logada a
+         *     sessão diz de quem é o pedido.
+         */
+        ComplementacaoDoSegurado: {
+            /**
+             * Texto
+             * @default
+             */
+            texto: string;
+            /**
+             * Arquivos
+             * @description PDF, DOCX, XLSX, CSV, JSON ou áudio
+             */
+            arquivos?: string[];
+        };
         /** ComplementacaoResumo */
         ComplementacaoResumo: {
             /** Id */
@@ -508,6 +628,13 @@ export interface components {
         Credenciais: {
             /** Login */
             login: string;
+            /** Senha */
+            senha: string;
+        };
+        /** CredenciaisSegurado */
+        CredenciaisSegurado: {
+            /** Cpf */
+            cpf: string;
             /** Senha */
             senha: string;
         };
@@ -714,6 +841,26 @@ export interface components {
             leitura: string;
         };
         /**
+         * MinhaSolicitacao
+         * @description Uma linha de "minhas solicitações": a etapa pública, nunca a situação interna.
+         */
+        MinhaSolicitacao: {
+            /** Protocolo */
+            protocolo: string;
+            servico_codigo: components["schemas"]["CodigoServico"];
+            etapa: components["schemas"]["EtapaPublica"];
+            /**
+             * Criada Em
+             * Format: date-time
+             */
+            criada_em: string;
+            /**
+             * Atualizada Em
+             * Format: date-time
+             */
+            atualizada_em: string;
+        };
+        /**
          * MotivoRecusa
          * @description Código, não frase: a tela escolhe o texto (convenção do front).
          * @enum {string}
@@ -721,13 +868,9 @@ export interface components {
         MotivoRecusa: "formato_nao_aceito" | "extensao_nao_confere" | "vazio" | "grande_demais" | "corrompido" | "protegido_por_senha" | "muitos_arquivos";
         /**
          * NovaComplementacao
-         * @description O que o solicitante responde às pendências: texto, arquivos ou os dois.
+         * @description Pelo portal, sem login: protocolo e código dizem de quem é o pedido.
          */
         NovaComplementacao: {
-            /** Protocolo */
-            protocolo: string;
-            /** Codigo */
-            codigo: string;
             /**
              * Texto
              * @default
@@ -738,6 +881,10 @@ export interface components {
              * @description PDF, DOCX, XLSX, CSV, JSON ou áudio
              */
             arquivos?: string[];
+            /** Protocolo */
+            protocolo: string;
+            /** Codigo */
+            codigo: string;
         };
         /** NovaConta */
         NovaConta: {
@@ -756,6 +903,20 @@ export interface components {
             canal: components["schemas"]["Canal"];
             /** Cpf */
             cpf?: string | null;
+            /**
+             * Arquivos
+             * @description PDF, DOCX, XLSX, CSV, JSON ou áudio
+             */
+            arquivos?: string[];
+        };
+        /**
+         * NovaSolicitacaoDoSegurado
+         * @description Na área logada o vínculo com o segurado vem da sessão, não de um CPF digitado.
+         */
+        NovaSolicitacaoDoSegurado: {
+            servico: components["schemas"]["CodigoServico"];
+            /** Texto */
+            texto: string;
             /**
              * Arquivos
              * @description PDF, DOCX, XLSX, CSV, JSON ou áudio
@@ -947,6 +1108,14 @@ export interface components {
             /** Pendencias */
             pendencias?: string[];
         };
+        /**
+         * SeguradoLogado
+         * @description Só o nome: a tela da área logada não precisa de CPF nem de matrícula.
+         */
+        SeguradoLogado: {
+            /** Nome */
+            nome: string;
+        };
         /** SenhaTemporaria */
         SenhaTemporaria: {
             /** Senha Temporaria */
@@ -1003,6 +1172,17 @@ export interface components {
              */
             expira_em: string;
             usuario: components["schemas"]["UsuarioLogado"];
+        };
+        /** SessaoSeguradoAberta */
+        SessaoSeguradoAberta: {
+            /** Token */
+            token: string;
+            /**
+             * Expira Em
+             * Format: date-time
+             */
+            expira_em: string;
+            segurado: components["schemas"]["SeguradoLogado"];
         };
         /**
          * Sexo
@@ -1859,6 +2039,196 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    entrar_segurado_entrar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CredenciaisSegurado"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessaoSeguradoAberta"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    eu_segurado_eu_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeguradoLogado"];
+                };
+            };
+        };
+    };
+    sair_segurado_sair_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    minhas_solicitacoes_segurado_solicitacoes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinhaSolicitacao"][];
+                };
+            };
+        };
+    };
+    nova_solicitacao_segurado_solicitacoes_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "chave-idempotencia"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["NovaSolicitacaoDoSegurado"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SolicitacaoRegistrada"];
+                };
+            };
+            /** @description Anexo recusado, com o motivo de cada um */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeAnexos"];
+                };
+            };
+        };
+    };
+    minha_solicitacao_segurado_solicitacoes__protocolo__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                protocolo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AndamentoPublico"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complementar_segurado_solicitacoes__protocolo__complementacao_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                protocolo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ComplementacaoDoSegurado"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Anexo recusado, com o motivo de cada um */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeAnexos"];
                 };
             };
         };

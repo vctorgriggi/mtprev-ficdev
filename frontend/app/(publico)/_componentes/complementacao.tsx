@@ -10,19 +10,28 @@ import {
   DICA,
   ROTULO,
 } from '@/core/publico/estilos';
-import {
-  complementarPedido,
-  type EstadoComplementacao,
-} from '@/features/solicitacoes/acoes';
+import type { EstadoComplementacao } from '@/features/solicitacoes/acoes';
 
-import { CampoArquivos } from '../_componentes/campo-arquivos';
+import { CampoArquivos } from './campo-arquivos';
 
-/** Só aparece quando o pedido espera o cidadão; o protocolo e o código vêm do cookie da consulta. */
-export function FormularioComplementacao() {
+export type AcaoComplementacao = (
+  anterior: EstadoComplementacao,
+  form: FormData,
+) => Promise<EstadoComplementacao>;
+
+/**
+ * Só aparece quando o pedido espera o cidadão. Quem diz de qual pedido é a ação: no portal, o
+ * cookie da consulta; na área do segurado, o protocolo amarrado à sessão.
+ */
+export function FormularioComplementacao({
+  acao,
+}: {
+  acao: AcaoComplementacao;
+}) {
   const [estado, enviar, enviando] = useActionState<
     EstadoComplementacao,
     FormData
-  >(complementarPedido, {});
+  >(acao, {});
 
   return (
     <form

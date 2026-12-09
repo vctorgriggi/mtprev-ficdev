@@ -203,6 +203,35 @@ class SessaoModelo(Base):
     usuario: Mapped[UsuarioModelo] = relationship()
 
 
+class ContaSeguradoModelo(Base):
+    """Acesso do segurado à área logada: fora de `usuarios`, para que nenhum token de segurado
+    sirva no painel nem o contrário (RF04, isolamento entre usuários)."""
+
+    __tablename__ = "contas_segurado"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    segurado_id: Mapped[int] = mapped_column(ForeignKey("segurados.id"), unique=True)
+    senha_hash: Mapped[str] = mapped_column(String(255))
+    ativo: Mapped[bool] = mapped_column(Boolean, server_default=true())
+    ultimo_acesso_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    segurado: Mapped[SeguradoModelo] = relationship()
+
+
+class SessaoSeguradoModelo(Base):
+    __tablename__ = "sessoes_segurado"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    conta_id: Mapped[int] = mapped_column(ForeignKey("contas_segurado.id"), index=True)
+    token_hash: Mapped[str] = mapped_column(CHAR(64), unique=True)
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expira_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    encerrada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    conta: Mapped[ContaSeguradoModelo] = relationship()
+
+
 class TentativaFalhaModelo(Base):
     __tablename__ = "tentativas_falhas"
 

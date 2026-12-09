@@ -15,6 +15,7 @@ from fastapi import (
 )
 from pydantic import BaseModel
 from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.exc import StaleDataError
 
 from plataforma.api.dependencias import Sessao, exigir_perfil, obter_armazenamento, obter_fila
@@ -36,7 +37,7 @@ from plataforma.aplicacao import anexos, limites, revisao, solicitacoes
 from plataforma.armazenamento import Armazenamento
 from plataforma.config import configuracao
 from plataforma.contratos.anexos import AnexoRecusado, MotivoRecusa, RecusaDeAnexos
-from plataforma.contratos.enums import CodigoServico, Perfil, SituacaoSolicitacao
+from plataforma.contratos.enums import Canal, CodigoServico, Perfil, SituacaoSolicitacao
 from plataforma.nucleo.estados import ETAPA_PUBLICA, TransicaoInvalida, etapas_publicas
 from plataforma.persistencia.modelos import ArquivoModelo, SolicitacaoModelo, UsuarioModelo
 
@@ -55,7 +56,7 @@ class ErroDeAnexos(BaseModel):
     detail: RecusaDeAnexos
 
 
-async def _receber(arquivos: list[UploadFile]) -> list[anexos.Anexo]:
+async def receber_anexos(arquivos: list[UploadFile]) -> list[anexos.Anexo]:
     """Todos aceitos ou nenhum: com um arquivo recusado, nada é gravado e a resposta diz qual e
     por quê, para cada um."""
     cfg = configuracao()
@@ -80,32 +81,22 @@ async def _receber(arquivos: list[UploadFile]) -> list[anexos.Anexo]:
     return aceitos
 
 
-# O Starlette grava o corpo inteiro em arquivo temporário antes de a rota ver os anexos: o teto
-# vem antes. Um pouco acima do permitido, para o excedente ser recusado arquivo a arquivo.
-_LIMITE_DO_CORPO = (configuracao().anexos_por_solicitacao + 1) * configuracao().anexo_max_bytes
-# Pelo mesmo motivo, folga na contagem: quem manda arquivos a mais ouve quais passaram do limite,
-# em vez de o formulário inteiro ser recusado sem explicação.
-_ARQUIVOS_NO_FORMULARIO = configuracao().anexos_por_solicitacao + 15
-
-
-@roteador.post(
-    "",
-    status_code=status.HTTP_201_CREATED,
-    max_body_size=_LIMITE_DO_CORPO,
-    form_limits={"max_files": _ARQUIVOS_NO_FORMULARIO, "max_fields": 20},
-    responses={
-        422: {"model": ErroDeAnexos, "description": "Anexo recusado, com o motivo de cada um"}
-    },
-)
-async def criar_solicitacao(
-    dados: Annotated[NovaSolicitacao, Form(media_type="multipart/form-data")],
-    sessao: Sessao,
-    fila: Annotated[Fila, Depends(obter_fila)],
-    armazenamento: Annotated[Armazenamento, Depends(obter_armazenamento)],
+async def abrir_solicitacao(
+    sessao: AsyncSession,
+    fila: Fila,
+    armazenamento: Armazenamento,
     resposta: Response,
-    chave_idempotencia: Annotated[str | None, Header(max_length=80)] = None,
+    *,
+    servico: CodigoServico,
+    texto: str,
+    canal: Canal,
+    arquivos: list[UploadFile],
+    chave_idempotencia: str | None,
+    cpf: str | None = None,
+    segurado_id: int | None = None,
 ) -> SolicitacaoRegistrada:
-    recebidos = await _receber(dados.arquivos)
+    """Grava os anexos, abre o pedido e o põe na fila; o reenvio com a mesma chave responde 200."""
+    recebidos = await receber_anexos(arquivos)
     # O mesmo arquivo duas vezes é um anexo só: o original é endereçado pelo conteúdo.
     guardados: dict[str, anexos.AnexoGuardado] = {}
     for anexo in recebidos:
@@ -113,10 +104,11 @@ async def criar_solicitacao(
         guardados.setdefault(guardado.sha256, guardado)
     solicitacao, criada, codigo = await solicitacoes.criar(
         sessao,
-        servico=dados.servico,
-        texto=dados.texto,
-        canal=dados.canal,
-        cpf=dados.cpf,
+        servico=servico,
+        texto=texto,
+        canal=canal,
+        cpf=cpf,
+        segurado_id=segurado_id,
         chave_idempotencia=chave_idempotencia,
         anexos=list(guardados.values()),
     )
@@ -129,6 +121,100 @@ async def criar_solicitacao(
         situacao=solicitacao.situacao,
         criada_em=solicitacao.criada_em,
         codigo_acompanhamento=codigo,
+    )
+
+
+async def montar_andamento(
+    sessao: AsyncSession, solicitacao: SolicitacaoModelo
+) -> AndamentoPublico:
+    """O que o solicitante vê do pedido, pelo código ou pela área logada."""
+    andamento = AndamentoPublico(
+        protocolo=solicitacao.protocolo,
+        servico_codigo=solicitacao.servico_codigo,
+        etapa=ETAPA_PUBLICA[solicitacao.situacao],
+        criada_em=solicitacao.criada_em,
+        etapas=[
+            EtapaAndamento(etapa=etapa, em=em)
+            for etapa, em in etapas_publicas((h.para, h.em) for h in solicitacao.historico)
+        ],
+    )
+    dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
+    if dicionario is None:
+        return andamento
+    publica = dicionario.resposta_publica()
+    return andamento.model_copy(
+        update={
+            "resposta": publica.resposta,
+            "fontes": publica.fontes,
+            "pendencias": publica.pendencias,
+        }
+    )
+
+
+async def registrar_complementacao(
+    sessao: AsyncSession,
+    fila: Fila,
+    armazenamento: Armazenamento,
+    solicitacao: SolicitacaoModelo,
+    texto: str,
+    arquivos: list[UploadFile],
+) -> None:
+    """Grava a resposta às pendências e devolve o pedido ao agente numa rodada nova."""
+    if solicitacao.situacao is not SituacaoSolicitacao.AGUARDANDO_COMPLEMENTACAO:
+        raise HTTPException(409, "o pedido não está esperando complementação")
+    recebidos = await receber_anexos(arquivos)
+    guardados = [await anexos.guardar(armazenamento, a) for a in recebidos]
+    dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
+    try:
+        await solicitacoes.complementar(
+            sessao,
+            solicitacao,
+            texto=texto,
+            pendencias=dicionario.resposta_publica().pendencias if dicionario else [],
+            anexos=guardados,
+        )
+    except solicitacoes.ForaDaComplementacao, StaleDataError:
+        # Duas complementações ao mesmo tempo: a segunda chega com o pedido já em processamento.
+        raise HTTPException(409, "o pedido não está esperando complementação") from None
+    await fila.processar(solicitacao.protocolo, solicitacoes.rodada(solicitacao))
+
+
+# O Starlette grava o corpo inteiro em arquivo temporário antes de a rota ver os anexos: o teto
+# vem antes. Um pouco acima do permitido, para o excedente ser recusado arquivo a arquivo.
+LIMITE_DO_CORPO = (configuracao().anexos_por_solicitacao + 1) * configuracao().anexo_max_bytes
+# Pelo mesmo motivo, folga na contagem: quem manda arquivos a mais ouve quais passaram do limite,
+# em vez de o formulário inteiro ser recusado sem explicação.
+ARQUIVOS_NO_FORMULARIO = configuracao().anexos_por_solicitacao + 15
+
+
+@roteador.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    max_body_size=LIMITE_DO_CORPO,
+    form_limits={"max_files": ARQUIVOS_NO_FORMULARIO, "max_fields": 20},
+    responses={
+        422: {"model": ErroDeAnexos, "description": "Anexo recusado, com o motivo de cada um"}
+    },
+)
+async def criar_solicitacao(
+    dados: Annotated[NovaSolicitacao, Form(media_type="multipart/form-data")],
+    sessao: Sessao,
+    fila: Annotated[Fila, Depends(obter_fila)],
+    armazenamento: Annotated[Armazenamento, Depends(obter_armazenamento)],
+    resposta: Response,
+    chave_idempotencia: Annotated[str | None, Header(max_length=80)] = None,
+) -> SolicitacaoRegistrada:
+    return await abrir_solicitacao(
+        sessao,
+        fila,
+        armazenamento,
+        resposta,
+        servico=dados.servico,
+        texto=dados.texto,
+        canal=dados.canal,
+        cpf=dados.cpf,
+        arquivos=dados.arquivos,
+        chave_idempotencia=chave_idempotencia,
     )
 
 
@@ -189,34 +275,14 @@ async def consultar_andamento(consulta: ConsultaAndamento, sessao: Sessao) -> An
         ) from None
     if solicitacao is None:
         raise HTTPException(404, "protocolo ou código não conferem")
-    andamento = AndamentoPublico(
-        protocolo=solicitacao.protocolo,
-        servico_codigo=solicitacao.servico_codigo,
-        etapa=ETAPA_PUBLICA[solicitacao.situacao],
-        criada_em=solicitacao.criada_em,
-        etapas=[
-            EtapaAndamento(etapa=etapa, em=em)
-            for etapa, em in etapas_publicas((h.para, h.em) for h in solicitacao.historico)
-        ],
-    )
-    dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
-    if dicionario is None:
-        return andamento
-    publica = dicionario.resposta_publica()
-    return andamento.model_copy(
-        update={
-            "resposta": publica.resposta,
-            "fontes": publica.fontes,
-            "pendencias": publica.pendencias,
-        }
-    )
+    return await montar_andamento(sessao, solicitacao)
 
 
 @roteador.post(
     "/complementacao",
     status_code=status.HTTP_204_NO_CONTENT,
-    max_body_size=_LIMITE_DO_CORPO,
-    form_limits={"max_files": _ARQUIVOS_NO_FORMULARIO, "max_fields": 20},
+    max_body_size=LIMITE_DO_CORPO,
+    form_limits={"max_files": ARQUIVOS_NO_FORMULARIO, "max_fields": 20},
     responses={
         422: {"model": ErroDeAnexos, "description": "Anexo recusado, com o motivo de cada um"}
     },
@@ -236,24 +302,9 @@ async def complementar_solicitacao(
         ) from None
     if solicitacao is None:
         raise HTTPException(404, "protocolo ou código não conferem")
-    if solicitacao.situacao is not SituacaoSolicitacao.AGUARDANDO_COMPLEMENTACAO:
-        raise HTTPException(409, "o pedido não está esperando complementação")
-
-    recebidos = await _receber(dados.arquivos)
-    guardados = [await anexos.guardar(armazenamento, a) for a in recebidos]
-    dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
-    try:
-        await solicitacoes.complementar(
-            sessao,
-            solicitacao,
-            texto=dados.texto,
-            pendencias=dicionario.resposta_publica().pendencias if dicionario else [],
-            anexos=guardados,
-        )
-    except solicitacoes.ForaDaComplementacao, StaleDataError:
-        # Duas complementações ao mesmo tempo: a segunda chega com o pedido já em processamento.
-        raise HTTPException(409, "o pedido não está esperando complementação") from None
-    await fila.processar(solicitacao.protocolo, solicitacoes.rodada(solicitacao))
+    await registrar_complementacao(
+        sessao, fila, armazenamento, solicitacao, dados.texto, dados.arquivos
+    )
 
 
 @roteador.get("/{protocolo}", dependencies=[Depends(LEEM_SOLICITACOES)])

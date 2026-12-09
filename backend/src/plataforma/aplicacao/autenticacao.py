@@ -52,12 +52,12 @@ def _confere(senha: str, armazenado: str) -> bool:
 
 
 @lru_cache
-def _hash_de_ninguem() -> str:
+def hash_de_ninguem() -> str:
     # Login inexistente também paga o scrypt: o tempo da resposta não revela quem tem conta.
     return _gerar_hash(secrets.token_urlsafe(16))
 
 
-def _hash_token(token: str) -> str:
+def hash_do_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
@@ -93,7 +93,7 @@ async def entrar(sessao: AsyncSession, login: str, senha: str) -> tuple[str, Ses
     chave = f"login:{normalizar_login(login)}"
     await limites.tentar(sessao, chave)
     usuario = await buscar_usuario(sessao, login)
-    armazenado = usuario.senha_hash if usuario else await asyncio.to_thread(_hash_de_ninguem)
+    armazenado = usuario.senha_hash if usuario else await asyncio.to_thread(hash_de_ninguem)
     confere = await senha_confere(senha, armazenado)
     if usuario is None or not usuario.ativo or not confere:
         return None
@@ -102,7 +102,7 @@ async def entrar(sessao: AsyncSession, login: str, senha: str) -> tuple[str, Ses
     token = secrets.token_urlsafe(32)
     aberta = SessaoModelo(
         usuario=usuario,
-        token_hash=_hash_token(token),
+        token_hash=hash_do_token(token),
         expira_em=datetime.now(UTC) + DURACAO_SESSAO,
     )
     sessao.add(aberta)
@@ -115,7 +115,7 @@ async def usuario_do_token(sessao: AsyncSession, token: str) -> UsuarioModelo | 
         select(UsuarioModelo)
         .join(SessaoModelo, SessaoModelo.usuario_id == UsuarioModelo.id)
         .where(
-            SessaoModelo.token_hash == _hash_token(token),
+            SessaoModelo.token_hash == hash_do_token(token),
             SessaoModelo.encerrada_em.is_(None),
             SessaoModelo.expira_em > datetime.now(UTC),
             UsuarioModelo.ativo.is_(True),
@@ -138,7 +138,7 @@ async def encerrar_sessoes(
 ) -> None:
     condicoes = [SessaoModelo.usuario_id == usuario.id, SessaoModelo.encerrada_em.is_(None)]
     if exceto_token is not None:
-        condicoes.append(SessaoModelo.token_hash != _hash_token(exceto_token))
+        condicoes.append(SessaoModelo.token_hash != hash_do_token(exceto_token))
     await sessao.execute(
         update(SessaoModelo).where(*condicoes).values(encerrada_em=datetime.now(UTC))
     )
@@ -172,7 +172,7 @@ async def trocar_senha(
 async def sair(sessao: AsyncSession, token: str) -> None:
     await sessao.execute(
         update(SessaoModelo)
-        .where(SessaoModelo.token_hash == _hash_token(token), SessaoModelo.encerrada_em.is_(None))
+        .where(SessaoModelo.token_hash == hash_do_token(token), SessaoModelo.encerrada_em.is_(None))
         .values(encerrada_em=datetime.now(UTC))
     )
     await sessao.commit()

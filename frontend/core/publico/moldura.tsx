@@ -12,7 +12,8 @@ import { Acessibilidade } from './acessibilidade';
 import { TELEFONE } from './contato';
 import { classeBotao } from './estilos';
 import { Icone } from './icone';
-import { NavegacaoPrincipal } from './navegacao';
+import { LINK_AREA_DO_SEGURADO } from './links';
+import { MenuCompacto, NavegacaoPrincipal } from './navegacao';
 
 /**
  * Roda no <head>, antes da 1ª pintura: aplica tema e tamanho de texto salvos, sem piscar.
@@ -89,24 +90,32 @@ function BarraTopo() {
         </div>
       </div>
       <div className="border-b-[3px] border-accent bg-surface">
-        {/* No celular os links descem para uma 2ª linha; logo e pedido ficam na 1ª. */}
-        <div className="container-page flex flex-wrap items-center gap-x-8 gap-y-2 py-3">
+        {/* Abaixo do desktop, os links ficam atrás do Menu, que abre numa linha própria. */}
+        <div className="container-page flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:gap-x-4 xl:gap-x-8">
           <Link
             href="/"
-            className="rounded-btn"
+            className="mr-auto rounded-btn xl:mr-0"
             aria-label="MTPrev, página inicial"
           >
             <Marca altura="h-12 sm:h-14" preload />
           </Link>
-          <div className="order-last basis-full lg:order-none lg:ml-auto lg:basis-auto">
+          <div className="hidden xl:ml-auto xl:block">
             <NavegacaoPrincipal />
           </div>
-          <Link
-            href="/solicitar"
-            className={`ml-auto lg:ml-0 ${classeBotao()}`}
-          >
+          <span className="hidden sm:block">
+            <Link
+              href={LINK_AREA_DO_SEGURADO.href}
+              className={classeBotao('ghost')}
+            >
+              {LINK_AREA_DO_SEGURADO.rotulo}
+            </Link>
+          </span>
+          <Link href="/solicitar" className={classeBotao()}>
             Fazer um pedido
           </Link>
+          <div className="contents xl:hidden">
+            <MenuCompacto />
+          </div>
         </div>
       </div>
     </header>

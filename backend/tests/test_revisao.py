@@ -28,9 +28,19 @@ async def _aguardando_revisao(
     minuta: str | None = MINUTA,
     pendencias: tuple[str, ...] = (),
 ) -> dict[str, Any]:
-    """Faz o papel do agente: grava o dicionário e propõe a revisão."""
+    """Abre pelo portal e faz o papel do agente até a revisão."""
     criada = (await cliente.post("/solicitacoes", data=NOVA)).json()
-    protocolo = criada["protocolo"]
+    await propor_revisao(sessao, criada["protocolo"], minuta, pendencias)
+    return dict(criada)
+
+
+async def propor_revisao(
+    sessao: AsyncSession,
+    protocolo: str,
+    minuta: str | None = MINUTA,
+    pendencias: tuple[str, ...] = (),
+) -> None:
+    """Faz o papel do agente: grava o dicionário e propõe a revisão."""
     await iniciar_processamento({}, protocolo)
     solicitacao = await solicitacoes.buscar(sessao, protocolo)
     assert solicitacao is not None
@@ -57,7 +67,6 @@ async def _aguardando_revisao(
     await solicitacoes.transicionar(
         sessao, solicitacao, SituacaoSolicitacao.AGUARDANDO_REVISAO, ator=TipoAtor.AGENTE
     )
-    return dict(criada)
 
 
 async def _revisar(

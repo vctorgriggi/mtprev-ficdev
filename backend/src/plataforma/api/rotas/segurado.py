@@ -1,0 +1,151 @@
+"""Área do segurado: entrar com CPF e senha e cuidar dos próprios pedidos, sem o código de
+acompanhamento. Pedido de outra pessoa responde como inexistente."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Form, Header, HTTPException, Response, status
+
+from plataforma.api.dependencias import (
+    Portador,
+    SeguradoAtual,
+    Sessao,
+    obter_armazenamento,
+    obter_fila,
+)
+from plataforma.api.esquemas import (
+    AndamentoPublico,
+    ComplementacaoDoSegurado,
+    CredenciaisSegurado,
+    MinhaSolicitacao,
+    NovaSolicitacaoDoSegurado,
+    SeguradoLogado,
+    SessaoSeguradoAberta,
+    SolicitacaoRegistrada,
+)
+from plataforma.api.fila import Fila
+from plataforma.api.rotas.solicitacoes import (
+    ARQUIVOS_NO_FORMULARIO,
+    LIMITE_DO_CORPO,
+    ErroDeAnexos,
+    abrir_solicitacao,
+    montar_andamento,
+    registrar_complementacao,
+)
+from plataforma.aplicacao import contas_segurado, limites
+from plataforma.armazenamento import Armazenamento
+from plataforma.contratos.enums import Canal
+from plataforma.nucleo.estados import ETAPA_PUBLICA
+from plataforma.persistencia.modelos import SolicitacaoModelo
+
+roteador = APIRouter(prefix="/segurado", tags=["segurado"])
+
+
+@roteador.post("/entrar")
+async def entrar(credenciais: CredenciaisSegurado, sessao: Sessao) -> SessaoSeguradoAberta:
+    try:
+        resultado = await contas_segurado.entrar(sessao, credenciais.cpf, credenciais.senha)
+    except limites.MuitasTentativas:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS, "muitas tentativas; espere alguns minutos"
+        ) from None
+    if resultado is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "CPF ou senha incorretos")
+    token, aberta = resultado
+    return SessaoSeguradoAberta(
+        token=token,
+        expira_em=aberta.expira_em,
+        segurado=SeguradoLogado.model_validate(aberta.conta.segurado),
+    )
+
+
+@roteador.get("/eu")
+async def eu(segurado: SeguradoAtual) -> SeguradoLogado:
+    return SeguradoLogado.model_validate(segurado)
+
+
+@roteador.post("/sair", status_code=status.HTTP_204_NO_CONTENT)
+async def sair(credencial: Portador, sessao: Sessao) -> None:
+    if credencial is not None:
+        await contas_segurado.sair(sessao, credencial.credentials)
+
+
+@roteador.get("/solicitacoes")
+async def minhas_solicitacoes(segurado: SeguradoAtual, sessao: Sessao) -> list[MinhaSolicitacao]:
+    return [
+        MinhaSolicitacao(
+            protocolo=s.protocolo,
+            servico_codigo=s.servico_codigo,
+            etapa=ETAPA_PUBLICA[s.situacao],
+            criada_em=s.criada_em,
+            atualizada_em=s.atualizada_em,
+        )
+        for s in await contas_segurado.solicitacoes_do_segurado(sessao, segurado)
+    ]
+
+
+async def _minha(segurado: SeguradoAtual, sessao: Sessao, protocolo: str) -> SolicitacaoModelo:
+    solicitacao = await contas_segurado.solicitacao_do_segurado(sessao, segurado, protocolo)
+    if solicitacao is None:
+        raise HTTPException(404, "solicitação não encontrada")
+    return solicitacao
+
+
+Minha = Annotated[SolicitacaoModelo, Depends(_minha)]
+
+
+@roteador.get("/solicitacoes/{protocolo}")
+async def minha_solicitacao(solicitacao: Minha, sessao: Sessao) -> AndamentoPublico:
+    return await montar_andamento(sessao, solicitacao)
+
+
+@roteador.post(
+    "/solicitacoes",
+    status_code=status.HTTP_201_CREATED,
+    max_body_size=LIMITE_DO_CORPO,
+    form_limits={"max_files": ARQUIVOS_NO_FORMULARIO, "max_fields": 20},
+    responses={
+        422: {"model": ErroDeAnexos, "description": "Anexo recusado, com o motivo de cada um"}
+    },
+)
+async def nova_solicitacao(
+    dados: Annotated[NovaSolicitacaoDoSegurado, Form(media_type="multipart/form-data")],
+    segurado: SeguradoAtual,
+    sessao: Sessao,
+    fila: Annotated[Fila, Depends(obter_fila)],
+    armazenamento: Annotated[Armazenamento, Depends(obter_armazenamento)],
+    resposta: Response,
+    chave_idempotencia: Annotated[str | None, Header(max_length=80)] = None,
+) -> SolicitacaoRegistrada:
+    return await abrir_solicitacao(
+        sessao,
+        fila,
+        armazenamento,
+        resposta,
+        servico=dados.servico,
+        texto=dados.texto,
+        canal=Canal.AREA_SEGURADO,
+        segurado_id=segurado.id,
+        arquivos=dados.arquivos,
+        chave_idempotencia=chave_idempotencia,
+    )
+
+
+@roteador.post(
+    "/solicitacoes/{protocolo}/complementacao",
+    status_code=status.HTTP_204_NO_CONTENT,
+    max_body_size=LIMITE_DO_CORPO,
+    form_limits={"max_files": ARQUIVOS_NO_FORMULARIO, "max_fields": 20},
+    responses={
+        422: {"model": ErroDeAnexos, "description": "Anexo recusado, com o motivo de cada um"}
+    },
+)
+async def complementar(
+    dados: Annotated[ComplementacaoDoSegurado, Form(media_type="multipart/form-data")],
+    solicitacao: Minha,
+    sessao: Sessao,
+    fila: Annotated[Fila, Depends(obter_fila)],
+    armazenamento: Annotated[Armazenamento, Depends(obter_armazenamento)],
+) -> None:
+    await registrar_complementacao(
+        sessao, fila, armazenamento, solicitacao, dados.texto, dados.arquivos
+    )

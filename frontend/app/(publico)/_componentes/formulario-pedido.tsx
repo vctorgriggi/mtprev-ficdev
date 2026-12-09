@@ -10,12 +10,9 @@ import {
   DICA,
   ROTULO,
 } from '@/core/publico/estilos';
-import {
-  type EstadoPedido,
-  registrarPedido,
-} from '@/features/solicitacoes/acoes';
+import type { EstadoPedido } from '@/features/solicitacoes/acoes';
 
-import { CampoArquivos } from '../_componentes/campo-arquivos';
+import { CampoArquivos } from './campo-arquivos';
 
 interface Opcao {
   codigo: string;
@@ -30,17 +27,25 @@ function Erro({ id, texto }: { id: string; texto?: string }) {
   ) : null;
 }
 
+/**
+ * O pedido, no portal e na área do segurado. Na área o vínculo vem da sessão, e o campo de CPF
+ * some (`comCpf`).
+ */
 export function FormularioPedido({
+  acao,
+  comCpf,
   servicos,
   servicoInicial,
   chave,
 }: {
+  acao: (anterior: EstadoPedido, form: FormData) => Promise<EstadoPedido>;
+  comCpf: boolean;
   servicos: Opcao[];
   servicoInicial: string;
   chave: string;
 }) {
   const [estado, enviar, enviando] = useActionState<EstadoPedido, FormData>(
-    registrarPedido,
+    acao,
     {},
   );
   const erros = estado.erros ?? {};
@@ -101,25 +106,27 @@ export function FormularioPedido({
         <Erro id="texto-erro" texto={erros.texto} />
       </div>
 
-      <div>
-        <label htmlFor="cpf" className={ROTULO}>
-          CPF <span className="font-normal text-text-muted">(opcional)</span>
-        </label>
-        <p id="cpf-dica" className={DICA}>
-          Liga o pedido ao seu cadastro de segurado.
-        </p>
-        <input
-          id="cpf"
-          name="cpf"
-          inputMode="numeric"
-          autoComplete="off"
-          defaultValue={estado.campos?.cpf}
-          aria-invalid={Boolean(erros.cpf)}
-          aria-describedby={erros.cpf ? 'cpf-dica cpf-erro' : 'cpf-dica'}
-          className={`mt-1.5 max-w-xs ${CONTROLE} ${borda('cpf')}`}
-        />
-        <Erro id="cpf-erro" texto={erros.cpf} />
-      </div>
+      {comCpf && (
+        <div>
+          <label htmlFor="cpf" className={ROTULO}>
+            CPF <span className="font-normal text-text-muted">(opcional)</span>
+          </label>
+          <p id="cpf-dica" className={DICA}>
+            Liga o pedido ao seu cadastro de segurado.
+          </p>
+          <input
+            id="cpf"
+            name="cpf"
+            inputMode="numeric"
+            autoComplete="off"
+            defaultValue={estado.campos?.cpf}
+            aria-invalid={Boolean(erros.cpf)}
+            aria-describedby={erros.cpf ? 'cpf-dica cpf-erro' : 'cpf-dica'}
+            className={`mt-1.5 max-w-xs ${CONTROLE} ${borda('cpf')}`}
+          />
+          <Erro id="cpf-erro" texto={erros.cpf} />
+        </div>
+      )}
 
       <CampoArquivos rotulo="Documentos" recusasDoServidor={estado.recusas} />
 

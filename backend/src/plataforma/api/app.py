@@ -13,6 +13,7 @@ from plataforma.api.rotas import (
     contas,
     orientacao,
     saude,
+    segurado,
     servicos,
     simulacao,
     solicitacoes,
@@ -52,6 +53,7 @@ def criar_app(ciclo: bool = True) -> FastAPI:
     app.include_router(solicitacoes.roteador)
     app.include_router(orientacao.roteador)
     app.include_router(simulacao.roteador)
+    app.include_router(segurado.roteador)
     return app
 
 

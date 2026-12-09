@@ -158,81 +158,76 @@ export type FalhaNoEnvio =
   | { tipo: 'anexos'; recusas: AnexoRecusado[] }
   | { tipo: 'outra'; mensagem: string };
 
+export type Envio<T> =
+  { ok: true; dados: T } | { ok: false; falha: FalhaNoEnvio };
+
+/** Os campos e os anexos num multipart; o `fetch` escreve o separador. */
+export function formularioDoEnvio(
+  campos: Record<string, string | null | undefined>,
+  anexos: File[],
+): FormData {
+  const corpo = new FormData();
+  for (const [nome, valor] of Object.entries(campos))
+    if (valor != null) corpo.append(nome, valor);
+  for (const anexo of anexos) corpo.append('arquivos', anexo, anexo.name);
+  return corpo;
+}
+
+/** Um 422 com a lista de anexos recusados vira uma frase por arquivo; o resto, a frase do tipo. */
+export function paraEnvio<T, D>(
+  r: Resultado<T>,
+  dados: (cru: T) => D,
+  conflito?: string,
+): Envio<D> {
+  if (r.ok) return { ok: true, dados: dados(r.dados) };
+  const recusas =
+    r.falha.tipo === 'invalido' ? paraRecusas(r.falha.detalhe) : null;
+  if (recusas) return { ok: false, falha: { tipo: 'anexos', recusas } };
+  const mensagem =
+    r.falha.tipo === 'conflito' && conflito ? conflito : r.falha.mensagem;
+  return { ok: false, falha: { tipo: 'outra', mensagem } };
+}
+
+// 409: alguém já respondeu, ou o pedido andou desde que a página abriu.
+export const COMPLEMENTACAO_FORA_DE_HORA =
+  'Este pedido não está mais esperando complementação. Atualize a página.';
+
 export async function enviarSolicitacao(
   nova: NovaSolicitacao,
   chaveIdempotencia: string,
-): Promise<
-  { ok: true; dados: PedidoRegistrado } | { ok: false; falha: FalhaNoEnvio }
-> {
+): Promise<Envio<PedidoRegistrado>> {
   const campos: Omit<NovaSolicitacaoCru, 'arquivos'> = {
     servico: nova.servico,
     texto: nova.texto,
     cpf: nova.cpf,
     canal: 'portal',
   };
-  const corpo = new FormData();
-  for (const [nome, valor] of Object.entries(campos))
-    if (valor != null) corpo.append(nome, valor);
-  for (const anexo of nova.anexos) corpo.append('arquivos', anexo, anexo.name);
-
   const r = await chamarApi<RegistradaCru>('/solicitacoes', {
     method: 'POST',
-    body: corpo,
+    body: formularioDoEnvio(campos, nova.anexos),
     headers: { 'chave-idempotencia': chaveIdempotencia },
   });
-  if (r.ok)
-    return {
-      ok: true,
-      dados: {
-        protocolo: r.dados.protocolo,
-        codigo: r.dados.codigo_acompanhamento,
-      },
-    };
-  const recusas =
-    r.falha.tipo === 'invalido' ? paraRecusas(r.falha.detalhe) : null;
-  return {
-    ok: false,
-    falha: recusas
-      ? { tipo: 'anexos', recusas }
-      : { tipo: 'outra', mensagem: r.falha.mensagem },
-  };
+  return paraEnvio(r, (cru) => ({
+    protocolo: cru.protocolo,
+    codigo: cru.codigo_acompanhamento,
+  }));
 }
 
 /** Responde às pendências; protocolo e código vão no corpo, como na consulta. */
 export async function enviarComplementacao(
   pedido: PedidoRegistrado,
   nova: NovaComplementacao,
-): Promise<{ ok: true } | { ok: false; falha: FalhaNoEnvio }> {
+): Promise<Envio<void>> {
   const campos: Omit<ComplementacaoCru, 'arquivos'> = {
     protocolo: pedido.protocolo,
     codigo: pedido.codigo,
     texto: nova.texto,
   };
-  const corpo = new FormData();
-  for (const [nome, valor] of Object.entries(campos))
-    if (valor != null) corpo.append(nome, valor);
-  for (const anexo of nova.anexos) corpo.append('arquivos', anexo, anexo.name);
-
   const r = await chamarApi<void>('/solicitacoes/complementacao', {
     method: 'POST',
-    body: corpo,
+    body: formularioDoEnvio(campos, nova.anexos),
   });
-  if (r.ok) return { ok: true };
-  const recusas =
-    r.falha.tipo === 'invalido' ? paraRecusas(r.falha.detalhe) : null;
-  return {
-    ok: false,
-    falha: recusas
-      ? { tipo: 'anexos', recusas }
-      : {
-          tipo: 'outra',
-          // 409: alguém já respondeu, ou o pedido andou desde que a página abriu.
-          mensagem:
-            r.falha.tipo === 'conflito'
-              ? 'Este pedido não está mais esperando complementação. Atualize a página.'
-              : r.falha.mensagem,
-        },
-  };
+  return paraEnvio(r, () => undefined, COMPLEMENTACAO_FORA_DE_HORA);
 }
 
 /** O original de um anexo, para o painel repassar ao navegador. */

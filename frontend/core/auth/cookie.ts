@@ -13,3 +13,13 @@ export const entradaVoltandoPara = (caminho: string): string =>
 
 /** Para onde vai quem ainda está com a senha temporária que o admin deu. */
 export const TROCAR_SENHA = '/painel/trocar-senha';
+
+/** Sessão da área do segurado: outro cookie e outro caminho, para nunca se misturar com a do painel. */
+export const COOKIE_SEGURADO = 'mtprev_segurado';
+
+export const AREA_DO_SEGURADO = '/minha-area';
+
+export const ENTRAR_NA_AREA = `${AREA_DO_SEGURADO}/entrar`;
+
+export const entradaNaAreaVoltandoPara = (caminho: string): string =>
+  `${ENTRAR_NA_AREA}?${new URLSearchParams({ [PARAM_VOLTA]: caminho })}`;

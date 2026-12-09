@@ -3,10 +3,10 @@ import { Suspense } from 'react';
 
 import { CabecalhoSecao, Trilha } from '@/core/publico/blocos';
 import { listarServicos } from '@/features/servicos/api';
+import { registrarPedido } from '@/features/solicitacoes/acoes';
 
+import { FormularioPedido } from '../_componentes/formulario-pedido';
 import { ErroCarga } from '../_componentes/servicos';
-
-import { FormularioPedido } from './formulario-pedido';
 
 export const metadata: Metadata = { title: 'Fazer um pedido' };
 
@@ -23,6 +23,8 @@ async function Formulario({
     .map((s) => ({ codigo: s.codigo, nome: s.nome }));
   return (
     <FormularioPedido
+      acao={registrarPedido}
+      comCpf
       servicos={opcoes}
       servicoInicial={typeof servico === 'string' ? servico : ''}
       chave={crypto.randomUUID()}

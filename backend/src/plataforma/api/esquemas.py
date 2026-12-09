@@ -16,6 +16,18 @@ from plataforma.contratos.enums import (
 )
 
 
+class NovaSolicitacaoDoSegurado(BaseModel):
+    """Na área logada o vínculo com o segurado vem da sessão, não de um CPF digitado."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    servico: CodigoServico
+    texto: str = Field(min_length=3, max_length=5000)
+    arquivos: list[UploadFile] = Field(
+        default_factory=list, description="PDF, DOCX, XLSX, CSV, JSON ou áudio"
+    )
+
+
 class NovaSolicitacao(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -113,13 +125,12 @@ class ConsultaAndamento(BaseModel):
     codigo: str = Field(min_length=8, max_length=20)
 
 
-class NovaComplementacao(BaseModel):
-    """O que o solicitante responde às pendências: texto, arquivos ou os dois."""
+class ComplementacaoDoSegurado(BaseModel):
+    """O que o solicitante responde às pendências: texto, arquivos ou os dois. Na área logada a
+    sessão diz de quem é o pedido."""
 
     model_config = ConfigDict(extra="forbid")
 
-    protocolo: str = Field(pattern=PADRAO_PROTOCOLO)
-    codigo: str = Field(min_length=8, max_length=20)
     texto: str = Field(default="", max_length=5000)
     arquivos: list[UploadFile] = Field(
         default_factory=list, description="PDF, DOCX, XLSX, CSV, JSON ou áudio"
@@ -130,6 +141,13 @@ class NovaComplementacao(BaseModel):
         if not self.texto.strip() and not self.arquivos:
             raise ValueError("envie um texto ou um arquivo")
         return self
+
+
+class NovaComplementacao(ComplementacaoDoSegurado):
+    """Pelo portal, sem login: protocolo e código dizem de quem é o pedido."""
+
+    protocolo: str = Field(pattern=PADRAO_PROTOCOLO)
+    codigo: str = Field(min_length=8, max_length=20)
 
 
 class EtapaAndamento(BaseModel):
@@ -222,3 +240,34 @@ class SessaoAberta(BaseModel):
     token: str
     expira_em: datetime
     usuario: UsuarioLogado
+
+
+class CredenciaisSegurado(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    cpf: str = Field(pattern=r"^\d{11}$")
+    senha: str = Field(min_length=1, max_length=200)
+
+
+class SeguradoLogado(BaseModel):
+    """Só o nome: a tela da área logada não precisa de CPF nem de matrícula."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    nome: str
+
+
+class SessaoSeguradoAberta(BaseModel):
+    token: str
+    expira_em: datetime
+    segurado: SeguradoLogado
+
+
+class MinhaSolicitacao(BaseModel):
+    """Uma linha de "minhas solicitações": a etapa pública, nunca a situação interna."""
+
+    protocolo: str
+    servico_codigo: CodigoServico
+    etapa: EtapaPublica
+    criada_em: datetime
+    atualizada_em: datetime

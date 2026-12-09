@@ -1,8 +1,12 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
 import {
+  AREA_DO_SEGURADO,
+  COOKIE_SEGURADO,
   COOKIE_SESSAO,
+  entradaNaAreaVoltandoPara,
   entradaVoltandoPara,
+  ENTRAR_NA_AREA,
   ENTRAR_NO_PAINEL,
 } from '@/core/auth/cookie';
 import { ehCodigoServico } from '@/features/servicos/tipos';
@@ -27,6 +31,17 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(destino, request.url));
   }
 
+  if (caminho.startsWith(AREA_DO_SEGURADO)) {
+    if (caminho === ENTRAR_NA_AREA || request.cookies.has(COOKIE_SEGURADO)) {
+      return NextResponse.next();
+    }
+    const destino =
+      caminho === AREA_DO_SEGURADO
+        ? ENTRAR_NA_AREA
+        : entradaNaAreaVoltandoPara(caminho + request.nextUrl.search);
+    return NextResponse.redirect(new URL(destino, request.url));
+  }
+
   // Com Cache Components, a página já respondeu 200 quando descobre o código inválido.
   const codigo = caminho.split('/')[2] ?? '';
   if (ehCodigoServico(codigo)) return NextResponse.next();
@@ -34,5 +49,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/servicos/:codigo', '/painel/:path*'],
+  matcher: ['/servicos/:codigo', '/painel/:path*', '/minha-area/:path*'],
 };

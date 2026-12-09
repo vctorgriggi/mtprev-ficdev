@@ -92,6 +92,7 @@ async def criar(
     cpf: str | None,
     chave_idempotencia: str | None,
     anexos: Sequence[AnexoGuardado] = (),
+    segurado_id: int | None = None,
 ) -> tuple[SolicitacaoModelo, bool, str]:
     """Devolve (solicitação, criada_agora, código de acompanhamento).
 
@@ -104,8 +105,8 @@ async def criar(
         if existente is not None:
             return existente, False, codigo
 
-    segurado_id = None
-    if cpf is not None:
+    # Na área logada o vínculo vem da sessão; no portal, do CPF que a pessoa digitou.
+    if segurado_id is None and cpf is not None:
         segurado_id = (
             await sessao.execute(select(SeguradoModelo.id).where(SeguradoModelo.cpf == cpf))
         ).scalar_one_or_none()

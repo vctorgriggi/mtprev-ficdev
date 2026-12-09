@@ -1059,6 +1059,282 @@
           }
         }
       }
+    },
+    "/segurado/entrar": {
+      "post": {
+        "tags": [
+          "segurado"
+        ],
+        "summary": "Entrar",
+        "operationId": "entrar_segurado_entrar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredenciaisSegurado"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoSeguradoAberta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/segurado/eu": {
+      "get": {
+        "tags": [
+          "segurado"
+        ],
+        "summary": "Eu",
+        "operationId": "eu_segurado_eu_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeguradoLogado"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/segurado/sair": {
+      "post": {
+        "tags": [
+          "segurado"
+        ],
+        "summary": "Sair",
+        "operationId": "sair_segurado_sair_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/segurado/solicitacoes": {
+      "get": {
+        "tags": [
+          "segurado"
+        ],
+        "summary": "Minhas Solicitacoes",
+        "operationId": "minhas_solicitacoes_segurado_solicitacoes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MinhaSolicitacao"
+                  },
+                  "title": "Response Minhas Solicitacoes Segurado Solicitacoes Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "segurado"
+        ],
+        "summary": "Nova Solicitacao",
+        "operationId": "nova_solicitacao_segurado_solicitacoes_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chave-idempotencia",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Chave-Idempotencia"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaSolicitacaoDoSegurado"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SolicitacaoRegistrada"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Anexo recusado, com o motivo de cada um",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeAnexos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/segurado/solicitacoes/{protocolo}": {
+      "get": {
+        "tags": [
+          "segurado"
+        ],
+        "summary": "Minha Solicitacao",
+        "operationId": "minha_solicitacao_segurado_solicitacoes__protocolo__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "protocolo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Protocolo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AndamentoPublico"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/segurado/solicitacoes/{protocolo}/complementacao": {
+      "post": {
+        "tags": [
+          "segurado"
+        ],
+        "summary": "Complementar",
+        "operationId": "complementar_segurado_solicitacoes__protocolo__complementacao_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "protocolo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Protocolo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplementacaoDoSegurado"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Anexo recusado, com o motivo de cada um",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeAnexos"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1311,6 +1587,30 @@
         ],
         "title": "CodigoServico"
       },
+      "ComplementacaoDoSegurado": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "maxLength": 5000,
+            "title": "Texto",
+            "default": ""
+          },
+          "arquivos": {
+            "items": {
+              "type": "string",
+              "format": "binary",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Arquivos",
+            "description": "PDF, DOCX, XLSX, CSV, JSON ou áudio"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ComplementacaoDoSegurado",
+        "description": "O que o solicitante responde às pendências: texto, arquivos ou os dois. Na área logada a\nsessão diz de quem é o pedido."
+      },
       "ComplementacaoResumo": {
         "properties": {
           "id": {
@@ -1479,6 +1779,28 @@
           "senha"
         ],
         "title": "Credenciais"
+      },
+      "CredenciaisSegurado": {
+        "properties": {
+          "cpf": {
+            "type": "string",
+            "pattern": "^\\d{11}$",
+            "title": "Cpf"
+          },
+          "senha": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Senha"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cpf",
+          "senha"
+        ],
+        "title": "CredenciaisSegurado"
       },
       "Criterio": {
         "properties": {
@@ -2071,6 +2393,40 @@
         ],
         "title": "LeituraDivergente"
       },
+      "MinhaSolicitacao": {
+        "properties": {
+          "protocolo": {
+            "type": "string",
+            "title": "Protocolo"
+          },
+          "servico_codigo": {
+            "$ref": "#/components/schemas/CodigoServico"
+          },
+          "etapa": {
+            "$ref": "#/components/schemas/EtapaPublica"
+          },
+          "criada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criada Em"
+          },
+          "atualizada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Atualizada Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "protocolo",
+          "servico_codigo",
+          "etapa",
+          "criada_em",
+          "atualizada_em"
+        ],
+        "title": "MinhaSolicitacao",
+        "description": "Uma linha de \"minhas solicitações\": a etapa pública, nunca a situação interna."
+      },
       "MotivoRecusa": {
         "type": "string",
         "enum": [
@@ -2087,17 +2443,6 @@
       },
       "NovaComplementacao": {
         "properties": {
-          "protocolo": {
-            "type": "string",
-            "pattern": "^MTP-\\d{4}-\\d{6,}$",
-            "title": "Protocolo"
-          },
-          "codigo": {
-            "type": "string",
-            "maxLength": 20,
-            "minLength": 8,
-            "title": "Codigo"
-          },
           "texto": {
             "type": "string",
             "maxLength": 5000,
@@ -2113,6 +2458,17 @@
             "type": "array",
             "title": "Arquivos",
             "description": "PDF, DOCX, XLSX, CSV, JSON ou áudio"
+          },
+          "protocolo": {
+            "type": "string",
+            "pattern": "^MTP-\\d{4}-\\d{6,}$",
+            "title": "Protocolo"
+          },
+          "codigo": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 8,
+            "title": "Codigo"
           }
         },
         "additionalProperties": false,
@@ -2122,7 +2478,7 @@
           "codigo"
         ],
         "title": "NovaComplementacao",
-        "description": "O que o solicitante responde às pendências: texto, arquivos ou os dois."
+        "description": "Pelo portal, sem login: protocolo e código dizem de quem é o pedido."
       },
       "NovaConta": {
         "properties": {
@@ -2195,6 +2551,37 @@
           "texto"
         ],
         "title": "NovaSolicitacao"
+      },
+      "NovaSolicitacaoDoSegurado": {
+        "properties": {
+          "servico": {
+            "$ref": "#/components/schemas/CodigoServico"
+          },
+          "texto": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 3,
+            "title": "Texto"
+          },
+          "arquivos": {
+            "items": {
+              "type": "string",
+              "format": "binary",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Arquivos",
+            "description": "PDF, DOCX, XLSX, CSV, JSON ou áudio"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "servico",
+          "texto"
+        ],
+        "title": "NovaSolicitacaoDoSegurado",
+        "description": "Na área logada o vínculo com o segurado vem da sessão, não de um CPF digitado."
       },
       "NovoNome": {
         "properties": {
@@ -2703,6 +3090,20 @@
         ],
         "title": "Revisao"
       },
+      "SeguradoLogado": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "SeguradoLogado",
+        "description": "Só o nome: a tela da área logada não precisa de CPF nem de matrícula."
+      },
       "SenhaTemporaria": {
         "properties": {
           "senha_temporaria": {
@@ -2863,6 +3264,29 @@
           "usuario"
         ],
         "title": "SessaoAberta"
+      },
+      "SessaoSeguradoAberta": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          },
+          "expira_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expira Em"
+          },
+          "segurado": {
+            "$ref": "#/components/schemas/SeguradoLogado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "expira_em",
+          "segurado"
+        ],
+        "title": "SessaoSeguradoAberta"
       },
       "Sexo": {
         "type": "string",

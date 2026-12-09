@@ -8,11 +8,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from plataforma.agente.contratos import Orientador
 from plataforma.api.cota import Cota
 from plataforma.api.fila import Fila
-from plataforma.aplicacao import autenticacao
+from plataforma.aplicacao import autenticacao, contas_segurado
 from plataforma.armazenamento import Armazenamento, ArmazenamentoLocal
 from plataforma.config import configuracao
 from plataforma.contratos.enums import Perfil
-from plataforma.persistencia.modelos import UsuarioModelo
+from plataforma.persistencia.modelos import SeguradoModelo, UsuarioModelo
 from plataforma.persistencia.sessao import obter_sessao
 
 Sessao = Annotated[AsyncSession, Depends(obter_sessao)]
@@ -71,3 +71,22 @@ def exigir_perfil(*perfis: Perfil) -> Callable[[UsuarioModelo], Awaitable[Usuari
         return usuario
 
     return verificar
+
+
+async def segurado_atual(credencial: Portador, sessao: Sessao) -> SeguradoModelo:
+    """O dono de um token da área do segurado; token do painel aqui é 401, e o contrário também."""
+    segurado = (
+        await contas_segurado.segurado_do_token(sessao, credencial.credentials)
+        if credencial
+        else None
+    )
+    if segurado is None:
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            "sessão ausente ou expirada",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return segurado
+
+
+SeguradoAtual = Annotated[SeguradoModelo, Depends(segurado_atual)]

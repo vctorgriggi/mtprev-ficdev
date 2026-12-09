@@ -2,8 +2,13 @@ import 'server-only';
 
 import { redirect } from 'next/navigation';
 
-import { ENTRAR_NO_PAINEL, TROCAR_SENHA } from '@/core/auth/cookie';
+import {
+  ENTRAR_NA_AREA,
+  ENTRAR_NO_PAINEL,
+  TROCAR_SENHA,
+} from '@/core/auth/cookie';
 import { lerToken } from '@/core/auth/sessao';
+import { lerTokenDoSegurado } from '@/core/auth/sessao-segurado';
 import {
   type Falha,
   falha,
@@ -131,6 +136,24 @@ export async function chamarApiDoPainel<T>(
     headers: { ...init?.headers, ...(await token()) },
   });
   if (!r.ok) seSessaoRecusada(r.falha);
+  return r;
+}
+
+/**
+ * Chamada da área do segurado: leva o token do cookie da área, nunca o do painel. Sem sessão, ou
+ * com sessão que a API recusou, manda para a entrada da área.
+ */
+export async function chamarApiDoSegurado<T>(
+  caminho: `/${string}`,
+  init?: RequestInit,
+): Promise<Resultado<T>> {
+  const t = await lerTokenDoSegurado();
+  if (!t) redirect(ENTRAR_NA_AREA);
+  const r = await chamarApi<T>(caminho, {
+    ...init,
+    headers: { ...init?.headers, authorization: `Bearer ${t}` },
+  });
+  if (!r.ok && r.falha.tipo === 'nao_autenticado') redirect(ENTRAR_NA_AREA);
   return r;
 }
 

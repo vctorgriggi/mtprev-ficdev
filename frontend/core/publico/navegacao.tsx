@@ -2,14 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 
-const LINKS = [
-  { href: '/servicos', rotulo: 'Serviços' },
-  { href: '/simulador', rotulo: 'Simular aposentadoria' },
-  { href: '/duvidas', rotulo: 'Tire dúvidas' },
-  { href: '/acompanhar', rotulo: 'Acompanhar pedido' },
-];
+import { Icone } from './icone';
+import { LINK_AREA_DO_SEGURADO, LINKS_PRINCIPAIS as LINKS } from './links';
 
 const ehAtual = (atual: string | null, href: string) =>
   atual !== null && (atual === href || atual.startsWith(`${href}/`));
@@ -18,13 +14,13 @@ const ehAtual = (atual: string | null, href: string) =>
 function Links({ atual }: { atual: string | null }) {
   return (
     <nav aria-label="Principal">
-      <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <ul className="flex items-center gap-x-6">
         {LINKS.map((l) => (
           <li key={l.href}>
             <Link
               href={l.href}
               aria-current={ehAtual(atual, l.href) ? 'page' : undefined}
-              className="border-b-2 border-transparent py-1 font-semibold text-text-strong transition-colors hover:border-border hover:text-link aria-[current=page]:border-primary aria-[current=page]:text-link"
+              className="border-b-2 border-transparent py-1 font-semibold whitespace-nowrap text-text-strong transition-colors hover:border-border hover:text-link aria-[current=page]:border-primary aria-[current=page]:text-link"
             >
               {l.rotulo}
             </Link>
@@ -44,6 +40,65 @@ export function NavegacaoPrincipal() {
   return (
     <Suspense fallback={<Links atual={null} />}>
       <LinksComRota />
+    </Suspense>
+  );
+}
+
+const ID_MENU = 'menu-compacto';
+
+/**
+ * Abaixo do desktop, os links não cabem numa linha com a marca e o pedido: ficam atrás de um
+ * botão. Devolve o botão e a lista; a lista desce para uma linha inteira da barra.
+ */
+function Menu({ atual }: { atual: string | null }) {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={aberto}
+        aria-controls={ID_MENU}
+        onClick={() => setAberto((a) => !a)}
+        className="-mr-2 inline-flex items-center gap-1.5 rounded-btn p-2 text-sm font-semibold text-text-strong hover:text-link"
+      >
+        <Icone nome={aberto ? 'fechar' : 'menu'} className="size-6" />
+        {/* No celular só o ícone cabe ao lado do pedido; o nome segue para o leitor de tela. */}
+        <span className="sr-only sm:not-sr-only">Menu</span>
+      </button>
+      <nav
+        id={ID_MENU}
+        aria-label="Principal"
+        hidden={!aberto}
+        className="order-last basis-full border-t border-border"
+      >
+        <ul>
+          {[...LINKS, LINK_AREA_DO_SEGURADO].map((l) => (
+            <li key={l.href} className="border-b border-border last:border-b-0">
+              <Link
+                href={l.href}
+                aria-current={ehAtual(atual, l.href) ? 'page' : undefined}
+                className="block py-3 font-semibold text-text-strong hover:text-link aria-[current=page]:text-link"
+              >
+                {l.rotulo}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
+  );
+}
+
+function MenuComRota() {
+  const atual = usePathname();
+  // A chave fecha o menu quando a página muda.
+  return <Menu key={atual} atual={atual} />;
+}
+
+export function MenuCompacto() {
+  return (
+    <Suspense fallback={<Menu atual={null} />}>
+      <MenuComRota />
     </Suspense>
   );
 }
