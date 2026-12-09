@@ -15,6 +15,7 @@ from pathlib import Path  # noqa: E402
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
+from fastapi import FastAPI  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
@@ -63,6 +64,7 @@ async def sessao() -> AsyncIterator[AsyncSession]:
         yield s
         tabelas = (
             "historico_situacao, arquivos, complementacoes, dicionarios_resposta, solicitacoes, "
+            "audios_resposta, "
             "sessoes_segurado, contas_segurado, segurados, sessoes, usuarios, tentativas_falhas, "
             "acervo_trechos, acervo_documentos, "
             "silver.atendimentos, silver.rejeitados, bronze.registros, bronze.lotes"
@@ -82,12 +84,16 @@ def armazenamento(tmp_path: Path) -> ArmazenamentoLocal:
 
 
 @pytest.fixture
-async def cliente(
-    sessao: AsyncSession, fila: FilaFalsa, armazenamento: ArmazenamentoLocal
-) -> AsyncIterator[AsyncClient]:
+def app(fila: FilaFalsa, armazenamento: ArmazenamentoLocal) -> FastAPI:
+    """Sem o ciclo de vida: nada de Redis nem OpenAI; o teste sobrepõe o que precisar."""
     app = criar_app(ciclo=False)
     app.dependency_overrides[obter_fila] = lambda: fila
     app.dependency_overrides[obter_armazenamento] = lambda: armazenamento
+    return app
+
+
+@pytest.fixture
+async def cliente(sessao: AsyncSession, app: FastAPI) -> AsyncIterator[AsyncClient]:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://teste") as c:
         yield c
 

@@ -24,6 +24,9 @@ export interface MeuPedido {
 export const caminhoDoPedido = (protocolo: string): string =>
   `${AREA_DO_SEGURADO}/pedidos/${protocolo}`;
 
+export const caminhoDoAudio = (protocolo: string): string =>
+  `${caminhoDoPedido(protocolo)}/audio`;
+
 /** Depois de entrar: o link da área que a pessoa tinha aberto; qualquer outro leva ao início. */
 export function destinoNaArea(volta: string | null | undefined): string {
   if (!volta?.startsWith(`${AREA_DO_SEGURADO}/`)) return AREA_DO_SEGURADO;

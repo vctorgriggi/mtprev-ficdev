@@ -11,6 +11,7 @@ from plataforma.api.dependencias import (
     Sessao,
     obter_armazenamento,
     obter_fila,
+    obter_locutor,
 )
 from plataforma.api.esquemas import (
     AndamentoPublico,
@@ -31,7 +32,8 @@ from plataforma.api.rotas.solicitacoes import (
     montar_andamento,
     registrar_complementacao,
 )
-from plataforma.aplicacao import contas_segurado, limites
+from plataforma.aplicacao import contas_segurado, limites, revisao, voz
+from plataforma.aplicacao.voz import Locutor
 from plataforma.armazenamento import Armazenamento
 from plataforma.contratos.enums import Canal
 from plataforma.nucleo.estados import ETAPA_PUBLICA
@@ -96,6 +98,28 @@ Minha = Annotated[SolicitacaoModelo, Depends(_minha)]
 @roteador.get("/solicitacoes/{protocolo}")
 async def minha_solicitacao(solicitacao: Minha, sessao: Sessao) -> AndamentoPublico:
     return await montar_andamento(sessao, solicitacao)
+
+
+@roteador.get(
+    "/solicitacoes/{protocolo}/resposta/audio",
+    response_class=Response,
+    responses={200: {"content": {"audio/mpeg": {}}, "description": "A resposta lida em voz"}},
+)
+async def ouvir_resposta(
+    solicitacao: Minha,
+    sessao: Sessao,
+    armazenamento: Annotated[Armazenamento, Depends(obter_armazenamento)],
+    locutor: Annotated[Locutor, Depends(obter_locutor)],
+) -> Response:
+    """Só a resposta entregue; a primeira escuta gera o áudio, as outras leem o guardado."""
+    dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
+    resposta = dicionario.resposta_publica().resposta if dicionario else None
+    if resposta is None:
+        raise HTTPException(404, "a solicitação ainda não tem resposta")
+    audio = await voz.audio_da_resposta(sessao, armazenamento, locutor, resposta)
+    return Response(
+        audio, media_type="audio/mpeg", headers={"cache-control": "private, max-age=3600"}
+    )
 
 
 @roteador.post(

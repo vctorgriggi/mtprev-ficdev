@@ -9,6 +9,7 @@ from plataforma.agente.contratos import Orientador
 from plataforma.api.cota import Cota
 from plataforma.api.fila import Fila
 from plataforma.aplicacao import autenticacao, contas_segurado
+from plataforma.aplicacao.voz import Locutor
 from plataforma.armazenamento import Armazenamento, ArmazenamentoLocal
 from plataforma.config import configuracao
 from plataforma.contratos.enums import Perfil
@@ -36,6 +37,13 @@ def obter_orientador(request: Request) -> Orientador:
     if orientador is None:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "chatbot sem modelo configurado")
     return orientador
+
+
+def obter_locutor(request: Request) -> Locutor:
+    locutor = cast(Locutor | None, getattr(request.app.state, "locutor", None))
+    if locutor is None:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "leitura em voz não configurada")
+    return locutor
 
 
 async def usuario_atual(credencial: Portador, sessao: Sessao) -> UsuarioModelo:

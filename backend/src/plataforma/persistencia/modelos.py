@@ -171,6 +171,18 @@ class DicionarioRespostaModelo(Base):
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class AudioRespostaModelo(Base):
+    """Cache da leitura em voz da resposta: a chave junta texto, modelo, voz e instruções, e o
+    áudio fica no armazenamento. Resposta editada ou voz trocada gera outra chave."""
+
+    __tablename__ = "audios_resposta"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    chave: Mapped[str] = mapped_column(CHAR(64), unique=True)
+    sha256: Mapped[str] = mapped_column(CHAR(64))
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class UsuarioModelo(Base):
     """Servidor do MTPrev que entra no painel. Um perfil por usuário."""
 

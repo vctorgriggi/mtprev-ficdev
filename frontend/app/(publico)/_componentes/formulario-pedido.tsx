@@ -13,6 +13,7 @@ import {
 import type { EstadoPedido } from '@/features/solicitacoes/acoes';
 
 import { CampoArquivos } from './campo-arquivos';
+import { GravadorDeAudio } from './gravador-audio';
 
 interface Opcao {
   codigo: string;
@@ -129,6 +130,7 @@ export function FormularioPedido({
       )}
 
       <CampoArquivos rotulo="Documentos" recusasDoServidor={estado.recusas} />
+      <GravadorDeAudio />
 
       <button type="submit" disabled={enviando} className={classeBotao()}>
         {enviando ? 'Enviando…' : 'Enviar pedido'}

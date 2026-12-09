@@ -3,6 +3,7 @@ import 'server-only';
 import { cache } from 'react';
 
 import {
+  baixarDoSegurado,
   chamarApi,
   chamarApiDoSegurado,
   falhaPorStatus,
@@ -121,4 +122,12 @@ export async function enviarMinhaComplementacao(
     { method: 'POST', body: formularioDoEnvio(campos, nova.anexos) },
   );
   return paraEnvio(r, () => undefined, COMPLEMENTACAO_FORA_DE_HORA);
+}
+
+/** A resposta entregue lida em voz; a API gera na primeira escuta e guarda. */
+export async function baixarAudioDaResposta(
+  protocolo: string,
+): Promise<Resultado<Response>> {
+  if (!PROTOCOLO.test(protocolo)) return falha(falhaPorStatus(404));
+  return baixarDoSegurado(`/segurado/solicitacoes/${protocolo}/resposta/audio`);
 }

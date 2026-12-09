@@ -4,15 +4,18 @@ com CPF de dígito verificador inválido."""
 from collections.abc import Awaitable, Callable
 from datetime import date
 
+from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from plataforma.api.dependencias import obter_locutor
 from plataforma.aplicacao.contas_segurado import gravar_conta
 from plataforma.contratos.enums import Canal, Perfil, Plano, SituacaoSegurado
 from plataforma.persistencia.modelos import SeguradoModelo, SolicitacaoModelo
+from plataforma.worker import entregar_resposta
 from tests.conftest import SENHA_TESTE, FilaFalsa
-from tests.test_revisao import _revisar, propor_revisao
+from tests.test_revisao import MINUTA, _revisar, propor_revisao
 
 EntrarComo = Callable[[Perfil], Awaitable[dict[str, str]]]
 ANA, BETO = "00000000101", "00000000201"
@@ -158,3 +161,51 @@ async def test_complementa_pela_area_sem_o_codigo(
     assert (await cliente.post(caminho, data=corpo, headers=beto)).status_code == 404
     assert (await cliente.post(caminho, data=corpo, headers=ana)).status_code == 204
     assert fila.protocolos[-1] == protocolo
+
+
+class LocutorFalso:
+    identidade = "falso|voz|instrucoes"
+
+    def __init__(self) -> None:
+        self.lidos: list[str] = []
+
+    async def __call__(self, texto: str) -> bytes:
+        self.lidos.append(texto)
+        return b"ID3-audio-de-" + texto.encode()
+
+
+async def test_ouve_a_resposta_entregue_e_reaproveita_o_audio(
+    cliente: AsyncClient, sessao: AsyncSession, app: FastAPI, entrar_como: EntrarComo
+) -> None:
+    locutor = LocutorFalso()
+    app.dependency_overrides[obter_locutor] = lambda: locutor
+    ana = await _entrar(cliente, sessao, ANA)
+    beto = await _entrar(cliente, sessao, BETO)
+    protocolo = (await cliente.post("/segurado/solicitacoes", data=NOVA, headers=ana)).json()[
+        "protocolo"
+    ]
+    caminho = f"/segurado/solicitacoes/{protocolo}/resposta/audio"
+    await propor_revisao(sessao, protocolo)
+    # Aprovada ainda não é do cidadão: só a resposta entregue vira áudio.
+    analista = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
+    assert await _revisar(cliente, analista, protocolo, decisao="aprovada") == 204
+    assert (await cliente.get(caminho, headers=ana)).status_code == 404
+    assert await entregar_resposta({}, protocolo) == "respondida"
+
+    for _ in range(2):
+        r = await cliente.get(caminho, headers=ana)
+        assert (r.status_code, r.headers["content-type"]) == (200, "audio/mpeg")
+        assert r.content == b"ID3-audio-de-" + MINUTA.encode()
+    assert locutor.lidos == [MINUTA]
+    assert (await cliente.get(caminho, headers=beto)).status_code == 404
+
+
+async def test_sem_chave_da_openai_o_audio_responde_503(
+    cliente: AsyncClient, sessao: AsyncSession
+) -> None:
+    ana = await _entrar(cliente, sessao, ANA)
+    protocolo = (await cliente.post("/segurado/solicitacoes", data=NOVA, headers=ana)).json()[
+        "protocolo"
+    ]
+    r = await cliente.get(f"/segurado/solicitacoes/{protocolo}/resposta/audio", headers=ana)
+    assert r.status_code == 503

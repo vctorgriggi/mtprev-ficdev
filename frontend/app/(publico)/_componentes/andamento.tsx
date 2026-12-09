@@ -1,6 +1,7 @@
 import { dataHora } from '@/core/lib/formatos';
 import type { Resultado } from '@/core/lib/resultado';
 import { Aviso, FichaSecao, Pill } from '@/core/publico/blocos';
+import { DICA, ROTULO } from '@/core/publico/estilos';
 import type { Servico } from '@/features/servicos/tipos';
 import {
   type Andamento,
@@ -74,14 +75,35 @@ export function ResumoDoPedido({
 export function DetalhesDoPedido({
   andamento: a,
   complementar,
+  audioDaResposta,
 }: {
   andamento: Andamento;
   complementar: AcaoComplementacao;
+  /** Onde ouvir a resposta; só a área do segurado oferece. */
+  audioDaResposta?: string;
 }) {
   return (
     <>
       {a.resposta && (
         <FichaSecao id="resposta" titulo="Resposta do MTPrev">
+          {audioDaResposta && (
+            <div className="mb-5 max-w-md">
+              <p id="ouvir-resposta" className={ROTULO}>
+                Ouvir a resposta
+              </p>
+              {/* `none`: o áudio só é gerado quando a pessoa aperta o play. */}
+              <audio
+                controls
+                preload="none"
+                src={audioDaResposta}
+                aria-labelledby="ouvir-resposta"
+                className="mt-1.5 w-full"
+              />
+              <p className={`mt-1 ${DICA}`}>
+                Leitura feita por voz sintética, a partir do texto abaixo.
+              </p>
+            </div>
+          )}
           <p className="whitespace-pre-line text-text-strong">{a.resposta}</p>
           {a.fontes.length > 0 && (
             <div className="mt-5">

@@ -13,6 +13,7 @@ import {
 import type { EstadoComplementacao } from '@/features/solicitacoes/acoes';
 
 import { CampoArquivos } from './campo-arquivos';
+import { GravadorDeAudio } from './gravador-audio';
 
 export type AcaoComplementacao = (
   anterior: EstadoComplementacao,
@@ -67,6 +68,7 @@ export function FormularioComplementacao({
         />
       </div>
       <CampoArquivos rotulo="Documentos" recusasDoServidor={estado.recusas} />
+      <GravadorDeAudio />
       <button type="submit" disabled={enviando} className={classeBotao()}>
         {enviando ? 'Enviando…' : 'Enviar complementação'}
       </button>

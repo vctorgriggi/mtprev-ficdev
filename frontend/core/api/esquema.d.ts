@@ -449,6 +449,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/segurado/solicitacoes/{protocolo}/resposta/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ouvir Resposta
+         * @description Só a resposta entregue; a primeira escuta gera o áudio, as outras leem o guardado.
+         */
+        get: operations["ouvir_resposta_segurado_solicitacoes__protocolo__resposta_audio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/segurado/solicitacoes/{protocolo}/complementacao": {
         parameters: {
             query?: never;
@@ -2187,6 +2207,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AndamentoPublico"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ouvir_resposta_segurado_solicitacoes__protocolo__resposta_audio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                protocolo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A resposta lida em voz */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": unknown;
                 };
             };
             /** @description Validation Error */

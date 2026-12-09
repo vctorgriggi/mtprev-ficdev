@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { Aviso, CabecalhoSecao, Trilha } from '@/core/publico/blocos';
 import { complementarMeuPedido } from '@/features/segurado/acoes';
 import { obterMeuPedido } from '@/features/segurado/api';
+import { caminhoDoAudio } from '@/features/segurado/tipos';
 import { obterServico } from '@/features/servicos/api';
 
 import {
@@ -68,6 +69,7 @@ async function Pedido({ params, searchParams }: Props) {
       <DetalhesDoPedido
         andamento={a}
         complementar={complementarMeuPedido.bind(null, a.protocolo)}
+        audioDaResposta={caminhoDoAudio(a.protocolo)}
       />
     </div>
   );

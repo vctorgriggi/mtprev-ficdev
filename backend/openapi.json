@@ -1286,6 +1286,50 @@
         }
       }
     },
+    "/segurado/solicitacoes/{protocolo}/resposta/audio": {
+      "get": {
+        "tags": [
+          "segurado"
+        ],
+        "summary": "Ouvir Resposta",
+        "description": "Só a resposta entregue; a primeira escuta gera o áudio, as outras leem o guardado.",
+        "operationId": "ouvir_resposta_segurado_solicitacoes__protocolo__resposta_audio_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "protocolo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Protocolo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A resposta lida em voz",
+            "content": {
+              "audio/mpeg": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/segurado/solicitacoes/{protocolo}/complementacao": {
       "post": {
         "tags": [

@@ -139,6 +139,12 @@ export async function chamarApiDoPainel<T>(
   return r;
 }
 
+async function tokenDoSegurado(): Promise<{ authorization: string }> {
+  const t = await lerTokenDoSegurado();
+  if (!t) redirect(ENTRAR_NA_AREA);
+  return { authorization: `Bearer ${t}` };
+}
+
 /**
  * Chamada da área do segurado: leva o token do cookie da área, nunca o do painel. Sem sessão, ou
  * com sessão que a API recusou, manda para a entrada da área.
@@ -147,14 +153,26 @@ export async function chamarApiDoSegurado<T>(
   caminho: `/${string}`,
   init?: RequestInit,
 ): Promise<Resultado<T>> {
-  const t = await lerTokenDoSegurado();
-  if (!t) redirect(ENTRAR_NA_AREA);
   const r = await chamarApi<T>(caminho, {
     ...init,
-    headers: { ...init?.headers, authorization: `Bearer ${t}` },
+    headers: { ...init?.headers, ...(await tokenDoSegurado()) },
   });
   if (!r.ok && r.falha.tipo === 'nao_autenticado') redirect(ENTRAR_NA_AREA);
   return r;
+}
+
+/** Arquivo da área do segurado, sem ler o corpo: quem chama o repassa ao navegador. */
+export async function baixarDoSegurado(
+  caminho: `/${string}`,
+): Promise<Resultado<Response>> {
+  const resposta = await buscar(caminho, { headers: await tokenDoSegurado() });
+  if (!resposta) return falha(falhaPorStatus(null));
+  if (!resposta.ok) {
+    const f = falhaPorStatus(resposta.status);
+    if (f.tipo === 'nao_autenticado') redirect(ENTRAR_NA_AREA);
+    return falha(f);
+  }
+  return sucesso(resposta);
 }
 
 /** Arquivo do painel, sem ler o corpo: quem chama o repassa ao navegador como veio. */

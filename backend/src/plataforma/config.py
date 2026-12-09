@@ -24,6 +24,10 @@ class Configuracao(BaseSettings):
     # Por requisição ao modelo: sem limite, uma chamada travada segura o cidadão e o worker.
     tempo_limite_modelo_s: float = 60
     modelo_embedding: str = "text-embedding-3-large"
+    # Leitura da resposta em voz. A OpenAI desliga o gpt-4o-mini-tts em 06/01/2027: a troca é aqui
+    # e em `aplicacao/voz.py`, o resto não muda.
+    modelo_voz: str = "gpt-4o-mini-tts"
+    voz: str = "marin"
     # Chatbot público: perguntas por cliente na janela e no dia, somados todos os clientes.
     orientacao_por_cliente: int = 20
     orientacao_janela_s: int = 600
