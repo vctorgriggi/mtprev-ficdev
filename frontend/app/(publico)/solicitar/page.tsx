@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { io } from 'next/cache';
 import { Suspense } from 'react';
 
 import { CabecalhoSecao, Trilha } from '@/core/publico/blocos';
@@ -18,6 +19,8 @@ async function Formulario({
   const { servico } = await searchParams;
   const r = await listarServicos();
   if (!r.ok) return <ErroCarga falha={r.falha} />;
+  // A chave de idempotência é por visita: sem o io(), o prerender a fixaria para todo mundo.
+  await io();
   const opcoes = r.dados
     .filter((s) => s.codigo !== 'OUTROS')
     .map((s) => ({ codigo: s.codigo, nome: s.nome }));
