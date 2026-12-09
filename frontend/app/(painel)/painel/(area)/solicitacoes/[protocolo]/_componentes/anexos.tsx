@@ -239,8 +239,12 @@ export function Anexos({
       const link = document.createElement('a');
       link.href = url;
       link.download = a.nome;
+      // Fora do documento, o Firefox ignora o clique. O navegador lê o arquivo depois do clique,
+      // sem avisar quando terminou: o endereço fica válido por um minuto.
+      document.body.append(link);
       link.click();
-      URL.revokeObjectURL(url);
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch {
       avisarErro(
         `Não foi possível baixar ${a.nome}. Confira a conexão e tente de novo.`,

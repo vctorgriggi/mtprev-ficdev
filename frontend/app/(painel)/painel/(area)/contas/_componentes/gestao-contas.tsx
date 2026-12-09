@@ -23,7 +23,7 @@ import TextField from '@mui/material/TextField';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import type { GridColDef } from '@mui/x-data-grid';
-import { type ReactNode, useState, useTransition } from 'react';
+import { type ReactNode, useId, useState, useTransition } from 'react';
 
 import { dataHora } from '@/core/lib/formatos';
 import type { Tom } from '@/core/lib/tipos';
@@ -124,19 +124,27 @@ function MenuAcoes({
   aoEscolher: (acao: Acao) => void;
 }) {
   const [ancora, setAncora] = useState<HTMLElement | null>(null);
+  const aberto = ancora !== null;
+  const idBotao = useId();
+  const idMenu = useId();
   return (
     <>
       <IconButton
+        id={idBotao}
         size="small"
         aria-label={`Ações da conta de ${conta.nome}`}
         aria-haspopup="true"
+        aria-controls={aberto ? idMenu : undefined}
+        aria-expanded={aberto}
         onClick={(e) => setAncora(e.currentTarget)}
       >
         <MoreVertRoundedIcon fontSize="small" />
       </IconButton>
       <Menu
+        id={idMenu}
         anchorEl={ancora}
-        open={ancora !== null}
+        open={aberto}
+        slotProps={{ list: { 'aria-labelledby': idBotao } }}
         onClose={() => setAncora(null)}
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
@@ -276,8 +284,9 @@ export function GestaoContas({
       ...COLUNAS.tipo,
       valueGetter: (_v, row) => ROTULO_PERFIL[row.perfil],
       renderCell: ({ row, value }) => (
+        // Focável: quem navega pelo teclado também lê o que o perfil faz.
         <Tooltip title={DESCRICAO_PERFIL[row.perfil]}>
-          <Chip size="small" variant="outlined" label={value} />
+          <Chip size="small" variant="outlined" label={value} tabIndex={0} />
         </Tooltip>
       ),
     },
@@ -291,7 +300,7 @@ export function GestaoContas({
       field: 'ultimoAcessoEm',
       headerName: 'Último acesso',
       ...COLUNAS.dataHora,
-      valueFormatter: (v: string | null) => (v ? dataHora(v) : '—'),
+      valueFormatter: (v: string | null) => dataHora(v),
     },
     {
       field: 'acoes',

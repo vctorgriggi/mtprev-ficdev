@@ -5,6 +5,7 @@ import Divider from '@mui/material/Divider';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
@@ -265,6 +266,13 @@ function Complementacoes({
       })}
     </Stack>
   );
+}
+
+/** O protocolo no título da aba: várias fichas abertas se distinguem. */
+export async function generateMetadata({
+  params,
+}: PageProps<'/painel/solicitacoes/[protocolo]'>): Promise<Metadata> {
+  return { title: `Solicitação ${(await params).protocolo}` };
 }
 
 async function Ficha({

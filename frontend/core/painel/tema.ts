@@ -80,6 +80,8 @@ const components: Components<Theme> = {
         '*, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*)':
           {
             animationDuration: '0.01ms !important',
+            // Sem isto, o que gira para sempre (carregando) repete o quadro sem parar.
+            animationIterationCount: '1 !important',
             transitionDuration: '0.01ms !important',
             scrollBehavior: 'auto !important',
           },

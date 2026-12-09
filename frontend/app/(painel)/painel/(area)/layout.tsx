@@ -1,3 +1,4 @@
+import Skeleton from '@mui/material/Skeleton';
 import { Suspense } from 'react';
 
 import { MolduraPainel } from '@/core/painel/moldura';
@@ -14,7 +15,17 @@ export default function LayoutArea({ children }: LayoutProps<'/painel'>) {
       selos={selosDaSessao()}
       fonteDosSelos={FONTE_DOS_SELOS}
       usuario={
-        <Suspense fallback={null}>
+        // O lugar do avatar, para a barra não mudar de largura quando a conta chega.
+        <Suspense
+          fallback={
+            <Skeleton
+              variant="circular"
+              width={32}
+              height={32}
+              sx={{ m: '5px' }}
+            />
+          }
+        >
           <ContaUsuario />
         </Suspense>
       }

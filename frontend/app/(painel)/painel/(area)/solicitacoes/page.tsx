@@ -1,5 +1,6 @@
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
@@ -12,6 +13,8 @@ import {
 import { filtroDaUrl, urlDaFila } from '@/features/solicitacoes/fila';
 
 import { FilaDeSolicitacoes } from '../_componentes/tabela-solicitacoes';
+
+export const metadata: Metadata = { title: 'Solicitações' };
 
 async function Fila({
   searchParams,

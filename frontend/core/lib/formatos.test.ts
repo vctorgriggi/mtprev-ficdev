@@ -7,6 +7,12 @@ describe('formatos', () => {
     expect(dataHora('2026-12-08T03:30:00Z')).toBe('07/12/2026, 23:30');
   });
 
+  it('sem data, ou com data que não se lê, mostra traço', () => {
+    expect(dataHora(null)).toBe(TRACO);
+    expect(dataHora('')).toBe(TRACO);
+    expect(dataHora('ontem')).toBe(TRACO);
+  });
+
   it('conta os dias pelo calendário de Cuiabá', () => {
     const agora = new Date('2026-12-09T03:30:00Z'); // 08/12, 23:30 em Cuiabá
     expect(haQuantoTempo('2026-12-08T04:30:00Z', agora)).toBe('hoje');

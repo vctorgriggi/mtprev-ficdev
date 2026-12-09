@@ -11,8 +11,11 @@ const DATA_HORA = new Intl.DateTimeFormat('pt-BR', {
   timeStyle: 'short',
 });
 
-export const dataHora = (iso: string): string =>
-  DATA_HORA.format(new Date(iso));
+/** Data e hora em Cuiabá; sem data, ou com uma que não se lê, um traço em vez de quebrar a tela. */
+export function dataHora(iso: string | null | undefined): string {
+  const d = iso ? new Date(iso) : null;
+  return d && !Number.isNaN(d.getTime()) ? DATA_HORA.format(d) : TRACO;
+}
 
 const NUMERO = new Intl.NumberFormat('pt-BR');
 

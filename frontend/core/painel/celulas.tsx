@@ -57,14 +57,16 @@ export function CelulaEmpilhada({
   );
 }
 
-/** Texto de apoio numa coluna própria; vazio vira traço. */
+/** Texto de apoio numa coluna própria; vazio vira traço; cortado, aparece inteiro ao passar o mouse. */
 export function CelulaSecundaria({ valor }: { valor?: string | null }) {
-  const texto = valor?.trim() || TRACO;
+  const texto = valor?.trim();
   return (
     <Box sx={{ ...CENTRO, minWidth: 0 }}>
-      <Typography variant="body2" noWrap sx={{ color: 'text.secondary' }}>
-        {texto}
-      </Typography>
+      <Tooltip title={texto ?? ''} enterDelay={500}>
+        <Typography variant="body2" noWrap sx={{ color: 'text.secondary' }}>
+          {texto || TRACO}
+        </Typography>
+      </Tooltip>
     </Box>
   );
 }

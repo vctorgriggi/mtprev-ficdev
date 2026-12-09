@@ -14,6 +14,7 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import ListSubheader from '@mui/material/ListSubheader';
+import Skeleton from '@mui/material/Skeleton';
 import { type CSSObject, styled, type Theme } from '@mui/material/styles';
 import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
@@ -298,19 +299,35 @@ function ItensComRota({
 
 // Rota e perfil só existem na requisição: sem o Suspense, a moldura não pré-renderiza. Até o
 // perfil chegar, o menu fica vazio; mostrar tudo seria oferecer o que a API vai recusar.
+/**
+ * Enquanto perfil e rota chegam: o lugar de dois itens, na altura e no recuo deles, em vez de
+ * um menu vazio que depois "pula".
+ */
+function ItensCarregando({ recolhido = false }: { recolhido?: boolean }) {
+  return (
+    <List aria-hidden disablePadding sx={{ py: 1 }}>
+      {[0, 1].map((i) => (
+        <ListItem
+          key={i}
+          sx={{
+            minHeight: 44,
+            mb: 0.5,
+            px: 2.5,
+            gap: 2,
+            justifyContent: recolhido ? 'center' : 'flex-start',
+          }}
+        >
+          <Skeleton variant="circular" width={24} height={24} />
+          {!recolhido && <Skeleton variant="text" width="60%" />}
+        </ListItem>
+      ))}
+    </List>
+  );
+}
+
 function ItensDoMenu(props: PropsComAreas) {
   return (
-    <Suspense
-      fallback={
-        <ItensMenu
-          recolhido={props.recolhido}
-          aoNavegar={props.aoNavegar}
-          atual={null}
-          areas={[]}
-          selos={{}}
-        />
-      }
-    >
+    <Suspense fallback={<ItensCarregando recolhido={props.recolhido} />}>
       <ItensComRota {...props} />
     </Suspense>
   );
