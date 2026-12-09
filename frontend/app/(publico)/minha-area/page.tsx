@@ -40,8 +40,8 @@ async function MeusPedidos() {
           Nenhum pedido ainda
         </p>
         <p className="mt-2 text-pretty text-text">
-          Os pedidos que você fizer por aqui, ou pelo site informando o seu CPF,
-          aparecem nesta lista.
+          Os pedidos que você fizer depois de entrar aparecem nesta lista. Os
+          feitos sem entrar seguem com o protocolo e o código.
         </p>
         <Link href={NOVO_PEDIDO} className={`mt-5 ${classeBotao()}`}>
           Fazer um pedido

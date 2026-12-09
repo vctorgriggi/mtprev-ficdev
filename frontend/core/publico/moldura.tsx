@@ -12,7 +12,7 @@ import { Acessibilidade } from './acessibilidade';
 import { TELEFONE } from './contato';
 import { classeBotao } from './estilos';
 import { Icone } from './icone';
-import { LINK_AREA_DO_SEGURADO } from './links';
+import { LINK_AREA_DO_SEGURADO, LINKS_PRINCIPAIS } from './links';
 import { MenuCompacto, NavegacaoPrincipal } from './navegacao';
 
 /**
@@ -125,6 +125,11 @@ function BarraTopo() {
 const TITULO_RODAPE =
   'text-sm font-bold tracking-wider text-text-strong uppercase';
 const LINK_RODAPE = 'underline-offset-4 hover:text-link hover:underline';
+const LINKS_DO_RODAPE = [
+  ...LINKS_PRINCIPAIS,
+  { href: '/solicitar', rotulo: 'Fazer um pedido' },
+  LINK_AREA_DO_SEGURADO,
+];
 const LINK_BARRA =
   'inline-flex items-center gap-1 text-primary-fg/85 underline-offset-2 hover:text-primary-fg hover:underline focus-visible:outline-primary-fg';
 
@@ -142,21 +147,13 @@ function Rodape() {
         <nav aria-label="Rodapé" className="lg:col-span-2">
           <h2 className={TITULO_RODAPE}>Navegue</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li>
-              <Link href="/servicos" className={LINK_RODAPE}>
-                Serviços
-              </Link>
-            </li>
-            <li>
-              <Link href="/solicitar" className={LINK_RODAPE}>
-                Fazer um pedido
-              </Link>
-            </li>
-            <li>
-              <Link href="/acompanhar" className={LINK_RODAPE}>
-                Acompanhar pedido
-              </Link>
-            </li>
+            {LINKS_DO_RODAPE.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={LINK_RODAPE}>
+                  {l.rotulo}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
         <div className="lg:col-span-3">

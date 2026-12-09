@@ -119,13 +119,22 @@ async def test_pedido_da_area_vem_vinculado_e_so_o_dono_ve(
     assert alheia.status_code == 404
 
 
-async def test_pedido_do_portal_com_o_cpf_aparece_na_area(
+async def test_cpf_digitado_no_portal_nao_poe_o_pedido_na_area(
     cliente: AsyncClient, sessao: AsyncSession
 ) -> None:
+    """Qualquer um digita o CPF de outra pessoa no portal: o pedido não vira dela."""
     ana = await _entrar(cliente, sessao, ANA)
     criada = (await cliente.post("/solicitacoes", data={**NOVA, "cpf": ANA})).json()
-    lista = (await cliente.get("/segurado/solicitacoes", headers=ana)).json()
-    assert [s["protocolo"] for s in lista] == [criada["protocolo"]]
+    assert (await cliente.get("/segurado/solicitacoes", headers=ana)).json() == []
+    alheia = await cliente.get(f"/segurado/solicitacoes/{criada['protocolo']}", headers=ana)
+    assert alheia.status_code == 404
+
+    gravada = (
+        await sessao.execute(
+            select(SolicitacaoModelo).where(SolicitacaoModelo.protocolo == criada["protocolo"])
+        )
+    ).scalar_one()
+    assert (gravada.segurado_id, gravada.cpf_informado) == (None, ANA)
 
 
 async def test_complementa_pela_area_sem_o_codigo(

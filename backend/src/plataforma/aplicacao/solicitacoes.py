@@ -25,7 +25,6 @@ from plataforma.persistencia.modelos import (
     ArquivoModelo,
     ComplementacaoModelo,
     HistoricoSituacaoModelo,
-    SeguradoModelo,
     SolicitacaoModelo,
     UsuarioModelo,
 )
@@ -105,16 +104,11 @@ async def criar(
         if existente is not None:
             return existente, False, codigo
 
-    # Na área logada o vínculo vem da sessão; no portal, do CPF que a pessoa digitou.
-    if segurado_id is None and cpf is not None:
-        segurado_id = (
-            await sessao.execute(select(SeguradoModelo.id).where(SeguradoModelo.cpf == cpf))
-        ).scalar_one_or_none()
-
     solicitacao = SolicitacaoModelo(
         protocolo=await _novo_protocolo(sessao),
         chave_idempotencia=chave_idempotencia,
         segurado_id=segurado_id,
+        cpf_informado=cpf,
         servico_codigo=servico,
         situacao=SituacaoSolicitacao.RECEBIDA,
         canal=canal,

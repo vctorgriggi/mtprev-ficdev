@@ -35,7 +35,11 @@ class NovaSolicitacao(BaseModel):
     servico: CodigoServico
     texto: str = Field(min_length=3, max_length=5000)
     canal: Canal = Canal.PORTAL
-    cpf: str | None = Field(default=None, pattern=r"^\d{11}$")
+    cpf: str | None = Field(
+        default=None,
+        pattern=r"^\d{11}$",
+        description="Informado, não verificado: localiza o cadastro, não dá acesso ao pedido",
+    )
     arquivos: list[UploadFile] = Field(
         default_factory=list, description="PDF, DOCX, XLSX, CSV, JSON ou áudio"
     )

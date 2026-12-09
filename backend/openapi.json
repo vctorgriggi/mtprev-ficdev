@@ -2772,7 +2772,8 @@
                 "type": "null"
               }
             ],
-            "title": "Cpf"
+            "title": "Cpf",
+            "description": "Informado, não verificado: localiza o cadastro, não dá acesso ao pedido"
           },
           "arquivos": {
             "items": {

@@ -984,7 +984,10 @@ export interface components {
             texto: string;
             /** @default portal */
             canal: components["schemas"]["Canal"];
-            /** Cpf */
+            /**
+             * Cpf
+             * @description Informado, não verificado: localiza o cadastro, não dá acesso ao pedido
+             */
             cpf?: string | null;
             /**
              * Arquivos

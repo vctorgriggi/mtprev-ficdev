@@ -83,7 +83,10 @@ class SolicitacaoModelo(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     protocolo: Mapped[str] = mapped_column(String(20), unique=True)
     chave_idempotencia: Mapped[str | None] = mapped_column(String(80), unique=True)
+    # Dono verificado: só o login da área do segurado grava. O CPF digitado no portal não prova
+    # quem é a pessoa e fica à parte, em `cpf_informado`.
     segurado_id: Mapped[int | None] = mapped_column(ForeignKey("segurados.id"), index=True)
+    cpf_informado: Mapped[str | None] = mapped_column(CHAR(11))
     servico_codigo: Mapped[CodigoServico] = mapped_column(
         _enum(CodigoServico, "servico_codigo"), index=True
     )
