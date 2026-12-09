@@ -1,20 +1,21 @@
 'use client';
 
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
+import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import MuiAppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import { styled } from '@mui/material/styles';
 import Toolbar from '@mui/material/Toolbar';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import Link from 'next/link';
 import { type ReactNode, useState, ViewTransition } from 'react';
 
-import { MarcaPainel } from './marca';
-import { LARGURA_MENU, Menu } from './menu';
+import { LARGURA_MENU, Menu, type Selos } from './menu';
 import { RodapeDaPagina } from './rodape-da-pagina';
 import { SeletorTema } from './seletor-tema';
 
@@ -27,24 +28,76 @@ const Barra = styled(MuiAppBar, { shouldForwardProp: (p) => p !== 'open' })<{
   color: theme.vars.palette.text.primary,
   backgroundImage: 'none',
   borderBottom: `1px solid ${theme.vars.palette.divider}`,
+  // A barra acompanha o trilho do menu, na mesma curva e no mesmo tempo.
+  transition: theme.transitions.create(['width', 'margin'], {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.leavingScreen,
+  }),
   [theme.breakpoints.up('md')]: {
     ...(open && {
       marginLeft: LARGURA_MENU,
       width: `calc(100% - ${LARGURA_MENU}px)`,
+      transition: theme.transitions.create(['width', 'margin'], {
+        easing: theme.transitions.easing.sharp,
+        duration: theme.transitions.duration.enteringScreen,
+      }),
     }),
   },
 }));
+
+/** O site em nova aba; o nome acessível diz que abre em nova aba. */
+const SITE = {
+  href: '/',
+  target: '_blank',
+  rel: 'noopener noreferrer',
+  'aria-label': 'Ver o site do MTPrev (abre em nova aba)',
+} as const;
+
+/** "Ver o site" com texto; no celular, só o ícone, com a dica. */
+function VerOSite() {
+  return (
+    <>
+      <Button
+        component="a"
+        {...SITE}
+        size="small"
+        endIcon={<OpenInNewRoundedIcon fontSize="small" />}
+        sx={{
+          display: { xs: 'none', sm: 'inline-flex' },
+          color: 'text.secondary',
+          textTransform: 'none',
+          fontWeight: 500,
+        }}
+      >
+        Ver o site
+      </Button>
+      <Tooltip title="Ver o site (abre em nova aba)">
+        <IconButton
+          component="a"
+          {...SITE}
+          size="small"
+          sx={{ display: { xs: 'inline-flex', sm: 'none' } }}
+        >
+          <OpenInNewRoundedIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
+    </>
+  );
+}
 
 export function MolduraPainel({
   children,
   usuario,
   areas,
+  selos,
 }: {
   children: ReactNode;
   /** Quem está logado; vem do servidor, que é quem lê a sessão. */
   usuario?: ReactNode;
   /** As rotas do menu para o perfil de quem está logado. */
   areas: Promise<readonly string[]>;
+  /** O número de cada item do menu: quantos esperam ali. */
+  selos: Promise<Selos>;
 }) {
   const [abertoNoDesktop, setAbertoNoDesktop] = useState(true);
   const [abertoNoCelular, setAbertoNoCelular] = useState(false);
@@ -74,29 +127,33 @@ export function MolduraPainel({
           >
             <MenuRoundedIcon />
           </IconButton>
-          <Box
-            component={Link}
-            href="/painel"
-            aria-label="MTPrev, painel de atendimento"
-            sx={{ display: 'flex', ml: 0.5, borderRadius: 1 }}
-          >
-            <MarcaPainel altura={36} preload />
-          </Box>
-          <Divider
-            orientation="vertical"
-            flexItem
-            sx={{ mx: 1.5, my: 2, display: { xs: 'none', sm: 'block' } }}
-          />
+          {/* O nome da aplicação, fixo: não é título (o h1 é o da página) nem link (a marca e
+              o menu já levam ao início). */}
           <Typography
             sx={{
-              display: { xs: 'none', sm: 'block' },
-              color: 'text.secondary',
               fontWeight: 600,
+              ml: 0.5,
+              minWidth: 0,
+              fontSize: { xs: '1.0625rem', sm: '1.25rem' },
+              lineHeight: 1.25,
             }}
           >
-            Painel de atendimento
+            MTPrev
+            <Box
+              component="span"
+              sx={{
+                display: { xs: 'none', sm: 'inline' },
+                fontWeight: 400,
+                color: 'text.secondary',
+              }}
+            >
+              {' · Painel de atendimento'}
+            </Box>
           </Typography>
           <Box sx={{ flexGrow: 1 }} />
+          {/* À direita: o link para fora (o site) e, depois do divisor, o que é da pessoa. */}
+          <VerOSite />
+          <Divider orientation="vertical" flexItem sx={{ my: 1.5, mx: 0.5 }} />
           <SeletorTema />
           {usuario}
         </Toolbar>
@@ -107,6 +164,7 @@ export function MolduraPainel({
         abertoNoCelular={abertoNoCelular}
         aoFecharNoCelular={() => setAbertoNoCelular(false)}
         areas={areas}
+        selos={selos}
       />
       <Box
         component="main"

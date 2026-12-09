@@ -3,6 +3,8 @@
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import InboxRoundedIcon from '@mui/icons-material/InboxRounded';
 import ManageAccountsRoundedIcon from '@mui/icons-material/ManageAccountsRounded';
+import Badge from '@mui/material/Badge';
+import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 import MuiDrawer, { drawerClasses } from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
@@ -19,12 +21,25 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense, use } from 'react';
 
+import { MarcaPainel } from './marca';
+import { VISUALMENTE_OCULTO } from './tema';
+
 export const LARGURA_MENU = 240;
 
-/** As seções do menu; cada rota nova do painel entra aqui. */
-const SECOES = [
+/** O número no item: quantos esperam ali. Sem número (falha, zero), sem selo. */
+export type Selos = Partial<Record<string, number>>;
+
+/**
+ * As seções do menu; cada rota nova do painel entra aqui. A primeira não tem título: é o
+ * trabalho do dia, logo abaixo da marca.
+ */
+const SECOES: {
+  chave: string;
+  titulo?: string;
+  itens: { href: string; rotulo: string; Icone: typeof InboxRoundedIcon }[];
+}[] = [
   {
-    titulo: 'Atendimento',
+    chave: 'inicio',
     itens: [
       {
         href: '/painel/solicitacoes',
@@ -34,6 +49,7 @@ const SECOES = [
     ],
   },
   {
+    chave: 'administracao',
     titulo: 'Administração',
     itens: [
       {
@@ -44,6 +60,11 @@ const SECOES = [
     ],
   },
 ];
+
+/** O que o selo diz ao leitor de tela, depois do nome do item. */
+const DO_SELO: Partial<Record<string, string>> = {
+  '/painel/solicitacoes': 'em aberto',
+};
 
 const aberto = (theme: Theme): CSSObject => ({
   width: LARGURA_MENU,
@@ -90,7 +111,12 @@ function ItensMenu({
   aoNavegar,
   atual,
   areas,
-}: PropsItens & { atual: string | null; areas: readonly string[] }) {
+  selos,
+}: PropsItens & {
+  atual: string | null;
+  areas: readonly string[];
+  selos: Selos;
+}) {
   const secoes = SECOES.map((s) => ({
     ...s,
     itens: s.itens.filter((i) => areas.includes(i.href)),
@@ -102,89 +128,139 @@ function ItensMenu({
       disablePadding
       sx={{ py: 1 }}
     >
-      {secoes.map((secao) => (
-        <div key={secao.titulo}>
-          {recolhido ? (
-            <Divider sx={{ my: 1 }} />
-          ) : (
-            <ListSubheader
-              component="div"
-              disableSticky
-              sx={{
-                px: 2.5,
-                mt: 1,
-                bgcolor: 'transparent',
-                color: 'text.secondary',
-                fontSize: '0.8125rem',
-                fontWeight: 600,
-                lineHeight: '24px',
-              }}
-            >
-              {secao.titulo}
-            </ListSubheader>
-          )}
-          {secao.itens.map(({ href, rotulo, Icone }) => {
-            const selecionado =
-              atual !== null &&
-              (atual === href || atual.startsWith(`${href}/`));
-            return (
-              <ListItem
-                key={href}
-                disablePadding
-                sx={{ display: 'block', mb: 0.5 }}
-              >
-                <Tooltip title={recolhido ? rotulo : ''} placement="right">
-                  <ListItemButton
-                    component={Link}
-                    href={href}
-                    selected={selecionado}
-                    aria-current={selecionado ? 'page' : undefined}
-                    onClick={aoNavegar}
-                    sx={{
-                      minHeight: 44,
-                      px: 2.5,
-                      color: 'text.secondary',
-                      justifyContent: recolhido ? 'center' : 'flex-start',
-                      // Ativo: cor, fundo e peso; o estado não depende só da cor.
-                      '&.Mui-selected': {
-                        color: 'primary.main',
-                        '& .MuiListItemText-primary': { fontWeight: 600 },
-                      },
-                    }}
-                  >
-                    <ListItemIcon
+      {secoes.map((secao) => {
+        // Seção sem título não tem cabeçalho; recolhido, o título vira só a divisória.
+        const cabecalho = !secao.titulo ? null : recolhido ? (
+          <Divider sx={{ my: 1 }} />
+        ) : (
+          // Sem sticky: com o fundo transparente, o rótulo grudado no topo ficava por cima
+          // dos itens ao rolar o menu.
+          <ListSubheader
+            component="div"
+            disableSticky
+            sx={{
+              px: 2.5,
+              mt: 2,
+              mb: 0.5,
+              bgcolor: 'transparent',
+              color: 'text.secondary',
+              fontSize: '0.8125rem',
+              fontWeight: 600,
+              lineHeight: '24px',
+            }}
+          >
+            {secao.titulo}
+          </ListSubheader>
+        );
+        return (
+          <div key={secao.chave}>
+            {cabecalho}
+            {secao.itens.map(({ href, rotulo, Icone }) => {
+              const selecionado =
+                atual !== null &&
+                (atual === href || atual.startsWith(`${href}/`));
+              const selo = selos[href] ?? 0;
+              return (
+                <ListItem
+                  key={href}
+                  disablePadding
+                  sx={{ display: 'block', mb: 0.5 }}
+                >
+                  <Tooltip title={recolhido ? rotulo : ''} placement="right">
+                    <ListItemButton
+                      component={Link}
+                      href={href}
+                      selected={selecionado}
+                      aria-current={selecionado ? 'page' : undefined}
+                      onClick={aoNavegar}
                       sx={{
-                        minWidth: 0,
-                        mr: recolhido ? 0 : 2,
-                        justifyContent: 'center',
-                        color: 'inherit',
+                        minHeight: 44,
+                        px: 2.5,
+                        color: 'text.secondary',
+                        justifyContent: recolhido ? 'center' : 'flex-start',
+                        // Ativo: cor, fundo e peso; o estado não depende só da cor.
+                        '&.Mui-selected': {
+                          color: 'primary.main',
+                          '& .MuiListItemText-primary': { fontWeight: 600 },
+                        },
                       }}
                     >
-                      <Icone />
-                    </ListItemIcon>
-                    {!recolhido && <ListItemText primary={rotulo} />}
-                  </ListItemButton>
-                </Tooltip>
-              </ListItem>
-            );
-          })}
-        </div>
-      ))}
+                      <ListItemIcon
+                        sx={{
+                          minWidth: 0,
+                          mr: recolhido ? 0 : 2,
+                          justifyContent: 'center',
+                          color: 'inherit',
+                        }}
+                      >
+                        <Badge
+                          badgeContent={selo}
+                          color="primary"
+                          max={99}
+                          // O número vai no nome do item, abaixo.
+                          slotProps={{ badge: { 'aria-hidden': true } }}
+                        >
+                          <Icone />
+                        </Badge>
+                      </ListItemIcon>
+                      {!recolhido && (
+                        <ListItemText
+                          primary={rotulo}
+                          // Título longo quebra, nunca trunca. O `whiteSpace` é obrigatório: o
+                          // trilho põe `nowrap` no root, pela animação, e ele herda até aqui.
+                          // 0,9375rem: nenhum item muda de número de linhas ao ganhar o peso
+                          // do ativo.
+                          slotProps={{
+                            primary: {
+                              sx: {
+                                whiteSpace: 'normal',
+                                lineHeight: 1.3,
+                                fontSize: '0.9375rem',
+                              },
+                            },
+                          }}
+                        />
+                      )}
+                      {selo > 0 && (
+                        <Box component="span" sx={VISUALMENTE_OCULTO}>
+                          {`, ${selo} ${DO_SELO[href] ?? ''}`}
+                        </Box>
+                      )}
+                    </ListItemButton>
+                  </Tooltip>
+                </ListItem>
+              );
+            })}
+          </div>
+        );
+      })}
     </List>
   );
 }
 
-type PropsComAreas = PropsItens & { areas: Promise<readonly string[]> };
+type PropsComAreas = PropsItens & {
+  areas: Promise<readonly string[]>;
+  selos: Promise<Selos>;
+};
 
-function ItensComRota({ areas, ...props }: PropsComAreas) {
-  return <ItensMenu {...props} atual={usePathname()} areas={use(areas)} />;
+function ItensComRota({ areas, selos, ...props }: PropsComAreas) {
+  return (
+    <ItensMenu
+      {...props}
+      atual={usePathname()}
+      areas={use(areas)}
+      selos={use(selos)}
+    />
+  );
 }
 
 // Rota e perfil só existem na requisição: sem o Suspense, a moldura não pré-renderiza. Até o
 // perfil chegar, o menu fica vazio; mostrar tudo seria oferecer o que a API vai recusar.
 function ItensDoMenu(props: PropsComAreas) {
   return (
-    <Suspense fallback={<ItensMenu {...props} atual={null} areas={[]} />}>
+    <Suspense
+      fallback={<ItensMenu {...props} atual={null} areas={[]} selos={{}} />}
+    >
       <ItensComRota {...props} />
     </Suspense>
   );
@@ -196,6 +272,7 @@ export function Menu({
   abertoNoCelular,
   aoFecharNoCelular,
   areas,
+  selos,
 }: {
   abertoNoDesktop: boolean;
   aoRecolher: () => void;
@@ -203,6 +280,7 @@ export function Menu({
   aoFecharNoCelular: () => void;
   /** As rotas que o perfil abre; o menu só mostra estas. */
   areas: Promise<readonly string[]>;
+  selos: Promise<Selos>;
 }) {
   return (
     <>
@@ -216,12 +294,18 @@ export function Menu({
           [`& .${drawerClasses.paper}`]: {
             width: LARGURA_MENU,
             boxSizing: 'border-box',
+            backgroundColor: 'background.paper',
           },
         }}
       >
+        {/* A barra do topo fica por cima da gaveta no celular: a marca aqui não apareceria. */}
         <Toolbar />
         <Divider />
-        <ItensDoMenu aoNavegar={aoFecharNoCelular} areas={areas} />
+        <ItensDoMenu
+          aoNavegar={aoFecharNoCelular}
+          areas={areas}
+          selos={selos}
+        />
       </MuiDrawer>
       <TrilhoMenu
         variant="permanent"
@@ -233,11 +317,13 @@ export function Menu({
           sx={{
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'flex-end',
+            justifyContent: abertoNoDesktop ? 'space-between' : 'flex-end',
             pl: 2.5,
             pr: 1,
           }}
         >
+          {/* Recolhido, o trilho não tem largura para a marca. */}
+          {abertoNoDesktop && <MarcaPainel altura={36} preload />}
           <IconButton
             onClick={aoRecolher}
             aria-label="Recolher navegação"
@@ -247,7 +333,7 @@ export function Menu({
           </IconButton>
         </Toolbar>
         <Divider />
-        <ItensDoMenu recolhido={!abertoNoDesktop} areas={areas} />
+        <ItensDoMenu recolhido={!abertoNoDesktop} areas={areas} selos={selos} />
       </TrilhoMenu>
     </>
   );
