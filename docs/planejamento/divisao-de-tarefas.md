@@ -51,7 +51,8 @@ Cada item abaixo é uma issue com o rótulo da trilha; o progresso é o que est�
 - Next.js inteiro:
   - portal público, simulador, chatbot e área do segurado;
   - painel: filas, ficha da solicitação, revisão e decisão;
-  - telas do dashboard e do relatório gerencial.
+  - telas do relatório gerencial.
+- Dashboard em Streamlit, exigência da disciplina (RF07).
 - Documentos: arquitetura e quadro PEAS.
 
 ### B — Entrada de dados
