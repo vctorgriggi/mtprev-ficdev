@@ -12,7 +12,9 @@ Esforco = Literal["none", "low", "medium", "high"]
 
 
 class Configuracao(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # `OPENAI_API_KEY=` vazia no .env, como no .env.example, vale como ausente: o compose a repassa
+    # como texto vazio, e quem testa `is None` tentaria abrir o cliente sem chave.
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
 
     database_url: str = "postgresql+psycopg://mtprev:mtprev@localhost:5432/mtprev"
     redis_url: str = "redis://localhost:6379/0"
