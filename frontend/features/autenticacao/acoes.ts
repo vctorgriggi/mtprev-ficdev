@@ -3,7 +3,11 @@
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 
-import { ENTRAR_NO_PAINEL, TROCAR_SENHA } from '@/core/auth/cookie';
+import {
+  ENTRAR_NO_PAINEL,
+  PARAM_VOLTA,
+  TROCAR_SENHA,
+} from '@/core/auth/cookie';
 import { apagarSessao, gravarSessao } from '@/core/auth/sessao';
 
 import {
@@ -13,7 +17,7 @@ import {
   trocarSenha,
   usuarioAtual,
 } from './api';
-import { inicioDoPerfil } from './tipos';
+import { destinoAposEntrar, inicioDoPerfil } from './tipos';
 import { erroNoNome, type ErrosSenha, validarTrocaSenha } from './validacao';
 
 export interface EstadoEntrada {
@@ -35,7 +39,9 @@ export async function entrarNoPainel(
   await gravarSessao(r.dados.token, r.dados.expiraEm);
   const { usuario } = r.dados;
   redirect(
-    usuario.trocaSenhaPendente ? TROCAR_SENHA : inicioDoPerfil(usuario.perfil),
+    usuario.trocaSenhaPendente
+      ? TROCAR_SENHA
+      : destinoAposEntrar(form.get(PARAM_VOLTA)?.toString(), usuario.perfil),
   );
 }
 

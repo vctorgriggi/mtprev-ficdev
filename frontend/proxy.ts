@@ -1,6 +1,10 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { COOKIE_SESSAO, ENTRAR_NO_PAINEL } from '@/core/auth/cookie';
+import {
+  COOKIE_SESSAO,
+  entradaVoltandoPara,
+  ENTRAR_NO_PAINEL,
+} from '@/core/auth/cookie';
 import { ehCodigoServico } from '@/features/servicos/tipos';
 
 /**
@@ -15,7 +19,12 @@ export function proxy(request: NextRequest) {
     if (caminho === ENTRAR_NO_PAINEL || request.cookies.has(COOKIE_SESSAO)) {
       return NextResponse.next();
     }
-    return NextResponse.redirect(new URL(ENTRAR_NO_PAINEL, request.url));
+    // Guarda o link aberto: depois de entrar, a pessoa chega onde queria, não ao início.
+    const destino =
+      caminho === '/painel'
+        ? ENTRAR_NO_PAINEL
+        : entradaVoltandoPara(caminho + request.nextUrl.search);
+    return NextResponse.redirect(new URL(destino, request.url));
   }
 
   // Com Cache Components, a página já respondeu 200 quando descobre o código inválido.

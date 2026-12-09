@@ -17,7 +17,8 @@ export function ProvedorTema({ children }: { children: ReactNode }) {
       modeStorageKey={CHAVE_TEMA}
       disableTransitionOnChange
     >
-      <CssBaseline />
+      {/* Barras de rolagem e controles nativos seguem o tema, claro ou escuro. */}
+      <CssBaseline enableColorScheme />
       {children}
       <HostDeAvisos />
     </ThemeProvider>

@@ -24,7 +24,7 @@ async function Fila({
     contarEmAberto(),
     nomesDosServicos(),
   ]);
-  if (!r.ok) return <EstadoErro mensagem={r.falha.mensagem} />;
+  if (!r.ok) return <EstadoErro falha={r.falha} />;
   // A página pedida passou do fim (decisões tiraram itens da fila, ou o link é antigo): vai à
   // última que existe, em vez de dizer que não há nada.
   const ultima = Math.max(1, Math.ceil(r.dados.total / filtro.porPagina));

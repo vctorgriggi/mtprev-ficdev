@@ -37,7 +37,13 @@ describe('proxy do painel', () => {
       'http://localhost/painel/entrar',
     );
     expect(getRedirectUrl(pedir('/painel/solicitacoes/MTP-2026-000001'))).toBe(
-      'http://localhost/painel/entrar',
+      'http://localhost/painel/entrar?volta=%2Fpainel%2Fsolicitacoes%2FMTP-2026-000001',
+    );
+  });
+
+  it('guarda a busca do link aberto', () => {
+    expect(getRedirectUrl(pedir('/painel/solicitacoes?aba=respondidas'))).toBe(
+      'http://localhost/painel/entrar?volta=%2Fpainel%2Fsolicitacoes%3Faba%3Drespondidas',
     );
   });
 

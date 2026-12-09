@@ -13,11 +13,11 @@ export const metadata: Metadata = { title: 'Contas do painel' };
 async function Lista() {
   const [contas, eu] = await Promise.all([listarContas(), usuarioAtual()]);
   if (!contas.ok || !eu.ok) {
-    const falha = !contas.ok ? contas.falha : !eu.ok ? eu.falha : null;
+    const falha = !contas.ok ? contas.falha : !eu.ok ? eu.falha : undefined;
     return (
       <>
         <CabecalhoPagina titulo="Contas do painel" />
-        <EstadoErro mensagem={falha?.mensagem} />
+        <EstadoErro falha={falha} />
       </>
     );
   }

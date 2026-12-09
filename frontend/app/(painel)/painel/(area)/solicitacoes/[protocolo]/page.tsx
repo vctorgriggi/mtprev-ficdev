@@ -16,8 +16,8 @@ import {
   ColunaPrincipal,
   GradeFicha,
   LinhaVazia,
-  LinkVoltar,
 } from '@/core/painel/ficha';
+import { LinkVoltar } from '@/core/painel/links';
 import {
   EstadoErro,
   TituloSecao,
@@ -280,7 +280,7 @@ async function Ficha({
   ]);
   if (!r.ok) {
     if (r.falha.tipo === 'nao_encontrado') notFound();
-    return <EstadoErro mensagem={r.falha.mensagem} />;
+    return <EstadoErro falha={r.falha} />;
   }
   const s = r.dados;
   const decisoes =

@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: 'Minha conta' };
 
 async function Dados() {
   const r = await usuarioAtual();
-  if (!r.ok) return <EstadoErro mensagem={r.falha.mensagem} />;
+  if (!r.ok) return <EstadoErro falha={r.falha} />;
   const { nome, login, perfil } = r.dados;
   return (
     <Paper variant="outlined" sx={{ p: 3 }}>

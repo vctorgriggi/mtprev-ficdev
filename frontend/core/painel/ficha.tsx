@@ -1,6 +1,4 @@
-import ArrowBackIcon from '@mui/icons-material/ArrowBackRounded';
 import Box from '@mui/material/Box';
-import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -132,26 +130,5 @@ export function LinhaVazia({ children }: { children: string }) {
     <Typography variant="body2" color="text.secondary">
       {children}
     </Typography>
-  );
-}
-
-/** "← Solicitações": acima da ficha, de volta à lista de onde ela veio. */
-export function LinkVoltar({ href, rotulo }: { href: string; rotulo: string }) {
-  return (
-    <Link
-      href={href}
-      variant="body2"
-      underline="hover"
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 0.5,
-        mb: 1,
-        alignSelf: 'flex-start',
-      }}
-    >
-      <ArrowBackIcon fontSize="small" />
-      {rotulo}
-    </Link>
   );
 }

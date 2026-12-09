@@ -5,8 +5,10 @@ import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 
 import { ouTraco } from '@/core/lib/formatos';
+import type { Falha } from '@/core/lib/resultado';
 
 import { ESCALA_TITULOS } from './tema';
+import { TentarDeNovo } from './tentar-de-novo';
 
 /** O título da PÁGINA, o único h1; a barra do topo só leva a marca. */
 export function CabecalhoPagina({
@@ -87,12 +89,24 @@ export function ValoresRotulados({ children }: { children: ReactNode }) {
   );
 }
 
+/** Falhas que passam sozinhas: vale oferecer "Tentar novamente". */
+const PASSAGEIRAS: ReadonlySet<Falha['tipo']> = new Set([
+  'indisponivel',
+  'muitas_tentativas',
+  'conflito',
+]);
+
 export function EstadoErro({
   titulo = 'Não foi possível carregar os dados',
-  mensagem,
+  falha,
+  mensagem = falha?.mensagem,
+  acao = falha && PASSAGEIRAS.has(falha.tipo) ? <TentarDeNovo /> : null,
 }: {
   titulo?: string;
+  /** A falha da leitura: dá a frase e diz se vale tentar de novo. */
+  falha?: Falha;
   mensagem?: string;
+  acao?: ReactNode;
 }) {
   return (
     <Box
@@ -114,6 +128,7 @@ export function EstadoErro({
           {mensagem}
         </Typography>
       )}
+      {acao}
     </Box>
   );
 }

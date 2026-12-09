@@ -53,6 +53,26 @@ export const AREAS_DO_PERFIL: Record<Perfil, readonly string[]> = {
 export const inicioDoPerfil = (perfil: Perfil): string =>
   AREAS_DO_PERFIL[perfil][0] ?? '/painel';
 
+/** Minha conta: todo perfil abre. */
+const CONTA = '/painel/conta';
+
+/**
+ * Depois de entrar: o link que a pessoa tinha aberto, se for uma tela do painel que o perfil
+ * abre; qualquer outra coisa (outro site, área de outro perfil) leva ao início do perfil.
+ */
+export function destinoAposEntrar(
+  volta: string | null | undefined,
+  perfil: Perfil,
+): string {
+  const inicio = inicioDoPerfil(perfil);
+  if (!volta?.startsWith('/painel/')) return inicio;
+  const caminho = volta.split(/[?#]/)[0];
+  const abre = [...AREAS_DO_PERFIL[perfil], CONTA].some(
+    (area) => caminho === area || caminho.startsWith(`${area}/`),
+  );
+  return abre ? volta : inicio;
+}
+
 export interface UsuarioLogado {
   login: string;
   nome: string;

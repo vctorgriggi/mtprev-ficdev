@@ -8,7 +8,6 @@ import KeyRoundedIcon from '@mui/icons-material/KeyRounded';
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
 import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
 import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Dialog from '@mui/material/Dialog';
@@ -20,17 +19,20 @@ import IconButton from '@mui/material/IconButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
-import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { DataGrid, type GridColDef } from '@mui/x-data-grid';
+import type { GridColDef } from '@mui/x-data-grid';
 import { type ReactNode, useState, useTransition } from 'react';
 
 import { dataHora } from '@/core/lib/formatos';
+import type { Tom } from '@/core/lib/tipos';
 import { avisarErro, avisarSucesso } from '@/core/painel/avisos';
+import { CelulaEmpilhada, CelulaSituacao } from '@/core/painel/celulas';
 import { DialogoFormulario } from '@/core/painel/dialogo-formulario';
-import { COLUNAS, GRADE_PADRAO } from '@/core/painel/grade';
+import { COLUNAS } from '@/core/painel/grade';
+import { POR_PAGINA } from '@/core/painel/paginacao';
+import { TabelaLista } from '@/core/painel/tabela-lista';
 import { CabecalhoPagina } from '@/core/painel/textos';
 import {
   DESCRICAO_PERFIL,
@@ -72,15 +74,15 @@ const ICONE_ACAO: Record<Acao, ReactNode> = {
 const acoesDa = (conta: Conta): Acao[] =>
   conta.ativo ? ['nome', 'perfil', 'senha', 'desativar'] : ['nome', 'reativar'];
 
-function situacao(conta: Conta): {
-  rotulo: string;
-  cor: 'success' | 'info' | 'default';
-} {
-  if (!conta.ativo) return { rotulo: 'Desativada', cor: 'default' };
+function situacao(conta: Conta): { rotulo: string; tom: Tom } {
+  if (!conta.ativo) return { rotulo: 'Desativada', tom: 'neutral' };
   if (conta.trocaSenhaPendente)
-    return { rotulo: 'Aguardando nova senha', cor: 'info' };
-  return { rotulo: 'Ativa', cor: 'success' };
+    return { rotulo: 'Aguardando nova senha', tom: 'info' };
+  return { rotulo: 'Ativa', tom: 'success' };
 }
+
+const nomeDa = (conta: Conta, meuLogin: string) =>
+  conta.login === meuLogin ? `${conta.nome} (você)` : conta.nome;
 
 const CONFIRMACAO: Record<
   Exclude<Acao, 'nome' | 'perfil'>,
@@ -167,6 +169,9 @@ export function GestaoContas({
   meuLogin: string;
 }) {
   const [novaAberta, setNovaAberta] = useState(false);
+  // A lista vem inteira; a página é recortada aqui.
+  const [pagina, setPagina] = useState(1);
+  const [porPagina, setPorPagina] = useState<number>(POR_PAGINA[0]);
   // Cada abertura monta o diálogo de novo, sem o estado da ação anterior.
   const [chaveNova, setChaveNova] = useState(0);
   const [pendente, setPendente] = useState<{ conta: Conta; acao: Acao } | null>(
@@ -247,28 +252,22 @@ export function GestaoContas({
     </Alert>
   );
 
+  const acoesDaLinha = (conta: Conta) =>
+    conta.login === meuLogin ? (
+      <Typography variant="body2" color="text.secondary">
+        Sua conta
+      </Typography>
+    ) : (
+      <MenuAcoes conta={conta} aoEscolher={(a) => escolher(conta, a)} />
+    );
+
   const colunas: GridColDef<Conta>[] = [
     {
       field: 'nome',
       headerName: 'Nome',
       ...COLUNAS.nome,
       renderCell: ({ row }) => (
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            height: '100%',
-            lineHeight: 1.35,
-          }}
-        >
-          <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
-            {row.login === meuLogin ? `${row.nome} (você)` : row.nome}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" noWrap>
-            {row.login}
-          </Typography>
-        </Box>
+        <CelulaEmpilhada principal={nomeDa(row, meuLogin)} apoio={row.login} />
       ),
     },
     {
@@ -286,18 +285,7 @@ export function GestaoContas({
       field: 'situacao',
       headerName: 'Situação',
       ...COLUNAS.situacao,
-      valueGetter: (_v, row) => situacao(row).rotulo,
-      renderCell: ({ row }) => {
-        const s = situacao(row);
-        return (
-          <Chip
-            size="small"
-            variant="outlined"
-            color={s.cor}
-            label={s.rotulo}
-          />
-        );
-      },
+      renderCell: ({ row }) => <CelulaSituacao {...situacao(row)} />,
     },
     {
       field: 'ultimoAcessoEm',
@@ -308,18 +296,10 @@ export function GestaoContas({
     {
       field: 'acoes',
       headerName: 'Ações',
+      // Cabe "Sua conta", que fica no lugar do menu na própria linha.
+      ...COLUNAS.acoes(1),
       width: 110,
-      sortable: false,
-      align: 'center',
-      headerAlign: 'center',
-      renderCell: ({ row }) =>
-        row.login === meuLogin ? (
-          <Typography variant="body2" color="text.secondary">
-            Sua conta
-          </Typography>
-        ) : (
-          <MenuAcoes conta={row} aoEscolher={(a) => escolher(row, a)} />
-        ),
+      renderCell: ({ row }) => acoesDaLinha(row),
     },
   ];
 
@@ -346,21 +326,28 @@ export function GestaoContas({
           </Button>
         }
       />
-      <Paper variant="outlined">
-        <DataGrid
-          {...GRADE_PADRAO}
-          rows={contas}
-          columns={colunas}
-          getRowId={(c) => c.login}
-          autoHeight
-          initialState={{ pagination: { paginationModel: { pageSize: 25 } } }}
-          pageSizeOptions={[25, 50, 100]}
-          localeText={{
-            ...GRADE_PADRAO.localeText,
-            noRowsLabel: 'Nenhuma conta.',
-          }}
-        />
-      </Paper>
+      <TabelaLista
+        rotulo="Contas do painel"
+        linhas={contas.slice((pagina - 1) * porPagina, pagina * porPagina)}
+        idDaLinha={(c) => c.login}
+        colunas={colunas}
+        vazio="Nenhuma conta."
+        movel={{
+          titulo: (c) => nomeDa(c, meuLogin),
+          apoio: (c) => `${c.login} · ${ROTULO_PERFIL[c.perfil]}`,
+          situacao,
+          acao: acoesDaLinha,
+        }}
+        paginacao={{
+          pagina,
+          porPagina,
+          total: contas.length,
+          aoMudar: (p, n) => {
+            setPagina(p);
+            setPorPagina(n);
+          },
+        }}
+      />
 
       <DialogoNovaConta
         key={chaveNova}

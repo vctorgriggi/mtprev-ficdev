@@ -4,12 +4,22 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import { useActionState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useActionState } from 'react';
 
+import { PARAM_VOLTA } from '@/core/auth/cookie';
 import {
   entrarNoPainel,
   type EstadoEntrada,
 } from '@/features/autenticacao/acoes';
+
+/** O link que a pessoa abriu antes de pedir login; a ação decide se vai para lá. */
+function CampoVolta() {
+  const volta = useSearchParams().get(PARAM_VOLTA);
+  return volta ? (
+    <input type="hidden" name={PARAM_VOLTA} value={volta} />
+  ) : null;
+}
 
 export function FormularioEntrada() {
   const [estado, enviar, enviando] = useActionState<EstadoEntrada, FormData>(
@@ -19,6 +29,9 @@ export function FormularioEntrada() {
 
   return (
     <Stack component="form" action={enviar} spacing={2} noValidate>
+      <Suspense fallback={null}>
+        <CampoVolta />
+      </Suspense>
       {estado.erro && (
         <Alert severity="error" role="alert">
           {estado.erro}

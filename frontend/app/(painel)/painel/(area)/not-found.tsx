@@ -1,5 +1,4 @@
-import Button from '@mui/material/Button';
-
+import { BotaoLink } from '@/core/painel/links';
 import { CabecalhoPagina } from '@/core/painel/textos';
 
 export default function NaoEncontrado() {
@@ -9,13 +8,13 @@ export default function NaoEncontrado() {
         titulo="Não encontrado"
         descricao="Confira o protocolo. Ele tem o formato MTP-2026-000001."
       />
-      <Button
+      <BotaoLink
         href="/painel/solicitacoes"
         variant="contained"
         sx={{ mt: 3, alignSelf: 'flex-start' }}
       >
         Voltar às solicitações
-      </Button>
+      </BotaoLink>
     </>
   );
 }

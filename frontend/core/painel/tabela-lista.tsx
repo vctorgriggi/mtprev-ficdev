@@ -21,7 +21,7 @@ import {
 } from '@mui/x-data-grid';
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 
 import { numero } from '@/core/lib/formatos';
 import type { Tom } from '@/core/lib/tipos';
@@ -31,11 +31,15 @@ import { ChipSituacao } from './celulas';
 import { COLUNAS, GRADE_PADRAO } from './grade';
 import { POR_PAGINA } from './paginacao';
 
-/** Como cada linha aparece no celular: título, apoio, situação; a linha inteira abre a ficha. */
+/**
+ * Como cada linha aparece no celular: título, apoio, situação. Com `href`, a linha inteira abre a
+ * ficha; sem ele, `acao` fica à direita (o menu da linha).
+ */
 interface LinhaMovel<T> {
   titulo: (linha: T) => string;
   apoio?: (linha: T) => string | null | undefined;
   situacao?: (linha: T) => { rotulo: string; tom: Tom };
+  acao?: (linha: T) => ReactNode;
 }
 
 /** A página que a lista mostra; `pagina` começa em 1, como na URL e na API. */
@@ -90,9 +94,10 @@ export function colunaVer<T extends GridValidRowModel>(
 }
 
 /**
- * A tabela de toda lista paginada na API: mesma altura de linha, mesmas larguras por tipo de
- * coluna, a linha inteira abre a ficha. No celular vira lista: título, apoio e situação, e a
- * linha inteira é o toque. A ordem é a da API; ordenar pelo título ordenaria só a página.
+ * A tabela de toda lista do painel: mesma altura de linha, mesmas larguras por tipo de coluna; com
+ * `href`, a linha inteira abre a ficha. No celular vira lista: título, apoio e situação. Quem usa
+ * entrega a página já recortada, venha ela da API ou da lista inteira; a ordem é a de quem
+ * entrega, e ordenar pelo título ordenaria só a página.
  */
 export function TabelaLista<T extends GridValidRowModel>({
   rotulo,
@@ -109,7 +114,8 @@ export function TabelaLista<T extends GridValidRowModel>({
   rotulo: string;
   linhas: readonly T[];
   idDaLinha: (linha: T) => string;
-  href: (linha: T) => string;
+  /** A ficha da linha; sem ficha, as ações ficam numa coluna (e em `movel.acao`). */
+  href?: (linha: T) => string;
   colunas: GridColDef<T>[];
   vazio: string;
   movel: LinhaMovel<T>;
@@ -141,32 +147,39 @@ export function TabelaLista<T extends GridValidRowModel>({
             {linhas.map((linha, i) => {
               const situacao = movel.situacao?.(linha);
               const apoio = movel.apoio?.(linha);
+              const conteudo = (
+                <Box sx={{ minWidth: 0, flex: 1 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                    {movel.titulo(linha)}
+                  </Typography>
+                  {apoio && (
+                    <Typography variant="body2" color="text.secondary">
+                      {apoio}
+                    </Typography>
+                  )}
+                  {situacao && <ChipSituacao {...situacao} sx={{ mt: 0.75 }} />}
+                </Box>
+              );
               return (
                 <ListItem
                   key={idDaLinha(linha)}
-                  disablePadding
+                  disablePadding={Boolean(href)}
                   divider={i < linhas.length - 1}
+                  secondaryAction={href ? undefined : movel.acao?.(linha)}
+                  sx={href ? undefined : { py: 1.5 }}
                 >
-                  <ListItemButton
-                    component={NextLink}
-                    href={href(linha)}
-                    sx={{ gap: 2, py: 1.5 }}
-                  >
-                    <Box sx={{ minWidth: 0, flex: 1 }}>
-                      <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                        {movel.titulo(linha)}
-                      </Typography>
-                      {apoio && (
-                        <Typography variant="body2" color="text.secondary">
-                          {apoio}
-                        </Typography>
-                      )}
-                      {situacao && (
-                        <ChipSituacao {...situacao} sx={{ mt: 0.75 }} />
-                      )}
-                    </Box>
-                    <ChevronRightRoundedIcon color="action" aria-hidden />
-                  </ListItemButton>
+                  {href ? (
+                    <ListItemButton
+                      component={NextLink}
+                      href={href(linha)}
+                      sx={{ gap: 2, py: 1.5 }}
+                    >
+                      {conteudo}
+                      <ChevronRightRoundedIcon color="action" aria-hidden />
+                    </ListItemButton>
+                  ) : (
+                    conteudo
+                  )}
                 </ListItem>
               );
             })}
@@ -215,11 +228,18 @@ export function TabelaLista<T extends GridValidRowModel>({
       loading={atualizando}
       slots={{ noRowsOverlay: SemLinhas }}
       slotProps={{ loadingOverlay: { variant: 'linear-progress' } }}
-      onRowClick={({ row }) => {
-        avisarNavegacao();
-        router.push(href(row));
-      }}
-      sx={{ ...GRADE_PADRAO.sx, '& .MuiDataGrid-row': { cursor: 'pointer' } }}
+      onRowClick={
+        href &&
+        (({ row }) => {
+          avisarNavegacao();
+          router.push(href(row));
+        })
+      }
+      sx={
+        href
+          ? { ...GRADE_PADRAO.sx, '& .MuiDataGrid-row': { cursor: 'pointer' } }
+          : GRADE_PADRAO.sx
+      }
       paginationMode="server"
       rowCount={total}
       paginationModel={{ page: pagina - 1, pageSize: porPagina }}
