@@ -142,11 +142,20 @@ export function Conversa() {
   const [pensando, iniciar] = useTransition();
   const proximoId = useRef(0);
   const fim = useRef<HTMLDivElement>(null);
+  const respostaNova = useRef<HTMLDivElement>(null);
+  const ultima = mensagens.at(-1);
 
+  // Resposta nova: a página vai ao começo dela, não ao fim; numa resposta longa, quem lê
+  // cairia nas fontes e teria de subir para achar onde começa. Enquanto espera, mostra o aviso.
   useEffect(() => {
-    if (mensagens.length === 0) return;
-    fim.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [mensagens, pensando]);
+    if (pensando)
+      fim.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    else if (ultima?.papel === 'assistente')
+      respostaNova.current?.scrollIntoView({
+        block: 'start',
+        behavior: 'smooth',
+      });
+  }, [ultima, pensando]);
 
   function enviar(texto: string) {
     const limpo = texto.trim();
@@ -198,12 +207,26 @@ export function Conversa() {
               </p>
             </div>
           ) : (
-            <Resposta key={m.id} id={m.id} orientacao={m.orientacao} />
+            <div
+              key={m.id}
+              ref={m === ultima ? respostaNova : undefined}
+              className="scroll-mt-4"
+            >
+              <Resposta id={m.id} orientacao={m.orientacao} />
+            </div>
           ),
         )}
         {pensando && (
-          <p className="text-sm text-text-muted" aria-busy="true">
-            O assistente está consultando os documentos…
+          <p
+            className="flex items-center gap-3 rounded-card border border-border bg-surface px-5 py-4 font-semibold text-text-strong"
+            aria-busy="true"
+          >
+            <span
+              aria-hidden="true"
+              className="size-5 shrink-0 rounded-full border-2 border-border border-t-primary motion-safe:animate-spin"
+            />
+            O assistente está consultando os documentos. Isso leva alguns
+            segundos.
           </p>
         )}
       </div>
@@ -212,13 +235,13 @@ export function Conversa() {
       {mensagens.length === 0 && (
         <div className="mb-6">
           <p className={ROTULO}>Experimente perguntar</p>
-          <ul className="mt-2 flex flex-wrap gap-2">
+          <ul className="mt-2 flex flex-wrap gap-3">
             {SUGESTOES.map((s) => (
               <li key={s}>
                 <button
                   type="button"
                   onClick={() => enviar(s)}
-                  className="rounded-pill border border-border bg-surface px-3 py-1.5 text-left text-sm text-text-strong hover:border-primary"
+                  className="min-h-12 rounded-pill border border-border bg-surface px-4 py-2.5 text-left text-base text-text-strong hover:border-primary"
                 >
                   {s}
                 </button>
