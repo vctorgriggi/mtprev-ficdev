@@ -8,6 +8,7 @@ import KeyRoundedIcon from '@mui/icons-material/KeyRounded';
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
 import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
 import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Dialog from '@mui/material/Dialog';
@@ -308,7 +309,19 @@ export function GestaoContas({
       // Cabe "Sua conta", que fica no lugar do menu na própria linha.
       ...COLUNAS.acoes(1),
       width: 110,
-      renderCell: ({ row }) => acoesDaLinha(row),
+      // A célula da grade não centra na altura: sem a caixa, o texto sobe para o topo.
+      renderCell: ({ row }) => (
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100%',
+          }}
+        >
+          {acoesDaLinha(row)}
+        </Box>
+      ),
     },
   ];
 
