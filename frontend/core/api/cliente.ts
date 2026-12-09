@@ -161,6 +161,29 @@ export async function chamarApiDoSegurado<T>(
   return r;
 }
 
+export const SESSAO_DA_AREA_TERMINOU =
+  'Sua sessão terminou. Entre de novo na Área do segurado em outra aba e volte aqui para enviar: o que você escreveu continua no formulário; se escolheu arquivos, escolha-os de novo.';
+
+/**
+ * Envio de formulário da área do segurado. Sem sessão, devolve a falha em vez de redirecionar:
+ * a action devolve à tela o que a pessoa escreveu, que um redirecionamento apagaria.
+ */
+export async function enviarComoSegurado<T>(
+  caminho: `/${string}`,
+  init: RequestInit,
+): Promise<Resultado<T>> {
+  const t = await lerTokenDoSegurado();
+  const r = t
+    ? await chamarApi<T>(caminho, {
+        ...init,
+        headers: { ...init.headers, authorization: `Bearer ${t}` },
+      })
+    : falha(falhaPorStatus(401));
+  return !r.ok && r.falha.tipo === 'nao_autenticado'
+    ? falha({ tipo: 'nao_autenticado', mensagem: SESSAO_DA_AREA_TERMINOU })
+    : r;
+}
+
 /** Arquivo da área do segurado, sem ler o corpo: quem chama o repassa ao navegador. */
 export async function baixarDoSegurado(
   caminho: `/${string}`,

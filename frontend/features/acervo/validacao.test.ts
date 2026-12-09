@@ -6,6 +6,7 @@ import { filtrar, FILTRO_PADRAO, filtroDaUrl, urlDaLista } from './lista';
 import { estadoDe, type EstadoNoIndice } from './tipos';
 import {
   ARQUIVO_MAXIMO_BYTES,
+  ARQUIVO_MAXIMO_MB,
   erroNoArquivo,
   erroNoMotivo,
   MOTIVO_MAXIMO,
@@ -35,6 +36,18 @@ describe('erroNoMotivo', () => {
 });
 
 describe('erroNoArquivo', () => {
+  it('usa o limite da rota de envio da API', () => {
+    const contrato = JSON.parse(
+      readFileSync(
+        new URL('../../../backend/openapi.json', import.meta.url),
+        'utf8',
+      ),
+    );
+    const { description } =
+      contrato.paths['/acervo/{identificador}/arquivo'].post.responses['413'];
+    expect(description).toBe(`Arquivo maior que ${ARQUIVO_MAXIMO_MB} MB`);
+  });
+
   it('recusa vazio e maior que o limite', () => {
     expect(erroNoArquivo({ size: 0 })).toBeDefined();
     expect(erroNoArquivo({ size: ARQUIVO_MAXIMO_BYTES + 1 })).toBeDefined();

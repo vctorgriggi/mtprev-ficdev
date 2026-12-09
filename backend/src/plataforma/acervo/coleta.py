@@ -1,6 +1,6 @@
 """Coleta do acervo: baixa cada documento do manifesto para o volume de arquivos, fora do git.
 Página de verificação anti-robô vira `Bloqueio`: não se contorna; a pessoa baixa no navegador e
-o arquivo entra por `importar`."""
+o arquivo entra por `importar` ou pelo painel do curador."""
 
 import hashlib
 import json

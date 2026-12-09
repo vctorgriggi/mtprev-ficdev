@@ -7,11 +7,13 @@ Os requisitos estão em [requisitos/](../requisitos/projeto-final-requisitos.md)
 | Superfície | Quem usa | Para quê |
 |---|---|---|
 | **Portal público** (Next.js) | Cidadão sem login | Catálogo de serviços, página de cada serviço gerada do acervo (documentos exigidos, prazo, canal, fonte), simulador de aposentadoria, chatbot de orientação, consulta de andamento por protocolo com verificação de identidade |
-| **Área do segurado** (mesmo Next, com login) | Segurado, dependente, representante | Nova solicitação (texto, áudio e anexos), minhas solicitações com linha do tempo, complementar pendência, ler e ouvir a resposta aprovada (TTS), avaliar o atendimento |
+| **Área do segurado** (mesmo Next, com login) | Segurado, com o CPF do cadastro | Nova solicitação (texto, áudio e anexos), minhas solicitações com linha do tempo, complementar pendência, ler e ouvir a resposta aprovada (TTS), avaliar o atendimento |
 | **Painel privado** (Next, `/painel`) | Servidores do MTPrev, por perfil (seção 2) | Fila de solicitações, ficha com extração e origem, verificações, fontes do RAG, dicionário de resposta, minuta editável, decisão; dashboard; relatório gerencial; acervo; auditoria |
 | **WhatsApp** (Evolution API → FastAPI) | Cidadão | O mesmo agente do site: orientação pelo RAG, andamento por protocolo com verificação, aviso de resposta aprovada, envio de áudio e de documento para uma solicitação existente. Só na demonstração |
 
 O login do segurado imita o MT Login/gov.br com contas fictícias; não integra com nenhum serviço real.
+
+Dependente e representante não têm cadastro próprio para entrar (quem pede pensão por morte, por exemplo): pedem pelo portal e acompanham com protocolo e código. O CPF que informam aparece no painel como não verificado, ao lado do cadastro que bate com ele. Andamento não vira pedido: a consulta por protocolo e a área respondem na hora.
 
 Os canais reais do MTPrev servem de modelo. Ele atende por presencial, telefone e digital (chat/WhatsApp e e-mail). O canal digital foi 46,9% dos atendimentos de 2025 ([números §5.1](../pesquisa/numeros-para-dados-sinteticos.md)). Desde 01/12/2026, o Portal do Segurado (SISPREV) concentra os pedidos online ([serviços](../pesquisa/mtprev-servicos-e-acervo.md)).
 

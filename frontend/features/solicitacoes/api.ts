@@ -200,7 +200,6 @@ export async function enviarSolicitacao(
     servico: nova.servico,
     texto: nova.texto,
     cpf: nova.cpf,
-    canal: 'portal',
   };
   const r = await chamarApi<RegistradaCru>('/solicitacoes', {
     method: 'POST',

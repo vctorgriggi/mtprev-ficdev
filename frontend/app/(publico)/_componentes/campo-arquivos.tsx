@@ -18,17 +18,24 @@ import {
 export function CampoArquivos({
   rotulo,
   recusasDoServidor,
+  jaAnexados = 0,
 }: {
   rotulo: string;
   recusasDoServidor?: string[];
+  /** Anexos que vão antes destes no formulário: a gravação de áudio. */
+  jaAnexados?: number;
 }) {
-  const [naEscolha, setNaEscolha] = useState<string[] | null>(null);
+  // A escolha, e não a recusa, fica guardada: gravar ou descartar um áudio muda o limite.
+  const [escolhidos, setEscolhidos] = useState<File[] | null>(null);
   // Resposta nova do servidor vale mais que a escolha conferida antes dela.
   const [anterior, setAnterior] = useState(recusasDoServidor);
   if (recusasDoServidor !== anterior) {
     setAnterior(recusasDoServidor);
-    setNaEscolha(null);
+    setEscolhidos(null);
   }
+  const naEscolha = escolhidos
+    ? recusasNaEscolha(escolhidos, jaAnexados).map(fraseDaRecusa)
+    : null;
   const recusas = naEscolha ?? recusasDoServidor ?? [];
 
   return (
@@ -37,8 +44,8 @@ export function CampoArquivos({
         {rotulo} <span className="font-normal text-text-muted">(opcional)</span>
       </label>
       <p id="arquivos-dica" className={DICA}>
-        Até {ANEXOS_POR_PEDIDO} arquivos de até 10 MB cada: PDF, Word (.docx),
-        Excel (.xlsx), CSV, JSON ou áudio.
+        Até {ANEXOS_POR_PEDIDO} arquivos de até 10 MB cada, contando a gravação:
+        PDF, Word (.docx), Excel (.xlsx), CSV, JSON ou áudio.
       </p>
       <input
         id="arquivos"
@@ -46,11 +53,7 @@ export function CampoArquivos({
         type="file"
         multiple
         accept={EXTENSOES_ACEITAS.join(',')}
-        onChange={(e) =>
-          setNaEscolha(
-            recusasNaEscolha([...(e.target.files ?? [])]).map(fraseDaRecusa),
-          )
-        }
+        onChange={(e) => setEscolhidos([...(e.target.files ?? [])])}
         aria-invalid={recusas.length > 0}
         aria-describedby={
           recusas.length > 0 ? 'arquivos-dica arquivos-erro' : 'arquivos-dica'

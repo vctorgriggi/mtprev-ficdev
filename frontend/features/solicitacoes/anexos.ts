@@ -68,13 +68,17 @@ export const arquivosEscolhidos = (form: FormData): File[] =>
         !(a.size === 0 && (a.name === '' || a.name === 'undefined')),
     );
 
-/** O que dá para saber sem abrir o arquivo: quantidade, tamanho e extensão. */
+/**
+ * O que dá para saber sem abrir o arquivo: quantidade, tamanho e extensão. `jaAnexados` conta o
+ * que vai antes destes no formulário (a gravação), para a tela recusar os mesmos que a action.
+ */
 export function recusasNaEscolha(
   arquivos: readonly { name: string; size: number }[],
+  jaAnexados = 0,
 ): AnexoRecusado[] {
   return arquivos.flatMap((a, i): AnexoRecusado[] => {
     const motivo: MotivoRecusa | null =
-      i >= ANEXOS_POR_PEDIDO
+      i + jaAnexados >= ANEXOS_POR_PEDIDO
         ? 'muitos_arquivos'
         : !(EXTENSOES_ACEITAS as readonly string[]).includes(extensao(a.name))
           ? 'formato_nao_aceito'

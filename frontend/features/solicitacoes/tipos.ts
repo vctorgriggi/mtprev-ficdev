@@ -201,12 +201,20 @@ export interface Complementacao {
   em: string;
 }
 
+/** Verificado só no pedido da área do segurado; no portal o CPF é o que a pessoa digitou. */
+export interface Solicitante {
+  cpf: string;
+  verificado: boolean;
+  cadastro: { matricula: string; nome: string } | null;
+}
+
 export interface SolicitacaoDetalhe extends SolicitacaoResumo {
   texto: string;
   historico: EventoHistorico[];
   anexos: Anexo[];
   complementacoes: Complementacao[];
   minuta: Minuta | null;
+  solicitante: Solicitante | null;
 }
 
 /** O que o cidadão vê com protocolo e código: sem o texto, sem quem mexeu, sem justificativa interna. */

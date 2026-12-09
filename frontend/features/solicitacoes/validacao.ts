@@ -1,4 +1,4 @@
-import { ehCodigoServico } from '@/features/servicos/tipos';
+import { ehCodigoServico, viraPedido } from '@/features/servicos/tipos';
 
 import {
   type Decisao,
@@ -25,6 +25,9 @@ export function validarPedido(
   const cpf = campos.cpf.replace(/\D/g, '');
 
   if (!ehCodigoServico(campos.servico)) erros.servico = 'Escolha o serviço.';
+  else if (!viraPedido(campos.servico))
+    erros.servico =
+      'Para saber o andamento de um pedido, use Acompanhar pedido, com o protocolo e o código.';
   if (texto.length < 3)
     erros.texto = 'Conte em poucas palavras o que você precisa.';
   else if (texto.length > 5000) erros.texto = 'Use no máximo 5.000 caracteres.';

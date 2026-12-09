@@ -89,8 +89,19 @@ async def test_sair_encerra_a_sessao(cliente: AsyncClient, sessao: AsyncSession)
     assert (await cliente.get("/segurado/eu", headers=cabecalho)).status_code == 401
 
 
+async def test_nova_senha_encerra_as_sessoes_abertas(
+    cliente: AsyncClient, sessao: AsyncSession
+) -> None:
+    cabecalho = await _entrar(cliente, sessao, ANA)
+    segurado = (
+        await sessao.execute(select(SeguradoModelo).where(SeguradoModelo.cpf == ANA))
+    ).scalar_one()
+    await gravar_conta(sessao, segurado, "outra-senha-de-teste")
+    assert (await cliente.get("/segurado/eu", headers=cabecalho)).status_code == 401
+
+
 async def test_pedido_da_area_vem_vinculado_e_so_o_dono_ve(
-    cliente: AsyncClient, sessao: AsyncSession, fila: FilaFalsa
+    cliente: AsyncClient, sessao: AsyncSession, fila: FilaFalsa, entrar_como: EntrarComo
 ) -> None:
     ana = await _entrar(cliente, sessao, ANA)
     beto = await _entrar(cliente, sessao, BETO)
@@ -118,9 +129,17 @@ async def test_pedido_da_area_vem_vinculado_e_so_o_dono_ve(
     alheia = await cliente.get(f"/segurado/solicitacoes/{protocolo}", headers=beto)
     assert alheia.status_code == 404
 
+    atendente = await entrar_como(Perfil.ATENDENTE)
+    no_painel = (await cliente.get(f"/solicitacoes/{protocolo}", headers=atendente)).json()
+    assert no_painel["solicitante"] == {
+        "cpf": ANA,
+        "verificado": True,
+        "cadastro": {"matricula": "T-0101", "nome": "Teste 101"},
+    }
+
 
 async def test_cpf_digitado_no_portal_nao_poe_o_pedido_na_area(
-    cliente: AsyncClient, sessao: AsyncSession
+    cliente: AsyncClient, sessao: AsyncSession, entrar_como: EntrarComo
 ) -> None:
     """Qualquer um digita o CPF de outra pessoa no portal: o pedido não vira dela."""
     ana = await _entrar(cliente, sessao, ANA)
@@ -135,6 +154,24 @@ async def test_cpf_digitado_no_portal_nao_poe_o_pedido_na_area(
         )
     ).scalar_one()
     assert (gravada.segurado_id, gravada.cpf_informado) == (None, ANA)
+
+    # No painel, o servidor vê o CPF como declarado e o cadastro que bate com ele.
+    atendente = await entrar_como(Perfil.ATENDENTE)
+    ficha = (await cliente.get(f"/solicitacoes/{criada['protocolo']}", headers=atendente)).json()
+    assert ficha["solicitante"] == {
+        "cpf": ANA,
+        "verificado": False,
+        "cadastro": {"matricula": "T-0101", "nome": "Teste 101"},
+    }
+    sem_cpf = (await cliente.post("/solicitacoes", data=NOVA)).json()
+    ficha = (await cliente.get(f"/solicitacoes/{sem_cpf['protocolo']}", headers=atendente)).json()
+    assert ficha["solicitante"] is None
+
+
+async def test_portal_nao_escolhe_o_canal(cliente: AsyncClient) -> None:
+    """Sem login, ninguém abre um pedido que o painel mostraria como vindo da área."""
+    r = await cliente.post("/solicitacoes", data={**NOVA, "canal": "area_segurado"})
+    assert r.status_code == 422
 
 
 async def test_complementa_pela_area_sem_o_codigo(
@@ -183,6 +220,11 @@ class LocutorFalso:
         return b"ID3-audio-de-" + texto.encode()
 
 
+class LocutorForaDoAr(LocutorFalso):
+    async def __call__(self, texto: str) -> bytes:
+        raise RuntimeError("voz fora do ar")
+
+
 async def test_ouve_a_resposta_entregue_e_reaproveita_o_audio(
     cliente: AsyncClient, sessao: AsyncSession, app: FastAPI, entrar_como: EntrarComo
 ) -> None:
@@ -216,6 +258,17 @@ async def test_sem_chave_da_openai_o_audio_responde_503(
     protocolo = (await cliente.post("/segurado/solicitacoes", data=NOVA, headers=ana)).json()[
         "protocolo"
     ]
+    r = await cliente.get(f"/segurado/solicitacoes/{protocolo}/resposta/audio", headers=ana)
+    assert r.status_code == 503
+
+
+async def test_falha_da_voz_responde_503(
+    cliente: AsyncClient, sessao: AsyncSession, app: FastAPI, entrar_como: EntrarComo
+) -> None:
+    app.dependency_overrides[obter_locutor] = lambda: LocutorForaDoAr()
+    ana = await _entrar(cliente, sessao, ANA)
+    protocolo = await _respondida(cliente, sessao, entrar_como, ana)
+    assert await entregar_resposta({}, protocolo) == "respondida"
     r = await cliente.get(f"/segurado/solicitacoes/{protocolo}/resposta/audio", headers=ana)
     assert r.status_code == 503
 

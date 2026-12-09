@@ -702,6 +702,13 @@ export interface components {
              */
             arquivo: string;
         };
+        /** CadastroDoSolicitante */
+        CadastroDoSolicitante: {
+            /** Matricula */
+            matricula: string;
+            /** Nome */
+            nome: string;
+        };
         /** CampoExtraido */
         CampoExtraido: {
             /** Valor */
@@ -1235,16 +1242,18 @@ export interface components {
             nome: string;
             perfil: components["schemas"]["Perfil"];
         };
-        /** NovaSolicitacao */
+        /**
+         * NovaSolicitacao
+         * @description O pedido do portal, sem login. O canal não vem do cliente: um "area_segurado" informado
+         *     aqui faria o painel tratar como autenticado quem não entrou.
+         */
         NovaSolicitacao: {
             servico: components["schemas"]["CodigoServico"];
             /** Texto */
             texto: string;
-            /** @default portal */
-            canal: components["schemas"]["Canal"];
             /**
              * Cpf
-             * @description Informado, não verificado: localiza o cadastro, não dá acesso ao pedido
+             * @description Informado, não verificado: o painel mostra o cadastro com este CPF; não dá acesso ao pedido
              */
             cpf?: string | null;
             /**
@@ -1605,6 +1614,7 @@ export interface components {
             /** Complementacoes */
             complementacoes: components["schemas"]["ComplementacaoResumo"][];
             dicionario?: components["schemas"]["DicionarioResposta"] | null;
+            solicitante?: components["schemas"]["SolicitanteDoPedido"] | null;
         };
         /**
          * SolicitacaoRegistrada
@@ -1639,6 +1649,18 @@ export interface components {
              * Format: date-time
              */
             atualizada_em: string;
+        };
+        /**
+         * SolicitanteDoPedido
+         * @description Quem fez o pedido. `verificado` só no pedido da área do segurado, que vem do login; no
+         *     portal o CPF é o que a pessoa digitou, e o cadastro com ele é o que o servidor confere.
+         */
+        SolicitanteDoPedido: {
+            /** Cpf */
+            cpf: string;
+            /** Verificado */
+            verificado: boolean;
+            cadastro: components["schemas"]["CadastroDoSolicitante"] | null;
         };
         /** Suspensao */
         Suspensao: {
@@ -2633,6 +2655,13 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
+            /** @description Voz indisponível; a resposta escrita continua valendo */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     complementar_segurado_solicitacoes__protocolo__complementacao_post: {
@@ -2914,7 +2943,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Arquivo grande demais */
+            /** @description Arquivo maior que 30 MB */
             413: {
                 headers: {
                     [name: string]: unknown;

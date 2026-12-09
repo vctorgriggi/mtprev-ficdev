@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import secrets
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from sqlalchemy import select, text, update
@@ -25,6 +26,7 @@ from plataforma.persistencia.modelos import (
     ArquivoModelo,
     ComplementacaoModelo,
     HistoricoSituacaoModelo,
+    SeguradoModelo,
     SolicitacaoModelo,
     UsuarioModelo,
 )
@@ -50,6 +52,28 @@ def formatar_protocolo(ano: int, numero: int) -> str:
 async def _novo_protocolo(sessao: AsyncSession) -> str:
     numero = (await sessao.execute(text("SELECT nextval('protocolo_seq')"))).scalar_one()
     return formatar_protocolo(datetime.now(UTC).year, numero)
+
+
+@dataclass(frozen=True)
+class Solicitante:
+    cpf: str
+    # Só o login da área do segurado verifica; o CPF digitado no portal é declaração.
+    verificado: bool
+    cadastro: SeguradoModelo | None
+
+
+async def solicitante(sessao: AsyncSession, solicitacao: SolicitacaoModelo) -> Solicitante | None:
+    """Quem fez o pedido, até onde o sistema sabe, para o servidor conferir no painel."""
+    if solicitacao.segurado_id is not None:
+        dono = await sessao.get(SeguradoModelo, solicitacao.segurado_id)
+        if dono is not None:
+            return Solicitante(dono.cpf, True, dono)
+    if solicitacao.cpf_informado is None:
+        return None
+    cadastro = await sessao.scalar(
+        select(SeguradoModelo).where(SeguradoModelo.cpf == solicitacao.cpf_informado)
+    )
+    return Solicitante(solicitacao.cpf_informado, False, cadastro)
 
 
 async def buscar(sessao: AsyncSession, protocolo: str) -> SolicitacaoModelo | None:

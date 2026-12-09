@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
-import { dataHora } from '@/core/lib/formatos';
+import { cpf, dataHora } from '@/core/lib/formatos';
 import {
   CabecalhoFicha,
   Cartao,
@@ -40,6 +40,7 @@ import {
   ROTULO_ATOR,
   ROTULO_CANAL,
   ROTULO_SITUACAO,
+  type Solicitante,
   TOM_SITUACAO,
 } from '@/features/solicitacoes/tipos';
 
@@ -58,6 +59,25 @@ const ROTULO_VERIFICACAO = {
   falhou: 'Falhou',
   inconclusivo: 'Inconclusiva',
 } as const;
+
+/** O CPF e o cadastro que bate com ele; só o login da área prova que é a própria pessoa. */
+function QuemPediu({ solicitante }: { solicitante: Solicitante | null }) {
+  if (!solicitante) return 'Não se identificou';
+  const { cadastro } = solicitante;
+  return (
+    <>
+      {cadastro
+        ? `${cadastro.nome}, matrícula ${cadastro.matricula}`
+        : 'Sem cadastro com este CPF'}
+      <Typography component="span" variant="body2" color="text.secondary">
+        {' · '}CPF {cpf(solicitante.cpf)},{' '}
+        {solicitante.verificado
+          ? 'verificado pelo login da área do segurado'
+          : 'informado no portal, não verificado'}
+      </Typography>
+    </>
+  );
+}
 
 type Fonte = Minuta['fontes'][number];
 
@@ -352,6 +372,10 @@ async function Ficha({
                 }
               />
               <ValorRotulado rotulo="Canal" valor={ROTULO_CANAL[s.canal]} />
+              <ValorRotulado
+                rotulo="Solicitante"
+                valor={<QuemPediu solicitante={s.solicitante} />}
+              />
             </ValoresRotulados>
             <Box sx={{ mt: 2 }}>
               <ValorRotulado rotulo="Texto do solicitante" valor={s.texto} />

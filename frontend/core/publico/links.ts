@@ -8,7 +8,7 @@ export const LINKS_PRINCIPAIS = [
   { href: '/acompanhar', rotulo: 'Acompanhar pedido' },
 ];
 
-/** No desktop é botão ao lado de "Fazer um pedido"; no menu compacto, o último item. */
+/** Botão ao lado de "Fazer um pedido" a partir de `sm`; no menu compacto, também o último item. */
 export const LINK_AREA_DO_SEGURADO = {
   href: AREA_DO_SEGURADO,
   rotulo: 'Área do segurado',

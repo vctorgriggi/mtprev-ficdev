@@ -31,6 +31,12 @@ describe('validarPedido', () => {
     expect(r.ok && r.dados.cpf).toBeNull();
   });
 
+  it('andamento não vira pedido: leva à consulta', () => {
+    const r = validarPedido({ servico: 'MTP10', texto: 'Como está?', cpf: '' });
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.erros.servico).toMatch(/Acompanhar pedido/);
+  });
+
   it('aponta cada campo inválido', () => {
     const r = validarPedido({ servico: 'MTP99', texto: 'a', cpf: '123' });
     expect(r).toEqual({

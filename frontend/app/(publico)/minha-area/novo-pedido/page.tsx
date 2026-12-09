@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { CabecalhoSecao, Trilha } from '@/core/publico/blocos';
 import { registrarMeuPedido } from '@/features/segurado/acoes';
 import { listarServicos } from '@/features/servicos/api';
+import { viraPedido } from '@/features/servicos/tipos';
 
 import { FormularioPedido } from '../../_componentes/formulario-pedido';
 import { ErroCarga } from '../../_componentes/servicos';
@@ -23,7 +24,7 @@ async function Formulario({
   // A chave de idempotência é por visita: sem o io(), o prerender a fixaria para todo mundo.
   await io();
   const opcoes = r.dados
-    .filter((s) => s.codigo !== 'OUTROS')
+    .filter((s) => s.codigo !== 'OUTROS' && viraPedido(s.codigo))
     .map((s) => ({ codigo: s.codigo, nome: s.nome }));
   return (
     <FormularioPedido

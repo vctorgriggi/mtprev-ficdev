@@ -140,7 +140,7 @@ async def atualizar_documento(
     form_limits={"max_files": 1, "max_fields": 1},
     responses={
         **_RESPOSTAS,
-        413: {"description": "Arquivo grande demais"},
+        413: {"description": f"Arquivo maior que {ARQUIVO_MAX_BYTES // 1024**2} MB"},
         422: {"description": "O arquivo não é o documento (bloqueio ou formato trocado)"},
     },
 )

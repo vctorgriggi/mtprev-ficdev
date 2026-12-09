@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 
 import { Aviso } from '@/core/publico/blocos';
 import {
@@ -13,7 +13,7 @@ import {
 import type { EstadoComplementacao } from '@/features/solicitacoes/acoes';
 
 import { CampoArquivos } from './campo-arquivos';
-import { GravadorDeAudio } from './gravador-audio';
+import { GravadorDeAudio, type SituacaoDoGravador } from './gravador-audio';
 
 export type AcaoComplementacao = (
   anterior: EstadoComplementacao,
@@ -33,6 +33,7 @@ export function FormularioComplementacao({
     EstadoComplementacao,
     FormData
   >(acao, {});
+  const [gravador, setGravador] = useState<SituacaoDoGravador>('vazio');
 
   return (
     <form
@@ -67,11 +68,27 @@ export function FormularioComplementacao({
           className={`mt-1.5 ${CONTROLE} ${estado.erro ? CONTROLE_ERRO : ''}`}
         />
       </div>
-      <CampoArquivos rotulo="Documentos" recusasDoServidor={estado.recusas} />
-      <GravadorDeAudio />
-      <button type="submit" disabled={enviando} className={classeBotao()}>
-        {enviando ? 'Enviando…' : 'Enviar complementação'}
-      </button>
+      <GravadorDeAudio aoMudar={setGravador} />
+      <CampoArquivos
+        rotulo="Documentos"
+        recusasDoServidor={estado.recusas}
+        jaAnexados={gravador === 'gravado' ? 1 : 0}
+      />
+      <div>
+        <button
+          type="submit"
+          disabled={enviando || gravador === 'gravando'}
+          aria-describedby={gravador === 'gravando' ? 'enviar-dica' : undefined}
+          className={classeBotao()}
+        >
+          {enviando ? 'Enviando…' : 'Enviar complementação'}
+        </button>
+        {gravador === 'gravando' && (
+          <p id="enviar-dica" className={`mt-1.5 ${DICA}`}>
+            Pare a gravação para enviar.
+          </p>
+        )}
+      </div>
     </form>
   );
 }

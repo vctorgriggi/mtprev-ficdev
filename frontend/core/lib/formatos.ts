@@ -23,6 +23,14 @@ export function data(iso: string | null | undefined): string {
   return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : TRACO;
 }
 
+/** "000.000.001-01"; o que não tem 11 dígitos sai como veio. */
+export function cpf(digitos: string): string {
+  const partes = digitos.match(/^(\d{3})(\d{3})(\d{3})(\d{2})$/);
+  return partes
+    ? `${partes[1]}.${partes[2]}.${partes[3]}-${partes[4]}`
+    : digitos;
+}
+
 const NUMERO = new Intl.NumberFormat('pt-BR');
 
 /** "1.234": separador de milhar do Brasil. */

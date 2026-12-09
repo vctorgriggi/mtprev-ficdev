@@ -15,6 +15,7 @@ import {
   type Turno,
 } from '@/features/orientacao/tipos';
 import { erroNaPergunta } from '@/features/orientacao/validacao';
+import { ACOMPANHAR, viraPedido } from '@/features/servicos/tipos';
 import { consultarPedidoNoChat } from '@/features/solicitacoes/acoes';
 import {
   type Andamento,
@@ -63,12 +64,17 @@ function Caminhos({ orientacao }: { orientacao: Orientacao }) {
   if (situacao !== 'respondida' && situacao !== 'sem_base') return null;
   return (
     <>
-      {servico && (
+      {servico && viraPedido(servico.codigo) && (
         <Link
           href={`/solicitar?servico=${servico.codigo}`}
           className={classeBotao('ghost')}
         >
           Pedir: {servico.nome}
+        </Link>
+      )}
+      {servico && !viraPedido(servico.codigo) && (
+        <Link href={ACOMPANHAR} className={classeBotao('ghost')}>
+          Acompanhar pedido
         </Link>
       )}
       {!servico && situacao === 'sem_base' && (

@@ -16,6 +16,7 @@ import {
 import { TELEFONE } from '@/core/publico/contato';
 import { classeBotao } from '@/core/publico/estilos';
 import { obterServico } from '@/features/servicos/api';
+import { ACOMPANHAR, viraPedido } from '@/features/servicos/tipos';
 
 import { ErroCarga } from '../../_componentes/servicos';
 
@@ -65,12 +66,18 @@ async function Ficha({
                   Simular agora
                 </Link>
               )}
-              <Link
-                href={`/solicitar?servico=${s.codigo}`}
-                className={classeBotao()}
-              >
-                Fazer um pedido
-              </Link>
+              {viraPedido(s.codigo) ? (
+                <Link
+                  href={`/solicitar?servico=${s.codigo}`}
+                  className={classeBotao()}
+                >
+                  Fazer um pedido
+                </Link>
+              ) : (
+                <Link href={ACOMPANHAR} className={classeBotao()}>
+                  Acompanhar pedido
+                </Link>
+              )}
             </div>
           }
         />

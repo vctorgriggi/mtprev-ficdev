@@ -13,7 +13,7 @@ import { ehCodigoServico } from '@/features/servicos/tipos';
 
 /**
  * Corre antes da renderização, quando ainda dá para responder com outro status ou redirecionar.
- * Só olha o que vem na requisição: quem valida a sessão é a API, a cada chamada do painel.
+ * Só olha o que vem na requisição: quem valida a sessão é a API, a cada chamada.
  */
 export function proxy(request: NextRequest) {
   const caminho = request.nextUrl.pathname;
@@ -32,7 +32,13 @@ export function proxy(request: NextRequest) {
   }
 
   if (caminho.startsWith(AREA_DO_SEGURADO)) {
-    if (caminho === ENTRAR_NA_AREA || request.cookies.has(COOKIE_SEGURADO)) {
+    // O envio de um formulário (POST da server action) passa: a action confere a sessão e, sem
+    // ela, devolve o que a pessoa escreveu em vez de um redirecionamento que o apagaria.
+    if (
+      caminho === ENTRAR_NA_AREA ||
+      request.method === 'POST' ||
+      request.cookies.has(COOKIE_SEGURADO)
+    ) {
       return NextResponse.next();
     }
     const destino =

@@ -11,9 +11,28 @@ import {
 
 type Estado =
   | { tipo: 'parado' }
+  | { tipo: 'pedindo' }
   | { tipo: 'gravando'; segundos: number }
   | { tipo: 'gravado'; arquivo: File; url: string }
   | { tipo: 'erro'; mensagem: string };
+
+/** O que o formulário precisa saber: gravando bloqueia o envio; gravado ocupa um anexo. */
+export type SituacaoDoGravador = 'vazio' | 'gravando' | 'gravado';
+
+const situacao = (e: Estado): SituacaoDoGravador =>
+  e.tipo === 'pedindo' || e.tipo === 'gravando'
+    ? 'gravando'
+    : e.tipo === 'gravado'
+      ? 'gravado'
+      : 'vazio';
+
+const ANUNCIO: Record<Estado['tipo'], string> = {
+  parado: '',
+  pedindo: '',
+  gravando: 'Gravação iniciada.',
+  gravado: 'Gravação pronta. Ouça antes de enviar, ou descarte.',
+  erro: '',
+};
 
 const podeGravar = () =>
   typeof MediaRecorder !== 'undefined' &&
@@ -25,9 +44,15 @@ const semAssinatura = () => () => {};
 
 /**
  * Grava um áudio pelo microfone e o envia como mais um item do campo `arquivos`: a ação do
- * formulário recebe a gravação como qualquer anexo. Sem suporte no navegador, não aparece.
+ * formulário recebe a gravação como qualquer anexo. Fica antes do campo de documentos, para a
+ * gravação ser o primeiro anexo: a conferência do limite recusa os últimos, que são os
+ * documentos que a pessoa pode trocar. Sem suporte no navegador, não aparece.
  */
-export function GravadorDeAudio() {
+export function GravadorDeAudio({
+  aoMudar,
+}: {
+  aoMudar: (s: SituacaoDoGravador) => void;
+}) {
   // `MediaRecorder` só existe no navegador: no servidor o componente nasce escondido.
   const suportado = useSyncExternalStore(
     semAssinatura,
@@ -37,6 +62,12 @@ export function GravadorDeAudio() {
   const [estado, setEstado] = useState<Estado>({ tipo: 'parado' });
   const gravador = useRef<MediaRecorder | null>(null);
   const campo = useRef<HTMLInputElement>(null);
+  const montado = useRef(true);
+  // Quem usou um botão daqui continua no gravador: o botão some e o foco vai para o seguinte.
+  const focoAqui = useRef(false);
+  const parar = useRef<HTMLButtonElement>(null);
+  const ouvir = useRef<HTMLAudioElement>(null);
+  const iniciar = useRef<HTMLButtonElement>(null);
 
   // O formulário se limpa depois de cada envio; a gravação continua valendo até ser descartada.
   useEffect(() => {
@@ -46,12 +77,23 @@ export function GravadorDeAudio() {
     campo.current.files = dados.files;
   });
 
-  useEffect(
-    () => () => {
+  const atual = situacao(estado);
+  useEffect(() => aoMudar(atual), [atual, aoMudar]);
+
+  useEffect(() => {
+    if (!focoAqui.current) return;
+    if (estado.tipo === 'gravando') parar.current?.focus();
+    else if (estado.tipo === 'gravado') ouvir.current?.focus();
+    else if (estado.tipo !== 'pedindo') iniciar.current?.focus();
+  }, [estado.tipo]);
+
+  useEffect(() => {
+    montado.current = true;
+    return () => {
+      montado.current = false;
       gravador.current?.stream.getTracks().forEach((t) => t.stop());
-    },
-    [],
-  );
+    };
+  }, []);
 
   useEffect(() => {
     if (estado.tipo !== 'gravado') return;
@@ -78,15 +120,24 @@ export function GravadorDeAudio() {
   async function gravar() {
     const formato = formatoDaGravacao((m) => MediaRecorder.isTypeSupported(m));
     if (!formato) return;
+    focoAqui.current = true;
+    // Na primeira vez o navegador pergunta pelo microfone, e nada muda na página: sem este
+    // estado, um segundo clique abriria um segundo microfone que ninguém mais fecharia.
+    setEstado({ tipo: 'pedindo' });
     let fluxo: MediaStream;
     try {
       fluxo = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      setEstado({
-        tipo: 'erro',
-        mensagem:
-          'Não foi possível usar o microfone. Confira se o navegador tem permissão para usá-lo.',
-      });
+      if (montado.current)
+        setEstado({
+          tipo: 'erro',
+          mensagem:
+            'Não foi possível usar o microfone. Confira se o navegador tem permissão para usá-lo.',
+        });
+      return;
+    }
+    if (!montado.current) {
+      fluxo.getTracks().forEach((t) => t.stop());
       return;
     }
     const partes: Blob[] = [];
@@ -112,13 +163,13 @@ export function GravadorDeAudio() {
 
   if (!suportado) return null;
   return (
-    <div>
+    <div role="group" aria-labelledby="gravacao-rotulo">
       <p id="gravacao-rotulo" className={ROTULO}>
         Áudio <span className="font-normal text-text-muted">(opcional)</span>
       </p>
       <p id="gravacao-dica" className={DICA}>
         Se preferir, explique por voz, em até {GRAVACAO_MAXIMA_S / 60} minutos.
-        O áudio vai junto com os documentos.
+        A gravação conta como um dos anexos.
       </p>
       <input
         ref={campo}
@@ -128,13 +179,15 @@ export function GravadorDeAudio() {
         tabIndex={-1}
         aria-hidden="true"
       />
-      <div
-        className="mt-2 flex flex-wrap items-center gap-3"
-        aria-live="polite"
-      >
+      {/* Só o início e o fim são anunciados; o relógio ficaria falando a cada segundo. */}
+      <p className="sr-only" aria-live="polite">
+        {ANUNCIO[estado.tipo]}
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
         {estado.tipo === 'gravando' ? (
           <>
             <button
+              ref={parar}
               type="button"
               onClick={() => gravador.current?.stop()}
               className={classeBotao()}
@@ -152,6 +205,7 @@ export function GravadorDeAudio() {
         ) : estado.tipo === 'gravado' ? (
           <>
             <audio
+              ref={ouvir}
               controls
               src={estado.url}
               aria-label="Sua gravação"
@@ -159,7 +213,10 @@ export function GravadorDeAudio() {
             />
             <button
               type="button"
-              onClick={() => setEstado({ tipo: 'parado' })}
+              onClick={() => {
+                focoAqui.current = true;
+                setEstado({ tipo: 'parado' });
+              }}
               className={classeBotao('ghost')}
             >
               Descartar
@@ -167,17 +224,21 @@ export function GravadorDeAudio() {
           </>
         ) : (
           <button
+            ref={iniciar}
             type="button"
             onClick={gravar}
+            disabled={estado.tipo === 'pedindo'}
             aria-describedby="gravacao-dica"
             className={classeBotao('ghost')}
           >
-            Gravar áudio
+            {estado.tipo === 'pedindo'
+              ? 'Aguardando o microfone…'
+              : 'Gravar áudio'}
           </button>
         )}
       </div>
       {estado.tipo === 'erro' && (
-        <p className="mt-1.5 text-sm font-semibold text-danger">
+        <p role="alert" className="mt-1.5 text-sm font-semibold text-danger">
           {estado.mensagem}
         </p>
       )}

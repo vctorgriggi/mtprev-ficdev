@@ -11,6 +11,7 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 from pypdf import PdfReader
+from pypdf.errors import PyPdfError
 
 from plataforma.acervo.curadoria import Ajuste, FonteEspecial, Recorte
 
@@ -42,6 +43,10 @@ class RecorteFalhou(Exception):
     pass
 
 
+class Ilegivel(Exception):
+    """O PDF não abre: corrompido ou cortado no download."""
+
+
 def texto_de_html(html: str | bytes) -> str:
     """Quebra de linha só onde o HTML quebra: separador em todo elemento partiria `<b>x</b>,`
     em duas linhas, e o trecho que o modelo copia literalmente deixaria de bater."""
@@ -58,8 +63,13 @@ def texto_de_html(html: str | bytes) -> str:
 
 
 def de_pdf(conteudo: bytes) -> list[Pagina]:
-    leitor = PdfReader(BytesIO(conteudo))
-    return [Pagina(i, None, p.extract_text() or "") for i, p in enumerate(leitor.pages, start=1)]
+    try:
+        leitor = PdfReader(BytesIO(conteudo))
+        return [
+            Pagina(i, None, p.extract_text() or "") for i, p in enumerate(leitor.pages, start=1)
+        ]
+    except PyPdfError as e:
+        raise Ilegivel(str(e)) from None
 
 
 def de_html(conteudo: bytes) -> list[Pagina]:
@@ -183,18 +193,22 @@ def por_artigo(pagina: Pagina) -> list[Pagina]:
 
 
 def extrair(caminho: Path, ajuste: Ajuste) -> list[Pagina]:
-    conteudo = caminho.read_bytes()
+    return extrair_conteudo(caminho.read_bytes(), caminho.suffix.lstrip("."), ajuste)
+
+
+def extrair_conteudo(conteudo: bytes, tipo: str, ajuste: Ajuste) -> list[Pagina]:
+    """`tipo` é o que `coleta.conferir` devolve: pdf, html ou json."""
     if ajuste.fonte is FonteEspecial.PORTAL_CARTA:
         paginas = de_carta(conteudo)
     elif ajuste.fonte is FonteEspecial.PORTAL_FAQ:
         paginas = de_faq(conteudo)
-    elif caminho.suffix == ".pdf":
+    elif tipo == "pdf":
         paginas = de_pdf(conteudo)
     else:
         paginas = de_html(conteudo)
     if ajuste.recorte:
         paginas = recortar(paginas, ajuste.recorte)
     paginas = limpar(paginas)
-    if ajuste.fonte is None and caminho.suffix == ".html":
+    if ajuste.fonte is None and tipo == "html":
         paginas = [secao for p in paginas for secao in por_artigo(p)]
     return paginas

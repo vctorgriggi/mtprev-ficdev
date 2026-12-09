@@ -1,16 +1,24 @@
 """O acervo no painel: o curador vê o manifesto com o estado do índice, suspende, envia o arquivo
 bloqueado e pede atualização ao worker. Sem rede e sem OpenAI."""
 
+import asyncio
+import io
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 
 import pytest
 from httpx import AsyncClient
+from pypdf import PdfWriter
+from pypdf.generic import ContentStream, DictionaryObject, NameObject
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.acervo import coleta, indice
 from plataforma.acervo.manifesto import carregar_manifesto
+from plataforma.aplicacao import acervo
 from plataforma.contratos.enums import Perfil
+from plataforma.persistencia.modelos import UsuarioModelo
+from plataforma.persistencia.sessao import fabrica_sessoes
 from plataforma.worker import atualizar_acervo
 from tests.conftest import FilaFalsa
 from tests.test_acervo import EmbutidorFalso, _indexar_dois
@@ -22,6 +30,29 @@ PAGINA_HTML = (
     + "<p>O prazo de análise da aposentadoria é de cento e vinte dias.</p>" * 30
     + "</main></body></html>"
 ).encode()
+
+
+def _pdf(texto: str | None) -> bytes:
+    """PDF de uma página: com `texto`, numa camada extraível; sem, como um digitalizado."""
+    escritor = PdfWriter()
+    pagina = escritor.add_blank_page(width=612, height=792)
+    if texto:
+        fonte = DictionaryObject(
+            {
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject("/Type1"),
+                NameObject("/BaseFont"): NameObject("/Helvetica"),
+            }
+        )
+        pagina[NameObject("/Resources")] = DictionaryObject(
+            {NameObject("/Font"): DictionaryObject({NameObject("/F1"): fonte})}
+        )
+        conteudo = ContentStream(None, escritor)
+        conteudo.set_data(f"BT /F1 12 Tf 72 720 Td ({texto}) Tj ET".encode())
+        pagina.replace_contents(conteudo)
+    saida = io.BytesIO()
+    escritor.write(saida)
+    return saida.getvalue()
 
 
 @pytest.fixture(autouse=True)
@@ -119,7 +150,7 @@ async def test_arquivo_enviado_passa_pela_conferencia_e_vai_para_a_fila(
     assert fila.acervo == []
     assert coleta.localizar("MTPREV-DOC-02") is None
 
-    assert await enviar("MTPREV-DOC-02", b"%PDF-1.4 conteudo") == 202
+    assert await enviar("MTPREV-DOC-02", _pdf("Prazo de analise da aposentadoria.")) == 202
     assert fila.acervo == [("MTPREV-DOC-02", False)]
     ficha = (await cliente.get("/acervo/MTPREV-DOC-02", headers=curador)).json()
     estado = ficha["estado"]
@@ -133,7 +164,7 @@ async def test_arquivo_enviado_passa_pela_conferencia_e_vai_para_a_fila(
     assert ficha["eventos"][0]["detalhe"].startswith("MTPREV-DOC-02.pdf, sha256 ")
 
     # Um pedido por vez: o segundo espera o worker concluir o primeiro.
-    assert await enviar("MTPREV-DOC-02", b"%PDF-1.4 outro") == 409
+    assert await enviar("MTPREV-DOC-02", _pdf("Outra versao do documento.")) == 409
     r = await cliente.post(
         "/acervo/MTPREV-DOC-02/atualizacao", json={"coletar": True}, headers=curador
     )
@@ -177,10 +208,56 @@ async def test_worker_indexa_o_arquivo_enviado_e_libera_o_documento(
     }
 
     # Sem chave da OpenAI o worker não indexa, mas libera o documento e diz por quê.
-    await cliente.post(
+    r = await cliente.post(
         "/acervo/MTPREV-DOC-09/atualizacao", json={"coletar": False}, headers=curador
     )
+    assert r.status_code == 202, r.text
     await atualizar_acervo({}, "MTPREV-DOC-09", False)
     ficha = (await cliente.get("/acervo/MTPREV-DOC-09", headers=curador)).json()
     assert (ficha["estado"]["situacao"], ficha["estado"]["na_fila"]) == ("indexado", False)
     assert ficha["eventos"][0]["acao"] == "falhou"
+
+
+async def test_arquivo_sem_texto_e_recusado_sem_tocar_no_indice(
+    cliente: AsyncClient, sessao: AsyncSession, entrar_como: Entrar, fila: FilaFalsa
+) -> None:
+    """Um PDF digitalizado no lugar do bom tiraria o documento da busca: a recusa vem antes."""
+    await _indexar_dois(sessao)
+    curador = await entrar_como(Perfil.CURADOR_ACERVO)
+
+    async def enviar(conteudo: bytes) -> int:
+        r = await cliente.post(
+            "/acervo/MTPREV-DOC-02/arquivo",
+            files={"arquivo": ("baixado.pdf", conteudo)},
+            headers=curador,
+        )
+        return r.status_code
+
+    assert await enviar(_pdf(None)) == 422
+    assert await enviar(b"%PDF-1.4 cortado no download") == 422
+    assert fila.acervo == []
+    ficha = (await cliente.get("/acervo/MTPREV-DOC-02", headers=curador)).json()
+    assert (ficha["estado"]["situacao"], ficha["estado"]["trechos"]) == ("indexado", 1)
+    assert ficha["estado"]["na_fila"] is False
+    assert ficha["eventos"] == []
+
+
+async def test_dois_pedidos_ao_mesmo_tempo_no_primeiro_registro(
+    sessao: AsyncSession, entrar_como: Entrar
+) -> None:
+    """O documento nunca coletado ainda não tem linha para travar: o segundo pedido espera o
+    primeiro e é recusado, em vez de esbarrar no `unique`."""
+    await entrar_como(Perfil.CURADOR_ACERVO)
+    curador = (await sessao.execute(select(UsuarioModelo))).scalar_one()
+
+    async def pedir() -> str:
+        async with fabrica_sessoes()() as outra:
+            usuario = await outra.get(UsuarioModelo, curador.id)
+            assert usuario is not None
+            try:
+                await acervo.pedir_atualizacao(outra, "MTPREV-DOC-03", usuario, coletar=True)
+            except acervo.Recusada:
+                return "recusado"
+            return "aceito"
+
+    assert sorted(await asyncio.gather(pedir(), pedir())) == ["aceito", "recusado"]

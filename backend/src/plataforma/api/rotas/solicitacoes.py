@@ -31,6 +31,7 @@ from plataforma.api.esquemas import (
     SolicitacaoDetalhe,
     SolicitacaoRegistrada,
     SolicitacaoResumo,
+    SolicitanteDoPedido,
 )
 from plataforma.api.fila import Fila
 from plataforma.aplicacao import anexos, limites, revisao, solicitacoes
@@ -211,7 +212,7 @@ async def criar_solicitacao(
         resposta,
         servico=dados.servico,
         texto=dados.texto,
-        canal=dados.canal,
+        canal=Canal.PORTAL,
         cpf=dados.cpf,
         arquivos=dados.arquivos,
         chave_idempotencia=chave_idempotencia,
@@ -314,6 +315,8 @@ async def obter_solicitacao(protocolo: str, sessao: Sessao) -> SolicitacaoDetalh
         raise HTTPException(404, "protocolo não encontrado")
     detalhe = SolicitacaoDetalhe.model_validate(solicitacao)
     detalhe.dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
+    quem = await solicitacoes.solicitante(sessao, solicitacao)
+    detalhe.solicitante = SolicitanteDoPedido.model_validate(quem) if quem else None
     return detalhe
 
 

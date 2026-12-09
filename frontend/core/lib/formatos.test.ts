@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { data, dataHora, haQuantoTempo, ouTraco, TRACO } from './formatos';
+import { cpf, data, dataHora, haQuantoTempo, ouTraco, TRACO } from './formatos';
 
 describe('formatos', () => {
   it('mostra a hora de Cuiabá, não a do servidor', () => {
     expect(dataHora('2026-12-08T03:30:00Z')).toBe('07/12/2026, 23:30');
+  });
+
+  it('mostra o CPF com pontos e traço', () => {
+    expect(cpf('00000000101')).toBe('000.000.001-01');
+    expect(cpf('123')).toBe('123');
   });
 
   it('mostra a data sem hora da API no formato daqui', () => {

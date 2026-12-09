@@ -2,25 +2,27 @@
 daqui saem o estado de cada documento no índice e o que o curador fez: suspender, autorizar de
 novo, enviar o arquivo que a origem bloqueia e pedir coleta ou indexação ao worker."""
 
+import asyncio
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from plataforma.acervo import coleta, indice
+from plataforma.acervo import coleta, extracao, indice
 from plataforma.acervo.curadoria import Ajuste, carregar_curadoria
 from plataforma.acervo.manifesto import carregar_manifesto
-from plataforma.contratos.acervo import AcaoAcervo, DocumentoAcervo
+from plataforma.contratos.acervo import AcaoAcervo, DocumentoAcervo, SituacaoAcervo
 from plataforma.persistencia.modelos import (
     AcervoDocumentoModelo,
     AcervoEventoModelo,
     UsuarioModelo,
 )
 
-# Mais que as três tentativas do worker; passado isso, o pedido é dado como perdido e o
-# painel aceita outro.
+# Mais que o pior caso do worker: três tentativas de até `job_timeout` (5 min) e as esperas entre
+# elas. Passado isso, o pedido é dado como perdido e o painel aceita outro.
 PEDIDO_VALE = timedelta(minutes=20)
 
 
@@ -36,9 +38,9 @@ class ArquivoRecusado(Exception):
     """O arquivo enviado não é o documento: página de bloqueio, formato trocado ou sem texto."""
 
 
-def na_fila(registro: AcervoDocumentoModelo | None, agora: datetime | None = None) -> bool:
+def na_fila(registro: AcervoDocumentoModelo | None) -> bool:
     pedido = registro.atualizacao_pedida_em if registro else None
-    return pedido is not None and pedido > (agora or datetime.now(UTC)) - PEDIDO_VALE
+    return pedido is not None and pedido > datetime.now(UTC) - PEDIDO_VALE
 
 
 @dataclass(frozen=True)
@@ -93,11 +95,22 @@ async def ficha(
 
 
 async def _travado(sessao: AsyncSession, identificador: str) -> AcervoDocumentoModelo:
-    """O registro com a linha travada: dois cliques simultâneos não passam os dois."""
-    registro = await indice.registro(sessao, identificador)
-    await sessao.flush()
-    await sessao.refresh(registro, with_for_update=True)
-    return registro
+    """O registro com a linha travada: dois cliques simultâneos não passam os dois. O registro
+    nasce com `on_conflict`: no primeiro pedido de um documento, o segundo clique espera o
+    primeiro em vez de esbarrar no `unique`."""
+    await sessao.execute(
+        insert(AcervoDocumentoModelo)
+        .values(identificador=identificador, situacao=SituacaoAcervo.PENDENTE, paginas=0, trechos=0)
+        .on_conflict_do_nothing(index_elements=[AcervoDocumentoModelo.identificador])
+    )
+    return (
+        await sessao.execute(
+            select(AcervoDocumentoModelo)
+            .where(AcervoDocumentoModelo.identificador == identificador)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+    ).scalar_one()
 
 
 async def _registrar(
@@ -172,13 +185,23 @@ async def receber_arquivo(
     _pode_atualizar(item)
     if item.ajuste.fonte is not None:
         raise Recusada("o documento é montado pela API do portal, não por arquivo")
+    # Extrai antes de trocar o arquivo: um PDF digitalizado aceito aqui faria o worker tirar da
+    # busca os trechos do arquivo bom.
+    try:
+        tipo = coleta.conferir(conteudo, item.documento.formato)
+        paginas = await asyncio.to_thread(extracao.extrair_conteudo, conteudo, tipo, item.ajuste)
+    except coleta.Bloqueio as e:
+        raise ArquivoRecusado(str(e)) from None
+    except extracao.Ilegivel as e:
+        raise ArquivoRecusado(f"o PDF não abre: {e}") from None
+    except extracao.RecorteFalhou as e:
+        raise ArquivoRecusado(f"o recorte da curadoria não se aplica: {e}") from None
+    if not paginas:
+        raise ArquivoRecusado("o arquivo não tem texto extraível (PDF digitalizado?)")
     registro = await _travado(sessao, identificador)
     if na_fila(registro):
         raise Recusada("já há um pedido deste documento na fila")
-    try:
-        recebido = coleta.receber(item.documento, conteudo)
-    except coleta.Bloqueio as e:
-        raise ArquivoRecusado(str(e)) from None
+    recebido = coleta.gravar(identificador, conteudo, tipo)
     registro.atualizacao_pedida_em = datetime.now(UTC)
     detalhe = f"{recebido.caminho.name}, sha256 {recebido.sha256}"
     evento = await _registrar(sessao, registro, AcaoAcervo.ENVIOU_ARQUIVO, usuario, detalhe)

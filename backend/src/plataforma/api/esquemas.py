@@ -31,15 +31,20 @@ class NovaSolicitacaoDoSegurado(BaseModel):
 
 
 class NovaSolicitacao(BaseModel):
+    """O pedido do portal, sem login. O canal não vem do cliente: um "area_segurado" informado
+    aqui faria o painel tratar como autenticado quem não entrou."""
+
     model_config = ConfigDict(extra="forbid")
 
     servico: CodigoServico
     texto: str = Field(min_length=3, max_length=5000)
-    canal: Canal = Canal.PORTAL
     cpf: str | None = Field(
         default=None,
         pattern=r"^\d{11}$",
-        description="Informado, não verificado: localiza o cadastro, não dá acesso ao pedido",
+        description=(
+            "Informado, não verificado: o painel mostra o cadastro com este CPF; não dá acesso"
+            " ao pedido"
+        ),
     )
     arquivos: list[UploadFile] = Field(
         default_factory=list, description="PDF, DOCX, XLSX, CSV, JSON ou áudio"
@@ -75,12 +80,31 @@ class PaginaSolicitacoes(BaseModel):
     total: int
 
 
+class CadastroDoSolicitante(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    matricula: str
+    nome: str
+
+
+class SolicitanteDoPedido(BaseModel):
+    """Quem fez o pedido. `verificado` só no pedido da área do segurado, que vem do login; no
+    portal o CPF é o que a pessoa digitou, e o cadastro com ele é o que o servidor confere."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    cpf: str
+    verificado: bool
+    cadastro: CadastroDoSolicitante | None
+
+
 class SolicitacaoDetalhe(SolicitacaoResumo):
     texto_original: str
     historico: list[EventoHistorico]
     arquivos: list[AnexoResumo]
     complementacoes: list[ComplementacaoResumo]
     dicionario: DicionarioResposta | None = None
+    solicitante: SolicitanteDoPedido | None = None
 
 
 class EdicaoMinuta(BaseModel):

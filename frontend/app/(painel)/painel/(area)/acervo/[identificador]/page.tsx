@@ -29,6 +29,7 @@ import {
   type FichaDoAcervo,
   ROTULO_ACAO,
   ROTULO_ESTADO,
+  ROTULO_SITUACAO_NO_INDICE,
   TOM_ESTADO,
 } from '@/features/acervo/tipos';
 import { nomesDosServicos } from '@/features/servicos/api';
@@ -37,13 +38,6 @@ import { AcoesDocumento } from './_componentes/acoes-documento';
 import { AtualizarEnquantoNaFila } from './_componentes/atualizar-enquanto-na-fila';
 
 export const metadata: Metadata = { title: 'Documento do acervo' };
-
-const ROTULO_SITUACAO_NO_INDICE = {
-  pendente: 'Pendente',
-  coletado: 'Coletado, ainda sem índice',
-  indexado: 'Indexado',
-  desautorizado: 'Fora do manifesto',
-} as const;
 
 /** O que o curador precisa ler antes de agir; no máximo um aviso por motivo. */
 function Avisos({ f }: { f: FichaDoAcervo }) {

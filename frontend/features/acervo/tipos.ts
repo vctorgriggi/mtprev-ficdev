@@ -110,6 +110,14 @@ export const ROTULO_ESTADO: Record<Estado, string> = {
   fora: 'Fora do manifesto',
 };
 
+/** A situação crua do índice, na ficha; mesmas palavras dos estados da lista. */
+export const ROTULO_SITUACAO_NO_INDICE: Record<SituacaoNoIndice, string> = {
+  pendente: ROTULO_ESTADO.pendente,
+  coletado: ROTULO_ESTADO.coletado,
+  indexado: 'Indexado',
+  desautorizado: ROTULO_ESTADO.fora,
+};
+
 export const TOM_ESTADO: Record<Estado, Tom> = {
   na_busca: 'success',
   suspenso: 'danger',

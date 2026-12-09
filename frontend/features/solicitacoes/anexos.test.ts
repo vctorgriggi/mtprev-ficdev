@@ -44,6 +44,13 @@ describe('recusasNaEscolha', () => {
       { nome: 'doc5.pdf', motivo: 'muitos_arquivos' },
     ]);
   });
+
+  it('a gravação, que vai antes no formulário, ocupa um lugar', () => {
+    const cinco = Array.from({ length: 5 }, (_, i) => arquivo(`doc${i}.pdf`));
+    expect(recusasNaEscolha(cinco, 1)).toEqual([
+      { nome: 'doc4.pdf', motivo: 'muitos_arquivos' },
+    ]);
+  });
 });
 
 it('a frase leva o nome do arquivo', () => {

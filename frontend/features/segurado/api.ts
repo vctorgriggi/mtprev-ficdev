@@ -6,6 +6,7 @@ import {
   baixarDoSegurado,
   chamarApi,
   chamarApiDoSegurado,
+  enviarComoSegurado,
   falhaPorStatus,
 } from '@/core/api/cliente';
 import { lerTokenDoSegurado } from '@/core/auth/sessao-segurado';
@@ -104,7 +105,7 @@ export async function avaliarAtendimento(
 ): Promise<Resultado<AvaliacaoDoAtendimento>> {
   if (!PROTOCOLO.test(protocolo)) return falha(falhaPorStatus(404));
   const corpo: NovaAvaliacaoCru = { nota, comentario };
-  const r = await chamarApiDoSegurado<AvaliacaoCru>(
+  const r = await enviarComoSegurado<AvaliacaoCru>(
     `/segurado/solicitacoes/${protocolo}/avaliacao`,
     { method: 'POST', body: JSON.stringify(corpo) },
   );
@@ -128,7 +129,7 @@ export async function enviarMeuPedido(
     servico: novo.servico,
     texto: novo.texto,
   };
-  const r = await chamarApiDoSegurado<RegistradaCru>('/segurado/solicitacoes', {
+  const r = await enviarComoSegurado<RegistradaCru>('/segurado/solicitacoes', {
     method: 'POST',
     body: formularioDoEnvio(campos, novo.anexos),
     headers: { 'chave-idempotencia': chaveIdempotencia },
@@ -146,7 +147,7 @@ export async function enviarMinhaComplementacao(
       falha: { tipo: 'outra', mensagem: falhaPorStatus(404).mensagem },
     };
   const campos: Omit<ComplementacaoCru, 'arquivos'> = { texto: nova.texto };
-  const r = await chamarApiDoSegurado<void>(
+  const r = await enviarComoSegurado<void>(
     `/segurado/solicitacoes/${protocolo}/complementacao`,
     { method: 'POST', body: formularioDoEnvio(campos, nova.anexos) },
   );

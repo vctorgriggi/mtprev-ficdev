@@ -94,6 +94,18 @@ export const paraDetalhe = (cru: DetalheCru): SolicitacaoDetalhe => ({
     em: h.em,
   })),
   minuta: cru.dicionario ? paraMinuta(cru.dicionario) : null,
+  solicitante: cru.solicitante
+    ? {
+        cpf: cru.solicitante.cpf,
+        verificado: cru.solicitante.verificado,
+        cadastro: cru.solicitante.cadastro
+          ? {
+              matricula: cru.solicitante.cadastro.matricula,
+              nome: cru.solicitante.cadastro.nome,
+            }
+          : null,
+      }
+    : null,
   anexos: cru.arquivos.map((a) => ({
     id: a.id,
     nome: a.nome_original,

@@ -1377,6 +1377,9 @@
               "audio/mpeg": {}
             }
           },
+          "503": {
+            "description": "Voz indisponível; a resposta escrita continua valendo"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1756,7 +1759,7 @@
             "description": "Não cabe no estado do documento"
           },
           "413": {
-            "description": "Arquivo grande demais"
+            "description": "Arquivo maior que 30 MB"
           },
           "422": {
             "description": "O arquivo não é o documento (bloqueio ou formato trocado)"
@@ -2013,6 +2016,24 @@
           "arquivo"
         ],
         "title": "Body_enviar_arquivo_acervo__identificador__arquivo_post"
+      },
+      "CadastroDoSolicitante": {
+        "properties": {
+          "matricula": {
+            "type": "string",
+            "title": "Matricula"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "matricula",
+          "nome"
+        ],
+        "title": "CadastroDoSolicitante"
       },
       "CampoExtraido": {
         "properties": {
@@ -3446,10 +3467,6 @@
             "minLength": 3,
             "title": "Texto"
           },
-          "canal": {
-            "$ref": "#/components/schemas/Canal",
-            "default": "portal"
-          },
           "cpf": {
             "anyOf": [
               {
@@ -3461,7 +3478,7 @@
               }
             ],
             "title": "Cpf",
-            "description": "Informado, não verificado: localiza o cadastro, não dá acesso ao pedido"
+            "description": "Informado, não verificado: o painel mostra o cadastro com este CPF; não dá acesso ao pedido"
           },
           "arquivos": {
             "items": {
@@ -3480,7 +3497,8 @@
           "servico",
           "texto"
         ],
-        "title": "NovaSolicitacao"
+        "title": "NovaSolicitacao",
+        "description": "O pedido do portal, sem login. O canal não vem do cliente: um \"area_segurado\" informado\naqui faria o painel tratar como autenticado quem não entrou."
       },
       "NovaSolicitacaoDoSegurado": {
         "properties": {
@@ -4372,6 +4390,16 @@
                 "type": "null"
               }
             ]
+          },
+          "solicitante": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SolicitanteDoPedido"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -4454,6 +4482,36 @@
           "atualizada_em"
         ],
         "title": "SolicitacaoResumo"
+      },
+      "SolicitanteDoPedido": {
+        "properties": {
+          "cpf": {
+            "type": "string",
+            "title": "Cpf"
+          },
+          "verificado": {
+            "type": "boolean",
+            "title": "Verificado"
+          },
+          "cadastro": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CadastroDoSolicitante"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "cpf",
+          "verificado",
+          "cadastro"
+        ],
+        "title": "SolicitanteDoPedido",
+        "description": "Quem fez o pedido. `verificado` só no pedido da área do segurado, que vem do login; no\nportal o CPF é o que a pessoa digitou, e o cadastro com ele é o que o servidor confere."
       },
       "Suspensao": {
         "properties": {

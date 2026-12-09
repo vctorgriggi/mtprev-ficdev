@@ -1,6 +1,7 @@
 """Área do segurado: entrar com CPF e senha e cuidar dos próprios pedidos, sem o código de
 acompanhamento. Pedido de outra pessoa responde como inexistente."""
 
+import logging
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, Header, HTTPException, Response, status
@@ -40,6 +41,8 @@ from plataforma.armazenamento import Armazenamento
 from plataforma.contratos.enums import Canal
 from plataforma.nucleo.estados import ETAPA_PUBLICA
 from plataforma.persistencia.modelos import SolicitacaoModelo
+
+log = logging.getLogger(__name__)
 
 roteador = APIRouter(prefix="/segurado", tags=["segurado"])
 
@@ -127,7 +130,10 @@ async def avaliar_atendimento(
 @roteador.get(
     "/solicitacoes/{protocolo}/resposta/audio",
     response_class=Response,
-    responses={200: {"content": {"audio/mpeg": {}}, "description": "A resposta lida em voz"}},
+    responses={
+        200: {"content": {"audio/mpeg": {}}, "description": "A resposta lida em voz"},
+        503: {"description": "Voz indisponível; a resposta escrita continua valendo"},
+    },
 )
 async def ouvir_resposta(
     solicitacao: Minha,
@@ -140,7 +146,14 @@ async def ouvir_resposta(
     resposta = dicionario.resposta_publica().resposta if dicionario else None
     if resposta is None:
         raise HTTPException(404, "a solicitação ainda não tem resposta")
-    audio = await voz.audio_da_resposta(sessao, armazenamento, locutor, resposta)
+    try:
+        audio = await voz.audio_da_resposta(sessao, armazenamento, locutor, resposta)
+    except Exception:
+        # Voz da OpenAI fora do ar: a resposta escrita continua na página; o log guarda a causa.
+        log.exception("audio da resposta: falha ao gerar")
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "áudio indisponível no momento"
+        ) from None
     return Response(
         audio, media_type="audio/mpeg", headers={"cache-control": "private, max-age=3600"}
     )

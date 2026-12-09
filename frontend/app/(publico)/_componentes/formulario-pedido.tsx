@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState } from 'react';
+import Link from 'next/link';
+import { useActionState, useState } from 'react';
 
 import { Aviso } from '@/core/publico/blocos';
 import {
@@ -13,7 +14,7 @@ import {
 import type { EstadoPedido } from '@/features/solicitacoes/acoes';
 
 import { CampoArquivos } from './campo-arquivos';
-import { GravadorDeAudio } from './gravador-audio';
+import { GravadorDeAudio, type SituacaoDoGravador } from './gravador-audio';
 
 interface Opcao {
   codigo: string;
@@ -49,6 +50,8 @@ export function FormularioPedido({
     acao,
     {},
   );
+  const [gravador, setGravador] = useState<SituacaoDoGravador>('vazio');
+  const [servico, setServico] = useState(servicoInicial);
   const erros = estado.erros ?? {};
   const borda = (campo: keyof typeof erros) =>
     erros[campo] ? CONTROLE_ERRO : '';
@@ -67,9 +70,13 @@ export function FormularioPedido({
           Serviço
         </label>
         <select
+          // Depois do envio o React limpa o formulário, e o `select` volta ao `defaultValue`
+          // da montagem, mesmo controlado: a chave o monta de novo com o serviço devolvido.
+          key={estado.campos?.servico ?? servicoInicial}
           id="servico"
           name="servico"
           defaultValue={estado.campos?.servico ?? servicoInicial}
+          onChange={(e) => setServico(e.target.value)}
           aria-invalid={Boolean(erros.servico)}
           aria-describedby={erros.servico ? 'servico-erro' : undefined}
           className={`mt-1.5 ${CONTROLE} ${borda('servico')}`}
@@ -82,6 +89,15 @@ export function FormularioPedido({
           ))}
           <option value="OUTROS">Outro assunto</option>
         </select>
+        {servico === 'MTP02' && (
+          <p className={`mt-1.5 ${DICA}`}>
+            Para uma estimativa na hora, use o{' '}
+            <Link href="/simulador" className="link-texto">
+              simulador
+            </Link>
+            . Aqui você pede a simulação oficial, feita pelo MTPrev.
+          </p>
+        )}
         <Erro id="servico-erro" texto={erros.servico} />
       </div>
 
@@ -130,12 +146,27 @@ export function FormularioPedido({
         </div>
       )}
 
-      <CampoArquivos rotulo="Documentos" recusasDoServidor={estado.recusas} />
-      <GravadorDeAudio />
-
-      <button type="submit" disabled={enviando} className={classeBotao()}>
-        {enviando ? 'Enviando…' : 'Enviar pedido'}
-      </button>
+      <GravadorDeAudio aoMudar={setGravador} />
+      <CampoArquivos
+        rotulo="Documentos"
+        recusasDoServidor={estado.recusas}
+        jaAnexados={gravador === 'gravado' ? 1 : 0}
+      />
+      <div>
+        <button
+          type="submit"
+          disabled={enviando || gravador === 'gravando'}
+          aria-describedby={gravador === 'gravando' ? 'enviar-dica' : undefined}
+          className={classeBotao()}
+        >
+          {enviando ? 'Enviando…' : 'Enviar pedido'}
+        </button>
+        {gravador === 'gravando' && (
+          <p id="enviar-dica" className={`mt-1.5 ${DICA}`}>
+            Pare a gravação para enviar.
+          </p>
+        )}
+      </div>
     </form>
   );
 }

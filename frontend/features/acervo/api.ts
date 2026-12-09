@@ -98,7 +98,7 @@ export async function enviarArquivoDoAcervo(
     return falha({
       tipo: 'invalido',
       mensagem:
-        'O arquivo não parece ser o documento. Confira se baixou o arquivo certo, e não a página de verificação do site.',
+        'O arquivo não parece ser o documento, ou não tem texto que dê para ler (PDF digitalizado). Confira se baixou o arquivo certo, e não a página de verificação do site.',
     });
   return naFicha(r);
 }

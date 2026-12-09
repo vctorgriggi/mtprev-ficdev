@@ -35,7 +35,8 @@ def normalizar_cpf(cpf: str) -> str:
 async def gravar_conta(
     sessao: AsyncSession, segurado: SeguradoModelo, senha: str
 ) -> ContaSeguradoModelo:
-    """Cria a conta do segurado ou, se já existe, troca a senha e a reativa."""
+    """Cria a conta do segurado ou, se já existe, troca a senha, a reativa e encerra as sessões
+    abertas com a senha anterior."""
     conta = (
         await sessao.execute(
             select(ContaSeguradoModelo).where(ContaSeguradoModelo.segurado_id == segurado.id)
@@ -44,6 +45,15 @@ async def gravar_conta(
     if conta is None:
         conta = ContaSeguradoModelo(segurado=segurado)
         sessao.add(conta)
+    else:
+        await sessao.execute(
+            update(SessaoSeguradoModelo)
+            .where(
+                SessaoSeguradoModelo.conta_id == conta.id,
+                SessaoSeguradoModelo.encerrada_em.is_(None),
+            )
+            .values(encerrada_em=datetime.now(UTC))
+        )
     conta.senha_hash = await gerar_hash_senha(senha)
     conta.ativo = True
     await sessao.commit()
