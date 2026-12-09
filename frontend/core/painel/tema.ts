@@ -43,6 +43,20 @@ const colorSchemes: CssVarsThemeOptions['colorSchemes'] = {
   },
 };
 
+/** Some da tela e fica para o leitor de tela. */
+export const VISUALMENTE_OCULTO = {
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  padding: 0,
+  margin: '-1px',
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  clipPath: 'inset(50%)',
+  whiteSpace: 'nowrap',
+  border: 0,
+} as const;
+
 /** Anel de foco sobre o azul de marca: o anel padrão some sobre ele. */
 export const ANEL_NA_MARCA = {
   outline: '2px solid #ffffff',

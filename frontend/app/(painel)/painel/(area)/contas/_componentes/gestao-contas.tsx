@@ -235,7 +235,7 @@ export function GestaoContas({
     {
       field: 'perfil',
       headerName: 'Perfil',
-      width: 220,
+      ...COLUNAS.tipo,
       valueGetter: (_v, row) => ROTULO_PERFIL[row.perfil],
       renderCell: ({ row, value }) => (
         <Tooltip title={DESCRICAO_PERFIL[row.perfil]}>

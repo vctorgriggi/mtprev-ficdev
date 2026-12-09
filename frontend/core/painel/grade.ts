@@ -3,20 +3,36 @@ import { ptBR } from '@mui/x-data-grid/locales';
 
 import { ANEL_NA_MARCA, FOCO_NA_MARCA } from './tema';
 
-/** Larguras por TIPO de coluna; as telas fazem spread em vez de escolher número. */
+/** A altura de linha de toda tabela do painel: cabe o dado e uma linha de apoio. */
+export const ALTURA_LINHA = 60;
+
+/**
+ * Larguras por TIPO de coluna, na ordem nome → tipo → situação → data → ações; as telas fazem
+ * spread em vez de escolher número.
+ */
 export const COLUNAS = {
-  nome: { flex: 1, minWidth: 180 },
-  codigo: { width: 170 },
-  tipo: { width: 130 },
-  situacao: { width: 200 },
-  dataHora: { width: 150 },
+  nome: { flex: 1, minWidth: 220 },
+  tipo: { width: 180 },
+  // Cabe o chip mais longo, "Aguardando complementação", sem reticências.
+  situacao: { width: 240 },
+  data: { width: 150 },
+  dataHora: { width: 180 },
+  /** Uma ação, 84px (cabe o título "Ações"); cada ação a mais, +36. Centradas. */
+  acoes: (n: number) => ({
+    width: 84 + (n - 1) * 36,
+    align: 'center' as const,
+    headerAlign: 'center' as const,
+    sortable: false,
+    filterable: false,
+  }),
 } as const;
 
 /** Os padrões de toda tabela do painel: cabeçalho na cor de marca, sem menu de coluna, em pt-BR. */
 export const GRADE_PADRAO = {
   disableRowSelectionOnClick: true,
+  disableColumnResize: true,
   disableColumnMenu: true,
-  rowHeight: 56,
+  rowHeight: ALTURA_LINHA,
   localeText: ptBR.components.MuiDataGrid.defaultProps.localeText,
   sx: {
     // O contorno do clique some; fica só para quem navega pelo teclado.

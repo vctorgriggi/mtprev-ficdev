@@ -1,40 +1,37 @@
 import Skeleton from '@mui/material/Skeleton';
+import Stack from '@mui/material/Stack';
 import { Suspense } from 'react';
 
 import { CabecalhoPagina, EstadoErro } from '@/core/painel/textos';
 import { nomesDosServicos } from '@/features/servicos/api';
-import { listarSolicitacoes } from '@/features/solicitacoes/api';
+import {
+  contarEmAberto,
+  listarSolicitacoes,
+} from '@/features/solicitacoes/api';
 import { filtroDaUrl } from '@/features/solicitacoes/fila';
 
-import {
-  FiltrosDaFila,
-  TabelaSolicitacoes,
-} from '../_componentes/tabela-solicitacoes';
+import { FilaDeSolicitacoes } from '../_componentes/tabela-solicitacoes';
 
-async function Lista({
+async function Fila({
   searchParams,
 }: {
   searchParams: PageProps<'/painel/solicitacoes'>['searchParams'];
 }) {
   const filtro = filtroDaUrl(await searchParams);
-  const [r, nomes] = await Promise.all([
+  const [r, emAberto, nomes] = await Promise.all([
     listarSolicitacoes(filtro),
+    contarEmAberto(),
     nomesDosServicos(),
   ]);
+  if (!r.ok) return <EstadoErro mensagem={r.falha.mensagem} />;
   return (
-    <>
-      <FiltrosDaFila filtro={filtro} />
-      {r.ok ? (
-        <TabelaSolicitacoes
-          pagina={r.dados}
-          filtro={filtro}
-          nomesServico={nomes}
-          agora={new Date().toISOString()}
-        />
-      ) : (
-        <EstadoErro mensagem={r.falha.mensagem} />
-      )}
-    </>
+    <FilaDeSolicitacoes
+      filtro={filtro}
+      pagina={r.dados}
+      emAberto={emAberto.ok ? emAberto.dados : null}
+      nomesServico={nomes}
+      agora={new Date().toISOString()}
+    />
   );
 }
 
@@ -42,14 +39,22 @@ export default function PaginaSolicitacoes(
   props: PageProps<'/painel/solicitacoes'>,
 ) {
   return (
-    <>
+    <Stack spacing={3}>
       <CabecalhoPagina
         titulo="Solicitações"
-        descricao="Abre nas que estão em aberto, da mais antiga para a mais nova: quem espera há mais tempo vem primeiro."
+        descricao="Os pedidos que chegam pelo site e pelos outros canais. Nenhuma resposta vai ao solicitante sem a revisão de um analista."
       />
-      <Suspense fallback={<Skeleton variant="rounded" height={420} />}>
-        <Lista searchParams={props.searchParams} />
+      <Suspense
+        fallback={
+          <Stack spacing={3}>
+            <Skeleton variant="rounded" height={48} />
+            <Skeleton variant="rounded" height={160} />
+            <Skeleton variant="rounded" height={420} />
+          </Stack>
+        }
+      >
+        <Fila searchParams={props.searchParams} />
       </Suspense>
-    </>
+    </Stack>
   );
 }

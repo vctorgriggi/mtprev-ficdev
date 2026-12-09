@@ -1,42 +1,31 @@
 import { describe, expect, it } from 'vitest';
 
-import { filtroDaUrl, urlDaFila } from './fila';
+import { filtroDaUrl, filtroPadrao, urlDaFila } from './fila';
 
 describe('filtroDaUrl', () => {
-  it('sem nada na URL, abre na fila em aberto, da mais antiga para a mais nova', () => {
-    expect(filtroDaUrl({})).toEqual({
-      situacao: 'em_aberto',
-      ordem: 'mais_antigas',
-      protocolo: '',
-      pagina: 1,
-      porPagina: 25,
-    });
-  });
-
-  it('respondidas e todas começam pelas mais recentes', () => {
-    expect(filtroDaUrl({ situacao: 'respondida' }).ordem).toBe('mais_recentes');
-    expect(filtroDaUrl({ situacao: 'todas' })).toMatchObject({
-      situacao: null,
-      ordem: 'mais_recentes',
-    });
+  it('sem nada na URL, abre na aba "Em aberto", sem filtro, na primeira página', () => {
+    expect(filtroDaUrl({})).toEqual(filtroPadrao('em_aberto'));
   });
 
   it('o que não reconhece volta ao padrão', () => {
     expect(
       filtroDaUrl({
+        aba: 'lixeira',
         situacao: 'qualquer',
-        ordem: 'aleatoria',
+        servico: 'MTP99',
         pagina: '-2',
         por_pagina: '7',
         protocolo: "mtp-2026'; drop",
       }),
-    ).toEqual({
-      situacao: 'em_aberto',
-      ordem: 'mais_antigas',
-      protocolo: 'MTP-2026DROP',
-      pagina: 1,
-      porPagina: 25,
-    });
+    ).toEqual({ ...filtroPadrao('em_aberto'), protocolo: 'MTP-2026DROP' });
+  });
+
+  it('a situação só filtra na aba "Em aberto", e nunca por "respondida"', () => {
+    expect(filtroDaUrl({ situacao: 'respondida' }).situacao).toBe('');
+    expect(
+      filtroDaUrl({ aba: 'respondidas', situacao: 'recebida' }).situacao,
+    ).toBe('');
+    expect(filtroDaUrl({ situacao: 'recebida' }).situacao).toBe('recebida');
   });
 });
 
@@ -44,15 +33,15 @@ describe('urlDaFila', () => {
   it('ida e volta, só com o que foge do padrão', () => {
     expect(urlDaFila(filtroDaUrl({}))).toBe('/painel/solicitacoes');
     const filtro = filtroDaUrl({
-      situacao: 'todas',
-      ordem: 'mais_antigas',
+      aba: 'respondidas',
+      servico: 'MTP01',
       protocolo: '000013',
       pagina: '3',
       por_pagina: '50',
     });
     const url = urlDaFila(filtro);
     expect(url).toBe(
-      '/painel/solicitacoes?situacao=todas&ordem=mais_antigas&protocolo=000013&pagina=3&por_pagina=50',
+      '/painel/solicitacoes?aba=respondidas&servico=MTP01&protocolo=000013&pagina=3&por_pagina=50',
     );
     const params = Object.fromEntries(new URL(url, 'http://x').searchParams);
     expect(filtroDaUrl(params)).toEqual(filtro);

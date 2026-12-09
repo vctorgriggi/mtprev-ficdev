@@ -9,7 +9,12 @@ import {
 import { falha, type Resultado, sucesso } from '@/core/lib/resultado';
 
 import type { AnexoRecusado } from './anexos';
-import type { FiltroFila, PaginaFila } from './fila';
+import {
+  type FiltroFila,
+  filtroPadrao,
+  ORDEM_DA_ABA,
+  type PaginaFila,
+} from './fila';
 import {
   type AndamentoCru,
   type ComplementacaoCru,
@@ -39,17 +44,30 @@ export async function listarSolicitacoes(
   filtro: FiltroFila,
 ): Promise<Resultado<PaginaFila>> {
   const consulta = new URLSearchParams({
-    ordem: filtro.ordem,
+    ordem: ORDEM_DA_ABA[filtro.aba],
     pagina: String(filtro.pagina),
     por_pagina: String(filtro.porPagina),
   });
-  if (filtro.situacao === 'em_aberto') consulta.set('em_aberto', 'true');
-  else if (filtro.situacao) consulta.set('situacao', filtro.situacao);
+  if (filtro.aba === 'respondidas') consulta.set('situacao', 'respondida');
+  else {
+    consulta.set('em_aberto', 'true');
+    if (filtro.situacao) consulta.set('situacao', filtro.situacao);
+  }
+  if (filtro.servico) consulta.set('servico', filtro.servico);
   if (filtro.protocolo) consulta.set('protocolo', filtro.protocolo);
   const r = await chamarApiDoPainel<PaginaCru>(`/solicitacoes?${consulta}`);
   return r.ok
     ? sucesso({ itens: r.dados.itens.map(paraResumo), total: r.dados.total })
     : r;
+}
+
+/** Quantas esperam resposta, sem filtro: o número da aba "Em aberto". */
+export async function contarEmAberto(): Promise<Resultado<number>> {
+  const r = await listarSolicitacoes({
+    ...filtroPadrao('em_aberto'),
+    porPagina: 1,
+  });
+  return r.ok ? sucesso(r.dados.total) : r;
 }
 
 export async function obterSolicitacao(

@@ -91,7 +91,7 @@ function Barra() {
   );
 }
 
-/** Barra fina no topo durante navegações lentas, como a do Portal da Inovação. */
+/** Barra fina no topo durante navegações lentas. */
 export function BarraProgresso() {
   return (
     <Suspense fallback={null}>

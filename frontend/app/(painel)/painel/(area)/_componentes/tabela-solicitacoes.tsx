@@ -1,283 +1,301 @@
 'use client';
 
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
-import Link from '@mui/material/Link';
 import MenuItem from '@mui/material/MenuItem';
-import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
-import { DataGrid, type GridColDef } from '@mui/x-data-grid';
-import NextLink from 'next/link';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
+import Typography from '@mui/material/Typography';
+import type { GridColDef } from '@mui/x-data-grid';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useMemo, useTransition } from 'react';
 
-import { dataHora, haQuantoTempo } from '@/core/lib/formatos';
+import { dataHora, haQuantoTempo, numero } from '@/core/lib/formatos';
 import { avisarNavegacao } from '@/core/navegacao/barra-progresso';
-import { COLUNAS, GRADE_PADRAO } from '@/core/painel/grade';
-import { COR_DO_TOM } from '@/core/painel/tom';
-import type { NomesServico } from '@/features/servicos/tipos';
 import {
+  CartaoFiltros,
+  FiltroSelect,
+  FiltroTexto,
+  useFiltros,
+} from '@/core/painel/cartao-filtros';
+import {
+  CelulaData,
+  CelulaEmpilhada,
+  CelulaSecundaria,
+  CelulaSituacao,
+} from '@/core/painel/celulas';
+import { COLUNAS } from '@/core/painel/grade';
+import { colunaVer, TabelaLista } from '@/core/painel/tabela-lista';
+import {
+  CODIGOS_SERVICO,
+  type CodigoServico,
+  type NomesServico,
+} from '@/features/servicos/tipos';
+import {
+  type Aba,
+  ABAS,
   type FiltroFila,
-  ordemPadrao,
-  ORDENS,
+  filtroPadrao,
+  limparProtocolo,
   type PaginaFila,
-  POR_PAGINA,
-  ROTULO_ORDEM,
+  ROTULO_ABA,
+  SITUACOES_EM_ABERTO,
   urlDaFila,
 } from '@/features/solicitacoes/fila';
 import {
   ROTULO_CANAL,
   ROTULO_SITUACAO,
-  SITUACOES,
+  type Situacao,
   type SolicitacaoResumo,
   TOM_SITUACAO,
 } from '@/features/solicitacoes/tipos';
 
-/** Duas linhas na mesma célula: o dado e, abaixo, o complemento em cinza. */
-function DuasLinhas({
-  principal,
-  abaixo,
-}: {
-  principal: string;
-  abaixo: string;
-}) {
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        height: '100%',
-        lineHeight: 1.35,
-        minWidth: 0,
-      }}
-    >
-      <Box
-        component="span"
-        title={principal}
-        sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
-      >
-        {principal}
-      </Box>
-      <Box component="span" sx={{ color: 'text.secondary' }}>
-        {abaixo}
-      </Box>
-    </Box>
-  );
+const LEAD: Record<Aba, string> = {
+  em_aberto:
+    'Os pedidos que ainda esperam resposta, do mais antigo para o mais novo: o prazo corre desde a abertura. Abra um para ver a minuta e decidir.',
+  respondidas:
+    'O que já foi respondido ao solicitante, do mais recente para o mais antigo.',
+};
+
+const VAZIO: Record<Aba, string> = {
+  em_aberto: 'Nenhuma solicitação esperando resposta.',
+  respondidas: 'Nenhuma solicitação respondida.',
+};
+
+const TODAS = '';
+
+const href = (s: SolicitacaoResumo) => `/painel/solicitacoes/${s.protocolo}`;
+
+/** Os campos da barra, todos texto: '' é "sem filtro". */
+interface CamposFiltro {
+  busca: string;
+  situacao: string;
+  servico: string;
 }
 
-// A ordem vem da API, da fila inteira: ordenar a página aqui mostraria uma ordem que não é a
-// da fila. Por isso nenhuma coluna ordena.
-const colunasCom = (
+const camposDe = (f: FiltroFila): CamposFiltro => ({
+  busca: f.protocolo,
+  situacao: f.situacao,
+  servico: f.servico,
+});
+
+function colunasDa(
+  aba: Aba,
   nomes: NomesServico,
   agora: Date,
-): GridColDef<SolicitacaoResumo>[] => [
-  {
-    field: 'protocolo',
-    headerName: 'Protocolo',
-    ...COLUNAS.codigo,
-    sortable: false,
-    renderCell: ({ row }) => (
-      <Link
-        component={NextLink}
-        href={`/painel/solicitacoes/${row.protocolo}`}
-        sx={{ fontWeight: 600 }}
-      >
-        {row.protocolo}
-      </Link>
-    ),
-  },
-  {
-    field: 'servico',
-    headerName: 'Serviço',
-    ...COLUNAS.nome,
-    sortable: false,
-    valueGetter: (_v, row) => nomes[row.servico] ?? row.servico,
-    renderCell: ({ row, value }) => (
-      <DuasLinhas principal={value} abaixo={ROTULO_CANAL[row.canal]} />
-    ),
-  },
-  {
-    field: 'situacao',
-    headerName: 'Situação',
-    ...COLUNAS.situacao,
-    sortable: false,
-    renderCell: ({ row }) => (
-      <Chip
-        size="small"
-        variant="outlined"
-        color={COR_DO_TOM[TOM_SITUACAO[row.situacao]]}
-        label={ROTULO_SITUACAO[row.situacao]}
-      />
-    ),
-  },
-  {
-    field: 'criadaEm',
-    headerName: 'Aberta',
-    ...COLUNAS.dataHora,
-    sortable: false,
-    renderCell: ({ row }) => (
-      <DuasLinhas
-        principal={dataHora(row.criadaEm)}
-        abaixo={haQuantoTempo(row.criadaEm, agora)}
-      />
-    ),
-  },
-  {
-    field: 'atualizadaEm',
-    headerName: 'Última mudança',
-    ...COLUNAS.dataHora,
-    sortable: false,
-    valueFormatter: (v: string) => dataHora(v),
-  },
-];
-
-const EM_ABERTO = 'em_aberto';
-const TODAS = 'todas';
-
-export function FiltrosDaFila({ filtro }: { filtro: FiltroFila }) {
-  const router = useRouter();
-  const [busca, setBusca] = useState(filtro.protocolo);
-  const ir = (mudanca: Partial<FiltroFila>) => {
-    avisarNavegacao();
-    router.push(urlDaFila({ ...filtro, pagina: 1, ...mudanca }));
-  };
-  return (
-    <Stack
-      direction={{ xs: 'column', md: 'row' }}
-      spacing={2}
-      sx={{ alignItems: { md: 'center' } }}
-    >
-      <TextField
-        select
-        size="small"
-        label="Situação"
-        value={filtro.situacao ?? TODAS}
-        onChange={(e) => {
-          const valor = e.target.value;
-          const situacao =
-            valor === TODAS ? null : (valor as FiltroFila['situacao']);
-          ir({ situacao, ordem: ordemPadrao(situacao) });
-        }}
-        sx={{ minWidth: 260 }}
-      >
-        <MenuItem value={EM_ABERTO}>
-          Em aberto (todas menos respondidas)
-        </MenuItem>
-        <MenuItem value={TODAS}>Todas as situações</MenuItem>
-        {SITUACOES.map((s) => (
-          <MenuItem key={s} value={s}>
-            {ROTULO_SITUACAO[s]}
-          </MenuItem>
-        ))}
-      </TextField>
-      <TextField
-        select
-        size="small"
-        label="Ordem"
-        value={filtro.ordem}
-        onChange={(e) => ir({ ordem: e.target.value as FiltroFila['ordem'] })}
-        sx={{ minWidth: 230 }}
-      >
-        {ORDENS.map((o) => (
-          <MenuItem key={o} value={o}>
-            {ROTULO_ORDEM[o]}
-          </MenuItem>
-        ))}
-      </TextField>
-      <Box
-        component="form"
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          ir({ protocolo: busca.trim().toUpperCase() });
-        }}
-        sx={{ display: 'flex', gap: 1, alignItems: 'center' }}
-      >
-        <TextField
-          size="small"
-          label="Protocolo"
-          placeholder="MTP-2026-000013 ou 13"
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          slotProps={{ htmlInput: { maxLength: 20 } }}
-          sx={{ minWidth: 220 }}
-        />
-        <Button
-          type="submit"
-          variant="outlined"
-          startIcon={<SearchRoundedIcon />}
-        >
-          Buscar
-        </Button>
-        {filtro.protocolo && (
-          <Button
-            onClick={() => {
-              setBusca('');
-              ir({ protocolo: '' });
-            }}
-          >
-            Limpar
-          </Button>
-        )}
-      </Box>
-    </Stack>
-  );
+): GridColDef<SolicitacaoResumo>[] {
+  const servico = (s: SolicitacaoResumo) => nomes[s.servico] ?? s.servico;
+  return [
+    {
+      field: 'protocolo',
+      headerName: 'Solicitação',
+      ...COLUNAS.nome,
+      renderCell: ({ row }) => (
+        <CelulaEmpilhada principal={row.protocolo} apoio={servico(row)} />
+      ),
+    },
+    {
+      field: 'canal',
+      headerName: 'Canal',
+      ...COLUNAS.tipo,
+      renderCell: ({ row }) => (
+        <CelulaSecundaria valor={ROTULO_CANAL[row.canal]} />
+      ),
+    },
+    // Na aba das respondidas, todas têm a mesma situação: a coluna não diria nada.
+    ...(aba === 'em_aberto'
+      ? [
+          {
+            field: 'situacao',
+            headerName: 'Situação',
+            ...COLUNAS.situacao,
+            renderCell: ({ row }) => (
+              <CelulaSituacao
+                rotulo={ROTULO_SITUACAO[row.situacao]}
+                tom={TOM_SITUACAO[row.situacao]}
+              />
+            ),
+          } satisfies GridColDef<SolicitacaoResumo>,
+        ]
+      : []),
+    aba === 'em_aberto'
+      ? {
+          field: 'criadaEm',
+          headerName: 'Aberta em',
+          ...COLUNAS.dataHora,
+          renderCell: ({ row }) => (
+            <CelulaData
+              valor={dataHora(row.criadaEm)}
+              apoio={haQuantoTempo(row.criadaEm, agora)}
+            />
+          ),
+        }
+      : {
+          field: 'atualizadaEm',
+          headerName: 'Atualizada em',
+          ...COLUNAS.dataHora,
+          renderCell: ({ row }) => (
+            <CelulaData valor={dataHora(row.atualizadaEm)} />
+          ),
+        },
+    colunaVer(href),
+  ];
 }
 
-export function TabelaSolicitacoes({
-  pagina,
+export function FilaDeSolicitacoes({
   filtro,
+  pagina,
+  emAberto,
   nomesServico,
   agora,
 }: {
-  pagina: PaginaFila;
   filtro: FiltroFila;
+  pagina: PaginaFila;
+  /** O total da aba "Em aberto", sem filtro; `null` se a contagem falhou. */
+  emAberto: number | null;
   nomesServico: NomesServico;
   /** A hora do servidor: servidor e navegador contam os mesmos dias. */
   agora: string;
 }) {
   const router = useRouter();
-  const colunas = useMemo(
-    () => colunasCom(nomesServico, new Date(agora)),
-    [nomesServico, agora],
+  const [atualizando, iniciar] = useTransition();
+  const ir = (destino: FiltroFila) => {
+    avisarNavegacao();
+    iniciar(() => router.push(urlDaFila(destino)));
+  };
+  const filtros = useFiltros(
+    camposDe(filtro),
+    camposDe(filtroPadrao(filtro.aba)),
+    (c) =>
+      ir({
+        ...filtro,
+        pagina: 1,
+        protocolo: limparProtocolo(c.busca),
+        situacao: c.situacao as Situacao | '',
+        servico: c.servico as CodigoServico | '',
+      }),
   );
+  const colunas = useMemo(
+    () => colunasDa(filtro.aba, nomesServico, new Date(agora)),
+    [filtro.aba, nomesServico, agora],
+  );
+  const filtrado = Boolean(
+    filtro.protocolo || filtro.situacao || filtro.servico,
+  );
+
   return (
-    <Paper variant="outlined">
-      <DataGrid
-        {...GRADE_PADRAO}
-        rows={pagina.itens}
-        columns={colunas}
-        getRowId={(r) => r.protocolo}
-        autoHeight
-        paginationMode="server"
-        rowCount={pagina.total}
-        paginationModel={{
-          page: filtro.pagina - 1,
-          pageSize: filtro.porPagina,
-        }}
-        onPaginationModelChange={({ page, pageSize }) => {
-          avisarNavegacao();
-          router.push(
-            urlDaFila({
-              ...filtro,
-              // Trocar o tamanho da página volta ao começo, como em toda tabela.
-              pagina: pageSize === filtro.porPagina ? page + 1 : 1,
-              porPagina: pageSize,
-            }),
-          );
-        }}
-        pageSizeOptions={[...POR_PAGINA]}
-        localeText={{
-          ...GRADE_PADRAO.localeText,
-          noRowsLabel: filtro.protocolo
-            ? `Nenhuma solicitação com "${filtro.protocolo}" no protocolo.`
-            : 'Nenhuma solicitação nesta situação.',
-        }}
-      />
-    </Paper>
+    <Box>
+      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+        <Tabs
+          value={filtro.aba}
+          onChange={(_e, aba: Aba) => ir(filtroPadrao(aba))}
+          aria-label="Situação das solicitações"
+          variant="scrollable"
+          scrollButtons="auto"
+          allowScrollButtonsMobile
+        >
+          {ABAS.map((a) => (
+            <Tab
+              key={a}
+              value={a}
+              label={
+                a === 'em_aberto' && emAberto
+                  ? `${ROTULO_ABA[a]} (${numero(emAberto)})`
+                  : ROTULO_ABA[a]
+              }
+              id={`aba-${a}`}
+              aria-controls="painel-fila"
+              sx={{ textTransform: 'none', fontWeight: 500, minHeight: 48 }}
+            />
+          ))}
+        </Tabs>
+      </Box>
+      <Stack
+        role="tabpanel"
+        id="painel-fila"
+        aria-labelledby={`aba-${filtro.aba}`}
+        spacing={2}
+        sx={{ pt: 3 }}
+      >
+        <Typography variant="body2" color="text.secondary">
+          {LEAD[filtro.aba]}
+        </Typography>
+        <CartaoFiltros
+          {...filtros.barra}
+          busca={
+            <FiltroTexto
+              id="filtro-protocolo"
+              rotulo="Buscar por protocolo"
+              exemplo="Ex.: 13 ou MTP-2026-000013…"
+              valor={filtros.rascunho.busca}
+              aoMudar={filtros.definir('busca')}
+              maximo={20}
+            />
+          }
+        >
+          {filtro.aba === 'em_aberto' && (
+            <FiltroSelect
+              key="situacao"
+              id="filtro-situacao"
+              rotulo="Situação"
+              valor={filtros.rascunho.situacao}
+              aoMudar={filtros.definir('situacao')}
+            >
+              <MenuItem value={TODAS}>Todas as situações</MenuItem>
+              {SITUACOES_EM_ABERTO.map((s) => (
+                <MenuItem key={s} value={s}>
+                  {ROTULO_SITUACAO[s]}
+                </MenuItem>
+              ))}
+            </FiltroSelect>
+          )}
+          <FiltroSelect
+            key="servico"
+            id="filtro-servico"
+            rotulo="Serviço"
+            valor={filtros.rascunho.servico}
+            aoMudar={filtros.definir('servico')}
+          >
+            <MenuItem value={TODAS}>Todos os serviços</MenuItem>
+            {CODIGOS_SERVICO.filter((c) => nomesServico[c]).map((c) => (
+              <MenuItem key={c} value={c}>
+                {nomesServico[c]}
+              </MenuItem>
+            ))}
+          </FiltroSelect>
+        </CartaoFiltros>
+        <TabelaLista
+          rotulo={ROTULO_ABA[filtro.aba]}
+          linhas={pagina.itens}
+          idDaLinha={(s) => s.protocolo}
+          href={href}
+          colunas={colunas}
+          vazio={
+            filtrado
+              ? 'Nenhuma solicitação com esses filtros.'
+              : VAZIO[filtro.aba]
+          }
+          movel={{
+            titulo: (s) => s.protocolo,
+            apoio: (s) =>
+              `${nomesServico[s.servico] ?? s.servico} · aberta ${haQuantoTempo(s.criadaEm, new Date(agora))}`,
+            situacao:
+              filtro.aba === 'em_aberto'
+                ? (s) => ({
+                    rotulo: ROTULO_SITUACAO[s.situacao],
+                    tom: TOM_SITUACAO[s.situacao],
+                  })
+                : undefined,
+          }}
+          paginacao={{
+            pagina: filtro.pagina,
+            porPagina: filtro.porPagina,
+            total: pagina.total,
+            aoMudar: (p, porPagina) => ir({ ...filtro, pagina: p, porPagina }),
+          }}
+          atualizando={atualizando}
+        />
+      </Stack>
+    </Box>
   );
 }
