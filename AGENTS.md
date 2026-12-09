@@ -20,8 +20,8 @@ Mudança está pronta quando a verificação do lado tocado passa. Não rodou: d
 ## Regra de ouro
 
 **O código decide, o agente só propõe: toda mudança de situação de solicitação passa por
-`aplicacao.solicitacoes.transicionar`, e só humano com perfil `analista_beneficios` aprova
-resposta.** O agente, o LLM e o worker sugerem; nenhum grava situação direto no modelo nem
+`aplicacao.solicitacoes.transicionar` (ou `registrar_transicao`, dentro de uma transação maior),
+e só humano com perfil `analista_beneficios` aprova resposta.** O agente, o LLM e o worker sugerem; nenhum grava situação direto no modelo nem
 entrega resposta sem revisão. `nucleo/estados.py` é a tabela de transições e os testes a cobram.
 
 ## Estrutura
@@ -60,19 +60,20 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 - Fluxo: todo trabalho entra na `main` por PR pequeno, revisado por alguém de outra trilha. É
   convenção: o GitHub não protege branch de repositório privado no plano gratuito.
 - Contratos: mudou rota ou esquema da API, o mesmo PR roda
-  `python -m plataforma.api.exportar_openapi` e, no `frontend/` do host, `pnpm contrato` (o
-  contêiner `web` não monta o `backend/`). Um teste falha se o `openapi.json` estiver
+  `python -m plataforma.api.exportar_openapi` e `pnpm contrato` (no host ou no `web`, que monta
+  só o `openapi.json`). Um teste falha se o `openapi.json` estiver
   desatualizado; o typecheck acusa o que mudou no front.
 - Dados do dashboard e do relatório: entram pela `bronze` e são lidos só da `gold`
   (`python -m plataforma.camadas`); conjunto novo segue o roteiro de `camadas/__init__.py`.
 - Mudou prompt, barreira ou modelo do chatbot: rode `python -m plataforma.agente.avaliacao` antes
-  do PR (custa chamadas pagas; fica fora do CI) e ponha o placar na descrição.
+  do PR (custa chamadas pagas; não roda com os testes) e ponha o placar na descrição.
 - Banco: mudou modelo, `alembic revision --autogenerate`. Um teste falha se modelo e migração
   divergirem.
 - Front e API: só o servidor do Next fala com a API (`frontend/core/api/cliente.ts`); o
   navegador nunca vê o endereço dela.
 - Rota do painel: na API, `exigir_perfil(...)`; no front, `chamarApiDoPainel`, nunca `chamarApi`,
-  que vai sem token.
+  que vai sem token. Exceção: `features/autenticacao/api.ts` põe o token à mão em `eu` e `sair`,
+  porque o redirecionamento do 401 impediria apagar o cookie.
 - Erros no front: leitura da API devolve `Resultado<T>` (`frontend/core/lib/resultado.ts`), nada é
   lançado; a tela escolhe a frase pelo tipo da falha e nunca mostra o texto do servidor.
 - Sistemas visuais: Tailwind no site público (`core/publico`), MUI só no painel
