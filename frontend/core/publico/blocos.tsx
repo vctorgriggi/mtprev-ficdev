@@ -22,13 +22,11 @@ export function Assinatura({ className = 'mb-5' }: { className?: string }) {
 export function CabecalhoSecao({
   titulo,
   lead,
-  eyebrow,
   as: Tag = 'h2',
   acao,
 }: {
   titulo: string;
   lead?: string;
-  eyebrow?: string;
   as?: 'h1' | 'h2';
   acao?: ReactNode;
 }) {
@@ -36,11 +34,6 @@ export function CabecalhoSecao({
     <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
       <div className="max-w-3xl">
         <Assinatura />
-        {eyebrow && (
-          <p className="mb-1 text-sm font-semibold text-text-muted">
-            {eyebrow}
-          </p>
-        )}
         <Tag className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">
           {titulo}
         </Tag>
@@ -225,7 +218,7 @@ export function Trilha({ trilha }: { trilha: Migalha[] }) {
   return (
     <nav
       aria-label="Trilha de navegação"
-      className="border-b border-border bg-surface"
+      className="border-b border-border bg-surface print:hidden"
     >
       <ol className="container-page flex items-center gap-1.5 py-2.5 text-sm">
         <li className="shrink-0">

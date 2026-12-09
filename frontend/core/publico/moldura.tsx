@@ -9,6 +9,7 @@ import { MARCA_CLARA, MARCA_ESCURA } from '@/core/marca';
 import { BarraProgresso } from '@/core/navegacao/barra-progresso';
 
 import { Acessibilidade } from './acessibilidade';
+import { TELEFONE } from './contato';
 import { classeBotao } from './estilos';
 import { Icone } from './icone';
 import { NavegacaoPrincipal } from './navegacao';
@@ -59,7 +60,8 @@ const SITES_OFICIAIS = [
 
 function BarraTopo() {
   return (
-    <header id="topo">
+    // Impresso, a página leva só o conteúdo: topo, menu e rodapé ficam de fora.
+    <header id="topo" className="print:hidden">
       <div className="bg-primary text-primary-fg [&_:is(a,button):focus-visible]:outline-primary-fg">
         <div className="container-page flex items-center justify-between gap-4 py-0.5 text-sm">
           <nav aria-label="Sites oficiais">
@@ -119,7 +121,7 @@ const LINK_BARRA =
 
 function Rodape() {
   return (
-    <footer className="border-t border-border bg-footer-bg text-footer-fg">
+    <footer className="border-t border-border bg-footer-bg text-footer-fg print:hidden">
       <div className="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-4">
           <Marca altura="h-12" />
@@ -167,7 +169,7 @@ function Rodape() {
               <Icone nome="canal" className="mt-0.5 size-4 text-link" />
               <span>
                 <strong className="font-semibold text-text-strong">
-                  (65) 3363-5300
+                  {TELEFONE}
                 </strong>
                 <br />
                 Telefone e WhatsApp

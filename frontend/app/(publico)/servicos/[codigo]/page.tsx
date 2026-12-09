@@ -13,6 +13,7 @@ import {
   Lista,
   Trilha,
 } from '@/core/publico/blocos';
+import { TELEFONE } from '@/core/publico/contato';
 import { classeBotao } from '@/core/publico/estilos';
 import { obterServico } from '@/features/servicos/api';
 
@@ -52,7 +53,6 @@ async function Ficha({
       <div className="container-page py-section">
         <CabecalhoSecao
           as="h1"
-          eyebrow={s.codigo}
           titulo={s.nome}
           lead={s.perguntaExemplo}
           acao={
@@ -85,7 +85,7 @@ async function Ficha({
               id="lacunas"
             >
               <Lista itens={s.lacunas} />
-              <p>Para esses pontos, fale com o atendimento: (65) 3363-5300.</p>
+              <p>Para esses pontos, fale com o atendimento: {TELEFONE}.</p>
             </Aviso>
           </div>
         )}

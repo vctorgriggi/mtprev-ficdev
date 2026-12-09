@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { CabecalhoSecao } from '@/core/publico/blocos';
+import { TELEFONE } from '@/core/publico/contato';
 import { DICA } from '@/core/publico/estilos';
 import { Icone, type NomeIcone } from '@/core/publico/icone';
 import { listarServicos } from '@/features/servicos/api';
@@ -189,9 +190,7 @@ export default function Inicio() {
             <p className="flex items-center gap-2 text-white/90">
               <Icone nome="canal" className="size-5" />
               Telefone e WhatsApp:
-              <strong className="font-semibold text-white">
-                (65) 3363-5300
-              </strong>
+              <strong className="font-semibold text-white">{TELEFONE}</strong>
             </p>
           </div>
         </div>
