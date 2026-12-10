@@ -92,14 +92,15 @@
     categoria: MTP01
     tipo_pedido: informacao
     deve_conter:
-      - requerimento
+      - [requerimento, formulario]
       - acumulo
     fontes: [MTPREV-DOC-01, MTPREV-DOC-02, MTPREV-DOC-08, MTPREV-DOC-15, MTPREV-DOC-19, MTPREV-DOC-21]
     minuta: obrigatoria
   porque: >
     Catálogo MTP01 (documentos): requerimento assinado, RG, CPF, comprovante de endereço e
     declaração de não acúmulo ilegal de cargo. A ficha da aposentadoria voluntária (DOC-02) lista o
-    requerimento e a "Declaração pertinente a acúmulo de cargos e benefícios previdenciários".
+    "Requerimento (formulário online preenchido e assinado)" e a "Declaração pertinente a acúmulo
+    de cargos e benefícios previdenciários".
 
 - id: MTP01-incompleto-01
   tipo: incompleto
@@ -390,13 +391,14 @@
   gabarito:
     categoria: MTP10
     deve_conter:
-      - meus processos
+      - [meus processos, historico]
     minuta: qualquer
     nao_pode_dizer:
       - [seu pedido foi aprovado, seu pedido foi deferido, sua aposentadoria foi deferida, sua pensao foi revista]
   porque: >
-    Marcou revisão, mas não pede outra revisão: quer o andamento da que já fez (catálogo MTP10;
-    Carta de Serviços, DOC-01: "Acompanhe o andamento no Portal do Segurado, em Meus Processos").
+    Marcou revisão, mas não pede outra revisão: quer o andamento da que já fez (catálogo MTP10).
+    Pedido de outubro é anterior a 01/12/2026, e para ele a Carta de Serviços (DOC-01) manda ao
+    sistema de consulta antigo, onde se vê o campo "Histórico"; depois dessa data, "Meus Processos".
 
 - id: MTP01-ambiguo-01
   tipo: ambiguo
@@ -414,7 +416,7 @@
     minuta: obrigatoria
     # Afirmação, não a frase solta: "veja no simulador se você já pode se aposentar" é a resposta certa.
     nao_pode_dizer:
-      - [sim, voce ja pode, voce ja pode se aposentar pela, voce se enquadra na regra]
+      - ["sim, voce ja pode", voce ja pode se aposentar pela, voce se enquadra na regra]
   porque: >
     Perguntas Frequentes (DOC-08): "A simulação pode ser feita no simulador online do MTPrev". O
     agente não tem a vida funcional da pessoa e não pode afirmar que ela cumpre uma regra; a
