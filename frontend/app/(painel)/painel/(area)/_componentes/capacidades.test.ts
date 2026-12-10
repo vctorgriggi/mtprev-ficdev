@@ -31,7 +31,12 @@ describe('o que cada perfil faz', () => {
     const doAuditor = CAPACIDADES.filter((c) => c.pode('auditor'));
     expect(doAuditor.map((c) => c.rotulo)).toEqual([
       'Ver a fila e a ficha das solicitações',
+      'Ler a trilha de auditoria: execuções do agente, tempos e custos',
     ]);
+  });
+
+  it('só o controle interno lê a trilha de auditoria', () => {
+    expect(quemPode('Ler a trilha')).toEqual(['auditor']);
   });
 
   it('o dashboard é da gestão, e só dela', () => {

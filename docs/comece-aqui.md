@@ -90,6 +90,10 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
    com filtros de período, categoria e situação. Ele lê só a `gold`; sem atendimentos carregados,
    os quadros vêm vazios. Para carregar um arquivo JSONL no formato de `backend/src/plataforma/contratos/atendimento.py`:
    `python -m plataforma.camadas carregar atendimentos <arquivo>` e depois `refinar atendimentos`.
+10. **Auditoria.** Troque para Controle interno e abra a ficha de um pedido que o agente já
+    processou: a "Trilha de auditoria" mostra cada execução (tentativa, tempo, modelo, versão do
+    prompt, tokens, custo, fontes, erro e hash da entrada e da saída). As decisões humanas ficam
+    no Histórico da mesma ficha.
 
 O relatório gerencial do `analista_gestao` (RF09) ainda não tem tela.
 

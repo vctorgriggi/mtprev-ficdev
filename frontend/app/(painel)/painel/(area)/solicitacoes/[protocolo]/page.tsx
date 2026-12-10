@@ -29,6 +29,7 @@ import {
   ValoresRotulados,
   ValorRotulado,
 } from '@/core/painel/textos';
+import { LE_A_TRILHA } from '@/features/auditoria/tipos';
 import { usuarioAtual } from '@/features/autenticacao/api';
 import { ROTULO_PERFIL } from '@/features/autenticacao/tipos';
 import { nomesDosServicos } from '@/features/servicos/api';
@@ -51,6 +52,7 @@ import {
 import { Anexos } from './_componentes/anexos';
 import { Reprocessar } from './_componentes/reprocessar';
 import { RevisaoMinuta } from './_componentes/revisao-minuta';
+import { TrilhaDeAuditoria } from './_componentes/trilha-de-auditoria';
 
 const COR_VERIFICACAO = {
   ok: 'success',
@@ -396,6 +398,17 @@ async function Ficha({
             )}
           </Cartao>
           {s.minuta && <SecaoMinuta minuta={s.minuta} />}
+          {eu.ok && eu.dados.perfil === LE_A_TRILHA && (
+            <Suspense
+              fallback={
+                <Cartao>
+                  <SecaoCarregando linhas={1} itens={3} />
+                </Cartao>
+              }
+            >
+              <TrilhaDeAuditoria protocolo={s.protocolo} />
+            </Suspense>
+          )}
         </ColunaPrincipal>
 
         <ColunaLateral>
