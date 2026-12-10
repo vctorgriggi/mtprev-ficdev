@@ -1,3 +1,4 @@
+import { LE_A_TRILHA } from '@/features/auditoria/tipos';
 import {
   AREAS_DO_PERFIL,
   type Perfil,
@@ -35,6 +36,10 @@ export const CAPACIDADES: readonly {
   {
     rotulo: 'Aprovar, reprovar ou devolver a resposta para correção',
     pode: (p) => DECISOES_DO_PERFIL[p]?.includes('aprovada') ?? false,
+  },
+  {
+    rotulo: 'Ler a trilha de auditoria: execuções do agente, tempos e custos',
+    pode: (p) => p === LE_A_TRILHA,
   },
   {
     rotulo: 'Cuidar do acervo: atualizar, suspender e autorizar documentos',

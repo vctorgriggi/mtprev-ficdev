@@ -156,6 +156,20 @@ def _unidade(tokens: list[str], j: int) -> tuple[str, str | None, int] | None:
     return unidade, qualificador, j + (2 if qualificador else 1)
 
 
+def _milhar(tokens: list[str], j: int, valor: Decimal) -> tuple[Decimal, int]:
+    """'6 mil', '1,5 mil', '2 mil e 500': algarismo seguido de "mil" é um número só."""
+    if j >= len(tokens) or tokens[j] != "mil":
+        return valor, j
+    valor, j = valor * 1000, j + 1
+    if j + 1 < len(tokens) and tokens[j] == "e":
+        seguinte = tokens[j + 1]
+        if seguinte.isdigit() and int(seguinte) < 1000:
+            return valor + int(seguinte), j + 2
+        if (grupo := _grupo(tokens, j + 1)) is not None:
+            return valor + grupo[0], grupo[1]
+    return valor, j
+
+
 def _pula_repeticao(tokens: list[str], j: int, valor: Decimal) -> int:
     """'30 (trinta) dias', '11% (onze por cento)': o parêntese que só repete o número é pulado;
     o que traz outro número fica para ser conferido."""
@@ -191,6 +205,9 @@ def numeros(texto: str) -> Iterator[Numero]:
             digitos = str(int(token)) if token.isdigit() else re.sub(r"\D", "", token)
             valor = _valor(token)
             por_extenso, j = False, i + 1
+            if valor is not None and (milhar := _milhar(tokens, j, valor))[1] > j:
+                valor, j = milhar
+                digitos = f"{valor.normalize():f}".replace(".", "")
         elif (lido := _extenso(tokens, i)) is not None:
             numero, j = lido
             digitos, valor = str(numero), Decimal(numero)

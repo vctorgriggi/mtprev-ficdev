@@ -205,9 +205,7 @@ def downgrade() -> None:
     op.execute("DROP VIEW gold.atendimentos_mensais")
     op.drop_index(op.f("ix_silver_rejeitados_conjunto"), table_name="rejeitados", schema="silver")
     op.drop_table("rejeitados", schema="silver")
-    op.drop_index(
-        op.f("ix_silver_atendimentos_data"), table_name="atendimentos", schema="silver"
-    )
+    op.drop_index(op.f("ix_silver_atendimentos_data"), table_name="atendimentos", schema="silver")
     op.drop_table("atendimentos", schema="silver")
     op.drop_index(op.f("ix_bronze_registros_lote_id"), table_name="registros", schema="bronze")
     op.drop_table("registros", schema="bronze")
