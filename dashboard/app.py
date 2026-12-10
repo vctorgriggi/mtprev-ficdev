@@ -8,7 +8,7 @@ from typing import NoReturn
 import streamlit as st
 
 from api import COOKIE_SESSAO, Cliente, Falha, FalhaDaApi, Filtros, Quadro
-from apresentacao import SITUACOES, tabela, texto
+from apresentacao import SITUACOES, link_na_mesma_aba, tabela, texto
 from graficos import especificacao
 
 API_URL = os.environ.get("API_URL", "http://api:8000")
@@ -40,7 +40,7 @@ def parar(falha: Falha) -> NoReturn:
     aviso, link, rotulo = _AVISOS[falha]
     st.warning(aviso)
     if link and rotulo:
-        st.link_button(rotulo, link)
+        st.html(link_na_mesma_aba(rotulo, link))
     st.stop()
 
 
@@ -98,7 +98,7 @@ except FalhaDaApi as e:
     parar(e.falha)
 
 st.title("Indicadores de atendimento")
-st.link_button("← Voltar ao painel", URL_PAINEL)
+st.html(link_na_mesma_aba("← Voltar ao painel", URL_PAINEL))
 escolhidos = filtros(assuntos)
 
 ultimo: Quadro | None = None

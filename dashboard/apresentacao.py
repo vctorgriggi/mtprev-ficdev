@@ -1,6 +1,8 @@
 """Como os números da API aparecem na tela: mês, taxa e texto em português. Sem cálculo: a conta e
 o denominador são da API."""
 
+from html import escape
+
 from api import Coluna, Quadro, Valor
 
 SEM_VALOR = "—"
@@ -50,3 +52,16 @@ def tabela(quadro: Quadro) -> list[dict[str, str | int]]:
         {c["titulo"]: celula(linha.get(c["nome"]), c) for c in quadro["colunas"]}
         for linha in quadro["linhas"]
     ]
+
+
+_ESTILO_LINK = (
+    "display:inline-block;padding:0.375rem 0.75rem;border:1px solid rgba(28,36,48,0.2);"
+    "border-radius:0.5rem;background:#ffffff;color:#1c2430;text-decoration:none;"
+    "font-size:0.875rem;line-height:1.6"
+)
+
+
+def link_na_mesma_aba(rotulo: str, endereco: str) -> str:
+    """Link com cara de botão para o painel. O `st.link_button` abre em nova aba e cada ida e
+    volta deixaria uma aba aberta; este é para o `st.html`, que o sanitiza."""
+    return f'<a href="{escape(endereco)}" style="{_ESTILO_LINK}">{escape(rotulo)}</a>'

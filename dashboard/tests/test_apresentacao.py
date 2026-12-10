@@ -1,5 +1,5 @@
 from api import Quadro
-from apresentacao import SEM_VALOR, tabela
+from apresentacao import SEM_VALOR, link_na_mesma_aba, tabela
 
 QUADRO: Quadro = {
     "nome": "atendimentos_por_canal",
@@ -34,3 +34,10 @@ def test_tabela_usa_os_titulos_e_formata_em_portugues() -> None:
         # Taxa sem denominador é nula na API: aparece como ausente, nunca como 0%.
         {"Mês": "08/2026", "Canal": "Digital", "Atendimentos": 3, "Taxa de resolução": SEM_VALOR},
     ]
+
+
+def test_link_do_painel_abre_na_mesma_aba_e_escapa_o_endereco() -> None:
+    html = link_na_mesma_aba("← Voltar", '/painel?a="x"&b=<y>')
+    assert "target" not in html
+    assert 'href="/painel?a=&quot;x&quot;&amp;b=&lt;y&gt;"' in html
+    assert ">← Voltar</a>" in html
