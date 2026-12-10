@@ -49,3 +49,22 @@ documentos:
     pendente: PDF sem camada de texto; aguarda o OCR da trilha B
   MTPREV-DOC-39:
     pendente: imagem JPEG; aguarda o OCR da trilha B
+  MTPREV-DOC-41:
+    recorte:
+      inicio: RESOLUÇÃO Nº 108/2025
+  MTPREV-DOC-42:
+    pendente: PDF sem camada de texto; aguarda o OCR da trilha B
+  MTPREV-DOC-43:
+    # O ato anterior no mesmo extrato lista servidores com nome e matrícula.
+    recorte:
+      inicio: PORTARIA Nº 1124/2025/MTPrev/MT
+  MTPREV-DOC-46:
+    # Impressão do IOMAT com um ato só, conferido à mão.
+    recorte:
+      inicio: INSTRUÇÃO NORMATIVA MTPREV Nº. 01/2017.
+      ate_o_fim: true
+  MTPREV-DOC-47:
+    # Depois do enunciado vêm os acórdãos, com nome das partes.
+    recorte:
+      inicio: SÚMULA N. 340
+      fim: AGRAVO REGIMENTAL NO RECURSO ESPECIAL

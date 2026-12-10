@@ -20,7 +20,7 @@ servicos:
     documentos_acervo: [MTPREV-DOC-02, MTPREV-DOC-15]
     urls:
       - https://www.mtprev.mt.gov.br/aposentadoria-voluntaria
-      - https://portal.mt.gov.br/v1/catalog/solicitar-aposentadoria-reserva-reforma/pdf
+      - https://portal.mt.gov.br/v1/catalog/solicitar-aposentadoria-voluntaria-do-servidor-civil/pdf
     cobertura: completa
 
   - codigo: MTP02

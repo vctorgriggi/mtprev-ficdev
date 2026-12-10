@@ -1,5 +1,5 @@
-# Acervo do RAG: os 40 documentos oficiais catalogados com os 12 campos do Final §6.
-# Fonte: docs/pesquisa/mtprev-servicos-e-acervo.md (acesso 2026-12-08). Validado por
+# Acervo do RAG: os documentos oficiais catalogados com os 12 campos do Final §6.
+# Fonte: docs/pesquisa/mtprev-servicos-e-acervo.md (acesso 2026-12-08; DOC-41 em diante, 2026-12-09). Validado por
 # plataforma.contratos.acervo.DocumentoAcervo. Data de publicação só quando o documento a
 # informa (metadado de arquivo e intervalo de datas ficam None).
 versao: 1
@@ -27,14 +27,14 @@ documentos:
   - MTP10
   finalidade: Base principal de "como pedir, documentos, prazo, canal, quem pode"
 - identificador: MTPREV-DOC-02
-  titulo: Solicitar Aposentadoria / Reserva / Reforma (ficha PDF)
+  titulo: Solicitar Aposentadoria Voluntária do Servidor Civil (ficha PDF)
   orgao: MTPrev
   tipo: Carta de Serviços (ficha)
   formato: pdf
-  url: https://portal.mt.gov.br/v1/catalog/solicitar-aposentadoria-reserva-reforma/pdf
+  url: https://portal.mt.gov.br/v1/catalog/solicitar-aposentadoria-voluntaria-do-servidor-civil/pdf
   data_publicacao: null
-  data_acesso: 2026-12-08
-  versao: ficha atualizada em 2025-12-01
+  data_acesso: 2026-12-09
+  versao: ficha atualizada em 2026-12-09
   vigencia: null
   servicos_relacionados:
   - MTP01
@@ -150,10 +150,10 @@ documentos:
   titulo: Lei Complementar nº 810, de 23 de dezembro de 2024
   orgao: ALMT
   tipo: Lei complementar
-  formato: html
-  url: https://www.al.mt.gov.br/norma-juridica/urn:lex:br;mato.grosso:estadual:lei.complementar:2024-12-23;810
+  formato: pdf
+  url: https://www.al.mt.gov.br/norma-juridica/urn:lex:br;mato.grosso:estadual:lei.complementar:2024-12-23;810/gerar-pdf-redacao?marcoHistorico=2024-12-23&tipoTexto=compilado&exibirAnotacao=1
   data_publicacao: 2024-12-23
-  data_acesso: 2026-12-08
+  data_acesso: 2026-12-09
   versao: Redação original
   vigencia: '"Vigente a partir de 23/12/2024" (ficha AL-MT)'
   servicos_relacionados: []
@@ -564,3 +564,97 @@ documentos:
   vigencia: não se aplica
   servicos_relacionados: []
   finalidade: Metas e programas do órgão (perguntas institucionais)
+- identificador: MTPREV-DOC-41
+  titulo: Resolução nº 108/2025 do Conselho de Previdência do RPPS-MT – Altera a Resolução nº 66/2023
+  orgao: Conselho de Previdência do RPPS/MT
+  tipo: Resolução
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/74893239/RESOLUCAO+N%C2%BA+108_2025.pdf/3a5e4ef4-ea64-c501-737c-29050bbeba61?t=1759336467018
+  data_publicacao: 2025-09-23
+  data_acesso: 2026-12-09
+  versao: null
+  vigencia: Em vigor desde a publicação (art. 4º)
+  servicos_relacionados:
+  - MTP06
+  - MTP07
+  finalidade: Redação vigente dos arts. 3º (inciso I), 5º e 9º da política de recenseamento (DOC-27)
+- identificador: MTPREV-DOC-42
+  titulo: Portaria Conjunta nº 02/2025/MTPREV/CGE – Prazos de tramitação dos processos de benefícios
+  orgao: MTPrev / CGE-MT
+  tipo: Portaria
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/70601794/PORTARIA+CONJUNTA+N%C2%BA+002.2025.MTPrev.CGE+-+Estabelecxe+prazos+tramita%C3%A7%C3%A3o+processos+benef%C3%ADcios+previdenci%C3%A1rios+e+do+SPSPMMT.pdf/4649db95-3ebe-90cc-73b7-6f193d0a10fa?t=1762876881603
+  data_publicacao: 2025-11-11
+  data_acesso: 2026-12-09
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP01
+  - MTP03
+  - MTP10
+  finalidade: Prazos de tramitação entre MTPrev e CGE nos processos de benefício
+- identificador: MTPREV-DOC-43
+  titulo: Portaria nº 1.124/2025/MTPREV/MT – Horário de atendimento, jornada e frequência
+  orgao: MTPrev
+  tipo: Portaria
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/70601794/PORTARIA+N%C2%BA+1.124.2025.MTPrev.MT+-+hor%C3%A1rio+de+atendimento%2C+jornada+de+trabalho+e+controle+de+frequ%C3%AAncia.pdf/bb1a2463-de63-cee5-c3e1-b4b68ac63965?t=1762876587311
+  data_publicacao: 2025-11-10
+  data_acesso: 2026-12-09
+  versao: null
+  vigencia: null
+  servicos_relacionados: []
+  finalidade: Horário de atendimento ao público (8h às 16h, de segunda a sexta)
+- identificador: MTPREV-DOC-44
+  titulo: Nota Técnica nº 03/2023 – Reconhecimento de união estável e dependência econômica; documentos
+  orgao: MTPrev (Diretoria de Previdência)
+  tipo: Nota técnica
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/67393108/Nota+T%C3%A9cnica+03_2023+-+Reconhecimento+de+uni%C3%A3o+est%C3%A1vel+e+Depend%C3%AAncia+Econ%C3%B4mica%3B+Documentos%3B+Decreto+n.pdf/556a6d3a-775f-065b-cc1e-afef42c6c7d3?t=1724430092186
+  data_publicacao: 2023-08-03
+  data_acesso: 2026-12-09
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP03
+  finalidade: Documentos que provam união estável e dependência econômica na pensão
+- identificador: MTPREV-DOC-45
+  titulo: Nota Técnica nº 04/2022 – Reconhecimento de união estável e dependência econômica; sentença
+  orgao: MTPrev (Diretoria de Previdência)
+  tipo: Nota técnica
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/67393108/Nota+T%C3%A9cnica+04_2022+-+Reconhecimento+de+uni%C3%A3o+est%C3%A1vel+e+Depend%C3%AAncia+Econ%C3%B4mica%3B+Senten%C3%A7a%3B+Decreto+1.pdf/5b22108e-76b1-734f-82ca-9345fbb21144?t=1724429788734
+  data_publicacao: 2022-05-03
+  data_acesso: 2026-12-09
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP03
+  finalidade: Efeito da sentença judicial de união estável na pensão
+- identificador: MTPREV-DOC-46
+  titulo: Instrução Normativa MTPREV nº 01/2017 – Instrução dos processos de aposentadoria por invalidez e pensão por morte
+  orgao: MTPrev
+  tipo: Instrução normativa
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/65511102/Instru%C3%A7%C3%A3o+Normativa+MTPREV+N%C2%B0+01+2017.pdf/43afa796-f407-dae3-4724-d22f44d006dc?t=1721703462557
+  data_publicacao: 2017-04-10
+  data_acesso: 2026-12-09
+  versao: null
+  vigencia: Alterada pela IN 01/2021 (DOC-22)
+  servicos_relacionados:
+  - MTP01
+  - MTP03
+  finalidade: Documentos exigidos na aposentadoria por incapacidade e na pensão
+- identificador: MTPREV-DOC-47
+  titulo: Súmula 340 do STJ – Lei aplicável à pensão por morte
+  orgao: Superior Tribunal de Justiça
+  tipo: Súmula
+  formato: pdf
+  url: https://www.mtprev.mt.gov.br/documents/5342163/65511055/stj-revista-sumulas-2012_29_capSumula340.pdf/f1473e68-ba91-2ce4-9297-2246d068d08b?t=1721703466117
+  data_publicacao: 2007-08-13
+  data_acesso: 2026-12-09
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP03
+  finalidade: A pensão segue a lei vigente na data do óbito
