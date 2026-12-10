@@ -78,6 +78,8 @@ export interface UsuarioLogado {
   nome: string;
   perfil: Perfil;
   trocaSenhaPendente: boolean;
+  /** Conta de demonstração: troca de perfil pelo menu, sem novo login. */
+  demonstracao: boolean;
 }
 
 export interface SessaoAberta {

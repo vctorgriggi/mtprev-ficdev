@@ -26,7 +26,14 @@ NOMES = {
 async def semear(senha: str) -> list[str]:
     async with fabrica_sessoes()() as sessao:
         for perfil, nome in NOMES.items():
-            await gravar_usuario(sessao, login=perfil.value, nome=nome, perfil=perfil, senha=senha)
+            await gravar_usuario(
+                sessao,
+                login=perfil.value,
+                nome=nome,
+                perfil=perfil,
+                senha=senha,
+                demonstracao=True,
+            )
     return [p.value for p in NOMES]
 
 
