@@ -159,6 +159,29 @@ def test_numero_por_extenso_tambem_e_conferido() -> None:
     assert _verificar("Leve uma certidão.") == []
 
 
+@pytest.mark.parametrize(
+    ("minuta", "fonte"),
+    [
+        ("A renda informada é de 6 mil reais.", "renda de 6.000 reais"),
+        ("A renda informada é de 6.000 reais.", "renda de seis mil reais"),
+        ("O teto é de 1,5 mil.", "teto de 1.500"),
+        ("O teto é de 2 mil e 500.", "teto de dois mil e quinhentos"),
+    ],
+)
+def test_algarismo_seguido_de_mil_e_um_numero_so(minuta: str, fonte: str) -> None:
+    evidencia = Evidencia(texto=fonte, documentos=frozenset({"MTPREV-DOC-03"}))
+    assert verificar(minuta, solicitacao="", evidencias=[evidencia], citacoes=[], campos=[]) == []
+
+
+def test_mil_inventado_barra() -> None:
+    assert _verificar("A renda é de 7 mil reais.") == [
+        "número 7000 não consta da solicitação nem das fontes"
+    ]
+    assert _verificar("O valor é de R$ 7 mil.") == [
+        '"R$ 7000": nenhum trecho citado traz esse número com essa unidade'
+    ]
+
+
 def test_prazo_da_solicitacao_pode_voltar_na_minuta() -> None:
     assert (
         verificar(

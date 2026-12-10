@@ -82,7 +82,7 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
 7. **Dúvidas e simulador.** Em "Dúvidas", pergunte o que quiser ao chatbot; uma pergunta sobre um
    pedido abre a consulta por protocolo. Em "Simulador", informe nascimento, ingresso no serviço
    público e contribuição anterior para ver quando cada regra de aposentadoria se cumpre.
-8. **Acervo.** Entre como `curador_acervo` para ver os 40 documentos, o estado de cada um no
+8. **Acervo.** Entre como `curador_acervo` para ver os 47 documentos, o estado de cada um no
    índice e o que dá para fazer com eles.
 
 9. **Dashboard.** Entre como `gestor` (ou troque para Gestão no menu da conta) e abra
