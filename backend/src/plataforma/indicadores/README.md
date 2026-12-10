@@ -6,7 +6,7 @@ Os números do dashboard, calculados só a partir das views da `gold`, que por s
 
 | Arquivo | O que faz |
 | --- | --- |
-| `../../../migrations/versions/0013_indicadores_gold.py` | Views `gold.atendimentos_agregados`, `qualidade_dos_dados`, `versao_dos_dados` |
+| `../../../migrations/versions/0014_indicadores_gold.py` | Views `gold.atendimentos_agregados`, `qualidade_dos_dados`, `versao_dos_dados` |
 | `quadros.py` | Os cinco quadros: SQL, colunas, denominador e tratamento de cada um |
 | `consultas.py` | `calcular(sessao, nome, filtros)` e `catalogo()` |
 | `esquemas.py` | `Filtros` e `Quadro`, o formato que sai pela API |

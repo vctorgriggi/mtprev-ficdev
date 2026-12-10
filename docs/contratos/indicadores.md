@@ -1,6 +1,6 @@
 # Contrato: indicadores do dashboard (RF07)
 
-Dono: trilha C. Código em `backend/src/plataforma/indicadores/`; views na migração `0013`.
+Dono: trilha C. Código em `backend/src/plataforma/indicadores/`; views na migração `0014`.
 
 ## Rotas
 
