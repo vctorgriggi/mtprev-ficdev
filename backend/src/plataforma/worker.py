@@ -14,6 +14,7 @@ from plataforma.agente.modelo import proponente_configurado
 from plataforma.agente.processar import processar
 from plataforma.api.fila import FilaArq
 from plataforma.aplicacao import acervo, revisao, solicitacoes
+from plataforma.auditoria.registro import auditar
 from plataforma.config import configuracao
 from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
 from plataforma.logs import mostrar_logs
@@ -50,10 +51,10 @@ async def iniciar_processamento(ctx: dict[str, Any], protocolo: str) -> str:
         proponente = ctx.get("proponente")
         if proponente is None:
             return "em_processamento"
+        tentativa = int(ctx.get("job_try", 1))
         try:
-            await processar(sessao, solicitacao, proponente)
+            await processar(sessao, solicitacao, proponente, tentativa)
         except Exception:
-            tentativa = int(ctx.get("job_try", 1))
             if tentativa < TENTATIVAS:
                 log.warning("agente falhou em %s (tentativa %s)", protocolo, tentativa)
                 raise Retry(defer=15 * tentativa) from None
@@ -79,7 +80,13 @@ async def entregar_resposta(ctx: dict[str, Any], protocolo: str) -> str:
             return "protocolo inexistente"
         if solicitacao.situacao is not SituacaoSolicitacao.APROVADA:
             return f"ignorado: já em {solicitacao.situacao}"
-        await revisao.entregar(sessao, solicitacao)
+        async with auditar(
+            "worker.entregar",
+            protocolo=protocolo,
+            tentativa=int(ctx.get("job_try", 1)),
+            chave_idempotencia=f"entrega:{protocolo}:{solicitacoes.rodada(solicitacao)}",
+        ):
+            await revisao.entregar(sessao, solicitacao)
         return "respondida"
 
 

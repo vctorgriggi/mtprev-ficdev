@@ -443,10 +443,10 @@ O Edital 01/2024/MTPREV não foi incluído de propósito. É uma lista nominal d
 - Link da IN 01/MTPREV/2019 (procedimentos de CTC) no site do MTPrev, com `legislacaoId=1556`: devolveu 11 bytes, link quebrado.
 - Link da EC 92/2020 na AL-MT (`/legislacao/22639/visualizar`): HTTP 404. Usei a versão da SEFAZ.
 - Sistemas da SEPLAG (Portal do Servidor, Sistema do Censo, Cédula C, certidões) e o protocolo SAD: não responderam ao curl (timeout) em 2026-12-08. A existência e o funcionamento não foram confirmados.
-- IN 01/2017/MTPREV (processo administrativo digital previdenciário): o link aponta para um visualizador JavaScript do IOMAT. Não foi aberto.
+- IN 01/2017/MTPREV: na página de legislação do MTPrev ela abre como PDF da impressão do IOMAT e trata da instrução dos processos de aposentadoria por invalidez e pensão por morte. Está no acervo (DOC-46).
 - O Diário Oficial (IOMAT) não foi pesquisado diretamente. Usei os extratos do DOE hospedados no MTPrev.
 - O portal de legislação da Casa Civil (legislacao.mt.gov.br) não foi consultado.
-- Só a 1ª página (20 de 241) da lista de legislação do MTPrev foi lida.
+- A lista de legislação do MTPrev (241 atos) foi lida inteira em 2026-12-09. Os atos úteis ao atendimento entraram como DOC-41 a DOC-47; o restante é administrativo interno (comissões, designações, patrimônio).
 - PDFs sem texto, que precisam de OCR: Portaria 1068/2026 e Portaria 79/2020. O calendário de salários é uma imagem.
 
 **Divergências entre fontes oficiais** (registradas sem resolver):
@@ -456,6 +456,7 @@ O Edital 01/2024/MTPREV não foi incluído de propósito. É uma lista nominal d
   - Página Endereço: 08h às 17h.
   - Ficha de aposentadoria da Carta: atendimento geral das 10h às 12h e das 13h às 17h; protocolo das 8h às 17h.
   - Unidade cadastrada no Portal de Serviços: 8h às 16h.
+  - Portaria 1.124/2025 (DOC-43), o ato normativo: público externo das 8h às 16h, de segunda a sexta.
 - **Número do endereço.** O site informa 487. A unidade cadastrada no Portal de Serviços informa "4877".
 - **E-mail para cópia de processo.** A Carta informa copia.emprestimodeprocesso@mtprev.mt.gov.br. O FAQ informa gpa@mtprev.mt.gov.br.
 - **Regimento Interno citado.** A ficha "Solicitar Reconsideração" cita o Decreto 1.685/2025 como Regimento. O Decreto 2.328/2026 revogou esse decreto.

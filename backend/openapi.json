@@ -1839,6 +1839,229 @@
           }
         }
       }
+    },
+    "/auditoria": {
+      "get": {
+        "tags": [
+          "auditoria"
+        ],
+        "summary": "Ler Trilha",
+        "operationId": "ler_trilha_auditoria_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "protocolo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Protocolo"
+            }
+          },
+          {
+            "name": "relatorio_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Relatorio Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventoAuditoria"
+                  },
+                  "title": "Response Ler Trilha Auditoria Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicadores": {
+      "get": {
+        "tags": [
+          "indicadores"
+        ],
+        "summary": "Listar",
+        "operationId": "listar_indicadores_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResumoQuadro"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Indicadores Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/indicadores/{nome}": {
+      "get": {
+        "tags": [
+          "indicadores"
+        ],
+        "summary": "Ler Quadro",
+        "operationId": "ler_quadro_indicadores__nome__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "nome",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Nome"
+            }
+          },
+          {
+            "name": "de",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "De"
+            }
+          },
+          {
+            "name": "ate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ate"
+            }
+          },
+          {
+            "name": "categoria",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Categoria"
+            }
+          },
+          {
+            "name": "situacao",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SituacaoAtendimento"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Situacao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quadro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sem esse quadro"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2177,6 +2400,35 @@
           "OUTROS"
         ],
         "title": "CodigoServico"
+      },
+      "Coluna": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "mes",
+              "texto",
+              "inteiro",
+              "taxa"
+            ],
+            "title": "Tipo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "titulo",
+          "tipo"
+        ],
+        "title": "Coluna"
       },
       "ComplementacaoDoSegurado": {
         "properties": {
@@ -2940,6 +3192,194 @@
         "title": "EtapaPublica",
         "description": "O que o cidadão vê. Revisão, correção, reprovação e erro são trabalho interno: aparecem\ncomo análise, para a etiqueta não anunciar decisão que ninguém aprovou."
       },
+      "EventoAuditoria": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "protocolo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protocolo"
+          },
+          "relatorio_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relatorio Id"
+          },
+          "etapa": {
+            "type": "string",
+            "title": "Etapa"
+          },
+          "ferramenta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ferramenta"
+          },
+          "ator": {
+            "$ref": "#/components/schemas/TipoAtor"
+          },
+          "modelo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelo"
+          },
+          "versao_prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao Prompt"
+          },
+          "fontes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fontes"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Inicio"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fim"
+          },
+          "duracao_ms": {
+            "type": "integer",
+            "title": "Duracao Ms"
+          },
+          "tentativa": {
+            "type": "integer",
+            "title": "Tentativa"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusEvento"
+          },
+          "erro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erro"
+          },
+          "tokens_entrada": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens Entrada"
+          },
+          "tokens_saida": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens Saida"
+          },
+          "custo_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custo Usd"
+          },
+          "hash_entrada": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hash Entrada"
+          },
+          "hash_saida": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hash Saida"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "protocolo",
+          "relatorio_id",
+          "etapa",
+          "ferramenta",
+          "ator",
+          "modelo",
+          "versao_prompt",
+          "fontes",
+          "inicio",
+          "fim",
+          "duracao_ms",
+          "tentativa",
+          "status",
+          "erro",
+          "tokens_entrada",
+          "tokens_saida",
+          "custo_usd",
+          "hash_entrada",
+          "hash_saida"
+        ],
+        "title": "EventoAuditoria"
+      },
       "EventoDoAcervo": {
         "properties": {
           "acao": {
@@ -3088,6 +3528,60 @@
           "eventos"
         ],
         "title": "FichaDoAcervo"
+      },
+      "Filtros": {
+        "properties": {
+          "de": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "De"
+          },
+          "ate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ate"
+          },
+          "categoria": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9_]{1,60}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria",
+            "description": "Assunto do atendimento"
+          },
+          "situacao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SituacaoAtendimento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "Filtros",
+        "description": "Período em meses inteiros: `de` e `ate` contam o mês em que caem."
       },
       "FonteCitada": {
         "properties": {
@@ -3863,6 +4357,92 @@
         ],
         "title": "Provento"
       },
+      "Quadro": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          },
+          "usa_filtros": {
+            "type": "boolean",
+            "title": "Usa Filtros"
+          },
+          "colunas": {
+            "items": {
+              "$ref": "#/components/schemas/Coluna"
+            },
+            "type": "array",
+            "title": "Colunas"
+          },
+          "linhas": {
+            "items": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Linhas"
+          },
+          "denominador": {
+            "type": "string",
+            "title": "Denominador"
+          },
+          "tratamento": {
+            "type": "string",
+            "title": "Tratamento",
+            "description": "Como duplicados e dados ausentes entraram na conta"
+          },
+          "filtros": {
+            "$ref": "#/components/schemas/Filtros"
+          },
+          "versao_dados": {
+            "type": "string",
+            "title": "Versao Dados"
+          },
+          "calculado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Calculado Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "titulo",
+          "descricao",
+          "usa_filtros",
+          "colunas",
+          "linhas",
+          "denominador",
+          "tratamento",
+          "filtros",
+          "versao_dados",
+          "calculado_em"
+        ],
+        "title": "Quadro"
+      },
       "RecusaDeAnexos": {
         "properties": {
           "arquivos": {
@@ -4065,6 +4645,34 @@
           "divergencias"
         ],
         "title": "ResultadoRegra"
+      },
+      "ResumoQuadro": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "descricao": {
+            "type": "string",
+            "title": "Descricao"
+          },
+          "usa_filtros": {
+            "type": "boolean",
+            "title": "Usa Filtros"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "titulo",
+          "descricao",
+          "usa_filtros"
+        ],
+        "title": "ResumoQuadro"
       },
       "Revisao": {
         "properties": {
@@ -4378,6 +4986,15 @@
         ],
         "title": "SituacaoAcervo"
       },
+      "SituacaoAtendimento": {
+        "type": "string",
+        "enum": [
+          "resolvido",
+          "nao_resolvido",
+          "nao_informado"
+        ],
+        "title": "SituacaoAtendimento"
+      },
       "SituacaoOrientacao": {
         "type": "string",
         "enum": [
@@ -4586,6 +5203,16 @@
         ],
         "title": "SolicitanteDoPedido",
         "description": "Quem fez o pedido. `verificado` só no pedido da área do segurado, que vem do login; no\nportal o CPF é o que a pessoa digitou, e o cadastro com ele é o que o servidor confere."
+      },
+      "StatusEvento": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "erro",
+          "abortado"
+        ],
+        "title": "StatusEvento",
+        "description": "Desfecho de uma etapa na trilha de auditoria (RF12)."
       },
       "Suspensao": {
         "properties": {

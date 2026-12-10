@@ -22,6 +22,7 @@ from plataforma.agente.ferramentas import (
 )
 from plataforma.aplicacao import revisao
 from plataforma.aplicacao.catalogo import carregar_catalogo
+from plataforma.auditoria.registro import auditar
 from plataforma.contratos.dicionario import (
     CampoExtraido,
     DicionarioResposta,
@@ -31,7 +32,7 @@ from plataforma.contratos.dicionario import (
     ResultadoProposto,
     Verificacao,
 )
-from plataforma.contratos.enums import SituacaoSolicitacao
+from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
 from plataforma.nucleo import barreira
 from plataforma.nucleo.minimizacao import mascarar
 from plataforma.persistencia.modelos import ArquivoModelo, SolicitacaoModelo
@@ -160,10 +161,22 @@ def montar_dicionario(
 
 
 async def processar(
-    sessao: AsyncSession, solicitacao: SolicitacaoModelo, proponente: Proponente
+    sessao: AsyncSession,
+    solicitacao: SolicitacaoModelo,
+    proponente: Proponente,
+    tentativa: int = 1,
 ) -> DicionarioResposta:
     entrada = montar_entrada(solicitacao, await revisao.ultimo_dicionario(sessao, solicitacao))
-    proposicao = await proponente(entrada)
+    async with auditar(
+        "agente.propor", ator=TipoAtor.AGENTE, protocolo=solicitacao.protocolo, tentativa=tentativa
+    ) as execucao:
+        execucao.entrada = entrada.model_dump(mode="json")
+        proposicao = await proponente(entrada)
+        execucao.saida = proposicao.proposta.model_dump(mode="json")
+        execucao.fontes = sorted({f.documento_id for f in proposicao.proposta.fontes})
+        if m := proposicao.metricas:
+            execucao.modelo, execucao.versao_prompt = m.modelo, m.versao_prompt
+            execucao.tokens_entrada, execucao.tokens_saida = m.tokens_entrada, m.tokens_saida
     anexos = await sessao.scalar(
         select(func.count()).where(ArquivoModelo.solicitacao_id == solicitacao.id)
     )

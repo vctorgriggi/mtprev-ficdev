@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.agente.processar import montar_entrada
 from plataforma.aplicacao import revisao, solicitacoes
+from plataforma.auditoria import consultas
 from plataforma.contratos.dicionario import DicionarioResposta, Pendencia, Verificacao
 from plataforma.contratos.enums import Perfil, SituacaoSolicitacao, TipoAtor
 from plataforma.nucleo.barreira import REGRA
@@ -130,6 +131,12 @@ async def test_analista_aprova_e_o_worker_entrega(
 
     assert await entregar_resposta({}, protocolo) == "respondida"
     assert (await entregar_resposta({}, protocolo)).startswith("ignorado")
+    entregas = [
+        e
+        for e in await consultas.trilha(sessao, protocolo=protocolo)
+        if e.etapa == "worker.entregar"
+    ]
+    assert [e.status for e in entregas] == ["ok"]
     andamento = await _andamento(cliente, criada)
     assert andamento["etapa"] == "respondido"
     assert andamento["resposta"] == MINUTA
