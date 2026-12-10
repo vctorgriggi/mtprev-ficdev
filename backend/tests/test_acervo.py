@@ -172,7 +172,32 @@ def test_gravar_troca_o_arquivo_de_outro_formato(
     coleta.gravar("MTPREV-DOC-10", b"<html>ficha</html>", "html")
     coletado = coleta.gravar("MTPREV-DOC-10", b"%PDF-1.7", "pdf")
     assert sorted(p.name for p in tmp_path.iterdir()) == ["MTPREV-DOC-10.pdf"]
-    assert coleta.localizar("MTPREV-DOC-10") == coletado.caminho
+    doc = carregar_manifesto().por_id("MTPREV-DOC-10")
+    assert doc is not None
+    assert coleta.localizar(doc, carregar_curadoria().de(doc.identificador)) == coletado.caminho
+
+
+def test_formato_do_manifesto_vale_tambem_para_pagina_e_json() -> None:
+    # PDF aceito para documento marcado como HTML some na coleta seguinte, que traz a página.
+    with pytest.raises(coleta.Bloqueio, match="corrija o formato"):
+        coleta.conferir(b"%PDF-1.7 ...", FormatoDocumento.HTML)
+    with pytest.raises(coleta.Bloqueio, match="corrija o formato"):
+        coleta.conferir(b'{"lei": 810}', FormatoDocumento.HTML)
+
+
+def test_indice_so_le_o_arquivo_do_formato_do_manifesto(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(coleta, "pasta", lambda: tmp_path)
+    doc = carregar_manifesto().por_id("MTPREV-DOC-10")
+    assert doc is not None and doc.formato is FormatoDocumento.PDF
+    ajuste = carregar_curadoria().de(doc.identificador)
+    # Casca de página de uma coleta antiga, de quando o manifesto dizia HTML.
+    (tmp_path / "MTPREV-DOC-10.html").write_bytes(b"<html>casca</html>")
+    assert coleta.localizar(doc, ajuste) is None
+
+    pdf = coleta.gravar(doc.identificador, b"%PDF-1.7", "pdf")
+    assert coleta.localizar(doc, ajuste) == pdf.caminho
 
 
 def test_trechos_respeitam_tamanho_pagina_e_sobreposicao() -> None:

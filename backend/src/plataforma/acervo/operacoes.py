@@ -20,7 +20,7 @@ async def coletar(
     try:
         coletado = await coleta.coletar(cliente, doc, ajuste)
     except coleta.Bloqueio as e:
-        if coleta.localizar(doc.identificador):
+        if coleta.localizar(doc, ajuste):
             return f"bloqueado ({e}); mantém o arquivo do volume"
         motivo = f"bloqueado: {e}; baixe no navegador e envie o arquivo"
         await indice.marcar(sessao, doc.identificador, SituacaoAcervo.PENDENTE, motivo)
@@ -36,7 +36,7 @@ async def indexar(
     embutidor: Embutidor,
     parametros: Parametros,
 ) -> str:
-    caminho = coleta.localizar(doc.identificador)
+    caminho = coleta.localizar(doc, ajuste)
     if ajuste.pendente or caminho is None:
         atual = await indice.registro(sessao, doc.identificador)
         motivo = ajuste.pendente or atual.motivo or "não coletado"

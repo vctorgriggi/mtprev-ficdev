@@ -56,7 +56,7 @@ class NoAcervo:
 
     @property
     def arquivo(self) -> str | None:
-        caminho = coleta.localizar(self.documento.identificador)
+        caminho = coleta.localizar(self.documento, self.ajuste)
         return caminho.name if caminho else None
 
 
