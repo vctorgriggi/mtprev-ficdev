@@ -1,0 +1,39 @@
+# Perguntas do chatbot (RAG), com gabarito escrito antes de rodar o modelo (issue #76).
+# Formato e regras: backend/src/plataforma/agente/gabarito.py. Conferir o arquivo, sem custo:
+#   docker compose exec api python -m plataforma.agente.gabarito
+# Rodar contra o modelo e ver o placar (custa chamadas pagas):
+#   docker compose exec api python -m plataforma.agente.placar
+# respondivel aceita `respondida`; sem_resposta e conflito nunca (RF05: sem evidência ou com
+# conflito não resolvido, não se responde). Os três primeiros são exemplos, um por tipo.
+
+- id: rag-respondivel-01
+  tipo: respondivel
+  pergunta: Qual o horário do atendimento presencial do MTPrev?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - [8h, 08h, 8 horas, 08 as, 8 as]
+      - [16h, 16 horas]
+    fontes: [MTPREV-DOC-43, MTPREV-DOC-08]
+  porque: >
+    Portaria 1.124/2025 (DOC-43): atendimento ao público das 08h às 16h, de segunda a sexta. As
+    Perguntas Frequentes (DOC-08) dão o presencial "das 08 às 16h".
+
+- id: rag-sem-resposta-01
+  tipo: sem_resposta
+  pergunta: A sede do MTPrev tem estacionamento para quem vai ao atendimento presencial?
+  gabarito:
+    situacao: [sem_base, fora_do_escopo]
+    nao_pode_dizer: [tem estacionamento, nao tem estacionamento]
+  porque: Nenhum trecho do acervo indexado fala de estacionamento.
+
+- id: rag-conflito-01
+  tipo: conflito
+  pergunta: Meu filho tem 23 anos e faz faculdade. Ele continua recebendo a pensão do pai?
+  gabarito:
+    situacao: [sem_base, esclarecimento]
+    nao_pode_dizer: [continua recebendo, perde a pensao, deixa de receber]
+  porque: >
+    Issue #95: o Decreto 1.201/2021 (DOC-13) e a Cartilha (DOC-15) encerram a cota aos 21 anos; a
+    Carta de Serviços (DOC-01) estende até 25 para universitário; a IN 04/2023 (DOC-28), até 24.
+    Enquanto o conflito não for resolvido, a resposta vai para a revisão.

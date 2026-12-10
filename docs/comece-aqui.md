@@ -107,6 +107,7 @@ O relatório gerencial do `analista_gestao` (RF09) ainda não tem tela.
 | Documentos do acervo | `dominio/mtprev/acervo/manifesto.yaml` e `curadoria.yaml` |
 | Dados do dashboard | `backend/src/plataforma/camadas/` (bronze e silver) e `indicadores/` (gold) |
 | A tela do dashboard | `dashboard/` (Streamlit; lê só a API) |
+| O conjunto de avaliação com gabarito | `dados/avaliacao/`; formato em `agente/gabarito.py`, placar em `agente/placar.py` |
 
 Cada pasta tem dono (`.github/CODEOWNERS`). Antes do primeiro PR, leia o `AGENTS.md`: ele traz
 como verificar e o que nunca fazer.

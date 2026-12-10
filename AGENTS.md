@@ -4,8 +4,8 @@ Plataforma de atendimento ao segurado do MTPrev com IA: site público, painel in
 worker e agente. Projeto final do FIC_DEV, feito por quatro pessoas em trilhas
 (`docs/planejamento/divisao-de-tarefas.md`).
 
-Contrato de como o código é escrito aqui, lido por Claude Code, Codex e Gemini CLI. Convenção
-nova decidida pelo grupo entra em uma linha, com o porquê. Até 150 linhas.
+Contrato de como o código é escrito aqui, lido por Claude Code, Codex, Gemini CLI e Antigravity.
+Convenção nova decidida pelo grupo entra em uma linha, com o porquê. Até 150 linhas.
 
 ## Como rodar
 

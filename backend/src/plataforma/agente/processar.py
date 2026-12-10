@@ -11,6 +11,7 @@ from plataforma.agente.contratos import (
     ComplementacaoEnviada,
     CorrecaoPedida,
     Entrada,
+    Metricas,
     Proponente,
     Proposicao,
     ServicoListado,
@@ -85,28 +86,55 @@ def montar_entrada(
     )
 
 
+def _evidencias(solicitacao: SolicitacaoModelo, proposicao: Proposicao) -> list[barreira.Evidencia]:
+    ficha = consultar_servico(solicitacao.servico_codigo)
+    return ([ficha.evidencia()] if ficha else []) + proposicao.evidencias
+
+
+def problemas_da_proposta(solicitacao: SolicitacaoModelo, proposicao: Proposicao) -> list[str]:
+    """O que impede a minuta de seguir: a barreira e as fontes fora do manifesto."""
+    p = proposicao.proposta
+    manifesto = carregar_manifesto()
+    problemas = barreira.verificar(
+        p.minuta,
+        solicitacao=escrito_pelo_solicitante(solicitacao),
+        evidencias=_evidencias(solicitacao, proposicao),
+        citacoes=[barreira.Citacao(f.documento_id, trecho_citado(f.trecho)) for f in p.fontes],
+        campos=[barreira.CampoLido(c.nome, c.trecho) for c in p.campos],
+    )
+    return problemas + [
+        f"{f.documento_id}: não está no manifesto do acervo"
+        for f in p.fontes
+        if manifesto.por_id(f.documento_id) is None
+    ]
+
+
+async def propor(
+    solicitacao: SolicitacaoModelo, entrada: Entrada, proponente: Proponente
+) -> tuple[Proposicao, list[Metricas]]:
+    """Uma citação mal copiada derrubaria a minuta inteira: o modelo tem uma chance de corrigir,
+    com o que a barreira achou, e a correção passa pela mesma barreira. Abstenção não se repete."""
+    proposicao = await proponente(entrada)
+    metricas = [proposicao.metricas] if proposicao.metricas else []
+    problemas = problemas_da_proposta(solicitacao, proposicao)
+    if problemas and proposicao.proposta.minuta is not None:
+        proposicao = await proponente(entrada.model_copy(update={"revisar": problemas}))
+        metricas += [proposicao.metricas] if proposicao.metricas else []
+    return proposicao, metricas
+
+
 def montar_dicionario(
     solicitacao: SolicitacaoModelo, proposicao: Proposicao, anexos: int
 ) -> DicionarioResposta:
     """Monta o dicionário de resposta (Final §9). A minuta só entra se a barreira passa."""
     p = proposicao.proposta
-    ficha = consultar_servico(solicitacao.servico_codigo)
-    evidencias = [ficha.evidencia()] if ficha else []
-    evidencias += proposicao.evidencias
+    evidencias = _evidencias(solicitacao, proposicao)
     manifesto = carregar_manifesto()
-
-    problemas = barreira.verificar(
-        p.minuta,
-        solicitacao=escrito_pelo_solicitante(solicitacao),
-        evidencias=evidencias,
-        citacoes=[barreira.Citacao(f.documento_id, trecho_citado(f.trecho)) for f in p.fontes],
-        campos=[barreira.CampoLido(c.nome, c.trecho) for c in p.campos],
-    )
+    problemas = problemas_da_proposta(solicitacao, proposicao)
     fontes = []
     for f in p.fontes:
         documento = manifesto.por_id(f.documento_id)
         if documento is None:
-            problemas.append(f"{f.documento_id}: não está no manifesto do acervo")
             continue
         citacao = barreira.Citacao(f.documento_id, trecho_citado(f.trecho))
         lida = barreira.origem(citacao, evidencias)
@@ -171,15 +199,19 @@ async def processar(
         "agente.propor", ator=TipoAtor.AGENTE, protocolo=solicitacao.protocolo, tentativa=tentativa
     ) as execucao:
         execucao.entrada = entrada.model_dump(mode="json")
-        proposicao = await proponente(entrada)
+        proposicao, metricas = await propor(solicitacao, entrada, proponente)
         execucao.saida = proposicao.proposta.model_dump(mode="json")
         execucao.fontes = sorted({f.documento_id for f in proposicao.proposta.fontes})
-        if m := proposicao.metricas:
-            execucao.modelo, execucao.versao_prompt = m.modelo, m.versao_prompt
-            execucao.tokens_entrada, execucao.tokens_saida = m.tokens_entrada, m.tokens_saida
+        if metricas:
+            execucao.modelo, execucao.versao_prompt = (
+                metricas[-1].modelo,
+                metricas[-1].versao_prompt,
+            )
+            execucao.tokens_entrada = sum(m.tokens_entrada for m in metricas)
+            execucao.tokens_saida = sum(m.tokens_saida for m in metricas)
     anexos = await sessao.scalar(
         select(func.count()).where(ArquivoModelo.solicitacao_id == solicitacao.id)
     )
     dicionario = montar_dicionario(solicitacao, proposicao, anexos or 0)
-    log.info("agente %s: %s", solicitacao.protocolo, proposicao.metricas)
+    log.info("agente %s em %d tentativa(s): %s", solicitacao.protocolo, len(metricas), metricas)
     return await revisao.propor_minuta(sessao, solicitacao, dicionario)
