@@ -154,8 +154,12 @@ def proponente_configurado() -> Proponente:
 
 
 def criar_orientador(
-    modelo: str, esforco: Esforco | None = None, buscador: Buscador | None = None
+    modelo: str,
+    esforco: Esforco | None = None,
+    buscador: Buscador | None = None,
+    prompt: str = "orientador",
 ) -> Orientador:
+    """`prompt`: "orientador" responde ao cidadão; "consultor", ao servidor no painel."""
     chave_da_openai()
 
     async def orientar(consulta: Consulta) -> Orientada:
@@ -163,7 +167,7 @@ def criar_orientador(
         orientacao, metricas = await executar(
             modelo=modelo,
             esforco=esforco,
-            instrucoes=instrucoes("orientador"),
+            instrucoes=instrucoes(prompt),
             ferramentas=ferramentas(evidencias, buscador),
             esquema=Orientacao,
             mensagem=consulta.model_dump_json(indent=2),
@@ -173,7 +177,7 @@ def criar_orientador(
     return orientar
 
 
-def orientador_configurado() -> Orientador:
+def orientador_configurado(prompt: str = "orientador") -> Orientador:
     cfg = configuracao()
     buscador = buscador_do_acervo(embutidor_configurado())
-    return criar_orientador(cfg.modelo_agente, cfg.esforco_agente, buscador)
+    return criar_orientador(cfg.modelo_agente, cfg.esforco_agente, buscador, prompt)

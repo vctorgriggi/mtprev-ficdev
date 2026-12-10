@@ -54,6 +54,15 @@ def obter_orientador(request: Request) -> Orientador:
     return orientador
 
 
+def obter_consultor(request: Request) -> Orientador:
+    consultor = cast(Orientador | None, getattr(request.app.state, "consultor", None))
+    if consultor is None:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "assistente sem modelo configurado"
+        )
+    return consultor
+
+
 def obter_locutor(request: Request) -> Locutor:
     locutor = cast(Locutor | None, getattr(request.app.state, "locutor", None))
     if locutor is None:

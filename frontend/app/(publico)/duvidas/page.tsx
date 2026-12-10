@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 
 import { Aviso, CabecalhoSecao, Trilha } from '@/core/publico/blocos';
+import { SUGESTOES_GERAIS } from '@/features/orientacao/sugestoes';
 
-import { Conversa } from './conversa';
+import { Conversa } from '../_componentes/conversa';
 
 export const metadata: Metadata = { title: 'Tire suas dúvidas' };
 
@@ -34,7 +35,7 @@ export default function PaginaDuvidas() {
               pede o protocolo e o código de acompanhamento.
             </p>
           </Aviso>
-          <Conversa />
+          <Conversa sugestoes={SUGESTOES_GERAIS} />
         </div>
       </div>
     </>

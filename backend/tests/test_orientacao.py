@@ -1,20 +1,28 @@
 """O chatbot sem modelo: um orientador falso no lugar do Agno, e a barreira de verdade."""
 
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any, cast
 
 import pytest
+from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from redis.asyncio import Redis
 
 from plataforma.agente.contratos import Consulta, Orientacao, Orientada, TrechoCitado
 from plataforma.agente.ferramentas import consultar_servico
-from plataforma.agente.orientar import ANDAMENTO, APOIO, ESCLARECER, FORA_DO_ESCOPO, SEM_BASE
+from plataforma.agente.orientar import (
+    ANDAMENTO,
+    AO_SERVIDOR,
+    APOIO,
+    ESCLARECER,
+    FORA_DO_ESCOPO,
+    SEM_BASE,
+)
 from plataforma.api.app import criar_app
 from plataforma.api.cota import CotaRedis
-from plataforma.api.dependencias import obter_cota, obter_orientador
-from plataforma.contratos.enums import CodigoServico
+from plataforma.api.dependencias import obter_consultor, obter_cota, obter_orientador
+from plataforma.contratos.enums import CodigoServico, Perfil
 from plataforma.logs import mostrar_logs
 from plataforma.nucleo.minimizacao import mascarar
 
@@ -421,3 +429,73 @@ def test_mostrar_logs_nao_duplica_a_saida() -> None:
     plataforma = logging.getLogger("plataforma")
     assert plataforma.level == logging.INFO
     assert [h.get_name() for h in plataforma.handlers].count("plataforma") == 1
+
+
+@pytest.fixture
+def consultor() -> OrientadorFalso:
+    return OrientadorFalso()
+
+
+@pytest.fixture
+async def painel(
+    cliente: AsyncClient, app: FastAPI, consultor: OrientadorFalso, cota: CotaFalsa
+) -> AsyncClient:
+    app.dependency_overrides[obter_consultor] = lambda: consultor
+    app.dependency_overrides[obter_cota] = lambda: cota
+    return cliente
+
+
+async def test_assistente_do_painel_exige_login(painel: AsyncClient) -> None:
+    r = await painel.post("/orientacao/painel", json={"pergunta": "E a pensão?"})
+    assert r.status_code == 401
+
+
+@pytest.mark.parametrize("perfil", list(Perfil))
+async def test_todo_perfil_do_painel_consulta_o_assistente(
+    painel: AsyncClient,
+    entrar_como: Callable[[Perfil], Awaitable[dict[str, str]]],
+    cota: CotaFalsa,
+    perfil: Perfil,
+) -> None:
+    cabecalho = await entrar_como(perfil)
+    r = await painel.post(
+        "/orientacao/painel", json={"pergunta": "Qual o prazo da pensão?"}, headers=cabecalho
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["resposta"] == RESPOSTA
+    # A cota conta por conta do painel, não pelo endereço do servidor do Next.
+    assert cota.clientes[0].startswith("painel:")
+
+
+async def test_assistente_do_painel_tem_textos_de_servidor(
+    painel: AsyncClient,
+    entrar_como: Callable[[Perfil], Awaitable[dict[str, str]]],
+    consultor: OrientadorFalso,
+) -> None:
+    cabecalho = await entrar_como(Perfil.ATENDENTE)
+    consultor.orientacao = _orientacao(assunto="andamento", resposta="O pedido foi aprovado.")
+    r = await painel.post(
+        "/orientacao/painel", json={"pergunta": "O pedido da Maria saiu?"}, headers=cabecalho
+    )
+    corpo = r.json()
+    assert (corpo["situacao"], corpo["resposta"]) == ("andamento", AO_SERVIDOR.andamento)
+    assert corpo["resposta"] != ANDAMENTO
+
+    consultor.orientacao = _orientacao(resposta="O prazo é de 45 dias.")
+    r = await painel.post(
+        "/orientacao/painel", json={"pergunta": "Qual o prazo?"}, headers=cabecalho
+    )
+    assert r.json()["resposta"] == AO_SERVIDOR.sem_base
+
+
+async def test_assistente_do_painel_respeita_a_cota(
+    painel: AsyncClient,
+    entrar_como: Callable[[Perfil], Awaitable[dict[str, str]]],
+    consultor: OrientadorFalso,
+    cota: CotaFalsa,
+) -> None:
+    cabecalho = await entrar_como(Perfil.GESTOR)
+    cota.livre = False
+    r = await painel.post("/orientacao/painel", json={"pergunta": "E a CTC?"}, headers=cabecalho)
+    assert r.status_code == 429
+    assert consultor.consultas == []

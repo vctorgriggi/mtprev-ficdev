@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { MolduraPainel } from '@/core/painel/moldura';
 import { areasDaSessao, dashboardDaSessao } from '@/features/autenticacao/api';
 
+import { Assistente } from './_componentes/assistente';
 import { ContaUsuario } from './_componentes/conta-usuario';
 import { FONTE_DOS_SELOS, selosDaSessao } from './_componentes/selos';
 
@@ -33,6 +34,7 @@ export default function LayoutArea({ children }: LayoutProps<'/painel'>) {
       }
     >
       {children}
+      <Assistente />
     </MolduraPainel>
   );
 }

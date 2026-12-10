@@ -70,7 +70,9 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
 3. **Painel, como atendente.** Em http://localhost:3000/painel, o usuário é `atendente` e a senha
    é a `SENHA_DEMO`. A fila mostra quem espera há mais tempo primeiro. Na ficha estão o texto, os
    anexos, quem pediu, a minuta do agente com as fontes e as verificações. O atendente pode pedir
-   complementação, mas não aprova.
+   complementação, mas não aprova. O botão "Dúvidas", no canto de toda tela do painel, abre o
+   assistente de consulta: responde dúvidas de regra e procedimento com os documentos do acervo e
+   não vê pedidos.
 4. **Painel, como analista.** No menu da conta, em "Trocar de perfil", escolha Análise de
    benefícios. Na mesma ficha você pode editar a minuta e decidir: aprovar e enviar, devolver
    para correção (o agente refaz com a sua observação), pedir complementação ou reprovar.
@@ -79,8 +81,9 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
 6. **Área do segurado.** Em "Área do segurado", entre com um CPF impresso pelo `segurados_demo` e a
    `SENHA_DEMO`. Faça um pedido. Ele aparece em "Minhas solicitações" sem precisar do código.
    Quando houver resposta, ouça e avalie o atendimento.
-7. **Dúvidas e simulador.** Em "Dúvidas", pergunte o que quiser ao chatbot; uma pergunta sobre um
-   pedido abre a consulta por protocolo. Em "Simulador", informe nascimento, ingresso no serviço
+7. **Dúvidas e simulador.** Em "Dúvidas", ou no botão "Tire suas dúvidas" do canto de qualquer
+   página, pergunte o que quiser ao chatbot; as sugestões mudam com a página, e uma pergunta sobre
+   um pedido abre a consulta por protocolo. Em "Simulador", informe nascimento, ingresso no serviço
    público e contribuição anterior para ver quando cada regra de aposentadoria se cumpre.
 8. **Acervo.** Entre como `curador_acervo` para ver os 47 documentos, o estado de cada um no
    índice e o que dá para fazer com eles.

@@ -48,6 +48,7 @@ async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
     )
     # Sem chave da OpenAI a API sobe do mesmo jeito; só o chatbot responde 503.
     app.state.orientador = orientador_configurado() if cfg.openai_api_key else None
+    app.state.consultor = orientador_configurado("consultor") if cfg.openai_api_key else None
     app.state.locutor = locutor_configurado() if cfg.openai_api_key else None
     yield
     await redis.aclose()

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState, useTransition } from 'react';
 
 import { dataHora } from '@/core/lib/formatos';
 import { LinkExterno, Pill } from '@/core/publico/blocos';
@@ -23,17 +23,11 @@ import {
   TOM_ETAPA,
 } from '@/features/solicitacoes/tipos';
 
-import { ConsultaPedido } from '../_componentes/consulta-pedido';
+import { ConsultaPedido } from './consulta-pedido';
 
 type Mensagem =
   | { id: number; papel: 'cidadao'; texto: string }
   | { id: number; papel: 'assistente'; orientacao: Orientacao };
-
-const SUGESTOES = [
-  'Quais documentos preciso para pedir pensão por morte?',
-  'Como peço a certidão de tempo de contribuição?',
-  'Até que idade o filho recebe pensão?',
-];
 
 const turno = (m: Mensagem): Turno =>
   m.papel === 'cidadao'
@@ -116,7 +110,7 @@ function Pedido({ andamento }: { andamento: Andamento }) {
   );
 }
 
-function Resposta({ id, orientacao }: { id: number; orientacao: Orientacao }) {
+function Resposta({ id, orientacao }: { id: string; orientacao: Orientacao }) {
   return (
     <div className="max-w-prose rounded-card border border-border bg-surface p-5 shadow-card">
       <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-text-muted">
@@ -141,7 +135,19 @@ function Resposta({ id, orientacao }: { id: number; orientacao: Orientacao }) {
   );
 }
 
-export function Conversa() {
+/**
+ * A conversa com o assistente: na página Dúvidas e no chat flutuante do site. `compacta` é a
+ * versão do painel flutuante, com a caixa de pergunta menor.
+ */
+export function Conversa({
+  sugestoes,
+  compacta = false,
+}: {
+  sugestoes: readonly string[];
+  compacta?: boolean;
+}) {
+  // As duas conversas podem estar no HTML ao mesmo tempo: os ids não se repetem.
+  const id = useId();
   const [mensagens, setMensagens] = useState<Mensagem[]>([]);
   const [pergunta, setPergunta] = useState('');
   const [erro, setErro] = useState<string | null>(null);
@@ -197,7 +203,7 @@ export function Conversa() {
   }
 
   return (
-    <div className="max-w-3xl">
+    <div className={compacta ? '' : 'max-w-3xl'}>
       <div
         role="log"
         aria-live="polite"
@@ -218,7 +224,7 @@ export function Conversa() {
               ref={m === ultima ? respostaNova : undefined}
               className="scroll-mt-4"
             >
-              <Resposta id={m.id} orientacao={m.orientacao} />
+              <Resposta id={`${id}-${m.id}`} orientacao={m.orientacao} />
             </div>
           ),
         )}
@@ -242,12 +248,12 @@ export function Conversa() {
         <div className="mb-6">
           <p className={ROTULO}>Experimente perguntar</p>
           <ul className="mt-2 flex flex-wrap gap-3">
-            {SUGESTOES.map((s) => (
+            {sugestoes.map((s) => (
               <li key={s}>
                 <button
                   type="button"
                   onClick={() => enviar(s)}
-                  className="min-h-12 rounded-pill border border-border bg-surface px-4 py-2.5 text-left text-base text-text-strong hover:border-primary"
+                  className={`min-h-12 rounded-pill border border-border bg-surface px-4 py-2.5 text-left text-text-strong hover:border-primary ${compacta ? 'text-sm' : 'text-base'}`}
                 >
                   {s}
                 </button>
@@ -264,16 +270,16 @@ export function Conversa() {
           enviar(pergunta);
         }}
       >
-        <label htmlFor="pergunta" className={ROTULO}>
+        <label htmlFor={`${id}-pergunta`} className={ROTULO}>
           Sua pergunta
         </label>
-        <p id="pergunta-dica" className={DICA}>
+        <p id={`${id}-dica`} className={DICA}>
           Não informe CPF, telefone nem outros dados pessoais: para tirar
           dúvidas, eles não são necessários.
         </p>
         <textarea
-          id="pergunta"
-          rows={3}
+          id={`${id}-pergunta`}
+          rows={compacta ? 2 : 3}
           maxLength={PERGUNTA_MAXIMO}
           value={pergunta}
           onChange={(e) => setPergunta(e.target.value)}
@@ -288,14 +294,12 @@ export function Conversa() {
             }
           }}
           aria-invalid={Boolean(erro)}
-          aria-describedby={
-            erro ? 'pergunta-dica pergunta-erro' : 'pergunta-dica'
-          }
+          aria-describedby={erro ? `${id}-dica ${id}-erro` : `${id}-dica`}
           className={`mt-1.5 ${CONTROLE}`}
         />
         {erro && (
           <p
-            id="pergunta-erro"
+            id={`${id}-erro`}
             role="alert"
             className="mt-1.5 text-sm font-semibold text-danger"
           >

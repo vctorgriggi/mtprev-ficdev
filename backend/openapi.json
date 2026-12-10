@@ -1092,6 +1092,53 @@
         }
       }
     },
+    "/orientacao/painel": {
+      "post": {
+        "tags": [
+          "orientacao"
+        ],
+        "summary": "Orientar Servidor",
+        "description": "O assistente de consulta do painel: qualquer perfil logado; o mesmo caminho do chatbot\n(máscara, barreira, fontes), com o prompt e os textos fixos de quem atende. Não vê pedidos.",
+        "operationId": "orientar_servidor_orientacao_painel_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultaOrientacao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaOrientacao"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/simulacao/aposentadoria": {
       "post": {
         "tags": [
