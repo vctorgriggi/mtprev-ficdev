@@ -5,6 +5,7 @@ import InboxRoundedIcon from '@mui/icons-material/InboxRounded';
 import InsightsRoundedIcon from '@mui/icons-material/InsightsRounded';
 import LibraryBooksRoundedIcon from '@mui/icons-material/LibraryBooksRounded';
 import ManageAccountsRoundedIcon from '@mui/icons-material/ManageAccountsRounded';
+import SummarizeRoundedIcon from '@mui/icons-material/SummarizeRounded';
 import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
@@ -67,6 +68,17 @@ const SECOES: Secao[] = [
         href: '/painel/acervo',
         rotulo: 'Acervo',
         Icone: LibraryBooksRoundedIcon,
+      },
+    ],
+  },
+  {
+    chave: 'gestao',
+    titulo: 'Gestão',
+    itens: [
+      {
+        href: '/painel/relatorios',
+        rotulo: 'Relatórios',
+        Icone: SummarizeRoundedIcon,
       },
     ],
   },
@@ -145,19 +157,18 @@ function ItensMenu({
     ...s,
     itens: s.itens.filter((i) => areas.includes(i.href)),
   })).filter((s) => s.itens.length > 0);
-  if (dashboard)
-    secoes.push({
-      chave: 'gestao',
-      titulo: 'Gestão',
-      itens: [
-        {
-          href: dashboard,
-          rotulo: 'Dashboard',
-          Icone: InsightsRoundedIcon,
-          externo: true,
-        },
-      ],
-    });
+  if (dashboard) {
+    // O dashboard roda fora do Next: entra na seção de gestão, antes dos relatórios.
+    const item = {
+      href: dashboard,
+      rotulo: 'Dashboard',
+      Icone: InsightsRoundedIcon,
+      externo: true,
+    };
+    const gestao = secoes.find((s) => s.chave === 'gestao');
+    if (gestao) gestao.itens = [item, ...gestao.itens];
+    else secoes.push({ chave: 'gestao', titulo: 'Gestão', itens: [item] });
+  }
   return (
     <List
       component="nav"

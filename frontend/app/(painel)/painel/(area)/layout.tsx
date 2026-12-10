@@ -16,6 +16,7 @@ export default function LayoutArea({ children }: LayoutProps<'/painel'>) {
       dashboard={dashboardDaSessao()}
       selos={selosDaSessao()}
       fonteDosSelos={FONTE_DOS_SELOS}
+      ajuda={<Assistente />}
       usuario={
         // O lugar do avatar, para a barra não mudar de largura quando a conta chega.
         <Suspense
@@ -34,7 +35,6 @@ export default function LayoutArea({ children }: LayoutProps<'/painel'>) {
       }
     >
       {children}
-      <Assistente />
     </MolduraPainel>
   );
 }

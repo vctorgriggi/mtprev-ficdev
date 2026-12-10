@@ -202,118 +202,134 @@ export function Conversa({
     });
   }
 
-  return (
-    <div className={compacta ? '' : 'max-w-3xl'}>
-      <div
-        role="log"
-        aria-live="polite"
-        aria-label="Conversa com o assistente virtual"
-        className="space-y-4"
-      >
-        {mensagens.map((m) =>
-          m.papel === 'cidadao' ? (
-            <div key={m.id} className="flex justify-end">
-              <p className="max-w-prose rounded-card bg-primary-tint px-4 py-3 whitespace-pre-line text-text-strong">
-                <span className="sr-only">Você: </span>
-                {m.texto}
-              </p>
-            </div>
-          ) : (
-            <div
-              key={m.id}
-              ref={m === ultima ? respostaNova : undefined}
-              className="scroll-mt-4"
-            >
-              <Resposta id={`${id}-${m.id}`} orientacao={m.orientacao} />
-            </div>
-          ),
-        )}
-        {pensando && (
-          <p
-            className="flex items-center gap-3 rounded-card border border-border bg-surface px-5 py-4 font-semibold text-text-strong"
-            aria-busy="true"
+  const registro = (
+    <div
+      role="log"
+      aria-live="polite"
+      aria-label="Conversa com o assistente virtual"
+      className="space-y-4"
+    >
+      {mensagens.map((m) =>
+        m.papel === 'cidadao' ? (
+          <div key={m.id} className="flex justify-end">
+            <p className="max-w-prose rounded-card bg-primary-tint px-4 py-3 whitespace-pre-line text-text-strong">
+              <span className="sr-only">Você: </span>
+              {m.texto}
+            </p>
+          </div>
+        ) : (
+          <div
+            key={m.id}
+            ref={m === ultima ? respostaNova : undefined}
+            className="scroll-mt-4"
           >
-            <span
-              aria-hidden="true"
-              className="size-5 shrink-0 rounded-full border-2 border-border border-t-primary motion-safe:animate-spin"
-            />
-            O assistente está consultando os documentos. Isso leva alguns
-            segundos.
-          </p>
-        )}
-      </div>
-      <div ref={fim} />
-
-      {mensagens.length === 0 && (
-        <div className="mb-6">
-          <p className={ROTULO}>Experimente perguntar</p>
-          <ul className="mt-2 flex flex-wrap gap-3">
-            {sugestoes.map((s) => (
-              <li key={s}>
-                <button
-                  type="button"
-                  onClick={() => enviar(s)}
-                  className={`min-h-12 rounded-pill border border-border bg-surface px-4 py-2.5 text-left text-text-strong hover:border-primary ${compacta ? 'text-sm' : 'text-base'}`}
-                >
-                  {s}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+            <Resposta id={`${id}-${m.id}`} orientacao={m.orientacao} />
+          </div>
+        ),
       )}
-
-      <form
-        className="mt-6"
-        onSubmit={(e) => {
-          e.preventDefault();
-          enviar(pergunta);
-        }}
-      >
-        <label htmlFor={`${id}-pergunta`} className={ROTULO}>
-          Sua pergunta
-        </label>
-        <p id={`${id}-dica`} className={DICA}>
-          Não informe CPF, telefone nem outros dados pessoais: para tirar
-          dúvidas, eles não são necessários.
-        </p>
-        <textarea
-          id={`${id}-pergunta`}
-          rows={compacta ? 2 : 3}
-          maxLength={PERGUNTA_MAXIMO}
-          value={pergunta}
-          onChange={(e) => setPergunta(e.target.value)}
-          onKeyDown={(e) => {
-            if (
-              e.key === 'Enter' &&
-              !e.shiftKey &&
-              !e.nativeEvent.isComposing
-            ) {
-              e.preventDefault();
-              enviar(pergunta);
-            }
-          }}
-          aria-invalid={Boolean(erro)}
-          aria-describedby={erro ? `${id}-dica ${id}-erro` : `${id}-dica`}
-          className={`mt-1.5 ${CONTROLE}`}
-        />
-        {erro && (
-          <p
-            id={`${id}-erro`}
-            role="alert"
-            className="mt-1.5 text-sm font-semibold text-danger"
-          >
-            {erro}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={pensando}
-          className={`mt-3 ${classeBotao()}`}
+      {pensando && (
+        <p
+          className="flex items-center gap-3 rounded-card border border-border bg-surface px-5 py-4 font-semibold text-text-strong"
+          aria-busy="true"
         >
-          {pensando ? 'Aguarde…' : 'Perguntar'}
-        </button>
-      </form>
+          <span
+            aria-hidden="true"
+            className="size-5 shrink-0 rounded-full border-2 border-border border-t-primary motion-safe:animate-spin"
+          />
+          O assistente está consultando os documentos. Isso leva alguns
+          segundos.
+        </p>
+      )}
+    </div>
+  );
+  const inicio = mensagens.length === 0 && (
+    <div className={compacta ? '' : 'mb-6'}>
+      <p className={ROTULO}>Experimente perguntar</p>
+      <ul className="mt-2 flex flex-wrap gap-3">
+        {sugestoes.map((s) => (
+          <li key={s}>
+            <button
+              type="button"
+              onClick={() => enviar(s)}
+              className={`min-h-12 rounded-pill border border-border bg-surface px-4 py-2.5 text-left text-text-strong hover:border-primary ${compacta ? 'text-sm' : 'text-base'}`}
+            >
+              {s}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+  const formulario = (
+    <form
+      className={compacta ? '' : 'mt-6'}
+      onSubmit={(e) => {
+        e.preventDefault();
+        enviar(pergunta);
+      }}
+    >
+      <label htmlFor={`${id}-pergunta`} className={ROTULO}>
+        Sua pergunta
+      </label>
+      <p id={`${id}-dica`} className={DICA}>
+        {compacta
+          ? 'Não informe CPF, telefone nem outros dados pessoais.'
+          : 'Não informe CPF, telefone nem outros dados pessoais: para tirar dúvidas, eles não são necessários.'}
+      </p>
+      <textarea
+        id={`${id}-pergunta`}
+        rows={compacta ? 2 : 3}
+        maxLength={PERGUNTA_MAXIMO}
+        value={pergunta}
+        onChange={(e) => setPergunta(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            enviar(pergunta);
+          }
+        }}
+        aria-invalid={Boolean(erro)}
+        aria-describedby={erro ? `${id}-dica ${id}-erro` : `${id}-dica`}
+        className={`mt-1.5 ${CONTROLE}`}
+      />
+      {erro && (
+        <p
+          id={`${id}-erro`}
+          role="alert"
+          className="mt-1.5 text-sm font-semibold text-danger"
+        >
+          {erro}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={pensando}
+        className={`mt-3 ${classeBotao()}`}
+      >
+        {pensando ? 'Aguarde…' : 'Perguntar'}
+      </button>
+    </form>
+  );
+
+  // Compacta (o chat flutuante): só a conversa rola; a pergunta fica presa no rodapé.
+  if (compacta)
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4">
+          {inicio}
+          {registro}
+          <div ref={fim} />
+        </div>
+        <div className="border-t border-border px-4 py-3">{formulario}</div>
+      </div>
+    );
+
+  return (
+    <div className="max-w-3xl">
+      {registro}
+      <div ref={fim} />
+      {inicio}
+      {formulario}
     </div>
   );
 }

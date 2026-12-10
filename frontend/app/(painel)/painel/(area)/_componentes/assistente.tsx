@@ -7,7 +7,6 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import CircularProgress from '@mui/material/CircularProgress';
-import Fab from '@mui/material/Fab';
 import IconButton from '@mui/material/IconButton';
 import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
@@ -136,22 +135,41 @@ export function Assistente() {
         id={`${id}-painel`}
         role="dialog"
         aria-labelledby={`${id}-titulo`}
-        hidden={!aberto}
+        // Fechado, fica invisível e inerte em vez de sair da página: a transição roda e a
+        // conversa não se perde.
+        inert={!aberto}
         elevation={8}
         onKeyDown={(e) => {
           if (e.key === 'Escape') fechar();
         }}
         sx={{
           position: 'fixed',
-          zIndex: (t) => t.zIndex.drawer + 2,
-          display: aberto ? 'flex' : 'none',
+          display: 'flex',
           flexDirection: 'column',
+          // Abre logo abaixo da barra, do lado do botão.
           inset: { xs: 0, sm: 'auto' },
-          right: { sm: 24 },
-          bottom: { sm: 96 },
+          top: { sm: 72 },
+          right: { sm: 16 },
           width: { sm: 420 },
-          height: { sm: 'min(640px, calc(100dvh - 140px))' },
+          height: { sm: 'min(640px, calc(100dvh - 88px))' },
           borderRadius: { xs: 0, sm: 2 },
+          transformOrigin: 'top right',
+          visibility: aberto ? 'visible' : 'hidden',
+          opacity: aberto ? 1 : 0,
+          transform: aberto ? 'none' : 'translateY(-8px) scale(0.98)',
+          transition: (t) =>
+            t.transitions.create(
+              // A visibilidade só transiciona ao fechar: ao abrir, um painel ainda invisível
+              // recusaria o foco.
+              aberto
+                ? ['opacity', 'transform']
+                : ['opacity', 'transform', 'visibility'],
+              {
+                duration: 200,
+                easing: t.transitions.easing.easeOut,
+              },
+            ),
+          '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
           '@media print': { display: 'none' },
         }}
       >
@@ -315,29 +333,30 @@ export function Assistente() {
         </Box>
       </Paper>
 
-      <Fab
+      <Button
         ref={botao}
-        variant="extended"
-        color="primary"
+        color="inherit"
+        size="small"
+        aria-label="Dúvidas: assistente de consulta"
         aria-expanded={aberto}
         aria-controls={`${id}-painel`}
         onClick={() => (aberto ? fechar() : setAberto(true))}
+        startIcon={<QuestionAnswerRoundedIcon fontSize="small" />}
         sx={{
-          position: 'fixed',
-          right: 24,
-          bottom: 24,
-          zIndex: (t) => t.zIndex.drawer + 2,
-          display: { xs: aberto ? 'none' : 'inline-flex', sm: 'inline-flex' },
-          '@media print': { display: 'none' },
+          textTransform: 'none',
+          fontWeight: 500,
+          minWidth: 0,
+          // No celular, só o ícone: o nome vai pelo aria-label.
+          '& .MuiButton-startIcon': {
+            mr: { xs: 0, sm: 1 },
+            ml: { xs: 0, sm: -0.5 },
+          },
         }}
       >
-        {aberto ? (
-          <CloseRoundedIcon sx={{ mr: 1 }} />
-        ) : (
-          <QuestionAnswerRoundedIcon sx={{ mr: 1 }} />
-        )}
-        {aberto ? 'Fechar' : 'Dúvidas'}
-      </Fab>
+        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+          Dúvidas
+        </Box>
+      </Button>
     </>
   );
 }

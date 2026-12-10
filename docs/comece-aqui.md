@@ -89,7 +89,7 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
    índice e o que dá para fazer com eles.
 
 9. **Dashboard.** Entre como `gestor` (ou troque para Gestão no menu da conta) e abra
-   "Dashboard": volume por canal e por assunto, satisfação, canal digital e qualidade dos dados,
+   "Dashboard", na seção Gestão do menu: volume por canal e por assunto, satisfação, canal digital e qualidade dos dados,
    com filtros de período, categoria e situação. Ele lê só a `gold`; sem atendimentos carregados,
    os quadros vêm vazios. Para carregar um arquivo JSONL no formato de `backend/src/plataforma/contratos/atendimento.py`:
    `python -m plataforma.camadas carregar atendimentos <arquivo>` e depois `refinar atendimentos`.
@@ -98,7 +98,10 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
     prompt, tokens, custo, fontes, erro e hash da entrada e da saída). As decisões humanas ficam
     no Histórico da mesma ficha.
 
-O relatório gerencial do `analista_gestao` (RF09) ainda não tem tela.
+11. **Relatório gerencial.** Troque para Gestão estratégica e abra "Relatórios". "Gerar relatório"
+    pede o recorte e chama o modelo (até dois minutos; custa chamadas pagas). A ficha mostra o
+    texto, os alertas da conferência e os 5 quadros que o modelo recebeu, com gráfico e tabela;
+    na barra do rodapé, aprovar, pedir correção ou reprovar. Como Gestão, só os aprovados aparecem.
 
 ## Onde mexer
 
@@ -114,6 +117,7 @@ O relatório gerencial do `analista_gestao` (RF09) ainda não tem tela.
 | Documentos do acervo | `dominio/mtprev/acervo/manifesto.yaml` e `curadoria.yaml` |
 | Dados do dashboard | `backend/src/plataforma/camadas/` (bronze e silver) e `indicadores/` (gold) |
 | A tela do dashboard | `dashboard/` (Streamlit; lê só a API) |
+| O relatório gerencial | `backend/src/plataforma/relatorios/`; a tela, em `frontend/app/(painel)/painel/(area)/relatorios/` |
 | O conjunto de avaliação com gabarito | `dados/avaliacao/`; formato em `agente/gabarito.py`, placar em `agente/placar.py` |
 
 Cada pasta tem dono (`.github/CODEOWNERS`). Antes do primeiro PR, leia o `AGENTS.md`: ele traz

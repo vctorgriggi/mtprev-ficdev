@@ -45,8 +45,8 @@ export const AREAS_DO_PERFIL: Record<Perfil, readonly string[]> = {
   analista_beneficios: ['/painel/solicitacoes'],
   auditor: ['/painel/solicitacoes'],
   admin: ['/painel/contas'],
-  analista_gestao: [],
-  gestor: [],
+  analista_gestao: ['/painel/relatorios'],
+  gestor: ['/painel/relatorios'],
   curador_acervo: ['/painel/acervo'],
 };
 

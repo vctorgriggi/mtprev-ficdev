@@ -5,6 +5,7 @@ import {
   PERFIS,
   VEEM_O_DASHBOARD,
 } from '@/features/autenticacao/tipos';
+import { REVISA_RELATORIO } from '@/features/relatorios/tipos';
 import {
   DECISOES_DO_PERFIL,
   EDITA_MINUTA,
@@ -48,6 +49,14 @@ export const CAPACIDADES: readonly {
   {
     rotulo: 'Ver o dashboard de indicadores',
     pode: (p) => VEEM_O_DASHBOARD.includes(p),
+  },
+  {
+    rotulo: 'Ler os relatórios gerenciais aprovados',
+    pode: (p) => AREAS_DO_PERFIL[p].includes('/painel/relatorios'),
+  },
+  {
+    rotulo: 'Gerar, editar e aprovar ou reprovar o relatório gerencial',
+    pode: (p) => p === REVISA_RELATORIO,
   },
   {
     rotulo: 'Criar contas e definir o perfil de cada uma',

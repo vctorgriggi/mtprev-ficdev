@@ -1,0 +1,256 @@
+import Alert from '@mui/material/Alert';
+import AlertTitle from '@mui/material/AlertTitle';
+import Divider from '@mui/material/Divider';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Fragment, Suspense } from 'react';
+
+import { dataHora } from '@/core/lib/formatos';
+import {
+  CabecalhoFichaCarregando,
+  Carregando,
+  SecaoCarregando,
+} from '@/core/painel/esqueletos';
+import {
+  CabecalhoFicha,
+  Cartao,
+  ColunaLateral,
+  ColunaPrincipal,
+  GradeFicha,
+} from '@/core/painel/ficha';
+import { LinkVoltar } from '@/core/painel/links';
+import { EstadoErro, TituloSecao, ValorRotulado } from '@/core/painel/textos';
+import { usuarioAtual } from '@/features/autenticacao/api';
+import { obterRelatorio } from '@/features/relatorios/api';
+import { legivel, periodo } from '@/features/relatorios/apresentacao';
+import {
+  type Relatorio,
+  REVISA_RELATORIO,
+  ROTULO_ATENDIMENTO,
+  ROTULO_DECISAO,
+  ROTULO_SITUACAO,
+  TOM_SITUACAO,
+} from '@/features/relatorios/tipos';
+
+import { QuadroDoRelatorio } from './_componentes/quadro-do-relatorio';
+import { RevisaoRelatorio } from './_componentes/revisao-relatorio';
+import { TextoDoRelatorio } from './_componentes/texto-do-relatorio';
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/painel/relatorios/[id]'>): Promise<Metadata> {
+  return { title: `Relatório nº ${(await params).id}` };
+}
+
+/** Versões e decisões numa linha do tempo só, da mais recente para a mais antiga. */
+function Historico({ relatorio }: { relatorio: Relatorio }) {
+  const eventos = [
+    ...relatorio.versoes.map((v) => ({
+      em: v.criadaEm,
+      titulo: `Versão ${v.numero}`,
+      apoio: v.doAgente
+        ? 'Redigida pelo modelo'
+        : `Editada por ${v.editadoPor ?? 'um analista'}`,
+      texto:
+        v.alertas.length > 0
+          ? `${v.alertas.length} alerta(s) da conferência.`
+          : null,
+    })),
+    ...relatorio.revisoes.map((r) => ({
+      em: r.em,
+      titulo: `${ROTULO_DECISAO[r.decisao]} a versão ${r.versao}`,
+      apoio: r.revisor,
+      texto: r.justificativa,
+    })),
+  ].sort((a, b) => b.em.localeCompare(a.em));
+  return (
+    <Stack component="ol" spacing={2} sx={{ m: 0, pl: 2.5 }}>
+      {eventos.map((e, i) => (
+        <li key={`${e.em}-${i}`}>
+          <Typography sx={{ fontWeight: 600 }}>{e.titulo}</Typography>
+          <Typography variant="body2" color="text.secondary">
+            {dataHora(e.em)} · {e.apoio}
+          </Typography>
+          {e.texto && (
+            <Typography
+              variant="body2"
+              sx={{ mt: 0.5, overflowWrap: 'anywhere' }}
+            >
+              {e.texto}
+            </Typography>
+          )}
+        </li>
+      ))}
+    </Stack>
+  );
+}
+
+const AVISO_DA_SITUACAO: Partial<Record<Relatorio['situacao'], string>> = {
+  em_correcao:
+    'Correção pedida. Regere a minuta, para o modelo refazer com o que foi pedido, ou edite o texto.',
+  reprovado:
+    'Reprovado: não será publicado. Regerar recalcula os indicadores e escreve uma minuta nova.',
+};
+
+async function Ficha({
+  params,
+}: {
+  params: PageProps<'/painel/relatorios/[id]'>['params'];
+}) {
+  const { id } = await params;
+  const [r, eu] = await Promise.all([obterRelatorio(id), usuarioAtual()]);
+  if (!r.ok) {
+    if (r.falha.tipo === 'nao_encontrado') notFound();
+    return <EstadoErro falha={r.falha} />;
+  }
+  const rel = r.dados;
+  const revisa = eu.ok && eu.dados.perfil === REVISA_RELATORIO;
+  const aviso = revisa ? AVISO_DA_SITUACAO[rel.situacao] : undefined;
+
+  return (
+    <Stack>
+      <LinkVoltar href="/painel/relatorios" rotulo="Relatórios" />
+      <GradeFicha>
+        <ColunaPrincipal>
+          <Cartao>
+            <CabecalhoFicha
+              titulo={`Relatório nº ${rel.id}`}
+              situacao={{
+                rotulo: ROTULO_SITUACAO[rel.situacao],
+                tom: TOM_SITUACAO[rel.situacao],
+              }}
+              acoes={
+                revisa && (
+                  <RevisaoRelatorio
+                    id={rel.id}
+                    versao={rel.versaoAtual}
+                    texto={rel.texto}
+                    situacao={rel.situacao}
+                  />
+                )
+              }
+            />
+            {aviso && (
+              <Alert severity="info" sx={{ mb: 3 }}>
+                {aviso}
+              </Alert>
+            )}
+            {revisa && rel.alertas.length > 0 && (
+              <Alert severity="warning" sx={{ mb: 3 }}>
+                <AlertTitle>
+                  Confira antes de decidir: a conferência automática apontou
+                </AlertTitle>
+                <Stack component="ul" spacing={0.5} sx={{ m: 0, pl: 2 }}>
+                  {rel.alertas.map((a) => (
+                    <li key={a}>{a}</li>
+                  ))}
+                </Stack>
+              </Alert>
+            )}
+            <TituloSecao>{`Texto (versão ${rel.versaoAtual})`}</TituloSecao>
+            <TextoDoRelatorio texto={rel.texto} />
+          </Cartao>
+          <Cartao>
+            <TituloSecao>Indicadores usados</TituloSecao>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+              Os números que o modelo recebeu, congelados na geração. Todo
+              número do texto precisa estar aqui.
+            </Typography>
+            <Stack spacing={3}>
+              {rel.quadros.map((q, i) => (
+                <Fragment key={q.nome}>
+                  {i > 0 && <Divider />}
+                  <QuadroDoRelatorio quadro={q} />
+                </Fragment>
+              ))}
+            </Stack>
+          </Cartao>
+        </ColunaPrincipal>
+
+        <ColunaLateral>
+          <Cartao>
+            <TituloSecao>Recorte</TituloSecao>
+            <Stack spacing={2}>
+              <ValorRotulado rotulo="Período" valor={periodo(rel.filtros)} />
+              <ValorRotulado
+                rotulo="Assunto"
+                valor={
+                  rel.filtros.categoria
+                    ? legivel(rel.filtros.categoria)
+                    : 'Todos os assuntos'
+                }
+              />
+              <ValorRotulado
+                rotulo="Situação do atendimento"
+                valor={
+                  rel.filtros.situacao
+                    ? ROTULO_ATENDIMENTO[rel.filtros.situacao]
+                    : 'Todas as situações'
+                }
+              />
+              <ValorRotulado
+                rotulo="Versão dos dados"
+                valor={rel.versaoDados}
+              />
+            </Stack>
+          </Cartao>
+          <Cartao>
+            <TituloSecao>Histórico</TituloSecao>
+            <Historico relatorio={rel} />
+          </Cartao>
+          <Cartao>
+            <TituloSecao>Geração</TituloSecao>
+            <Stack spacing={2}>
+              <ValorRotulado rotulo="Pedido por" valor={rel.criadoPor} />
+              <ValorRotulado
+                rotulo="Criado em"
+                valor={dataHora(rel.criadoEm)}
+              />
+              <ValorRotulado
+                rotulo="Atualizado em"
+                valor={dataHora(rel.atualizadoEm)}
+              />
+            </Stack>
+          </Cartao>
+        </ColunaLateral>
+      </GradeFicha>
+    </Stack>
+  );
+}
+
+export default function PaginaRelatorio(
+  props: PageProps<'/painel/relatorios/[id]'>,
+) {
+  return (
+    <Suspense
+      fallback={
+        <Carregando espaco={0}>
+          <LinkVoltar href="/painel/relatorios" rotulo="Relatórios" />
+          <GradeFicha>
+            <ColunaPrincipal>
+              <Cartao>
+                <CabecalhoFichaCarregando acoes={1} />
+                <SecaoCarregando linhas={12} />
+              </Cartao>
+              <Cartao>
+                <SecaoCarregando linhas={8} />
+              </Cartao>
+            </ColunaPrincipal>
+            <ColunaLateral>
+              <Cartao>
+                <SecaoCarregando itens={4} />
+              </Cartao>
+              <Cartao>
+                <SecaoCarregando itens={3} />
+              </Cartao>
+            </ColunaLateral>
+          </GradeFicha>
+        </Carregando>
+      }
+    >
+      <Ficha params={props.params} />
+    </Suspense>
+  );
+}

@@ -43,6 +43,14 @@ describe('o que cada perfil faz', () => {
     expect(quemPode('Ver o dashboard')).toEqual(['analista_gestao', 'gestor']);
   });
 
+  it('o relatório gerencial: a gestão estratégica decide, o gestor só lê', () => {
+    expect(quemPode('Gerar, editar')).toEqual(['analista_gestao']);
+    expect(quemPode('Ler os relatórios')).toEqual([
+      'analista_gestao',
+      'gestor',
+    ]);
+  });
+
   it('todo perfil com área no painel faz algo na tabela', () => {
     for (const p of PERFIS_COM_TELA)
       expect(CAPACIDADES.some((c) => c.pode(p))).toBe(true);
