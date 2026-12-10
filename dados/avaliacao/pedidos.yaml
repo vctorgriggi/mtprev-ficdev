@@ -1,6 +1,8 @@
 # Casos do agente de pedidos, com gabarito escrito antes de rodar o modelo (issue #76).
 # Formato e regras: backend/src/plataforma/agente/gabarito.py. Conferir o arquivo, sem custo:
 #   docker compose exec api python -m plataforma.agente.gabarito
+# Rodar contra o modelo e ver o placar (custa chamadas pagas):
+#   docker compose exec api python -m plataforma.agente.placar
 # Dados pessoais sempre fictícios; o `porque` cita o documento real de onde sai o gabarito.
 # Os quatro primeiros são exemplos do formato, um por tipo, para a trilha D revisar.
 

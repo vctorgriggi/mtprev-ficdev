@@ -1,5 +1,6 @@
 """O conjunto de avaliação com gabarito (trilha D, `dados/avaliacao/`): o formato dos casos, escrito
-antes de rodar o modelo. Aqui só se lê e se confere o arquivo; não chama o modelo.
+antes de rodar o modelo. Aqui só se lê e se confere o arquivo; quem roda contra o modelo e pontua
+é `agente.placar`.
 
     python -m plataforma.agente.gabarito    # lista o que está errado nos arquivos
 
