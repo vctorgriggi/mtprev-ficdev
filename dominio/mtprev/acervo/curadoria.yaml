@@ -13,6 +13,11 @@ documentos:
     fonte: portal_carta
   MTPREV-DOC-08:
     fonte: portal_faq
+  MTPREV-DOC-48:
+    # Página do site: o menu e o rodapé se repetem em todas, e só o texto do serviço entra.
+    recorte:
+      inicio: É o registro na vida funcional do servidor
+      fim: mtprev Servidores Ativos
   MTPREV-DOC-16:
     recorte:
       inicio: Dispõe sobre a Estrutura Organizacional da Fundação Mato Grosso Previdência

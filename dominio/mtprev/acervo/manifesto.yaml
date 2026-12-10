@@ -1,5 +1,5 @@
 # Acervo do RAG: os documentos oficiais catalogados com os 12 campos do Final §6.
-# Fonte: docs/pesquisa/mtprev-servicos-e-acervo.md (acesso 2026-12-08; DOC-41 em diante, 2026-12-09). Validado por
+# Fonte: docs/pesquisa/mtprev-servicos-e-acervo.md (acesso 2026-12-08; DOC-41 a DOC-47, 2026-12-09; DOC-48, 2026-12-10). Validado por
 # plataforma.contratos.acervo.DocumentoAcervo. Data de publicação só quando o documento a
 # informa (metadado de arquivo e intervalo de datas ficam None).
 versao: 1
@@ -658,3 +658,16 @@ documentos:
   servicos_relacionados:
   - MTP03
   finalidade: A pensão segue a lei vigente na data do óbito
+- identificador: MTPREV-DOC-48
+  titulo: Averbação de Tempo de Contribuição (página do serviço)
+  orgao: MTPrev
+  tipo: Página de serviço
+  formato: html
+  url: https://www.mtprev.mt.gov.br/-/5939380-averbacao-de-tempo-de-contribuicao
+  data_publicacao: null
+  data_acesso: 2026-12-10
+  versao: null
+  vigencia: não indicada (descreve o Portal do Servidor)
+  servicos_relacionados:
+  - MTP04
+  finalidade: Quem pode pedir, documentos e regras da averbação

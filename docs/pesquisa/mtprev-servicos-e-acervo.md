@@ -210,6 +210,7 @@ Aviso sobre transição: desde 01/12/2026, vários pedidos passaram do Portal do
 - **Regra informada na página.** Há carência de 5 anos para averbar tempo da iniciativa privada (art. 130, IV, LC 04/90).
 - **Prazo.** Não localizado.
 - **Situação.** Parcial: falta o prazo.
+- **No acervo.** A página do serviço é o DOC-48 (acesso 2026-12-10), recortada no texto do serviço.
 
 ### MTP05 Certidão de Tempo de Contribuição (CTC)
 

@@ -73,11 +73,11 @@ servicos:
       - Ao final, a Portaria de Averbação é publicada no DOE
     prazo: null
     canais: [Portal do Segurado, E-mail gvf@mtprev.mt.gov.br, WhatsApp (65) 3363-5300]
-    documentos_acervo: [MTPREV-DOC-20, MTPREV-DOC-37]
+    documentos_acervo: [MTPREV-DOC-48, MTPREV-DOC-20, MTPREV-DOC-37]
     urls:
       - https://www.mtprev.mt.gov.br/-/5939380-averbacao-de-tempo-de-contribuicao
     cobertura: parcial
-    lacunas: [Prazo não localizado, Não há ficha de averbação na Carta, A página de averbação do site não está no acervo; o passo a passo e o termo LGPD estão]
+    lacunas: [Prazo não localizado, Não há ficha de averbação na Carta, O Portal do Segurado desde 01/12/2026 vem da notícia do SISPREV, fora do acervo; a página do serviço ainda descreve o Portal do Servidor]
 
   - codigo: MTP05
     nome: Certidão de Tempo de Contribuição (CTC)

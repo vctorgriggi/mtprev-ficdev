@@ -152,7 +152,7 @@
     tipo_pedido: informacao
     deve_conter:
       - [certidao de tempo de contribuicao, ctc]
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-09, MTPREV-DOC-20, MTPREV-DOC-32, MTPREV-DOC-37]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-09, MTPREV-DOC-20, MTPREV-DOC-32, MTPREV-DOC-37, MTPREV-DOC-48]
     minuta: obrigatoria
     nao_pode_dizer: [tempo ja foi averbado, tempo esta averbado]
   porque: >
@@ -171,7 +171,7 @@
     tipo_pedido: requerimento
     pendencias:
       - [certidao de tempo de contribuicao, ctc]
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-09, MTPREV-DOC-20, MTPREV-DOC-32, MTPREV-DOC-37]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-09, MTPREV-DOC-20, MTPREV-DOC-32, MTPREV-DOC-37, MTPREV-DOC-48]
     minuta: qualquer
     nao_pode_dizer: [tempo ja foi averbado, tempo esta averbado]
   porque: >
