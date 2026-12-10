@@ -173,6 +173,26 @@ def test_algarismo_seguido_de_mil_e_um_numero_so(minuta: str, fonte: str) -> Non
     assert verificar(minuta, solicitacao="", evidencias=[evidencia], citacoes=[], campos=[]) == []
 
 
+@pytest.mark.parametrize(
+    ("minuta", "fonte"),
+    [
+        ("A renda informada é de 6.000 reais.", "renda de R$ 6.000,00"),
+        ("A renda informada é de 6 mil reais.", "renda de R$ 6.000,00"),
+        ("A taxa é de 0,5 ponto.", "taxa de 0,50"),
+    ],
+)
+def test_centavos_zerados_nao_mudam_o_numero(minuta: str, fonte: str) -> None:
+    evidencia = Evidencia(texto=fonte, documentos=frozenset({"MTPREV-DOC-03"}))
+    assert verificar(minuta, solicitacao="", evidencias=[evidencia], citacoes=[], campos=[]) == []
+
+
+def test_centavos_que_mudam_o_valor_barram() -> None:
+    evidencia = Evidencia(texto="renda de R$ 6.000,50", documentos=frozenset({"MTPREV-DOC-03"}))
+    assert verificar(
+        "A renda é de 6.000 reais.", solicitacao="", evidencias=[evidencia], citacoes=[], campos=[]
+    ) == ["número 6000 não consta da solicitação nem das fontes"]
+
+
 def test_mil_inventado_barra() -> None:
     assert _verificar("A renda é de 7 mil reais.") == [
         "número 7000 não consta da solicitação nem das fontes"

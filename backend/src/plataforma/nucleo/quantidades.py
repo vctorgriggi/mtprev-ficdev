@@ -201,12 +201,14 @@ def numeros(texto: str) -> Iterator[Numero]:
                 return
             token = tokens[i]
         if token[0].isdigit():
-            # "05" e "5" são o mesmo número; "03/11/2026" fica com os zeros.
-            digitos = str(int(token)) if token.isdigit() else re.sub(r"\D", "", token)
             valor = _valor(token)
             por_extenso, j = False, i + 1
             if valor is not None and (milhar := _milhar(tokens, j, valor))[1] > j:
                 valor, j = milhar
+            # "05" e "5", "6.000,00" e "6.000" são o mesmo número; "03/11/2026" fica com os zeros.
+            if valor is None:
+                digitos = re.sub(r"\D", "", token)
+            else:
                 digitos = f"{valor.normalize():f}".replace(".", "")
         elif (lido := _extenso(tokens, i)) is not None:
             numero, j = lido
