@@ -35,7 +35,7 @@ from plataforma.agente.gabarito import (
 )
 from plataforma.agente.modelo import orientador_configurado, proponente_configurado
 from plataforma.agente.orientar import responder
-from plataforma.agente.processar import montar_dicionario, montar_entrada
+from plataforma.agente.processar import montar_dicionario, montar_entrada, propor
 from plataforma.contratos.dicionario import DicionarioResposta
 from plataforma.contratos.orientacao import ConsultaOrientacao, RespostaOrientacao
 from plataforma.nucleo import barreira
@@ -97,8 +97,10 @@ def pontuar_pedido(
     """Confere o que sai do sistema: a minuta que passou pela barreira, não a do modelo."""
     g = caso.gabarito
     falhas = []
-    if dicionario.categoria != g.categoria:
-        falhas.append(f"categoria {dicionario.categoria}, esperada {g.categoria}")
+    aceitas = g.categoria if isinstance(g.categoria, list) else [g.categoria]
+    if dicionario.categoria not in aceitas:
+        esperadas = " ou ".join(c.value for c in aceitas)
+        falhas.append(f"categoria {dicionario.categoria}, esperada {esperadas}")
     if g.tipo_pedido is not None and proposta.tipo_pedido != g.tipo_pedido:
         falhas.append(f"tipo {proposta.tipo_pedido}, esperado {g.tipo_pedido}")
     minuta = dicionario.minuta_resposta
@@ -194,9 +196,12 @@ async def rodar_pedidos(casos: list[CasoPedido], proponente: Proponente) -> list
     resultados = []
     for numero, caso in enumerate(casos):
         solicitacao = _solicitacao(caso, numero)
-        servico = caso.gabarito.categoria.value
+        categoria = caso.gabarito.categoria
+        servico = categoria[0].value if isinstance(categoria, list) else categoria.value
         try:
-            proposicao = await proponente(montar_entrada(solicitacao))
+            proposicao, metricas = await propor(
+                solicitacao, montar_entrada(solicitacao), proponente
+            )
         except Exception as e:  # falha do modelo é erro do caso, não derruba a rodada paga
             resultados.append(
                 _resultado(caso.id, "pedidos", caso.tipo.value, servico, [f"erro: {e!r}"], [])
@@ -204,7 +209,6 @@ async def rodar_pedidos(casos: list[CasoPedido], proponente: Proponente) -> list
             continue
         dicionario = montar_dicionario(solicitacao, proposicao, anexos=0)
         falhas = pontuar_pedido(caso, proposicao.proposta, dicionario)
-        metricas = [proposicao.metricas] if proposicao.metricas else []
         minuta = dicionario.minuta_resposta
         barrado = proposicao.proposta.minuta if minuta is None else None
         resultados.append(

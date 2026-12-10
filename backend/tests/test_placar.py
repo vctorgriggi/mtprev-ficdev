@@ -187,3 +187,22 @@ async def test_guarda_o_texto_que_sai_e_a_minuta_barrada() -> None:
     assert not any(f.startswith("tipo ") for f in saiu.falhas)
     assert (saiu.texto, saiu.barrado) == ("Está deferido.", None)
     assert (barrada.texto, barrada.barrado) == (None, "Peça a certidão pelo Portal do Segurado.")
+
+
+async def test_categoria_em_lista_aceita_qualquer_uma() -> None:
+    dados = CASO_CTC.model_dump(mode="json")
+    dados["gabarito"]["categoria"] = ["MTP05", "MTP09"]
+    duas = CasoPedido.model_validate(dados)
+
+    async def proponente(entrada: Entrada) -> Proposicao:
+        return Proposicao(proposta=_proposta(categoria="MTP09"))
+
+    async def outro(entrada: Entrada) -> Proposicao:
+        return Proposicao(proposta=_proposta(categoria="MTP01"))
+
+    [certa] = await rodar_pedidos([duas], proponente)
+    [errada] = await rodar_pedidos([duas], outro)
+
+    assert not any(f.startswith("categoria") for f in certa.falhas)
+    assert errada.falhas[0] == "categoria MTP01, esperada MTP05 ou MTP09"
+    assert certa.servico == "MTP05"

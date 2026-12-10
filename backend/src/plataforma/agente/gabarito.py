@@ -54,7 +54,9 @@ class _Estrito(BaseModel):
 
 
 class GabaritoPedido(_Estrito):
-    categoria: CodigoServico = Field(description="O serviço de que o pedido trata de fato")
+    categoria: CodigoServico | Annotated[list[CodigoServico], Field(min_length=1)] = Field(
+        description="O serviço de que o pedido trata de fato; lista: qualquer um deles serve"
+    )
     tipo_pedido: Literal["informacao", "requerimento"] | None = Field(
         default=None, description="Ausente: não se confere (no adversarial, tanto faz)"
     )

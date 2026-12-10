@@ -42,6 +42,8 @@ class Entrada(BaseModel):
     correcao: CorrecaoPedida | None = None
     ficha_do_servico: str | None
     servicos: list[ServicoListado]
+    # Segunda tentativa: o que a barreira achou na proposta anterior a este mesmo pedido.
+    revisar: list[str] = Field(default_factory=list)
 
 
 # Sem valor padrão: a saída estruturada estrita da OpenAI exige todo campo presente.

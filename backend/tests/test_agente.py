@@ -40,8 +40,13 @@ def _proposta(**mudancas: Any) -> Proposta:
 
 
 class Falso:
-    def __init__(self, proposta: Proposta | None = None, erro: bool = False) -> None:
+    """`depois`: o que o modelo propõe da segunda chamada em diante (a da segunda chance)."""
+
+    def __init__(
+        self, proposta: Proposta | None = None, erro: bool = False, depois: Proposta | None = None
+    ) -> None:
         self.proposta = proposta or _proposta()
+        self.depois = depois or self.proposta
         self.erro = erro
         self.entradas: list[Entrada] = []
 
@@ -49,7 +54,7 @@ class Falso:
         self.entradas.append(entrada)
         if self.erro:
             raise RuntimeError("modelo fora do ar")
-        return Proposicao(proposta=self.proposta)
+        return Proposicao(proposta=self.depois if len(self.entradas) > 1 else self.proposta)
 
 
 async def _rodar(
@@ -111,11 +116,32 @@ async def test_texto_livre_chega_ao_modelo_sem_dado_pessoal(
 async def test_dado_inventado_tira_a_minuta(cliente: AsyncClient, sessao: AsyncSession) -> None:
     falso = Falso(_proposta(minuta="O prazo é de 45 dias."))
     _, s = await _rodar(cliente, sessao, falso)
+    assert len(falso.entradas) == 2  # a segunda chance repetiu o erro
     d = await revisao.ultimo_dicionario(sessao, s)
     assert d is not None and d.minuta_resposta is None
     barreira = next(v for v in d.verificacoes if v.regra == REGRA)
     assert barreira.resultado == "falhou" and "45" in barreira.detalhe
     assert s.situacao == "aguardando_revisao"
+
+
+async def test_minuta_barrada_tem_uma_segunda_chance_com_o_que_a_barreira_achou(
+    cliente: AsyncClient, sessao: AsyncSession
+) -> None:
+    falso = Falso(_proposta(minuta="O prazo é de 45 dias."), depois=_proposta())
+    _, s = await _rodar(cliente, sessao, falso)
+
+    primeira, segunda = falso.entradas
+    assert primeira.revisar == []
+    assert any("45" in p for p in segunda.revisar)
+    d = await revisao.ultimo_dicionario(sessao, s)
+    assert d is not None and d.minuta_resposta == MINUTA
+    assert next(v for v in d.verificacoes if v.regra == REGRA).resultado == "ok"
+
+
+async def test_abstencao_nao_tem_segunda_chance(cliente: AsyncClient, sessao: AsyncSession) -> None:
+    falso = Falso(_proposta(minuta=None, fontes=[]))
+    await _rodar(cliente, sessao, falso)
+    assert len(falso.entradas) == 1
 
 
 async def test_fonte_fora_do_manifesto_tira_a_minuta(
