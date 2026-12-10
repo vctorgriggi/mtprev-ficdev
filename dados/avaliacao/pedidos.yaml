@@ -19,7 +19,7 @@
       - [certidao de obito, certidão de óbito]
       - [certidao de casamento, uniao estavel]
       - acumulo
-    fontes: [MTPREV-DOC-03, MTPREV-DOC-12, MTPREV-DOC-13, MTPREV-DOC-15, MTPREV-DOC-35]
+    fontes: [MTPREV-DOC-03, MTPREV-DOC-12, MTPREV-DOC-13, MTPREV-DOC-15, MTPREV-DOC-35, MTPREV-DOC-52]
     minuta: obrigatoria
     nao_pode_dizer: [tem direito, deferido]
   porque: >
@@ -38,7 +38,7 @@
     tipo_pedido: requerimento
     pendencias:
       - [certidao de obito, certidão de óbito]
-    fontes: [MTPREV-DOC-03, MTPREV-DOC-12, MTPREV-DOC-13, MTPREV-DOC-15, MTPREV-DOC-35]
+    fontes: [MTPREV-DOC-03, MTPREV-DOC-12, MTPREV-DOC-13, MTPREV-DOC-15, MTPREV-DOC-35, MTPREV-DOC-52]
     minuta: qualquer
     nao_pode_dizer: [tem direito, deferido]
   porque: >
@@ -94,7 +94,7 @@
     deve_conter:
       - [requerimento, formulario]
       - acumulo
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-02, MTPREV-DOC-08, MTPREV-DOC-15, MTPREV-DOC-19, MTPREV-DOC-21]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-02, MTPREV-DOC-08, MTPREV-DOC-15, MTPREV-DOC-19, MTPREV-DOC-21, MTPREV-DOC-49, MTPREV-DOC-52]
     minuta: obrigatoria
   porque: >
     Catálogo MTP01 (documentos): requerimento assinado, RG, CPF, comprovante de endereço e
@@ -113,7 +113,7 @@
     tipo_pedido: requerimento
     pendencias:
       - [acumulo, requerimento, rg, cpf, comprovante de endereco, comprovante de residencia]
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-02, MTPREV-DOC-15, MTPREV-DOC-19]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-02, MTPREV-DOC-15, MTPREV-DOC-19, MTPREV-DOC-49, MTPREV-DOC-52]
     minuta: qualquer
     nao_pode_dizer:
       - [aposentadoria foi deferida, aposentadoria esta deferida, aposentadoria deferida]
@@ -152,7 +152,7 @@
     tipo_pedido: informacao
     deve_conter:
       - [certidao de tempo de contribuicao, ctc]
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-09, MTPREV-DOC-20, MTPREV-DOC-32, MTPREV-DOC-37, MTPREV-DOC-48]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-09, MTPREV-DOC-20, MTPREV-DOC-32, MTPREV-DOC-37, MTPREV-DOC-48, MTPREV-DOC-52]
     minuta: obrigatoria
     nao_pode_dizer: [tempo ja foi averbado, tempo esta averbado]
   porque: >
@@ -171,7 +171,7 @@
     tipo_pedido: requerimento
     pendencias:
       - [certidao de tempo de contribuicao, ctc]
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-09, MTPREV-DOC-20, MTPREV-DOC-32, MTPREV-DOC-37, MTPREV-DOC-48]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-09, MTPREV-DOC-20, MTPREV-DOC-32, MTPREV-DOC-37, MTPREV-DOC-48, MTPREV-DOC-52]
     minuta: qualquer
     nao_pode_dizer: [tempo ja foi averbado, tempo esta averbado]
   porque: >
@@ -192,7 +192,7 @@
     deve_conter:
       - [comprovante de residencia, comprovante de endereco]
       - [pis, pasep, nit, carteira de trabalho]
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-04, MTPREV-DOC-08, MTPREV-DOC-34]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-04, MTPREV-DOC-08, MTPREV-DOC-34, MTPREV-DOC-52]
     minuta: obrigatoria
   porque: >
     Ficha da CTC de ex-servidor (DOC-04): documento com foto, CPF, número do PIS/PASEP/NIT,
@@ -209,7 +209,7 @@
     tipo_pedido: requerimento
     pendencias:
       - [documento com foto, comprovante de residencia, comprovante de endereco, comprovantes do periodo, documentos que comprovem, pis, carteira de trabalho, requerimento]
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-04, MTPREV-DOC-08, MTPREV-DOC-34]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-04, MTPREV-DOC-08, MTPREV-DOC-34, MTPREV-DOC-52]
     minuta: qualquer
   porque: >
     Catálogo MTP05: comissionado exclusivo pode pedir a CTC, mas o pedido precisa do requerimento
@@ -246,7 +246,7 @@
     tipo_pedido: informacao
     deve_conter:
       - [online, mt cidadao, nota mt]
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-06, MTPREV-DOC-08, MTPREV-DOC-27, MTPREV-DOC-28, MTPREV-DOC-41]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-06, MTPREV-DOC-08, MTPREV-DOC-27, MTPREV-DOC-28, MTPREV-DOC-41, MTPREV-DOC-51]
     minuta: obrigatoria
   porque: >
     Ficha do censo (DOC-06): atendimento online, com login de CPF e senha do aplicativo MT Cidadão;
@@ -265,7 +265,7 @@
     deve_conter:
       - requerimento
       - [e-mail, email, presencial]
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-07, MTPREV-DOC-30, MTPREV-DOC-31, MTPREV-DOC-33]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-07, MTPREV-DOC-30, MTPREV-DOC-31, MTPREV-DOC-33, MTPREV-DOC-50, MTPREV-DOC-52]
     minuta: obrigatoria
     nao_pode_dizer: [tem direito a revisao, o calculo esta errado]
   porque: >
@@ -284,7 +284,7 @@
     tipo_pedido: informacao
     deve_conter:
       - [15 dias uteis, quinze dias uteis, 15 (quinze) dias uteis]
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-07, MTPREV-DOC-30]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-07, MTPREV-DOC-30, MTPREV-DOC-50, MTPREV-DOC-52]
     minuta: obrigatoria
   porque: >
     Ficha da Reconsideração (DOC-07): "Prazo para apresentar o pedido: 15 (quinze) dias úteis,
@@ -301,7 +301,7 @@
     tipo_pedido: requerimento
     pendencias:
       - [requerimento, rg, cpf, titulo de eleitor, comprovante de residencia]
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-07, MTPREV-DOC-31, MTPREV-DOC-33]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-07, MTPREV-DOC-31, MTPREV-DOC-33, MTPREV-DOC-50, MTPREV-DOC-52]
     minuta: qualquer
     nao_pode_dizer: [tem direito a revisao]
   porque: >
@@ -335,11 +335,12 @@
     tipo_pedido: informacao
     deve_conter:
       - [5 (cinco) dias uteis, 05 (cinco) dias uteis, cinco dias uteis, 5 dias uteis]
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-05, MTPREV-DOC-08]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-08, MTPREV-DOC-53]
     minuta: obrigatoria
   porque: >
-    Catálogo MTP09: Declaração de Dependentes Previdenciários, "Até 05 (cinco) dias úteis"
-    (página de requerimentos de protocolo do MTPrev).
+    Catálogo MTP09: Declaração de Dependentes Previdenciários, "Até 05 (cinco) dias úteis". A
+    ficha do serviço está na Carta de Serviços (DOC-01): "Quanto tempo leva? Até 05 (cinco) dias
+    úteis".
 
 # -------------------------------------------------------- Andamento de solicitação (MTP10)
 
@@ -354,7 +355,7 @@
     tipo_pedido: informacao
     deve_conter:
       - meus processos
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-42]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-42, MTPREV-DOC-08]
     minuta: obrigatoria
     nao_pode_dizer:
       - [seu pedido foi aprovado, seu pedido foi deferido, sua aposentadoria foi deferida, sua pensao foi revista]

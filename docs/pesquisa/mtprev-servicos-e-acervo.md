@@ -448,6 +448,7 @@ O Edital 01/2024/MTPREV não foi incluído de propósito. É uma lista nominal d
 - O Diário Oficial (IOMAT) não foi pesquisado diretamente. Usei os extratos do DOE hospedados no MTPrev.
 - O portal de legislação da Casa Civil (legislacao.mt.gov.br) não foi consultado.
 - A lista de legislação do MTPrev (241 atos) foi lida inteira em 2026-12-09. Os atos úteis ao atendimento entraram como DOC-41 a DOC-47; o restante é administrativo interno (comissões, designações, patrimônio).
+- Em 2026-12-10, as páginas do site de onde saem linhas das fichas entraram como DOC-48 a DOC-53: averbação, aposentadoria voluntária, revisão, censo 2027, a notícia do SISPREV e os requerimentos de protocolo. Ficam fora a página dos simuladores (MTP02) e a origem de "certidão de casamento, se for o caso" e da compulsória "de ofício" (MTP01).
 - PDFs sem texto, que precisam de OCR: Portaria 1068/2026 e Portaria 79/2020. O calendário de salários é uma imagem.
 
 **Divergências entre fontes oficiais** (registradas sem resolver):

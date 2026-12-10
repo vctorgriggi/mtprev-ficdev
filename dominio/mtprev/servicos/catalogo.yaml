@@ -17,7 +17,7 @@ servicos:
       - Compulsória (75 anos) é aberta de ofício pelo MTPrev
     prazo: "120 dias corridos"
     canais: [Portal do Servidor, Portal do Segurado, Telefone e WhatsApp (65) 3363-5300]
-    documentos_acervo: [MTPREV-DOC-02, MTPREV-DOC-15]
+    documentos_acervo: [MTPREV-DOC-02, MTPREV-DOC-15, MTPREV-DOC-49, MTPREV-DOC-52]
     urls:
       - https://www.mtprev.mt.gov.br/aposentadoria-voluntaria
       - https://portal.mt.gov.br/v1/catalog/solicitar-aposentadoria-voluntaria-do-servidor-civil/pdf
@@ -54,7 +54,7 @@ servicos:
       - Desde 01/12/2026 a pensão está temporariamente indisponível no Portal do Segurado; o pedido vai por e-mail ou é presencial
     prazo: "Até 30 dias corridos"
     canais: [E-mail gpa@mtprev.mt.gov.br, Presencial com agendamento, App MT Cidadão]
-    documentos_acervo: [MTPREV-DOC-03, MTPREV-DOC-12, MTPREV-DOC-13, MTPREV-DOC-15]
+    documentos_acervo: [MTPREV-DOC-03, MTPREV-DOC-35, MTPREV-DOC-12, MTPREV-DOC-13, MTPREV-DOC-15, MTPREV-DOC-52]
     urls:
       - https://portal.mt.gov.br/v1/catalog/solicitar-beneficio-de-pensao-por-morte/pdf
       - https://www.mtprev.mt.gov.br/-/5939591-regras-de-pensao-por-morte
@@ -73,11 +73,11 @@ servicos:
       - Ao final, a Portaria de Averbação é publicada no DOE
     prazo: null
     canais: [Portal do Segurado, E-mail gvf@mtprev.mt.gov.br, WhatsApp (65) 3363-5300]
-    documentos_acervo: [MTPREV-DOC-48, MTPREV-DOC-20, MTPREV-DOC-37]
+    documentos_acervo: [MTPREV-DOC-48, MTPREV-DOC-20, MTPREV-DOC-37, MTPREV-DOC-52]
     urls:
       - https://www.mtprev.mt.gov.br/-/5939380-averbacao-de-tempo-de-contribuicao
     cobertura: parcial
-    lacunas: [Prazo não localizado, Não há ficha de averbação na Carta, O Portal do Segurado desde 01/12/2026 vem da notícia do SISPREV, fora do acervo; a página do serviço ainda descreve o Portal do Servidor]
+    lacunas: [Prazo não localizado, Não há ficha de averbação na Carta, A página do serviço ainda descreve o Portal do Servidor; o Portal do Segurado vem da notícia do SISPREV]
 
   - codigo: MTP05
     nome: Certidão de Tempo de Contribuição (CTC)
@@ -94,7 +94,7 @@ servicos:
       - App MT Cidadão ou presencial
     prazo: "Até 30 dias corridos (ex-servidor); 60 dias corridos (aposentados); de 15 a 30 dias (2ª via)"
     canais: [Portal do Segurado, App MT Cidadão, Presencial]
-    documentos_acervo: [MTPREV-DOC-04]
+    documentos_acervo: [MTPREV-DOC-04, MTPREV-DOC-01, MTPREV-DOC-52]
     urls:
       - https://portal.mt.gov.br/v1/catalog/solicitar-certidao-de-tempo-de-contribuicao-ex-servidor-civil/pdf
       - https://www.mtprev.mt.gov.br/servicos?c=5939160&e=5939328
@@ -132,7 +132,7 @@ servicos:
       - Presencial só com agendamento pelo (65) 3363-5300
     prazo: "No máximo 30 minutos"
     canais: [Online (SEPLAG), Presencial com agendamento]
-    documentos_acervo: [MTPREV-DOC-06]
+    documentos_acervo: [MTPREV-DOC-06, MTPREV-DOC-51]
     urls:
       - https://www.mtprev.mt.gov.br/censo-previdenci%C3%A1rio-2027
       - https://portal.mt.gov.br/v1/catalog/realizar-censo-previdenciario/pdf
@@ -152,7 +152,7 @@ servicos:
       - Para contestar ato já assinado, cabe Reconsideração em até 15 dias úteis, com fato novo
     prazo: null
     canais: [E-mail gpa@mtprev.mt.gov.br, Presencial, Correios]
-    documentos_acervo: [MTPREV-DOC-07]
+    documentos_acervo: [MTPREV-DOC-50, MTPREV-DOC-07, MTPREV-DOC-52]
     urls:
       - https://www.mtprev.mt.gov.br/servicos?c=5939159&e=5939656
     cobertura: parcial
@@ -171,7 +171,7 @@ servicos:
       - Cópia de processo e juntada de documentos, por e-mail ou presencial
     prazo: null
     canais: [Portal do Segurado, E-mail, Presencial]
-    documentos_acervo: [MTPREV-DOC-05]
+    documentos_acervo: [MTPREV-DOC-01, MTPREV-DOC-53]
     urls:
       - https://www.mtprev.mt.gov.br/requerimentos-de-protocolo
     cobertura: completa
