@@ -11,6 +11,7 @@ import {
 import { ENTRAR_NO_PAINEL } from '@/core/auth/cookie';
 import { lerToken } from '@/core/auth/sessao';
 import { falha, type Resultado, sucesso } from '@/core/lib/resultado';
+import { enderecoDoDashboard } from '@/core/painel/dashboard';
 
 import {
   type CredenciaisCru,
@@ -27,6 +28,7 @@ import {
   type Perfil,
   type SessaoAberta,
   type UsuarioLogado,
+  VEEM_O_DASHBOARD,
 } from './tipos';
 
 export async function abrirSessao(
@@ -67,6 +69,14 @@ export async function usuarioAtual(): Promise<Resultado<UsuarioLogado>> {
 export async function areasDaSessao(): Promise<readonly string[]> {
   const r = await buscarEu();
   return r.ok ? AREAS_DO_PERFIL[r.dados.perfil] : [];
+}
+
+/** O endereço do dashboard, se o perfil de quem está logado o abre; senão, nulo. */
+export async function dashboardDaSessao(): Promise<string | null> {
+  const r = await buscarEu();
+  return r.ok && VEEM_O_DASHBOARD.includes(r.dados.perfil)
+    ? enderecoDoDashboard()
+    : null;
 }
 
 export async function renomear(

@@ -37,8 +37,24 @@ def pasta() -> Path:
     return configuracao().arquivos_dir / "acervo"
 
 
-def localizar(identificador: str) -> Path | None:
-    return next(iter(sorted(pasta().glob(f"{identificador}.*"))), None)
+# Os formatos que `_tipo` reconhece no conteúdo; nos outros, qualquer arquivo vale.
+_RECONHECIDOS = {FormatoDocumento.PDF, FormatoDocumento.HTML, FormatoDocumento.JSON}
+
+
+def _tipo_esperado(doc: DocumentoAcervo, ajuste: Ajuste) -> str | None:
+    if ajuste.fonte is not None:
+        return "json"
+    return doc.formato.value if doc.formato in _RECONHECIDOS else None
+
+
+def localizar(doc: DocumentoAcervo, ajuste: Ajuste) -> Path | None:
+    """O arquivo do documento no volume. Só o do tipo esperado: um de outro tipo é resto de quando
+    o manifesto dizia outro formato, e indexá-lo traria de volta o que a troca quis tirar."""
+    esperado = _tipo_esperado(doc, ajuste)
+    if esperado is None:
+        return next(iter(sorted(pasta().glob(f"{doc.identificador}.*"))), None)
+    caminho = pasta() / f"{doc.identificador}.{esperado}"
+    return caminho if caminho.exists() else None
 
 
 def _tipo(conteudo: bytes) -> str:
@@ -52,6 +68,10 @@ def conferir(conteudo: bytes, formato: FormatoDocumento) -> str:
     tipo = _tipo(conteudo)
     if formato is FormatoDocumento.PDF and tipo != "pdf":
         raise Bloqueio("esperava PDF e veio uma página (verificação de acesso?)")
+    if formato in _RECONHECIDOS and tipo != formato.value:
+        raise Bloqueio(
+            f"o manifesto diz {formato.value} e veio {tipo}: corrija o formato no manifesto"
+        )
     if tipo == "html":
         texto = texto_de_html(conteudo)
         if any(s in texto.lower() for s in _SINAIS_DE_BLOQUEIO):

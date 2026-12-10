@@ -13,6 +13,7 @@ nova decidida pelo grupo entra em uma linha, com o porquê. Até 150 linhas.
 cp .env.example .env && docker compose up -d --wait   # sobe tudo; a API aplica as migrações
 docker compose run --rm --no-deps api sh -c "ruff check . && mypy src tests && pytest -q"
 docker compose exec web pnpm check                    # tipos, lint, testes, formatação e build
+docker compose run --rm --no-deps dashboard sh -c "ruff check . && mypy . && pytest -q"
 ```
 
 Mudança está pronta quando a verificação do lado tocado passa. Não rodou: diga que não rodou.
@@ -38,6 +39,7 @@ frontend/
   app/(painel)/    # painel interno, MUI
   core/            # infraestrutura do front; nunca importa features/
   features/*/      # só api.ts e mapper.ts veem o formato cru da API
+dashboard/         # Streamlit do RF07; cliente da API como o front, nunca importa o backend
 dominio/mtprev/    # domínio em arquivo (serviços, acervo, regras de aposentadoria); a API lê daqui, não do banco
 docs/              # requisitos, planejamento e pesquisa
 ```
@@ -78,8 +80,10 @@ Dono de cada pasta: `.github/CODEOWNERS`.
   do PR (custa chamadas pagas; não roda com os testes) e ponha o placar na descrição.
 - Banco: mudou modelo, `alembic revision --autogenerate`. Um teste falha se modelo e migração
   divergirem.
-- Front e API: só o servidor do Next fala com a API (`frontend/core/api/cliente.ts`); o
-  navegador nunca vê o endereço dela.
+- Front e API: só servidores falam com a API — o do Next (`frontend/core/api/cliente.ts`) e o do
+  dashboard Streamlit, com o token do cookie do painel; o navegador nunca vê o endereço dela.
+- Dashboard (RF07): Streamlit em `/painel/dashboard`, só leitura, lê `/indicadores` da API com o
+  token do painel (perfil decidido pela API, não por ele). A revisão do relatório (RF09) é do painel.
 - Rota do painel: na API, `exigir_perfil(...)`; no front, `chamarApiDoPainel`, nunca `chamarApi`,
   que vai sem token. Exceção: `features/autenticacao/api.ts` põe o token à mão em `eu` e `sair`,
   porque o redirecionamento do 401 impediria apagar o cookie.
@@ -121,5 +125,4 @@ Nas issues abertas, por trilha: `gh issue list --label trilha-b`.
 
 ## Decisões em aberto
 
-- Dashboard (RF07) em Streamlit, exigência da disciplina: a revisão da minuta (RF09), que pede
-  dados e gráficos na mesma tela, fica no painel ou vai para o Streamlit? E como ele respeita os perfis?
+Nenhuma no momento.

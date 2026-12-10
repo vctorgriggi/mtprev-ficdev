@@ -175,7 +175,7 @@ def corpus() -> list[tuple[DocumentoAcervo, list[Pagina]]]:
     docs = []
     for doc in carregar_manifesto().documentos:
         ajuste = curadoria.de(doc.identificador)
-        caminho = coleta.localizar(doc.identificador)
+        caminho = coleta.localizar(doc, ajuste)
         if ajuste.pendente or caminho is None:
             continue
         docs.append((doc, extracao.extrair(caminho, ajuste)))

@@ -2,6 +2,7 @@
 
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import InboxRoundedIcon from '@mui/icons-material/InboxRounded';
+import InsightsRoundedIcon from '@mui/icons-material/InsightsRounded';
 import LibraryBooksRoundedIcon from '@mui/icons-material/LibraryBooksRounded';
 import ManageAccountsRoundedIcon from '@mui/icons-material/ManageAccountsRounded';
 import Badge from '@mui/material/Badge';
@@ -35,11 +36,19 @@ export type Selos = Partial<Record<string, number>>;
  * As seções do menu; cada rota nova do painel entra aqui. A primeira não tem título: é o
  * trabalho do dia, logo abaixo da marca.
  */
-const SECOES: {
+type Secao = {
   chave: string;
   titulo?: string;
-  itens: { href: string; rotulo: string; Icone: typeof InboxRoundedIcon }[];
-}[] = [
+  itens: {
+    href: string;
+    rotulo: string;
+    Icone: typeof InboxRoundedIcon;
+    /** Fora do Next (o dashboard): navegação de página inteira, sem o `next/link`. */
+    externo?: boolean;
+  }[];
+};
+
+const SECOES: Secao[] = [
   {
     chave: 'inicio',
     itens: [
@@ -124,16 +133,31 @@ function ItensMenu({
   aoNavegar,
   atual,
   areas,
+  dashboard,
   selos,
 }: PropsItens & {
   atual: string | null;
   areas: readonly string[];
+  dashboard: string | null;
   selos: Selos;
 }) {
-  const secoes = SECOES.map((s) => ({
+  const secoes: Secao[] = SECOES.map((s) => ({
     ...s,
     itens: s.itens.filter((i) => areas.includes(i.href)),
   })).filter((s) => s.itens.length > 0);
+  if (dashboard)
+    secoes.push({
+      chave: 'gestao',
+      titulo: 'Gestão',
+      itens: [
+        {
+          href: dashboard,
+          rotulo: 'Dashboard',
+          Icone: InsightsRoundedIcon,
+          externo: true,
+        },
+      ],
+    });
   return (
     <List
       component="nav"
@@ -168,7 +192,7 @@ function ItensMenu({
         return (
           <div key={secao.chave}>
             {cabecalho}
-            {secao.itens.map(({ href, rotulo, Icone }) => {
+            {secao.itens.map(({ href, rotulo, Icone, externo }) => {
               const selecionado =
                 atual !== null &&
                 (atual === href || atual.startsWith(`${href}/`));
@@ -181,7 +205,7 @@ function ItensMenu({
                 >
                   <Tooltip title={recolhido ? rotulo : ''} placement="right">
                     <ListItemButton
-                      component={Link}
+                      component={externo ? 'a' : Link}
                       href={href}
                       selected={selecionado}
                       aria-current={selecionado ? 'page' : undefined}
@@ -253,6 +277,7 @@ function ItensMenu({
 
 type PropsComAreas = PropsItens & {
   areas: Promise<readonly string[]>;
+  dashboard: Promise<string | null>;
   selos: Promise<Selos>;
   fonteDosSelos: string;
 };
@@ -295,6 +320,7 @@ function useSelosAoVivo(doServidor: Selos, fonte: string): Selos {
 
 function ItensComRota({
   areas,
+  dashboard,
   selos,
   fonteDosSelos,
   ...props
@@ -304,6 +330,7 @@ function ItensComRota({
       {...props}
       atual={usePathname()}
       areas={use(areas)}
+      dashboard={use(dashboard)}
       selos={useSelosAoVivo(use(selos), fonteDosSelos)}
     />
   );
@@ -351,6 +378,7 @@ export function Menu({
   abertoNoCelular,
   aoFecharNoCelular,
   areas,
+  dashboard,
   selos,
   fonteDosSelos,
 }: {
@@ -360,6 +388,8 @@ export function Menu({
   aoFecharNoCelular: () => void;
   /** As rotas que o perfil abre; o menu só mostra estas. */
   areas: Promise<readonly string[]>;
+  /** O endereço do dashboard, se o perfil o abre. */
+  dashboard: Promise<string | null>;
   selos: Promise<Selos>;
   /** Onde buscar os selos de novo, sem recarregar a página. */
   fonteDosSelos: string;
@@ -386,6 +416,7 @@ export function Menu({
         <ItensDoMenu
           aoNavegar={aoFecharNoCelular}
           areas={areas}
+          dashboard={dashboard}
           selos={selos}
           fonteDosSelos={fonteDosSelos}
         />
@@ -419,6 +450,7 @@ export function Menu({
         <ItensDoMenu
           recolhido={!abertoNoDesktop}
           areas={areas}
+          dashboard={dashboard}
           selos={selos}
           fonteDosSelos={fonteDosSelos}
         />

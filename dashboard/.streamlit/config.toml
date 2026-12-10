@@ -1,0 +1,18 @@
+# O Caddy manda /painel/dashboard para cá: o cookie da sessão do painel (caminho /painel) chega
+# junto, e é com o token dele que o dashboard chama a API.
+[server]
+baseUrlPath = "painel/dashboard"
+port = 8501
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+primaryColor = "#004868"
+backgroundColor = "#f3f5f9"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1c2430"

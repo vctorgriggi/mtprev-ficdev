@@ -34,6 +34,10 @@ describe('o que cada perfil faz', () => {
     ]);
   });
 
+  it('o dashboard é da gestão, e só dela', () => {
+    expect(quemPode('Ver o dashboard')).toEqual(['analista_gestao', 'gestor']);
+  });
+
   it('todo perfil com área no painel faz algo na tabela', () => {
     for (const p of PERFIS_COM_TELA)
       expect(CAPACIDADES.some((c) => c.pode(p))).toBe(true);

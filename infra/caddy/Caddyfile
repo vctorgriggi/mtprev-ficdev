@@ -8,7 +8,14 @@
 		{$ACESSO_USUARIO} {$ACESSO_SENHA_HASH}
 	}
 
+	# O dashboard (Streamlit) fica debaixo de /painel para receber o cookie da sessão do painel.
+	handle /painel/dashboard* {
+		reverse_proxy dashboard:8501
+	}
+
 	# O Caddy descarta o X-Forwarded-For que o navegador manda e põe o endereço real: é dele que
 	# as cotas do chatbot e do pedido dependem.
-	reverse_proxy web:3000
+	handle {
+		reverse_proxy web:3000
+	}
 }

@@ -101,4 +101,10 @@ saiu do repositório (menos o `.env`) e reconstrói. As migrações rodam quando
   docker compose -f compose.producao.yaml up -d caddy
   ```
 
+- **Mudou o `infra/caddy/Caddyfile`:** o Caddy não relê o arquivo sozinho:
+
+  ```bash
+  docker compose -f compose.producao.yaml restart caddy
+  ```
+
 - **Sem `OPENAI_API_KEY`:** o site abre, o pedido para em "Em análise" e o chatbot fica fora do ar.

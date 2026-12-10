@@ -148,7 +148,7 @@ async def test_arquivo_enviado_passa_pela_conferencia_e_vai_para_a_fila(
     assert await enviar("MTPREV-DOC-32", b"%PDF-1.4") == 409  # pendente na curadoria
     assert await enviar("MTPREV-DOC-99", b"%PDF-1.4") == 404
     assert fila.acervo == []
-    assert coleta.localizar("MTPREV-DOC-02") is None
+    assert not list(coleta.pasta().glob("MTPREV-DOC-02.*"))
 
     assert await enviar("MTPREV-DOC-02", _pdf("Prazo de analise da aposentadoria.")) == 202
     assert fila.acervo == [("MTPREV-DOC-02", False)]
