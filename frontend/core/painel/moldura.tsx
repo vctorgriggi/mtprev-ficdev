@@ -96,6 +96,7 @@ export function MolduraPainel({
   children,
   usuario,
   areas,
+  dashboard,
   selos,
   fonteDosSelos,
 }: {
@@ -104,6 +105,8 @@ export function MolduraPainel({
   usuario?: ReactNode;
   /** As rotas do menu para o perfil de quem está logado. */
   areas: Promise<readonly string[]>;
+  /** O endereço do dashboard, se o perfil o abre. */
+  dashboard: Promise<string | null>;
   /** O número de cada item do menu: quantos esperam ali. */
   selos: Promise<Selos>;
   /** Onde o menu busca os selos de novo. */
@@ -183,6 +186,7 @@ export function MolduraPainel({
         abertoNoCelular={abertoNoCelular}
         aoFecharNoCelular={() => setAbertoNoCelular(false)}
         areas={areas}
+        dashboard={dashboard}
         selos={selos}
         fonteDosSelos={fonteDosSelos}
       />

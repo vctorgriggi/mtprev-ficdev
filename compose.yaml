@@ -65,6 +65,8 @@ services:
       target: dev
     environment:
       API_URL: http://api:8000
+      # Em desenvolvimento o dashboard tem porta própria; o cookie do painel vale para ela também.
+      URL_DASHBOARD: http://localhost:8501/painel/dashboard
       # No bind mount o Next não recebe evento de arquivo criado ou removido.
       WATCHPACK_POLLING: 1000
     volumes:
@@ -74,6 +76,20 @@ services:
       - /app/.next
     ports:
       - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  dashboard:
+    build: ./dashboard
+    command: streamlit run app.py --server.runOnSave true
+    environment:
+      API_URL: http://api:8000
+      URL_PAINEL: http://localhost:3000/painel
+    volumes:
+      - ./dashboard:/app
+    ports:
+      - "8501:8501"
     depends_on:
       api:
         condition: service_healthy

@@ -85,8 +85,13 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
 8. **Acervo.** Entre como `curador_acervo` para ver os 40 documentos, o estado de cada um no
    índice e o que dá para fazer com eles.
 
-Os perfis `analista_gestao` e `gestor` ainda não têm tela: o dashboard e o relatório gerencial
-dependem dos indicadores (issues da trilha C).
+9. **Dashboard.** Entre como `gestor` (ou troque para Gestão no menu da conta) e abra
+   "Dashboard": volume por canal e por assunto, satisfação, canal digital e qualidade dos dados,
+   com filtros de período, categoria e situação. Ele lê só a `gold`; sem atendimentos carregados,
+   os quadros vêm vazios. Para carregar um arquivo JSONL no formato de `backend/src/plataforma/contratos/atendimento.py`:
+   `python -m plataforma.camadas carregar atendimentos <arquivo>` e depois `refinar atendimentos`.
+
+O relatório gerencial do `analista_gestao` (RF09) ainda não tem tela.
 
 ## Onde mexer
 
@@ -101,6 +106,7 @@ dependem dos indicadores (issues da trilha C).
 | Serviços, documentos exigidos e regras de aposentadoria | `dominio/mtprev/servicos/` e `dominio/mtprev/regras/` |
 | Documentos do acervo | `dominio/mtprev/acervo/manifesto.yaml` e `curadoria.yaml` |
 | Dados do dashboard | `backend/src/plataforma/camadas/` (bronze e silver) e `indicadores/` (gold) |
+| A tela do dashboard | `dashboard/` (Streamlit; lê só a API) |
 
 Cada pasta tem dono (`.github/CODEOWNERS`). Antes do primeiro PR, leia o `AGENTS.md`: ele traz
 como verificar e o que nunca fazer.

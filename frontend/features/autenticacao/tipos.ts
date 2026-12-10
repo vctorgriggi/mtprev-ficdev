@@ -50,6 +50,15 @@ export const AREAS_DO_PERFIL: Record<Perfil, readonly string[]> = {
   curador_acervo: ['/painel/acervo'],
 };
 
+/**
+ * Quem abre o dashboard de indicadores (RF07). Ele roda fora do Next, em `/painel/dashboard`: não
+ * é área (o login não leva até lá), é link de página inteira. A API decide.
+ */
+export const VEEM_O_DASHBOARD: readonly Perfil[] = [
+  'gestor',
+  'analista_gestao',
+];
+
 export const inicioDoPerfil = (perfil: Perfil): string =>
   AREAS_DO_PERFIL[perfil][0] ?? '/painel';
 

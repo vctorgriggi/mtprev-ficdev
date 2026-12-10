@@ -2,6 +2,7 @@ import {
   AREAS_DO_PERFIL,
   type Perfil,
   PERFIS,
+  VEEM_O_DASHBOARD,
 } from '@/features/autenticacao/tipos';
 import {
   DECISOES_DO_PERFIL,
@@ -40,17 +41,20 @@ export const CAPACIDADES: readonly {
     pode: (p) => AREAS_DO_PERFIL[p].includes('/painel/acervo'),
   },
   {
+    rotulo: 'Ver o dashboard de indicadores',
+    pode: (p) => VEEM_O_DASHBOARD.includes(p),
+  },
+  {
     rotulo: 'Criar contas e definir o perfil de cada uma',
     pode: (p) => AREAS_DO_PERFIL[p].includes('/painel/contas'),
   },
 ];
 
-/** As colunas da tabela: os perfis que já têm área no painel. */
-export const PERFIS_COM_TELA = PERFIS.filter(
-  (p) => AREAS_DO_PERFIL[p].length > 0,
-);
+const temTela = (p: Perfil) =>
+  AREAS_DO_PERFIL[p].length > 0 || VEEM_O_DASHBOARD.includes(p);
 
-/** Os perfis cuja área ainda não existe: a tabela os cita à parte, em vez de uma coluna vazia. */
-export const PERFIS_SEM_TELA = PERFIS.filter(
-  (p) => AREAS_DO_PERFIL[p].length === 0,
-);
+/** As colunas da tabela: os perfis que já têm tela, no painel ou no dashboard. */
+export const PERFIS_COM_TELA = PERFIS.filter(temTela);
+
+/** Os perfis cuja tela ainda não existe: a tabela os cita à parte, em vez de uma coluna vazia. */
+export const PERFIS_SEM_TELA = PERFIS.filter((p) => !temTela(p));

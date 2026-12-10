@@ -2,7 +2,7 @@ import Skeleton from '@mui/material/Skeleton';
 import { Suspense } from 'react';
 
 import { MolduraPainel } from '@/core/painel/moldura';
-import { areasDaSessao } from '@/features/autenticacao/api';
+import { areasDaSessao, dashboardDaSessao } from '@/features/autenticacao/api';
 
 import { ContaUsuario } from './_componentes/conta-usuario';
 import { FONTE_DOS_SELOS, selosDaSessao } from './_componentes/selos';
@@ -12,6 +12,7 @@ export default function LayoutArea({ children }: LayoutProps<'/painel'>) {
   return (
     <MolduraPainel
       areas={areasDaSessao()}
+      dashboard={dashboardDaSessao()}
       selos={selosDaSessao()}
       fonteDosSelos={FONTE_DOS_SELOS}
       usuario={

@@ -19,6 +19,8 @@ docker compose exec api python -m plataforma.pedidos_demo    # nove pedidos, um 
 
 - Site público: http://localhost:3000 · painel interno: http://localhost:3000/painel
 - API: http://localhost:8000 (documentação em `/docs`)
+- Dashboard de indicadores (Streamlit): http://localhost:8501/painel/dashboard, com a sessão do
+  painel de `gestor` ou `analista_gestao`; em produção, `/painel/dashboard` no mesmo endereço
 - Postgres no host: porta 55432 (troque com `POSTGRES_PORTA_HOST` no `.env`)
 
 A API aplica as migrações ao subir. O worker consome a fila do Redis.
