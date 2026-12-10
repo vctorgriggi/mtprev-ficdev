@@ -1,8 +1,4 @@
-"""`GET /auditoria`: a trilha de um protocolo ou de um relatório, só leitura.
-
-TODO(parte A): registrar no `api/app.py` com `app.include_router(auditoria.rotas.roteador)` e
-rodar `python -m plataforma.api.exportar_openapi` e `pnpm contrato` no mesmo PR.
-"""
+"""`GET /auditoria`: a trilha de um protocolo ou de um relatório, só leitura."""
 
 from typing import Annotated
 
@@ -16,8 +12,8 @@ from plataforma.persistencia.modelos import UsuarioModelo
 
 roteador = APIRouter(prefix="/auditoria", tags=["auditoria"])
 
-# Plano do produto, seção 2: o auditor (controle interno) lê a trilha; o gestor acompanha.
-LeAuditoria = Annotated[UsuarioModelo, Depends(exigir_perfil(Perfil.AUDITOR, Perfil.GESTOR))]
+# Plano do produto, seção 2: só o auditor (controle interno) lê a trilha.
+LeAuditoria = Annotated[UsuarioModelo, Depends(exigir_perfil(Perfil.AUDITOR))]
 
 
 @roteador.get("", response_model=list[EventoAuditoria])

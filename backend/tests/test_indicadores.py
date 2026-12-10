@@ -5,7 +5,6 @@ from collections.abc import Awaitable, Callable
 from datetime import date
 
 import pytest
-from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,7 +15,6 @@ from plataforma.contratos.enums import Perfil
 from plataforma.indicadores import consultas
 from plataforma.indicadores.esquemas import Filtros, SituacaoAtendimento
 from plataforma.indicadores.quadros import QUADROS
-from plataforma.indicadores.rotas import roteador
 
 ATENDIMENTOS = CONJUNTOS["atendimentos"]
 
@@ -170,14 +168,7 @@ def test_todo_quadro_explica_denominador_e_tratamento() -> None:
         assert len({c[0] for c in q.colunas}) == len(q.colunas), q.nome
 
 
-@pytest.fixture
-def app_com_indicadores(app: FastAPI) -> FastAPI:
-    # TODO(parte A): quando o app.py incluir o roteador, basta o fixture `app`.
-    app.include_router(roteador)
-    return app
-
-
-@pytest.mark.usefixtures("app_com_indicadores", "carregados")
+@pytest.mark.usefixtures("carregados")
 async def test_rota_do_quadro_por_perfil_e_filtros(
     cliente: AsyncClient, entrar_como: Callable[[Perfil], Awaitable[dict[str, str]]]
 ) -> None:

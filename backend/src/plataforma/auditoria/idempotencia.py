@@ -4,7 +4,7 @@ WhatsApp, gerar o PDF do relatório), pergunte se ela já terminou bem com a mes
 from sqlalchemy import exists, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from plataforma.auditoria.modelos import EventoAuditoriaModelo
+from plataforma.persistencia.modelos import EventoAuditoriaModelo
 
 
 async def ja_executado(sessao: AsyncSession, chave: str) -> bool:

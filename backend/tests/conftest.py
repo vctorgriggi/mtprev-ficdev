@@ -74,7 +74,7 @@ async def sessao() -> AsyncIterator[AsyncSession]:
             "historico_situacao, arquivos, complementacoes, dicionarios_resposta, solicitacoes, "
             "audios_resposta, avaliacoes_atendimento, "
             "sessoes_segurado, contas_segurado, segurados, sessoes, usuarios, tentativas_falhas, "
-            "acervo_eventos, acervo_trechos, acervo_documentos, "
+            "acervo_eventos, acervo_trechos, acervo_documentos, auditoria, "
             "silver.atendimentos, silver.rejeitados, bronze.registros, bronze.lotes"
         )
         await s.execute(text(f"TRUNCATE {tabelas}"))

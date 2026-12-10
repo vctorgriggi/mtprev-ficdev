@@ -28,18 +28,16 @@ Dono: trilha C. Código em `backend/src/plataforma/auditoria/`.
 ## Leitura
 
 `GET /auditoria?protocolo=MTP-...` ou `?relatorio_id=N` → lista de eventos em ordem de início.
-Perfis: `auditor` e `gestor`. Sem filtro: 422. Rota ainda não registrada no `app.py`
-(TODO parte A).
+Perfil: só `auditor` (plano do produto, seção 2). Sem filtro: 422.
 
 Exportação: `python -m plataforma.auditoria exportar --dia AAAA-MM-DD`, uma linha JSON por
 evento, mesmo formato da rota.
 
-## Onde as outras trilhas chamam
+## Onde se chama
 
-| Etapa sugerida | Lugar | Chave de idempotência |
+| Etapa | Lugar | Chave de idempotência |
 | --- | --- | --- |
-| `worker.processar` | `worker.iniciar_processamento` | — |
-| `agente.propor` | `agente.processar`, em volta da chamada ao modelo | — |
-| `worker.entregar` | `worker.entregar_resposta` | `entrega:<protocolo>:<rodada>` |
+| `agente.propor` (ligada) | `agente.processar`, em volta da chamada ao modelo | — |
+| `worker.entregar` (ligada) | `worker.entregar_resposta` | `entrega:<protocolo>:<rodada>` |
 | `relatorio.gerar` | trilha C, #71 | `relatorio:<id>` |
 | `whatsapp.enviar` | trilha C, #73 | `whatsapp:<protocolo>:<rodada>` |

@@ -4,13 +4,15 @@ Uma linha por execução de etapa: quem fez, quando, quanto durou, quanto custou
 A auditoria **registra, não decide**: retentativas (3, no worker), tempo limite do modelo
 (`tempo_limite_modelo_s`) e idempotência continuam com os donos delas.
 
+A tabela é `EventoAuditoriaModelo`, em `persistencia/modelos.py` (migração `0015`); o
+`StatusEvento` (`ok`, `erro`, `abortado`) fica em `contratos/enums.py`.
+
 | Arquivo | O que faz |
 | --- | --- |
-| `modelos.py` | Tabela `auditoria` e `StatusEvento` (`ok`, `erro`, `abortado`) |
 | `registro.py` | `registrar_evento`, `auditar` (contexto) e `@auditado` (decorador) |
 | `idempotencia.py` | `ja_executado(sessao, chave)` antes de repetir efeito externo |
 | `consultas.py` | Trilha por protocolo ou relatório; eventos de um dia |
-| `rotas.py` | `GET /auditoria?protocolo=` ou `?relatorio_id=`, perfis `auditor` e `gestor` |
+| `rotas.py` | `GET /auditoria?protocolo=` ou `?relatorio_id=`, só o perfil `auditor` |
 | `__main__.py` | `python -m plataforma.auditoria exportar --dia AAAA-MM-DD [--saida x.jsonl]` |
 
 ## Como uma etapa se audita
@@ -19,8 +21,11 @@ A auditoria **registra, não decide**: retentativas (3, no worker), tempo limite
 from plataforma.auditoria.registro import auditar
 
 async with auditar(
-    "agente.propor", ator=TipoAtor.AGENTE, protocolo=protocolo,
-    tentativa=tentativa, timeout_s=configuracao().tempo_limite_modelo_s,
+    "agente.propor",
+    ator=TipoAtor.AGENTE,
+    protocolo=protocolo,
+    tentativa=tentativa,
+    timeout_s=configuracao().tempo_limite_modelo_s,
 ) as execucao:
     proposta = await proponente.propor(...)
     execucao.modelo = "..."
@@ -42,15 +47,8 @@ Etapa com efeito fora do sistema passa uma chave, como `entrega:<protocolo>:<rod
 sucesso ocupa a chave, então a tentativa que falhou não impede a próxima. Antes de repetir:
 `if await ja_executado(sessao, chave): return`.
 
-## O que falta da trilha A
+## Onde já se audita
 
-Hoje a tabela está fora do `Base`, por decisão de não mexer nos arquivos da trilha A neste marco.
-Por isso ela não existe no banco de desenvolvimento, e a exportação e a rota só funcionam depois
-destes passos (todos marcados com `TODO(parte A)` no código):
-
-1. Mover `EventoAuditoriaModelo` para `persistencia/modelos.py` e gerar a migração.
-2. `app.include_router(auditoria.rotas.roteador)` no `api/app.py`, com `exportar_openapi` e
-   `pnpm contrato`.
-3. Tirar o fixture `tabela_auditoria` de `tests/test_auditoria.py` e pôr `auditoria` no
-   `TRUNCATE` do `conftest.py`.
-4. Chamar `auditar` no worker e no agente (pontos em `docs/contratos/auditoria.md`).
+`agente.propor` (em `agente/processar.py`, em volta da chamada ao modelo) e `worker.entregar`
+(em `worker.entregar_resposta`, com a chave `entrega:<protocolo>:<rodada>`). Os outros pontos
+estão em `docs/contratos/auditoria.md`.

@@ -627,6 +627,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auditoria": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ler Trilha */
+        get: operations["ler_trilha_auditoria_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/indicadores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar */
+        get: operations["listar_indicadores_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/indicadores/{nome}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ler Quadro */
+        get: operations["ler_quadro_indicadores__nome__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -751,6 +802,18 @@ export interface components {
          * @enum {string}
          */
         CodigoServico: "MTP01" | "MTP02" | "MTP03" | "MTP04" | "MTP05" | "MTP06" | "MTP07" | "MTP08" | "MTP09" | "MTP10" | "OUTROS";
+        /** Coluna */
+        Coluna: {
+            /** Nome */
+            nome: string;
+            /** Titulo */
+            titulo: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "mes" | "texto" | "inteiro" | "taxa";
+        };
         /**
          * ComplementacaoDoSegurado
          * @description O que o solicitante responde às pendências: texto, arquivos ou os dois. Na área logada a
@@ -1051,6 +1114,53 @@ export interface components {
          * @enum {string}
          */
         EtapaPublica: "protocolado" | "em_analise" | "aguardando_complementacao" | "respondido";
+        /** EventoAuditoria */
+        EventoAuditoria: {
+            /** Id */
+            id: number;
+            /** Protocolo */
+            protocolo: string | null;
+            /** Relatorio Id */
+            relatorio_id: number | null;
+            /** Etapa */
+            etapa: string;
+            /** Ferramenta */
+            ferramenta: string | null;
+            ator: components["schemas"]["TipoAtor"];
+            /** Modelo */
+            modelo: string | null;
+            /** Versao Prompt */
+            versao_prompt: string | null;
+            /** Fontes */
+            fontes: string[];
+            /**
+             * Inicio
+             * Format: date-time
+             */
+            inicio: string;
+            /**
+             * Fim
+             * Format: date-time
+             */
+            fim: string;
+            /** Duracao Ms */
+            duracao_ms: number;
+            /** Tentativa */
+            tentativa: number;
+            status: components["schemas"]["StatusEvento"];
+            /** Erro */
+            erro: string | null;
+            /** Tokens Entrada */
+            tokens_entrada: number | null;
+            /** Tokens Saida */
+            tokens_saida: number | null;
+            /** Custo Usd */
+            custo_usd: string | null;
+            /** Hash Entrada */
+            hash_entrada: string | null;
+            /** Hash Saida */
+            hash_saida: string | null;
+        };
         /** EventoDoAcervo */
         EventoDoAcervo: {
             acao: components["schemas"]["AcaoAcervo"];
@@ -1105,6 +1215,22 @@ export interface components {
              * @description Do mais recente ao mais antigo
              */
             eventos: components["schemas"]["EventoDoAcervo"][];
+        };
+        /**
+         * Filtros
+         * @description Período em meses inteiros: `de` e `ate` contam o mês em que caem.
+         */
+        Filtros: {
+            /** De */
+            de?: string | null;
+            /** Ate */
+            ate?: string | null;
+            /**
+             * Categoria
+             * @description Assunto do atendimento
+             */
+            categoria?: string | null;
+            situacao?: components["schemas"]["SituacaoAtendimento"] | null;
         };
         /** FonteCitada */
         FonteCitada: {
@@ -1395,6 +1521,38 @@ export interface components {
             /** Media */
             media?: ("maiores_80" | "todas") | null;
         };
+        /** Quadro */
+        Quadro: {
+            /** Nome */
+            nome: string;
+            /** Titulo */
+            titulo: string;
+            /** Descricao */
+            descricao: string;
+            /** Usa Filtros */
+            usa_filtros: boolean;
+            /** Colunas */
+            colunas: components["schemas"]["Coluna"][];
+            /** Linhas */
+            linhas: {
+                [key: string]: string | number | null;
+            }[];
+            /** Denominador */
+            denominador: string;
+            /**
+             * Tratamento
+             * @description Como duplicados e dados ausentes entraram na conta
+             */
+            tratamento: string;
+            filtros: components["schemas"]["Filtros"];
+            /** Versao Dados */
+            versao_dados: string;
+            /**
+             * Calculado Em
+             * Format: date-time
+             */
+            calculado_em: string;
+        };
         /**
          * RecusaDeAnexos
          * @description Corpo do 422 quando algum arquivo é recusado: nada é gravado, nem a solicitação.
@@ -1467,6 +1625,17 @@ export interface components {
             provento: components["schemas"]["Provento"] | null;
             /** Divergencias */
             divergencias: components["schemas"]["Divergencia"][];
+        };
+        /** ResumoQuadro */
+        ResumoQuadro: {
+            /** Nome */
+            nome: string;
+            /** Titulo */
+            titulo: string;
+            /** Descricao */
+            descricao: string;
+            /** Usa Filtros */
+            usa_filtros: boolean;
         };
         /** Revisao */
         Revisao: {
@@ -1600,6 +1769,11 @@ export interface components {
          */
         SituacaoAcervo: "pendente" | "coletado" | "indexado" | "desautorizado";
         /**
+         * SituacaoAtendimento
+         * @enum {string}
+         */
+        SituacaoAtendimento: "resolvido" | "nao_resolvido" | "nao_informado";
+        /**
          * SituacaoOrientacao
          * @enum {string}
          */
@@ -1683,6 +1857,12 @@ export interface components {
             verificado: boolean;
             cadastro: components["schemas"]["CadastroDoSolicitante"] | null;
         };
+        /**
+         * StatusEvento
+         * @description Desfecho de uma etapa na trilha de auditoria (RF12).
+         * @enum {string}
+         */
+        StatusEvento: "ok" | "erro" | "abortado";
         /** Suspensao */
         Suspensao: {
             /** Motivo */
@@ -3038,6 +3218,101 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ler_trilha_auditoria_get: {
+        parameters: {
+            query?: {
+                protocolo?: string | null;
+                relatorio_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventoAuditoria"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_indicadores_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumoQuadro"][];
+                };
+            };
+        };
+    };
+    ler_quadro_indicadores__nome__get: {
+        parameters: {
+            query?: {
+                de?: string | null;
+                ate?: string | null;
+                categoria?: string | null;
+                situacao?: components["schemas"]["SituacaoAtendimento"] | null;
+            };
+            header?: never;
+            path: {
+                nome: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Quadro"];
+                };
+            };
+            /** @description Sem esse quadro */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

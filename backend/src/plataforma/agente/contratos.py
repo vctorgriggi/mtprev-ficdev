@@ -82,6 +82,8 @@ class Metricas:
     tokens_cache: int
     tokens_saida: int
     tokens_raciocinio: int
+    # Começo do sha256 das instruções: a auditoria (RF12) diz com qual prompt o modelo rodou.
+    versao_prompt: str | None = None
 
 
 @dataclass

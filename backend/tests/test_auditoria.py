@@ -1,35 +1,20 @@
 import asyncio
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.auditoria import consultas
 from plataforma.auditoria.__main__ import linhas_do_dia
 from plataforma.auditoria.idempotencia import ja_executado
-from plataforma.auditoria.modelos import BaseAuditoria, StatusEvento
 from plataforma.auditoria.registro import auditado, auditar, registrar_evento, resumo
-from plataforma.auditoria.rotas import roteador
-from plataforma.contratos.enums import Perfil, TipoAtor
-from plataforma.persistencia.sessao import motor
+from plataforma.contratos.enums import Perfil, StatusEvento, TipoAtor
 
 PROTOCOLO = "MTP-2026-000001"
 # CPF de mentira com dígito inválido (123.456.789-09 seria o válido) e e-mail de exemplo.
 TEXTO_PESSOAL = "falhou para 123.456.789-00, contato fulano@exemplo.com"
-
-
-@pytest.fixture(autouse=True)
-async def tabela_auditoria(sessao: AsyncSession) -> AsyncIterator[None]:
-    # TODO(parte A): com a migração, a tabela vem do Alembic e este fixture some.
-    async with motor().begin() as conexao:
-        await conexao.run_sync(BaseAuditoria.metadata.create_all)
-    yield
-    await sessao.rollback()  # solta o que a sessão do teste leu, senão o DROP espera
-    async with motor().begin() as conexao:
-        await conexao.run_sync(BaseAuditoria.metadata.drop_all)
 
 
 async def _registrar(sessao: AsyncSession, **campos: object) -> int | None:
@@ -42,7 +27,7 @@ async def _registrar(sessao: AsyncSession, **campos: object) -> int | None:
         "fim": agora + timedelta(milliseconds=250),
         "protocolo": PROTOCOLO,
     }
-    return await registrar_evento(sessao, **(padrao | campos))  # type: ignore[arg-type]
+    return await registrar_evento(sessao, **(padrao | campos))  # type: ignore[arg-type]  # dict misto
 
 
 async def test_erro_gravado_sai_mascarado(sessao: AsyncSession) -> None:
@@ -130,14 +115,6 @@ async def test_exportacao_do_dia_em_jsonl(sessao: AsyncSession) -> None:
     assert "123.456" not in linhas[0]
 
 
-@pytest.fixture
-def app_com_auditoria(app: FastAPI) -> FastAPI:
-    # TODO(parte A): quando o app.py incluir o roteador, basta o fixture `app`.
-    app.include_router(roteador)
-    return app
-
-
-@pytest.mark.usefixtures("app_com_auditoria")
 async def test_rota_le_a_trilha_so_com_perfil_de_auditoria(
     sessao: AsyncSession,
     cliente: AsyncClient,
@@ -152,6 +129,7 @@ async def test_rota_le_a_trilha_so_com_perfil_de_auditoria(
 
     assert (await cliente.get("/auditoria", headers=auditor)).status_code == 422
     assert (await cliente.get("/auditoria", params={"protocolo": PROTOCOLO})).status_code == 401
-    atendente = await entrar_como(Perfil.ATENDENTE)
-    r = await cliente.get("/auditoria", params={"protocolo": PROTOCOLO}, headers=atendente)
-    assert r.status_code == 403
+    for perfil in (Perfil.ATENDENTE, Perfil.GESTOR):
+        cabecalho = await entrar_como(perfil)
+        r = await cliente.get("/auditoria", params={"protocolo": PROTOCOLO}, headers=cabecalho)
+        assert r.status_code == 403, perfil

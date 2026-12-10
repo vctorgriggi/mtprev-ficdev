@@ -6,7 +6,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from plataforma.auditoria.modelos import EventoAuditoriaModelo
+from plataforma.persistencia.modelos import EventoAuditoriaModelo
 
 
 async def trilha(

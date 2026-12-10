@@ -1,6 +1,6 @@
 """Exporta a auditoria de um dia em JSONL, uma linha por evento, para quem audita fora do painel.
 
-    python -m plataforma.auditoria exportar --dia 2026-12-09 [--saida auditoria.jsonl]
+python -m plataforma.auditoria exportar --dia 2026-12-09 [--saida auditoria.jsonl]
 """
 
 import argparse

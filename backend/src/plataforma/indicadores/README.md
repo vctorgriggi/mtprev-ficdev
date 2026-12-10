@@ -35,8 +35,7 @@ julho e agosto juntos é a conta certa, e não a média das duas taxas.
 
 ## O que falta
 
-- TODO(parte A): registrar o roteador no `app.py`, gerar `openapi.json` e rodar `pnpm contrato`;
-  as telas (#62) leem `colunas` e `linhas` de cada quadro.
+- As telas (#62) leem `colunas` e `linhas` de cada quadro.
 - TODO(parte B): quando o histórico das solicitações chegar à `silver` (#67, #69), entram os
   quadros de solicitações por serviço e situação e de tempo de processamento, como descrito no
   contrato.

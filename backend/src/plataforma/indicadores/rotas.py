@@ -1,8 +1,4 @@
-"""`GET /indicadores` (o catálogo) e `GET /indicadores/{nome}` (um quadro com os filtros).
-
-TODO(parte A): registrar no `api/app.py` com `app.include_router(indicadores.rotas.roteador)` e
-rodar `python -m plataforma.api.exportar_openapi` e `pnpm contrato` no mesmo PR.
-"""
+"""`GET /indicadores` (o catálogo) e `GET /indicadores/{nome}` (um quadro com os filtros)."""
 
 from datetime import date
 from typing import Annotated

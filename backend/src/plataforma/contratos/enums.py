@@ -61,6 +61,15 @@ class TipoAtor(StrEnum):
     SOLICITANTE = "solicitante"
 
 
+class StatusEvento(StrEnum):
+    """Desfecho de uma etapa na trilha de auditoria (RF12)."""
+
+    OK = "ok"
+    ERRO = "erro"
+    # Passou do tempo limite: a etapa foi interrompida, não terminou com erro próprio.
+    ABORTADO = "abortado"
+
+
 class Plano(StrEnum):
     """Segregação de massas da Lei 11.643/2021; militares no SPSM."""
 

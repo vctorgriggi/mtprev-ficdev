@@ -136,8 +136,11 @@ CANAL_DIGITAL = DefinicaoQuadro(
             coalesce(sum(atendimentos) FILTER (WHERE meio_digital = 'chat_whatsapp'), 0)
                 AS whatsapp,
             coalesce(sum(atendimentos) FILTER (WHERE meio_digital = 'email'), 0) AS email,
-            {_TAXA.format(num="sum(atendimentos) FILTER (WHERE canal = 'digital')",
-                          den="sum(atendimentos)")} AS participacao_digital
+            {
+        _TAXA.format(
+            num="sum(atendimentos) FILTER (WHERE canal = 'digital')", den="sum(atendimentos)"
+        )
+    } AS participacao_digital
         FROM gold.atendimentos_agregados WHERE {{onde}}
         GROUP BY 1 ORDER BY 1
     """,

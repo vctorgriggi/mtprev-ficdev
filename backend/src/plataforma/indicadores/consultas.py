@@ -60,9 +60,7 @@ async def versao_dos_dados(sessao: AsyncSession, conjunto: str = "atendimentos")
     """O que identifica os dados usados: quantos lotes e o começo do sha do último."""
     linha = (
         await sessao.execute(
-            text(
-                "SELECT lotes, ultimo_lote FROM gold.versao_dos_dados WHERE conjunto = :conjunto"
-            ),
+            text("SELECT lotes, ultimo_lote FROM gold.versao_dos_dados WHERE conjunto = :conjunto"),
             {"conjunto": conjunto},
         )
     ).first()

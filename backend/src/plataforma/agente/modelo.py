@@ -1,5 +1,6 @@
 """O proponente de verdade: um agente Agno com a OpenAI. O resto do agente não depende disto."""
 
+import hashlib
 import time
 from collections.abc import Callable
 from functools import lru_cache
@@ -122,6 +123,7 @@ async def executar[T: BaseModel](
         tokens_cache=m.cache_read_tokens if m else 0,
         tokens_saida=m.output_tokens if m else 0,
         tokens_raciocinio=m.reasoning_tokens if m else 0,
+        versao_prompt=hashlib.sha256(instrucoes.encode()).hexdigest()[:12],
     )
 
 

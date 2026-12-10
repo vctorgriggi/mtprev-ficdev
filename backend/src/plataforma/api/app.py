@@ -20,7 +20,9 @@ from plataforma.api.rotas import (
     solicitacoes,
 )
 from plataforma.aplicacao.voz import locutor_configurado
+from plataforma.auditoria import rotas as auditoria_rotas
 from plataforma.config import configuracao
+from plataforma.indicadores import rotas as indicadores_rotas
 from plataforma.logs import mostrar_logs
 
 
@@ -66,6 +68,8 @@ def criar_app(ciclo: bool = True) -> FastAPI:
     app.include_router(simulacao.roteador)
     app.include_router(segurado.roteador)
     app.include_router(acervo.roteador)
+    app.include_router(auditoria_rotas.roteador)
+    app.include_router(indicadores_rotas.roteador)
     return app
 
 

@@ -19,9 +19,9 @@ from time import perf_counter
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from plataforma.auditoria.modelos import EventoAuditoriaModelo, StatusEvento
-from plataforma.contratos.enums import TipoAtor
+from plataforma.contratos.enums import StatusEvento, TipoAtor
 from plataforma.nucleo.minimizacao import mascarar
+from plataforma.persistencia.modelos import EventoAuditoriaModelo
 from plataforma.persistencia.sessao import fabrica_sessoes
 
 log = logging.getLogger(__name__)
@@ -196,4 +196,3 @@ def _descrever(excecao: BaseException) -> str:
 
 def _duracao(relogio: float) -> timedelta:
     return timedelta(seconds=perf_counter() - relogio)
-

@@ -1,8 +1,5 @@
 """Formato dos indicadores para fora: o mesmo `Quadro` serve à tabela, ao gráfico do dashboard e,
-no relatório gerencial, à cópia congelada dos números que a minuta comenta.
-
-TODO(parte A): ao registrar a rota no `app.py`, estes esquemas entram no `openapi.json`.
-"""
+no relatório gerencial, à cópia congelada dos números que a minuta comenta."""
 
 from datetime import date, datetime
 from enum import StrEnum

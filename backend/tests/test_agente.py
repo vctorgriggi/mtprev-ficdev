@@ -16,6 +16,7 @@ from plataforma.agente.contratos import (
 )
 from plataforma.agente.ferramentas import consultar_servico
 from plataforma.aplicacao import revisao, solicitacoes
+from plataforma.auditoria import consultas
 from plataforma.contratos.enums import CodigoServico
 from plataforma.nucleo.barreira import REGRA
 from plataforma.worker import iniciar_processamento
@@ -81,6 +82,11 @@ async def test_minuta_com_fonte_vai_para_revisao(
     assert d.dados_extraidos["vinculo"].origem.trecho == "Meu marido faleceu"
     barreira = next(v for v in d.verificacoes if v.regra == REGRA)
     assert barreira.resultado == "ok"
+
+    [evento] = await consultas.trilha(sessao, protocolo=s.protocolo)
+    assert (evento.etapa, evento.ator, evento.status) == ("agente.propor", "agente", "ok")
+    assert evento.fontes == ["MTPREV-DOC-03"]
+    assert evento.hash_entrada and evento.hash_saida
 
 
 async def test_entrada_do_modelo_e_minimizada(cliente: AsyncClient, sessao: AsyncSession) -> None:
@@ -152,6 +158,12 @@ async def test_falha_do_modelo_tenta_de_novo_e_depois_vira_erro(
         "em_processamento",
         "erro_processamento",
     ]
+    eventos = await consultas.trilha(sessao, protocolo=protocolo)
+    assert [(e.etapa, e.status, e.tentativa) for e in eventos] == [
+        ("agente.propor", "erro", 1),
+        ("agente.propor", "erro", 3),
+    ]
+    assert eventos[0].erro == "RuntimeError: modelo fora do ar"
 
 
 def test_conferencia_de_anexos_concorda_em_numero() -> None:

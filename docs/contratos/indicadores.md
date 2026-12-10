@@ -9,7 +9,6 @@ Dono: trilha C. Código em `backend/src/plataforma/indicadores/`; views na migra
   um `Quadro`. `situacao` aceita `resolvido`, `nao_resolvido` ou `nao_informado`.
 - Perfis: `gestor` e `analista_gestao`. Nome desconhecido: 404. `de` depois de `ate` ou categoria
   fora de `^[a-z0-9_]{1,60}$`: 422.
-- Ainda não registradas no `app.py` (TODO parte A).
 
 ## Quadro
 

@@ -1,16 +1,11 @@
-"""Formato de um evento para fora: rota do painel e exportação JSONL.
-
-TODO(parte A): ao registrar a rota no `app.py`, este esquema entra no `openapi.json`; mova-o para
-onde a API guarda os esquemas dela, se o grupo preferir.
-"""
+"""Formato de um evento para fora: rota do painel e exportação JSONL."""
 
 from datetime import datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict
 
-from plataforma.auditoria.modelos import StatusEvento
-from plataforma.contratos.enums import TipoAtor
+from plataforma.contratos.enums import StatusEvento, TipoAtor
 
 
 class EventoAuditoria(BaseModel):
