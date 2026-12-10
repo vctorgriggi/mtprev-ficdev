@@ -79,8 +79,9 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
 6. **Área do segurado.** Em "Área do segurado", entre com um CPF impresso pelo `segurados_demo` e a
    `SENHA_DEMO`. Faça um pedido. Ele aparece em "Minhas solicitações" sem precisar do código.
    Quando houver resposta, ouça e avalie o atendimento.
-7. **Dúvidas e simulador.** Em "Dúvidas", pergunte o que quiser ao chatbot; uma pergunta sobre um
-   pedido abre a consulta por protocolo. Em "Simulador", informe nascimento, ingresso no serviço
+7. **Dúvidas e simulador.** Em "Dúvidas", ou no botão "Tire suas dúvidas" do canto de qualquer
+   página, pergunte o que quiser ao chatbot; as sugestões mudam com a página, e uma pergunta sobre
+   um pedido abre a consulta por protocolo. Em "Simulador", informe nascimento, ingresso no serviço
    público e contribuição anterior para ver quando cada regra de aposentadoria se cumpre.
 8. **Acervo.** Entre como `curador_acervo` para ver os 47 documentos, o estado de cada um no
    índice e o que dá para fazer com eles.

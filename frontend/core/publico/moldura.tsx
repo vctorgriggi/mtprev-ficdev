@@ -210,8 +210,17 @@ function Rodape() {
   );
 }
 
-/** O documento inteiro do site: serve ao layout público e à 404 global, que não passa por layout. */
-export function DocumentoPublico({ children }: { children: ReactNode }) {
+/**
+ * O documento inteiro do site: serve ao layout público e à 404 global, que não passa por layout.
+ * `flutuante` fica fora da transição de página (o chat do site), por cima de todas.
+ */
+export function DocumentoPublico({
+  children,
+  flutuante,
+}: {
+  children: ReactNode;
+  flutuante?: ReactNode;
+}) {
   return (
     <html lang="pt-BR" className={rawline.variable} suppressHydrationWarning>
       <head>
@@ -227,6 +236,7 @@ export function DocumentoPublico({ children }: { children: ReactNode }) {
           <ViewTransition>{children}</ViewTransition>
         </main>
         <Rodape />
+        {flutuante}
         <Script
           src="https://vlibras.gov.br/app/vlibras-plugin.js"
           strategy="lazyOnload"
