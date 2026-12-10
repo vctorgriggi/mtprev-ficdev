@@ -3,6 +3,7 @@ se a barreira passa; todo o resto é texto fixo, escrito aqui."""
 
 import logging
 import re
+from dataclasses import dataclass
 
 from plataforma.acervo.manifesto import carregar_manifesto
 from plataforma.agente.contratos import Consulta, Orientada, Orientador, ServicoListado
@@ -57,6 +58,39 @@ FORA_DO_ESCOPO = (
 )
 
 
+@dataclass(frozen=True)
+class Textos:
+    """O que se diz quando o texto do modelo não sai: um jogo para o cidadão, outro para o
+    servidor no painel."""
+
+    sem_base: str
+    andamento: str
+    esclarecer: str
+    fora_do_escopo: str
+
+
+AO_CIDADAO = Textos(SEM_BASE, ANDAMENTO, ESCLARECER, FORA_DO_ESCOPO)
+AO_SERVIDOR = Textos(
+    sem_base=(
+        "Não encontrei nos documentos do acervo uma resposta segura para essa pergunta. Confira "
+        "a legislação ou consulte a equipe responsável pelo serviço."
+    ),
+    andamento=(
+        "Não vejo pedidos, cadastros nem processos. Para a situação de um pedido, abra a ficha "
+        "dele em Solicitações."
+    ),
+    esclarecer=(
+        "Pode detalhar? Diga de qual serviço se trata e quem pede: segurado, dependente ou "
+        "ex-servidor."
+    ),
+    fora_do_escopo=(
+        "Sou o assistente de consulta do painel, um programa de computador. Respondo dúvidas "
+        "sobre as regras e os procedimentos dos serviços do MTPrev, com base nos documentos do "
+        "acervo."
+    ),
+)
+
+
 def montar_consulta(consulta: ConsultaOrientacao) -> Consulta:
     return Consulta(
         pergunta=mascarar(consulta.pergunta),
@@ -86,19 +120,22 @@ def acabou_de_perguntar(historico: list[TurnoConversa]) -> bool:
 
 
 def conferir(
-    orientada: Orientada, pode_esclarecer: bool = True
+    orientada: Orientada, pode_esclarecer: bool = True, textos: Textos = AO_CIDADAO
 ) -> tuple[RespostaOrientacao, list[str]]:
     """A resposta ao cidadão e os problemas que a barreira achou na do modelo."""
     o = orientada.orientacao
     servico = _servico(o.servico)
     if o.assunto == "andamento":
         return RespostaOrientacao(
-            situacao=SituacaoOrientacao.ANDAMENTO, resposta=ANDAMENTO, fontes=[], servico=None
+            situacao=SituacaoOrientacao.ANDAMENTO,
+            resposta=textos.andamento,
+            fontes=[],
+            servico=None,
         ), []
     if o.assunto == "fora_do_escopo":
         return RespostaOrientacao(
             situacao=SituacaoOrientacao.FORA_DO_ESCOPO,
-            resposta=FORA_DO_ESCOPO,
+            resposta=textos.fora_do_escopo,
             fontes=[],
             servico=None,
         ), []
@@ -110,7 +147,10 @@ def conferir(
             "ou devolva resposta null"
         ]
         return RespostaOrientacao(
-            situacao=SituacaoOrientacao.SEM_BASE, resposta=SEM_BASE, fontes=[], servico=servico
+            situacao=SituacaoOrientacao.SEM_BASE,
+            resposta=textos.sem_base,
+            fontes=[],
+            servico=servico,
         ), problemas
     if o.assunto == "esclarecimento":
         if o.resposta is None:
@@ -119,7 +159,7 @@ def conferir(
             problemas = barreira.esclarecimento(o.resposta)
         return RespostaOrientacao(
             situacao=SituacaoOrientacao.ESCLARECIMENTO,
-            resposta=ESCLARECER if problemas or o.resposta is None else o.resposta,
+            resposta=textos.esclarecer if problemas or o.resposta is None else o.resposta,
             fontes=[],
             servico=servico,
         ), problemas
@@ -158,14 +198,19 @@ def conferir(
 
     if problemas or o.resposta is None:
         return RespostaOrientacao(
-            situacao=SituacaoOrientacao.SEM_BASE, resposta=SEM_BASE, fontes=[], servico=servico
+            situacao=SituacaoOrientacao.SEM_BASE,
+            resposta=textos.sem_base,
+            fontes=[],
+            servico=servico,
         ), problemas
     return RespostaOrientacao(
         situacao=SituacaoOrientacao.RESPONDIDA, resposta=o.resposta, fontes=fontes, servico=servico
     ), []
 
 
-async def responder(consulta: ConsultaOrientacao, orientador: Orientador) -> RespostaOrientacao:
+async def responder(
+    consulta: ConsultaOrientacao, orientador: Orientador, textos: Textos = AO_CIDADAO
+) -> RespostaOrientacao:
     mascarada = montar_consulta(consulta)
     if _RISCO_DE_VIDA.search(sem_acento(mascarada.pergunta)):
         log.info("orientacao %s sem chamar o modelo", SituacaoOrientacao.APOIO)
@@ -174,13 +219,13 @@ async def responder(consulta: ConsultaOrientacao, orientador: Orientador) -> Res
         )
     pode_esclarecer = not acabou_de_perguntar(mascarada.historico)
     orientada = await orientador(mascarada)
-    resposta, problemas = conferir(orientada, pode_esclarecer)
+    resposta, problemas = conferir(orientada, pode_esclarecer, textos)
     metricas = [orientada.metricas]
     # Uma citação mal copiada derrubaria a resposta inteira: o modelo tem uma chance de corrigir,
     # e a correção passa pela mesma barreira. Abstenção não se repete.
     if problemas and orientada.orientacao.resposta is not None:
         orientada = await orientador(mascarada.model_copy(update={"revisar": problemas}))
-        resposta, problemas = conferir(orientada, pode_esclarecer)
+        resposta, problemas = conferir(orientada, pode_esclarecer, textos)
         metricas.append(orientada.metricas)
     # Nada do que o cidadão escreveu vai para o log: só o desfecho e o custo.
     log.info(

@@ -70,7 +70,9 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
 3. **Painel, como atendente.** Em http://localhost:3000/painel, o usuário é `atendente` e a senha
    é a `SENHA_DEMO`. A fila mostra quem espera há mais tempo primeiro. Na ficha estão o texto, os
    anexos, quem pediu, a minuta do agente com as fontes e as verificações. O atendente pode pedir
-   complementação, mas não aprova.
+   complementação, mas não aprova. O botão "Dúvidas", no canto de toda tela do painel, abre o
+   assistente de consulta: responde dúvidas de regra e procedimento com os documentos do acervo e
+   não vê pedidos.
 4. **Painel, como analista.** No menu da conta, em "Trocar de perfil", escolha Análise de
    benefícios. Na mesma ficha você pode editar a minuta e decidir: aprovar e enviar, devolver
    para correção (o agente refaz com a sua observação), pedir complementação ou reprovar.

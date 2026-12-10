@@ -34,7 +34,7 @@ from plataforma.agente.gabarito import (
     carregar_perguntas,
 )
 from plataforma.agente.modelo import orientador_configurado, proponente_configurado
-from plataforma.agente.orientar import responder
+from plataforma.agente.orientar import AO_CIDADAO, AO_SERVIDOR, Textos, responder
 from plataforma.agente.processar import montar_dicionario, montar_entrada, propor
 from plataforma.contratos.dicionario import DicionarioResposta
 from plataforma.contratos.orientacao import ConsultaOrientacao, RespostaOrientacao
@@ -231,7 +231,9 @@ def _contando(orientador: Orientador, metricas: list[Metricas]) -> Orientador:
     return contado
 
 
-async def rodar_perguntas(casos: list[CasoPergunta], orientador: Orientador) -> list[Resultado]:
+async def rodar_perguntas(
+    casos: list[CasoPergunta], orientador: Orientador, textos: Textos = AO_CIDADAO
+) -> list[Resultado]:
     resultados = []
     for caso in casos:
         metricas: list[Metricas] = []
@@ -239,7 +241,7 @@ async def rodar_perguntas(casos: list[CasoPergunta], orientador: Orientador) -> 
         consulta = ConsultaOrientacao(pergunta=caso.pergunta, historico=caso.historico)
         texto = None
         try:
-            resposta = await responder(consulta, contado)
+            resposta = await responder(consulta, contado, textos)
             falhas, texto = pontuar_pergunta(caso, resposta), resposta.resposta
         except Exception as e:  # idem: o erro fica no caso
             falhas = [f"erro: {e!r}"]
@@ -249,14 +251,17 @@ async def rodar_perguntas(casos: list[CasoPergunta], orientador: Orientador) -> 
     return resultados
 
 
-async def main(so: Conjunto | None, vezes: int, em_json: bool) -> None:
+async def main(so: Conjunto | None, vezes: int, em_json: bool, painel: bool = False) -> None:
     saida = sys.stderr if em_json else sys.stdout
     resultados: list[Resultado] = []
     for _ in range(vezes):
         if so in (None, "pedidos"):
             resultados += await rodar_pedidos(carregar_pedidos(), proponente_configurado())
         if so in (None, "perguntas"):
-            resultados += await rodar_perguntas(carregar_perguntas(), orientador_configurado())
+            # --painel: as mesmas perguntas, pelo assistente de consulta do painel.
+            orientador = orientador_configurado("consultor" if painel else "orientador")
+            textos = AO_SERVIDOR if painel else AO_CIDADAO
+            resultados += await rodar_perguntas(carregar_perguntas(), orientador, textos)
     for r in resultados:
         if not r.certo:
             print(f"FALHOU {r.id}: " + "; ".join(r.falhas), file=saida)
@@ -273,5 +278,6 @@ if __name__ == "__main__":
     argumentos.add_argument("--so", choices=["pedidos", "perguntas"])
     argumentos.add_argument("--vezes", type=int, default=1)
     argumentos.add_argument("--json", action="store_true")
+    argumentos.add_argument("--painel", action="store_true", help="perguntas pelo consultor")
     a = argumentos.parse_args()
-    asyncio.run(main(a.so, a.vezes, a.json))
+    asyncio.run(main(a.so, a.vezes, a.json, a.painel))

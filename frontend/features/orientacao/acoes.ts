@@ -2,7 +2,7 @@
 
 import { headers } from 'next/headers';
 
-import { perguntarAoAssistente } from './api';
+import { consultarAssistenteDoPainel, perguntarAoAssistente } from './api';
 import type { Orientacao } from './tipos';
 import { erroNaPergunta, historicoValido } from './validacao';
 
@@ -29,6 +29,28 @@ export async function perguntar(
     erro:
       r.falha.tipo === 'muitas_tentativas'
         ? 'Você fez muitas perguntas seguidas. Espere alguns minutos e tente de novo.'
+        : r.falha.mensagem,
+  };
+}
+
+/** A pergunta do servidor ao assistente do painel; a sessão vai pelo cookie do painel. */
+export async function perguntarNoPainel(
+  pergunta: unknown,
+  historico: unknown,
+): Promise<RespostaChat> {
+  const texto = typeof pergunta === 'string' ? pergunta.trim() : '';
+  const erro = erroNaPergunta(texto);
+  if (erro) return { ok: false, erro };
+  const r = await consultarAssistenteDoPainel(
+    texto,
+    historicoValido(historico),
+  );
+  if (r.ok) return { ok: true, orientacao: r.dados };
+  return {
+    ok: false,
+    erro:
+      r.falha.tipo === 'muitas_tentativas'
+        ? 'Muitas perguntas seguidas. Espere alguns minutos e tente de novo.'
         : r.falha.mensagem,
   };
 }

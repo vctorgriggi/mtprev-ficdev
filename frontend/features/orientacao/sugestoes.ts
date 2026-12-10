@@ -52,3 +52,10 @@ export function sugestoesDaPagina(
     : (POR_PAGINA.find(([padrao]) => padrao.test(caminho))?.[1] ?? []);
   return [...new Set([...daPagina, ...SUGESTOES_GERAIS])].slice(0, 3);
 }
+
+/** Perguntas de partida do assistente do painel, de quem atende. */
+export const SUGESTOES_DO_PAINEL = [
+  'Quais documentos a pensão por morte exige?',
+  'Qual o prazo de análise da certidão de tempo de contribuição?',
+  'Até que idade o filho recebe pensão?',
+] as const;
