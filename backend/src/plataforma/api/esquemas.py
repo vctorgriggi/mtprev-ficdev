@@ -214,6 +214,13 @@ class UsuarioLogado(BaseModel):
     nome: str
     perfil: Perfil
     troca_senha_pendente: bool
+    demonstracao: bool
+
+
+class TrocaDeDemonstracao(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    perfil: Perfil
 
 
 class NovoNome(BaseModel):

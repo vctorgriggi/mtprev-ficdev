@@ -24,7 +24,8 @@ docker compose exec api python -m plataforma.pedidos_demo    # nove pedidos, um 
 A API aplica as migrações ao subir. O worker consome a fila do Redis.
 
 No painel, o usuário é o nome do perfil (`atendente`, `analista_beneficios`, `gestor`…) e a
-senha é a `SENHA_DEMO` do `.env`.
+senha é a `SENHA_DEMO` do `.env`. Entrando com qualquer um deles, o menu da conta troca para os
+outros perfis sem novo login; contas criadas pelo `admin` não trocam.
 O `admin` cria as demais contas em "Contas do painel"; cada uma entra com uma senha temporária e
 cria a própria no primeiro acesso.
 

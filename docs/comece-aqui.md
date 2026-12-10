@@ -71,9 +71,9 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
    é a `SENHA_DEMO`. A fila mostra quem espera há mais tempo primeiro. Na ficha estão o texto, os
    anexos, quem pediu, a minuta do agente com as fontes e as verificações. O atendente pode pedir
    complementação, mas não aprova.
-4. **Painel, como analista.** Saia e entre como `analista_beneficios`. Na mesma ficha você pode
-   editar a minuta e decidir: aprovar e enviar, devolver para correção (o agente refaz com a sua
-   observação), pedir complementação ou reprovar.
+4. **Painel, como analista.** No menu da conta, em "Trocar de perfil", escolha Análise de
+   benefícios. Na mesma ficha você pode editar a minuta e decidir: aprovar e enviar, devolver
+   para correção (o agente refaz com a sua observação), pedir complementação ou reprovar.
 5. **Resposta.** Depois de aprovar, volte ao acompanhamento do passo 2: a resposta aparece com as
    fontes.
 6. **Área do segurado.** Em "Área do segurado", entre com um CPF impresso pelo `segurados_demo` e a

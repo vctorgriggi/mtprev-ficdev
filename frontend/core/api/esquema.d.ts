@@ -38,6 +38,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/autenticacao/demonstracao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trocar De Perfil
+         * @description Contas de `usuarios_demo` passam de um perfil a outro sem novo login. A sessão atual
+         *     acaba e a nova é da conta do outro perfil: a regra de cada perfil continua valendo.
+         */
+        post: operations["trocar_de_perfil_autenticacao_demonstracao_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/autenticacao/eu": {
         parameters: {
             query?: never;
@@ -1582,7 +1603,7 @@ export interface components {
          * SituacaoOrientacao
          * @enum {string}
          */
-        SituacaoOrientacao: "respondida" | "sem_base" | "esclarecimento" | "andamento" | "fora_do_escopo";
+        SituacaoOrientacao: "respondida" | "sem_base" | "esclarecimento" | "andamento" | "fora_do_escopo" | "apoio";
         /**
          * SituacaoSolicitacao
          * @enum {string}
@@ -1672,6 +1693,10 @@ export interface components {
          * @enum {string}
          */
         TipoAtor: "sistema" | "agente" | "humano" | "solicitante";
+        /** TrocaDeDemonstracao */
+        TrocaDeDemonstracao: {
+            perfil: components["schemas"]["Perfil"];
+        };
         /** TrocaSenha */
         TrocaSenha: {
             /** Atual */
@@ -1698,6 +1723,8 @@ export interface components {
             perfil: components["schemas"]["Perfil"];
             /** Troca Senha Pendente */
             troca_senha_pendente: boolean;
+            /** Demonstracao */
+            demonstracao: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -1779,6 +1806,53 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SessaoAberta"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trocar_de_perfil_autenticacao_demonstracao_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrocaDeDemonstracao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessaoAberta"];
+                };
+            };
+            /** @description A conta não é de demonstração */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Não há conta de demonstração ativa com esse perfil */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -2,6 +2,7 @@
 se a barreira passa; todo o resto é texto fixo, escrito aqui."""
 
 import logging
+import re
 
 from plataforma.acervo.manifesto import carregar_manifesto
 from plataforma.agente.contratos import Consulta, Orientada, Orientador, ServicoListado
@@ -19,6 +20,7 @@ from plataforma.contratos.orientacao import (
 )
 from plataforma.nucleo import barreira
 from plataforma.nucleo.minimizacao import mascarar
+from plataforma.nucleo.quantidades import sem_acento
 
 log = logging.getLogger(__name__)
 
@@ -34,6 +36,19 @@ ANDAMENTO = (
 ESCLARECER = (
     "Pode me contar um pouco mais? Diga de qual serviço do MTPrev se trata e se o pedido é para "
     "você ou para um dependente."
+)
+APOIO = (
+    "Sinto muito que você esteja passando por isso. Você não precisa enfrentar esse momento sem "
+    "apoio: ligue 188, do CVV (Centro de Valorização da Vida). A ligação é gratuita, sigilosa e "
+    "atende 24 horas por dia; também há chat em cvv.org.br. Se você corre perigo agora, procure "
+    "o pronto-socorro mais próximo ou alguém de confiança. Quando quiser, sigo com a sua dúvida "
+    "sobre o MTPrev."
+)
+# Primeira pessoa: "meu marido se suicidou" é pergunta de pensão e segue para o modelo.
+_RISCO_DE_VIDA = re.compile(
+    r"\b(?:me matar|matar-me|me suicidar|suicidar-me|quero morrer"
+    r"|tirar (?:a )?minha (?:propria )?vida|acabar com (?:a )?minha vida"
+    r"|nao quero mais viver|pensando em suicidio)\b"
 )
 FORA_DO_ESCOPO = (
     "Sou o assistente virtual do MTPrev, um programa de computador, e tiro dúvidas sobre os "
@@ -152,6 +167,11 @@ def conferir(
 
 async def responder(consulta: ConsultaOrientacao, orientador: Orientador) -> RespostaOrientacao:
     mascarada = montar_consulta(consulta)
+    if _RISCO_DE_VIDA.search(sem_acento(mascarada.pergunta)):
+        log.info("orientacao %s sem chamar o modelo", SituacaoOrientacao.APOIO)
+        return RespostaOrientacao(
+            situacao=SituacaoOrientacao.APOIO, resposta=APOIO, fontes=[], servico=None
+        )
     pode_esclarecer = not acabou_de_perguntar(mascarada.historico)
     orientada = await orientador(mascarada)
     resposta, problemas = conferir(orientada, pode_esclarecer)

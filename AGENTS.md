@@ -101,6 +101,8 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 - Arquivo novo não aparece no site em dev → no bind mount o watcher precisa do
   `WATCHPACK_POLLING` que o `compose.yaml` define; não o remova. Se ainda der "Module not found"
   para arquivo que existe, `docker compose restart web`.
+- `pnpm contrato` no `web` falha com "no such file" logo depois do `exportar_openapi` → o
+  arquivo é montado sozinho e o export grava um novo; `docker compose restart web` antes.
 - Server Component passando `component={Link}` a componente MUI quebra ("Functions cannot be
   passed to Client Components") → passe `href` direto ao componente MUI.
 - `notFound()` em página com streaming responde 200 com `noindex` (Cache Components) → 404 de

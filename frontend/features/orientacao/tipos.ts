@@ -6,7 +6,12 @@ export interface Turno {
 }
 
 export type SituacaoOrientacao =
-  'respondida' | 'sem_base' | 'esclarecimento' | 'andamento' | 'fora_do_escopo';
+  | 'respondida'
+  | 'sem_base'
+  | 'esclarecimento'
+  | 'andamento'
+  | 'fora_do_escopo'
+  | 'apoio';
 
 /** Um documento citado, com os lugares dele (página ou seção) que sustentam a resposta. */
 export interface FonteOrientacao {
