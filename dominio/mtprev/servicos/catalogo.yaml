@@ -73,10 +73,11 @@ servicos:
       - Ao final, a Portaria de Averbação é publicada no DOE
     prazo: null
     canais: [Portal do Segurado, E-mail gvf@mtprev.mt.gov.br, WhatsApp (65) 3363-5300]
+    documentos_acervo: [MTPREV-DOC-20, MTPREV-DOC-37]
     urls:
       - https://www.mtprev.mt.gov.br/-/5939380-averbacao-de-tempo-de-contribuicao
     cobertura: parcial
-    lacunas: [Prazo não localizado, Não há ficha de averbação na Carta]
+    lacunas: [Prazo não localizado, Não há ficha de averbação na Carta, A página de averbação do site não está no acervo; o passo a passo e o termo LGPD estão]
 
   - codigo: MTP05
     nome: Certidão de Tempo de Contribuição (CTC)
@@ -111,6 +112,7 @@ servicos:
       - Quem não cumprir fica em pendência cadastral e o pagamento pode ser suspenso cautelarmente
     prazo: null
     canais: [App gov.br, Presencial, Visita técnica]
+    documentos_acervo: [MTPREV-DOC-25, MTPREV-DOC-26]
     urls:
       - https://www.mtprev.mt.gov.br/documents/5342163/80623717/Portaria+n%C2%BA+476+2026+MTPREV+%28Disciplina+a+Prova+de+Vida%29.pdf/2b91a239-0140-2e7a-8b98-3f624e788b5c?t=1786028621952
     cobertura: parcial
@@ -184,6 +186,7 @@ servicos:
       - "Informe o número do protocolo ou o CPF e verifique o andamento no campo 'Histórico'."
     prazo: null
     canais: [Portal do Segurado, WhatsApp (65) 3363-5300]
+    documentos_acervo: [MTPREV-DOC-01, MTPREV-DOC-08]
     urls:
       - https://www.mtprev.mt.gov.br/consultadeprocessos
     cobertura: parcial
