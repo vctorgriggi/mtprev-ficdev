@@ -70,6 +70,24 @@ class StatusEvento(StrEnum):
     ABORTADO = "abortado"
 
 
+class SituacaoRelatorio(StrEnum):
+    """Relatório gerencial (RF09). Não se confunde com a situação de uma solicitação: aprovar um
+    relatório não aprova pedido de ninguém."""
+
+    EM_REVISAO = "em_revisao"
+    EM_CORRECAO = "em_correcao"
+    # Não publica; um novo processamento o devolve à revisão.
+    REPROVADO = "reprovado"
+    # Visível ao gestor.
+    APROVADO = "aprovado"
+
+
+class DecisaoRelatorio(StrEnum):
+    APROVAR = "aprovar"
+    REPROVAR = "reprovar"
+    SOLICITAR_CORRECAO = "solicitar_correcao"
+
+
 class Plano(StrEnum):
     """Segregação de massas da Lei 11.643/2021; militares no SPSM."""
 

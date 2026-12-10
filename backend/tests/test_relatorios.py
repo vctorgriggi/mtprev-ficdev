@@ -1,0 +1,278 @@
+"""Relatório gerencial (RF08, RF09) com um redator falso: nenhuma chamada paga. Os indicadores
+vêm dos mesmos atendimentos de `test_indicadores`, carregados pela bronze."""
+
+from collections.abc import Awaitable, Callable
+from datetime import date
+
+import pytest
+from fastapi import FastAPI
+from httpx import AsyncClient
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from plataforma.agente.contratos import Metricas
+from plataforma.aplicacao.autenticacao import gravar_usuario
+from plataforma.auditoria import consultas as auditoria
+from plataforma.camadas import bronze, silver
+from plataforma.camadas.conjuntos import CONJUNTOS
+from plataforma.contratos.enums import (
+    DecisaoRelatorio,
+    Perfil,
+    SituacaoRelatorio,
+    StatusEvento,
+    TipoAtor,
+)
+from plataforma.indicadores import consultas
+from plataforma.indicadores.esquemas import Filtros
+from plataforma.indicadores.quadros import QUADROS
+from plataforma.persistencia.modelos import RelatorioModelo, UsuarioModelo
+from plataforma.relatorios import estados, servico
+from plataforma.relatorios.minuta import EntradaMinuta, Minuta, Redigida
+from plataforma.relatorios.rotas import obter_redator
+from plataforma.relatorios.verificacao import verificar
+from tests.test_indicadores import LINHAS
+
+S = SituacaoRelatorio
+D = DecisaoRelatorio
+
+# Só números dos quadros: 3 de julho e 2 de agosto (satisfacao_mensal), 66,7% de resolução em
+# ctc (0,6667) entre os 3 com desfecho informado, 50% de satisfação (0,5).
+BOM = (
+    "## Escopo\nDe julho a agosto de 2026.\n"
+    "## Volume e canais\nForam 3 atendimentos em julho e 2 em agosto.\n"
+    "## Assuntos mais procurados\nctc teve resolução de 66,7% entre os 3 com desfecho informado.\n"
+    "## Satisfação\nSatisfação de 50% entre os 2 que avaliaram, nos dois meses."
+)
+INVENTADO = "Foram 42 atendimentos, alta de 75% sobre o mês anterior."
+
+
+class RedatorFalso:
+    def __init__(self, *textos: str) -> None:
+        self.textos = list(textos)
+        self.entradas: list[EntradaMinuta] = []
+
+    async def __call__(self, entrada: EntradaMinuta) -> Redigida:
+        self.entradas.append(entrada)
+        metricas = Metricas(
+            modelo="modelo-falso", esforco=None, duracao_s=0.1, tokens_entrada=100,
+            tokens_cache=0, tokens_saida=50, tokens_raciocinio=0, versao_prompt="abc123",
+        )  # fmt: skip
+        return Redigida(minuta=Minuta(texto=self.textos.pop(0)), metricas=metricas)
+
+
+@pytest.fixture
+async def carregados(sessao: AsyncSession) -> None:
+    await bronze.carregar(sessao, CONJUNTOS["atendimentos"], "a.jsonl", "\n".join(LINHAS).encode())
+    await silver.refinar(sessao, CONJUNTOS["atendimentos"])
+
+
+@pytest.fixture
+async def analista(sessao: AsyncSession) -> UsuarioModelo:
+    return await gravar_usuario(
+        sessao, login="ana.gestao", nome="Ana Gestão", perfil=Perfil.ANALISTA_GESTAO, senha="x" * 12
+    )
+
+
+async def _quadros(sessao: AsyncSession) -> tuple[list, str]:  # type: ignore[type-arg]
+    return [await consultas.calcular(sessao, n) for n in QUADROS], await consultas.versao_dos_dados(
+        sessao
+    )
+
+
+# --- regra pura -------------------------------------------------------------------------------
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_verificacao_aceita_os_numeros_dos_quadros_em_qualquer_forma(
+    sessao: AsyncSession,
+) -> None:
+    quadros, versao = await _quadros(sessao)
+    filtros = Filtros(de=date(2026, 7, 1), ate=date(2026, 8, 31))
+    assert verificar(BOM, quadros, filtros, versao).alertas == []
+    # 0,6667 também como 67%, 66,67% e 0,67; 0,625 (aceitos de 8 recebidos... 5/8) como 62,5%.
+    variantes = "67%, 66,67%, 0,67, 62,5% e 0,625. Período de 01/07/2026 a 31/08/2026."
+    assert verificar(variantes, quadros, filtros, versao).numeros_sem_origem == []
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_verificacao_pega_numero_inventado_e_causa(sessao: AsyncSession) -> None:
+    quadros, versao = await _quadros(sessao)
+    v = verificar(INVENTADO, quadros, Filtros(), versao)
+    assert v.numeros_sem_origem == ["42", "75%"]
+
+    causal = "A satisfação caiu devido à fila. Houve 2 atendimentos porque o sistema parou."
+    v = verificar(causal, quadros, Filtros(), versao)
+    assert v.numeros_sem_origem == []
+    assert v.causas == [
+        "A satisfação caiu devido à fila.",
+        "Houve 2 atendimentos porque o sistema parou.",
+    ]
+    assert len(v.alertas) == 2 and v.problemas == []
+
+
+def test_estados_aprovado_e_final_e_reprovado_so_volta_a_revisao() -> None:
+    assert estados.TRANSICOES[S.APROVADO] == frozenset()
+    assert estados.TRANSICOES[S.REPROVADO] == {S.EM_REVISAO}
+    with pytest.raises(estados.TransicaoInvalida):
+        estados.validar(S.REPROVADO, S.APROVADO)
+    # Toda decisão leva a um destino que a revisão alcança.
+    for destino in estados.DESTINO_DA_DECISAO.values():
+        estados.validar(S.EM_REVISAO, destino)
+
+
+# --- serviço ----------------------------------------------------------------------------------
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_gerar_congela_os_quadros_e_audita(
+    sessao: AsyncSession, analista: UsuarioModelo
+) -> None:
+    redator = RedatorFalso(BOM)
+    r = await servico.gerar(sessao, redator, analista, Filtros(categoria="ctc"))
+
+    assert r.situacao is S.EM_REVISAO
+    assert [q["nome"] for q in r.indicadores] == list(QUADROS)
+    assert r.filtros["categoria"] == "ctc"
+    assert r.versao_dados.startswith("atendimentos: 1 lote(s)")
+    [v] = r.versoes
+    assert (v.numero, v.autor, v.modelo, v.alertas) == (1, TipoAtor.AGENTE, "modelo-falso", [])
+    # O modelo recebeu os mesmos quadros que ficaram gravados.
+    assert [q.model_dump(mode="json") for q in redator.entradas[0].quadros] == r.indicadores
+
+    [evento] = await auditoria.trilha(sessao, relatorio_id=r.id)
+    assert (evento.etapa, evento.status, evento.tokens_saida) == (
+        "relatorio.gerar",
+        StatusEvento.OK,
+        50,
+    )
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_numero_inventado_ganha_uma_segunda_chance(
+    sessao: AsyncSession, analista: UsuarioModelo
+) -> None:
+    redator = RedatorFalso(INVENTADO, BOM)
+    r = await servico.gerar(sessao, redator, analista, Filtros())
+
+    assert r.versoes[0].texto == BOM
+    assert redator.entradas[1].revisar == [
+        "número sem origem nos indicadores: 42",
+        "número sem origem nos indicadores: 75%",
+    ]
+    eventos = await auditoria.trilha(sessao, relatorio_id=r.id)
+    assert [(e.tentativa, e.status) for e in eventos] == [
+        (1, StatusEvento.ERRO),
+        (2, StatusEvento.OK),
+    ]
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_inventado_duas_vezes_nao_cria_relatorio(
+    sessao: AsyncSession, analista: UsuarioModelo
+) -> None:
+    with pytest.raises(servico.MinutaRecusada):
+        await servico.gerar(sessao, RedatorFalso(INVENTADO, INVENTADO), analista, Filtros())
+
+    assert await sessao.scalar(select(func.count()).select_from(RelatorioModelo)) == 0
+    falhas = await auditoria.do_dia(sessao, date.today())
+    assert [e.status for e in falhas] == [StatusEvento.ERRO, StatusEvento.ERRO]
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_reprovar_pede_justificativa_esconde_do_gestor_e_regera(
+    sessao: AsyncSession, analista: UsuarioModelo
+) -> None:
+    redator = RedatorFalso(BOM, BOM)
+    r = await servico.gerar(sessao, redator, analista, Filtros())
+
+    with pytest.raises(servico.JustificativaObrigatoria):
+        await servico.decidir(sessao, r, analista, D.REPROVAR, "  ")
+    r = await servico.decidir(sessao, r, analista, D.REPROVAR, "Falta falar da qualidade.")
+    assert r.situacao is S.REPROVADO
+    assert await servico.listar(sessao, Perfil.GESTOR) == []
+    with pytest.raises(servico.RelatorioInexistente):
+        await servico.obter(sessao, r.id, Perfil.GESTOR)
+    # Reprovado não publica nem se aprova direto.
+    with pytest.raises(estados.TransicaoInvalida):
+        await servico.decidir(sessao, r, analista, D.APROVAR, None)
+
+    r = await servico.regerar(sessao, redator, r)
+    assert (r.situacao, [v.numero for v in r.versoes]) == (S.EM_REVISAO, [1, 2])
+    assert redator.entradas[1].observacao_do_revisor == "Falta falar da qualidade."
+
+    r = await servico.decidir(sessao, r, analista, D.APROVAR, None)
+    assert r.situacao is S.APROVADO
+    assert [x.id for x in await servico.listar(sessao, Perfil.GESTOR)] == [r.id]
+    assert [(rv.versao, rv.decisao) for rv in r.revisoes] == [(1, D.REPROVAR), (2, D.APROVAR)]
+    assert r.revisoes[0].revisor.nome == "Ana Gestão"
+
+    # Aprovado é final.
+    with pytest.raises(estados.TransicaoInvalida):
+        await servico.editar(sessao, r, analista, BOM)
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_correcao_editada_a_mao_volta_a_revisao_com_alertas(
+    sessao: AsyncSession, analista: UsuarioModelo
+) -> None:
+    r = await servico.gerar(sessao, RedatorFalso(BOM), analista, Filtros())
+    r = await servico.decidir(sessao, r, analista, D.SOLICITAR_CORRECAO, "Cite a satisfação.")
+    assert r.situacao is S.EM_CORRECAO
+
+    # Humano não é bloqueado: o que a barreira acharia vira alerta gravado na versão.
+    texto = BOM + "\nA queda de 75% aconteceu devido às férias."
+    r = await servico.editar(sessao, r, analista, texto)
+    assert r.situacao is S.EM_REVISAO
+    v = r.versoes[-1]
+    assert (v.numero, v.autor, v.usuario and v.usuario.nome) == (2, TipoAtor.HUMANO, "Ana Gestão")
+    assert v.alertas == [
+        "número sem origem nos indicadores: 75%",
+        "afirma causa sem evidência: A queda de 75% aconteceu devido às férias.",
+    ]
+
+
+# --- rota -------------------------------------------------------------------------------------
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_rota_por_perfil_do_pedido_a_publicacao(
+    app: FastAPI,
+    cliente: AsyncClient,
+    entrar_como: Callable[[Perfil], Awaitable[dict[str, str]]],
+) -> None:
+    analista = await entrar_como(Perfil.ANALISTA_GESTAO)
+    gestor = await entrar_como(Perfil.GESTOR)
+
+    # Sem modelo configurado (o app de teste sobe sem ciclo de vida): 503, nada gravado.
+    assert (await cliente.post("/relatorios", json={}, headers=analista)).status_code == 503
+
+    app.dependency_overrides[obter_redator] = lambda: RedatorFalso(BOM)
+    assert (await cliente.post("/relatorios", json={}, headers=gestor)).status_code == 403
+    r = await cliente.post("/relatorios", json={"categoria": "ctc"}, headers=analista)
+    assert r.status_code == 201, r.text
+    corpo = r.json()
+    assert (corpo["situacao"], corpo["versao_atual"], corpo["criado_por"]) == (
+        "em_revisao", 1, "Teste analista_gestao",
+    )  # fmt: skip
+    assert len(corpo["quadros"]) == 5 and corpo["texto"] == BOM
+    caminho = f"/relatorios/{corpo['id']}"
+
+    assert (await cliente.get("/relatorios", headers=gestor)).json() == []
+    assert (await cliente.get(caminho, headers=gestor)).status_code == 404
+
+    sem_motivo = {"decisao": "reprovar"}
+    r = await cliente.post(f"{caminho}/decisao", json=sem_motivo, headers=analista)
+    assert r.status_code == 422
+    r = await cliente.post(f"{caminho}/decisao", json={"decisao": "aprovar"}, headers=analista)
+    assert r.json()["situacao"] == "aprovado"
+    r = await cliente.put(f"{caminho}/texto", json={"texto": "outro"}, headers=analista)
+    assert r.status_code == 409
+
+    r = await cliente.get(caminho, headers=gestor)
+    assert r.status_code == 200 and r.json()["revisoes"][0]["decisao"] == "aprovar"
+    assert [x["id"] for x in (await cliente.get("/relatorios", headers=gestor)).json()] == [
+        corpo["id"]
+    ]
+    atendente = await entrar_como(Perfil.ATENDENTE)
+    assert (await cliente.get("/relatorios", headers=atendente)).status_code == 403
+    assert (await cliente.get("/relatorios/999999", headers=analista)).status_code == 404

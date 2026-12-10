@@ -2109,6 +2109,355 @@
           }
         }
       }
+    },
+    "/relatorios": {
+      "post": {
+        "tags": [
+          "relatorios"
+        ],
+        "summary": "Gerar",
+        "operationId": "gerar_relatorios_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Filtros"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Relatorio"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "O modelo falhou ou citou número fora dos indicadores duas vezes"
+          },
+          "503": {
+            "description": "Sem modelo configurado"
+          },
+          "504": {
+            "description": "O modelo passou do tempo limite"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "relatorios"
+        ],
+        "summary": "Listar",
+        "operationId": "listar_relatorios_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "situacao",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SituacaoRelatorio"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Situacao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResumoRelatorio"
+                  },
+                  "title": "Response Listar Relatorios Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/relatorios/{relatorio_id}": {
+      "get": {
+        "tags": [
+          "relatorios"
+        ],
+        "summary": "Ler",
+        "operationId": "ler_relatorios__relatorio_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "relatorio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Relatorio Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Relatorio"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Relatório inexistente"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/relatorios/{relatorio_id}/texto": {
+      "put": {
+        "tags": [
+          "relatorios"
+        ],
+        "summary": "Editar",
+        "operationId": "editar_relatorios__relatorio_id__texto_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "relatorio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Relatorio Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdicaoDoTexto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Relatorio"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Relatório inexistente"
+          },
+          "409": {
+            "description": "A ação não cabe na situação do relatório"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/relatorios/{relatorio_id}/decisao": {
+      "post": {
+        "tags": [
+          "relatorios"
+        ],
+        "summary": "Decidir",
+        "operationId": "decidir_relatorios__relatorio_id__decisao_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "relatorio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Relatorio Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisaoSobreRelatorio"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Relatorio"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Relatório inexistente"
+          },
+          "409": {
+            "description": "A ação não cabe na situação do relatório"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/relatorios/{relatorio_id}/regerar": {
+      "post": {
+        "tags": [
+          "relatorios"
+        ],
+        "summary": "Regerar",
+        "operationId": "regerar_relatorios__relatorio_id__regerar_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "relatorio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Relatorio Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Relatorio"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Relatório inexistente"
+          },
+          "409": {
+            "description": "A ação não cabe na situação do relatório"
+          },
+          "502": {
+            "description": "O modelo falhou ou citou número fora dos indicadores duas vezes"
+          },
+          "503": {
+            "description": "Sem modelo configurado"
+          },
+          "504": {
+            "description": "O modelo passou do tempo limite"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2711,6 +3060,15 @@
         ],
         "title": "Criterio"
       },
+      "DecisaoRelatorio": {
+        "type": "string",
+        "enum": [
+          "aprovar",
+          "reprovar",
+          "solicitar_correcao"
+        ],
+        "title": "DecisaoRelatorio"
+      },
       "DecisaoRevisao": {
         "properties": {
           "decisao": {
@@ -2760,6 +3118,31 @@
           "versao"
         ],
         "title": "DecisaoRevisao"
+      },
+      "DecisaoSobreRelatorio": {
+        "properties": {
+          "decisao": {
+            "$ref": "#/components/schemas/DecisaoRelatorio"
+          },
+          "justificativa": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Justificativa",
+            "description": "Obrigatória para reprovar e pedir correção"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decisao"
+        ],
+        "title": "DecisaoSobreRelatorio"
       },
       "DicionarioResposta": {
         "properties": {
@@ -3088,6 +3471,21 @@
         ],
         "title": "Edicao",
         "description": "Quem reescreveu a minuta nesta versão. A versão editada precisa de nova aprovação (RF10)."
+      },
+      "EdicaoDoTexto": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Texto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "texto"
+        ],
+        "title": "EdicaoDoTexto"
       },
       "EdicaoMinuta": {
         "properties": {
@@ -4507,6 +4905,92 @@
         "title": "RecusaDeAnexos",
         "description": "Corpo do 422 quando algum arquivo é recusado: nada é gravado, nem a solicitação."
       },
+      "Relatorio": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoRelatorio"
+          },
+          "filtros": {
+            "$ref": "#/components/schemas/Filtros"
+          },
+          "versao_dados": {
+            "type": "string",
+            "title": "Versao Dados"
+          },
+          "versao_atual": {
+            "type": "integer",
+            "title": "Versao Atual"
+          },
+          "criado_por": {
+            "type": "string",
+            "title": "Criado Por"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "atualizado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Atualizado Em"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "alertas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alertas",
+            "description": "Da versão atual: números sem origem e causas"
+          },
+          "quadros": {
+            "items": {
+              "$ref": "#/components/schemas/Quadro"
+            },
+            "type": "array",
+            "title": "Quadros"
+          },
+          "versoes": {
+            "items": {
+              "$ref": "#/components/schemas/VersaoDoRelatorio"
+            },
+            "type": "array",
+            "title": "Versoes"
+          },
+          "revisoes": {
+            "items": {
+              "$ref": "#/components/schemas/RevisaoDoRelatorio"
+            },
+            "type": "array",
+            "title": "Revisoes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "situacao",
+          "filtros",
+          "versao_dados",
+          "versao_atual",
+          "criado_por",
+          "criado_em",
+          "atualizado_em",
+          "texto",
+          "alertas",
+          "quadros",
+          "versoes",
+          "revisoes"
+        ],
+        "title": "Relatorio"
+      },
       "Requisito": {
         "properties": {
           "tipo": {
@@ -4721,6 +5205,54 @@
         ],
         "title": "ResumoQuadro"
       },
+      "ResumoRelatorio": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoRelatorio"
+          },
+          "filtros": {
+            "$ref": "#/components/schemas/Filtros"
+          },
+          "versao_dados": {
+            "type": "string",
+            "title": "Versao Dados"
+          },
+          "versao_atual": {
+            "type": "integer",
+            "title": "Versao Atual"
+          },
+          "criado_por": {
+            "type": "string",
+            "title": "Criado Por"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "atualizado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Atualizado Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "situacao",
+          "filtros",
+          "versao_dados",
+          "versao_atual",
+          "criado_por",
+          "criado_em",
+          "atualizado_em"
+        ],
+        "title": "ResumoRelatorio"
+      },
       "Revisao": {
         "properties": {
           "decisao": {
@@ -4780,6 +5312,46 @@
           "versao_revisada"
         ],
         "title": "Revisao"
+      },
+      "RevisaoDoRelatorio": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "decisao": {
+            "$ref": "#/components/schemas/DecisaoRelatorio"
+          },
+          "justificativa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Justificativa"
+          },
+          "revisor": {
+            "type": "string",
+            "title": "Revisor"
+          },
+          "em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "versao",
+          "decisao",
+          "justificativa",
+          "revisor",
+          "em"
+        ],
+        "title": "RevisaoDoRelatorio"
       },
       "SeguradoLogado": {
         "properties": {
@@ -5053,6 +5625,17 @@
           "apoio"
         ],
         "title": "SituacaoOrientacao"
+      },
+      "SituacaoRelatorio": {
+        "type": "string",
+        "enum": [
+          "em_revisao",
+          "em_correcao",
+          "reprovado",
+          "aprovado"
+        ],
+        "title": "SituacaoRelatorio",
+        "description": "Relatório gerencial (RF09). Não se confunde com a situação de uma solicitação: aprovar um\nrelatório não aprova pedido de ninguém."
       },
       "SituacaoSolicitacao": {
         "type": "string",
@@ -5449,6 +6032,66 @@
           "resultado"
         ],
         "title": "Verificacao"
+      },
+      "VersaoDoRelatorio": {
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "title": "Numero"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "autor": {
+            "$ref": "#/components/schemas/TipoAtor"
+          },
+          "editado_por": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Editado Por"
+          },
+          "modelo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelo"
+          },
+          "alertas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alertas"
+          },
+          "criada_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criada Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numero",
+          "texto",
+          "autor",
+          "editado_por",
+          "modelo",
+          "alertas",
+          "criada_em"
+        ],
+        "title": "VersaoDoRelatorio"
       }
     },
     "securitySchemes": {
