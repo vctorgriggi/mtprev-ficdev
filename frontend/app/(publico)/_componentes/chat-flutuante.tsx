@@ -37,16 +37,19 @@ export function ChatFlutuante({
   // Escondido, e não desmontado: voltar da página Dúvidas não apaga a conversa.
   return (
     <div className={caminho === '/duvidas' ? 'hidden' : 'print:hidden'}>
+      {/* Fechado, fica invisível e inerte em vez de sair da página: assim a transição roda e a
+          conversa não se perde. A visibilidade só transiciona ao fechar: ao abrir, um painel
+          ainda invisível recusaria o foco. No computador, longe da borda do VLibras. */}
       <section
         ref={painel}
         id={`${id}-painel`}
         role="dialog"
         aria-labelledby={`${id}-titulo`}
-        hidden={!aberto}
+        inert={!aberto}
         onKeyDown={(e) => {
           if (e.key === 'Escape') fechar();
         }}
-        className="fixed inset-0 z-40 flex flex-col bg-surface sm:inset-auto sm:right-6 sm:bottom-24 sm:h-[min(40rem,calc(100dvh-8rem))] sm:w-[26rem] sm:rounded-card sm:border sm:border-border sm:shadow-card"
+        className={`fixed inset-0 z-40 flex origin-bottom-right flex-col bg-surface duration-200 ease-out-cubic motion-reduce:transition-none sm:inset-auto sm:right-16 sm:bottom-24 sm:h-[min(40rem,calc(100dvh-8rem))] sm:w-[26rem] sm:rounded-card sm:border sm:border-border sm:shadow-card ${aberto ? 'visible translate-y-0 scale-100 opacity-100 transition-[opacity,translate,scale]' : 'invisible translate-y-2 scale-[0.98] opacity-0 transition-[opacity,translate,scale,visibility]'}`}
       >
         <header className="flex items-start gap-3 border-b border-border px-4 py-3">
           <div className="min-w-0 flex-1">
@@ -58,8 +61,7 @@ export function ChatFlutuante({
               Assistente virtual
             </h2>
             <p className="mt-0.5 text-sm text-pretty text-text-muted">
-              Um programa de computador, não um servidor do MTPrev. Responde com
-              os documentos oficiais e não decide sobre benefícios.
+              Um programa, não um servidor. Responde com os documentos oficiais.
             </p>
           </div>
           <button
@@ -71,12 +73,10 @@ export function ChatFlutuante({
             <Icone nome="fechar" className="size-5" />
           </button>
         </header>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
-          <Conversa
-            compacta
-            sugestoes={sugestoesDaPagina(caminho, perguntaDoServico)}
-          />
-        </div>
+        <Conversa
+          compacta
+          sugestoes={sugestoesDaPagina(caminho, perguntaDoServico)}
+        />
       </section>
       <button
         ref={botao}
@@ -84,7 +84,7 @@ export function ChatFlutuante({
         aria-expanded={aberto}
         aria-controls={`${id}-painel`}
         onClick={() => (aberto ? fechar() : setAberto(true))}
-        className={`fixed right-6 bottom-6 z-40 min-h-12 ${classeBotao()} ${aberto ? 'max-sm:hidden' : ''}`}
+        className={`fixed right-6 bottom-6 z-40 min-h-12 sm:right-16 ${classeBotao()} ${aberto ? 'max-sm:hidden' : ''}`}
       >
         <Icone nome={aberto ? 'fechar' : 'conversa'} className="size-5" />
         {aberto ? 'Fechar' : 'Tire suas dúvidas'}

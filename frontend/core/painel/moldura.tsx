@@ -95,6 +95,7 @@ function VerOSite() {
 export function MolduraPainel({
   children,
   usuario,
+  ajuda,
   areas,
   dashboard,
   selos,
@@ -103,6 +104,8 @@ export function MolduraPainel({
   children: ReactNode;
   /** Quem está logado; vem do servidor, que é quem lê a sessão. */
   usuario?: ReactNode;
+  /** O assistente de consulta: na barra, e não no canto da tela, onde cobriria as ações do rodapé. */
+  ajuda?: ReactNode;
   /** As rotas do menu para o perfil de quem está logado. */
   areas: Promise<readonly string[]>;
   /** O endereço do dashboard, se o perfil o abre. */
@@ -169,7 +172,9 @@ export function MolduraPainel({
             </Box>
           </Typography>
           <Box sx={{ flexGrow: 1 }} />
-          {/* À direita: o link para fora (o site) e, depois do divisor, o que é da pessoa. */}
+          {/* À direita: a ajuda, o link para fora (o site) e, depois do divisor, o que é da
+              pessoa. */}
+          {ajuda}
           <VerOSite />
           <Divider
             orientation="vertical"
