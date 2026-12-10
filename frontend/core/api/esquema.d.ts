@@ -678,6 +678,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/relatorios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar */
+        get: operations["listar_relatorios_get"];
+        put?: never;
+        /** Gerar */
+        post: operations["gerar_relatorios_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/relatorios/{relatorio_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ler */
+        get: operations["ler_relatorios__relatorio_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/relatorios/{relatorio_id}/texto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Editar */
+        put: operations["editar_relatorios__relatorio_id__texto_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/relatorios/{relatorio_id}/decisao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decidir */
+        post: operations["decidir_relatorios__relatorio_id__decisao_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/relatorios/{relatorio_id}/regerar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Regerar */
+        post: operations["regerar_relatorios__relatorio_id__regerar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -905,6 +991,11 @@ export interface components {
             /** Fonte */
             fonte: string;
         };
+        /**
+         * DecisaoRelatorio
+         * @enum {string}
+         */
+        DecisaoRelatorio: "aprovar" | "reprovar" | "solicitar_correcao";
         /** DecisaoRevisao */
         DecisaoRevisao: {
             /**
@@ -924,6 +1015,15 @@ export interface components {
              * @description Só no pedido de complementação: o que o solicitante vai ver
              */
             pendencias?: string[];
+        };
+        /** DecisaoSobreRelatorio */
+        DecisaoSobreRelatorio: {
+            decisao: components["schemas"]["DecisaoRelatorio"];
+            /**
+             * Justificativa
+             * @description Obrigatória para reprovar e pedir correção
+             */
+            justificativa?: string | null;
         };
         /** DicionarioResposta */
         DicionarioResposta: {
@@ -1051,6 +1151,11 @@ export interface components {
              * Format: date-time
              */
             em: string;
+        };
+        /** EdicaoDoTexto */
+        EdicaoDoTexto: {
+            /** Texto */
+            texto: string;
         };
         /** EdicaoMinuta */
         EdicaoMinuta: {
@@ -1561,6 +1666,42 @@ export interface components {
             /** Arquivos */
             arquivos: components["schemas"]["AnexoRecusado"][];
         };
+        /** Relatorio */
+        Relatorio: {
+            /** Id */
+            id: number;
+            situacao: components["schemas"]["SituacaoRelatorio"];
+            filtros: components["schemas"]["Filtros"];
+            /** Versao Dados */
+            versao_dados: string;
+            /** Versao Atual */
+            versao_atual: number;
+            /** Criado Por */
+            criado_por: string;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /**
+             * Atualizado Em
+             * Format: date-time
+             */
+            atualizado_em: string;
+            /** Texto */
+            texto: string;
+            /**
+             * Alertas
+             * @description Da versão atual: números sem origem e causas
+             */
+            alertas: string[];
+            /** Quadros */
+            quadros: components["schemas"]["Quadro"][];
+            /** Versoes */
+            versoes: components["schemas"]["VersaoDoRelatorio"][];
+            /** Revisoes */
+            revisoes: components["schemas"]["RevisaoDoRelatorio"][];
+        };
         /** Requisito */
         Requisito: {
             /**
@@ -1637,6 +1778,29 @@ export interface components {
             /** Usa Filtros */
             usa_filtros: boolean;
         };
+        /** ResumoRelatorio */
+        ResumoRelatorio: {
+            /** Id */
+            id: number;
+            situacao: components["schemas"]["SituacaoRelatorio"];
+            filtros: components["schemas"]["Filtros"];
+            /** Versao Dados */
+            versao_dados: string;
+            /** Versao Atual */
+            versao_atual: number;
+            /** Criado Por */
+            criado_por: string;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /**
+             * Atualizado Em
+             * Format: date-time
+             */
+            atualizado_em: string;
+        };
         /** Revisao */
         Revisao: {
             /**
@@ -1658,6 +1822,21 @@ export interface components {
             justificativa?: string | null;
             /** Pendencias */
             pendencias?: string[];
+        };
+        /** RevisaoDoRelatorio */
+        RevisaoDoRelatorio: {
+            /** Versao */
+            versao: number;
+            decisao: components["schemas"]["DecisaoRelatorio"];
+            /** Justificativa */
+            justificativa: string | null;
+            /** Revisor */
+            revisor: string;
+            /**
+             * Em
+             * Format: date-time
+             */
+            em: string;
         };
         /**
          * SeguradoLogado
@@ -1778,6 +1957,13 @@ export interface components {
          * @enum {string}
          */
         SituacaoOrientacao: "respondida" | "sem_base" | "esclarecimento" | "andamento" | "fora_do_escopo" | "apoio";
+        /**
+         * SituacaoRelatorio
+         * @description Relatório gerencial (RF09). Não se confunde com a situação de uma solicitação: aprovar um
+         *     relatório não aprova pedido de ninguém.
+         * @enum {string}
+         */
+        SituacaoRelatorio: "em_revisao" | "em_correcao" | "reprovado" | "aprovado";
         /**
          * SituacaoSolicitacao
          * @enum {string}
@@ -1933,6 +2119,25 @@ export interface components {
              * @default
              */
             detalhe: string;
+        };
+        /** VersaoDoRelatorio */
+        VersaoDoRelatorio: {
+            /** Numero */
+            numero: number;
+            /** Texto */
+            texto: string;
+            autor: components["schemas"]["TipoAtor"];
+            /** Editado Por */
+            editado_por: string | null;
+            /** Modelo */
+            modelo: string | null;
+            /** Alertas */
+            alertas: string[];
+            /**
+             * Criada Em
+             * Format: date-time
+             */
+            criada_em: string;
         };
     };
     responses: never;
@@ -3313,6 +3518,293 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    listar_relatorios_get: {
+        parameters: {
+            query?: {
+                situacao?: components["schemas"]["SituacaoRelatorio"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumoRelatorio"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    gerar_relatorios_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Filtros"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Relatorio"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description O modelo falhou ou citou número fora dos indicadores duas vezes */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem modelo configurado */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O modelo passou do tempo limite */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ler_relatorios__relatorio_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relatorio_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Relatorio"];
+                };
+            };
+            /** @description Relatório inexistente */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    editar_relatorios__relatorio_id__texto_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relatorio_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EdicaoDoTexto"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Relatorio"];
+                };
+            };
+            /** @description Relatório inexistente */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A ação não cabe na situação do relatório */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decidir_relatorios__relatorio_id__decisao_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relatorio_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisaoSobreRelatorio"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Relatorio"];
+                };
+            };
+            /** @description Relatório inexistente */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A ação não cabe na situação do relatório */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    regerar_relatorios__relatorio_id__regerar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relatorio_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Relatorio"];
+                };
+            };
+            /** @description Relatório inexistente */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A ação não cabe na situação do relatório */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description O modelo falhou ou citou número fora dos indicadores duas vezes */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem modelo configurado */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description O modelo passou do tempo limite */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

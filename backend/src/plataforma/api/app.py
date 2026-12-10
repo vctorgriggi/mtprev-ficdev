@@ -24,6 +24,8 @@ from plataforma.auditoria import rotas as auditoria_rotas
 from plataforma.config import configuracao
 from plataforma.indicadores import rotas as indicadores_rotas
 from plataforma.logs import mostrar_logs
+from plataforma.relatorios import rotas as relatorios_rotas
+from plataforma.relatorios.minuta import redator_configurado
 
 
 @asynccontextmanager
@@ -49,6 +51,7 @@ async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
     # Sem chave da OpenAI a API sobe do mesmo jeito; só o chatbot responde 503.
     app.state.orientador = orientador_configurado() if cfg.openai_api_key else None
     app.state.locutor = locutor_configurado() if cfg.openai_api_key else None
+    app.state.redator = redator_configurado() if cfg.openai_api_key else None
     yield
     await redis.aclose()
 
@@ -70,6 +73,7 @@ def criar_app(ciclo: bool = True) -> FastAPI:
     app.include_router(acervo.roteador)
     app.include_router(auditoria_rotas.roteador)
     app.include_router(indicadores_rotas.roteador)
+    app.include_router(relatorios_rotas.roteador)
     return app
 
 

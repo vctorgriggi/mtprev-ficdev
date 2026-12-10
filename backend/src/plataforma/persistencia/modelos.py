@@ -31,8 +31,10 @@ from plataforma.contratos.camadas import BRONZE, SILVER, FormatoBruto
 from plataforma.contratos.enums import (
     Canal,
     CodigoServico,
+    DecisaoRelatorio,
     Perfil,
     Plano,
+    SituacaoRelatorio,
     SituacaoSegurado,
     SituacaoSolicitacao,
     StatusEvento,
@@ -443,3 +445,70 @@ class EventoAuditoriaModelo(Base):
     hash_saida: Mapped[str | None] = mapped_column(String(64))
     # Etapa que não pode rodar duas vezes (ex.: "entrega:<protocolo>:<rodada>").
     chave_idempotencia: Mapped[str | None] = mapped_column(String(120), unique=True)
+
+
+class RelatorioModelo(Base):
+    """Relatório gerencial (RF08, RF09): os indicadores congelados no momento da geração e a
+    situação na fila do analista de gestão. O texto vive nas versões."""
+
+    __tablename__ = "relatorios"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    situacao: Mapped[SituacaoRelatorio] = mapped_column(
+        _enum(SituacaoRelatorio, "situacao"), index=True
+    )
+    # `indicadores.esquemas.Filtros` e a lista de `Quadro` usados, como saíram da gold.
+    filtros: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    indicadores: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    versao_dados: Mapped[str] = mapped_column(String(120))
+    criado_por_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    atualizado_em: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+    criado_por: Mapped[UsuarioModelo] = relationship(lazy="selectin")
+    versoes: Mapped[list[RelatorioVersaoModelo]] = relationship(
+        order_by="RelatorioVersaoModelo.numero", lazy="selectin"
+    )
+    revisoes: Mapped[list[RelatorioRevisaoModelo]] = relationship(
+        order_by="RelatorioRevisaoModelo.id", lazy="selectin"
+    )
+
+
+class RelatorioVersaoModelo(Base):
+    """Cada texto do relatório: o do modelo e cada edição humana, sem apagar o anterior."""
+
+    __tablename__ = "relatorios_versoes"
+    __table_args__ = (UniqueConstraint("relatorio_id", "numero"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    relatorio_id: Mapped[int] = mapped_column(ForeignKey("relatorios.id"), index=True)
+    numero: Mapped[int] = mapped_column(Integer)
+    texto: Mapped[str] = mapped_column(Text)
+    autor: Mapped[TipoAtor] = mapped_column(_enum(TipoAtor, "autor"))
+    # Quem editou, quando o autor é humano.
+    usuario_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    modelo: Mapped[str | None] = mapped_column(String(60))
+    versao_prompt: Mapped[str | None] = mapped_column(String(40))
+    # Número sem origem nos indicadores e afirmação de causa: o revisor vê antes de decidir.
+    alertas: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    usuario: Mapped[UsuarioModelo | None] = relationship(lazy="selectin")
+
+
+class RelatorioRevisaoModelo(Base):
+    """A decisão do revisor (RF09): quem, quando, sobre qual versão e por quê."""
+
+    __tablename__ = "relatorios_revisoes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    relatorio_id: Mapped[int] = mapped_column(ForeignKey("relatorios.id"), index=True)
+    versao: Mapped[int] = mapped_column(Integer)
+    revisor_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
+    decisao: Mapped[DecisaoRelatorio] = mapped_column(_enum(DecisaoRelatorio, "decisao"))
+    justificativa: Mapped[str | None] = mapped_column(Text)
+    em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    revisor: Mapped[UsuarioModelo] = relationship(lazy="selectin")
