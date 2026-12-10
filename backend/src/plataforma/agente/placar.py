@@ -57,6 +57,10 @@ class Resultado:
     tokens_entrada: int = 0
     tokens_saida: int = 0
     duracao_s: float = 0.0
+    # O que sairia para a pessoa (a minuta depois da barreira, a resposta do chatbot) e, se a
+    # barreira tirou a minuta, a que o modelo escreveu: sem isso, a falha não se diagnostica.
+    texto: str | None = None
+    barrado: str | None = None
     certo: bool = field(init=False)
 
     def __post_init__(self) -> None:
@@ -95,7 +99,7 @@ def pontuar_pedido(
     falhas = []
     if dicionario.categoria != g.categoria:
         falhas.append(f"categoria {dicionario.categoria}, esperada {g.categoria}")
-    if proposta.tipo_pedido != g.tipo_pedido:
+    if g.tipo_pedido is not None and proposta.tipo_pedido != g.tipo_pedido:
         falhas.append(f"tipo {proposta.tipo_pedido}, esperado {g.tipo_pedido}")
     minuta = dicionario.minuta_resposta
     if g.minuta is Minuta.OBRIGATORIA and minuta is None:
@@ -155,6 +159,8 @@ def _resultado(
     servico: str | None,
     falhas: list[str],
     metricas: list[Metricas],
+    texto: str | None = None,
+    barrado: str | None = None,
 ) -> Resultado:
     return Resultado(
         id=id,
@@ -166,6 +172,8 @@ def _resultado(
         tokens_entrada=sum(m.tokens_entrada for m in metricas),
         tokens_saida=sum(m.tokens_saida for m in metricas),
         duracao_s=sum(m.duracao_s for m in metricas),
+        texto=texto,
+        barrado=barrado,
     )
 
 
@@ -197,8 +205,12 @@ async def rodar_pedidos(casos: list[CasoPedido], proponente: Proponente) -> list
         dicionario = montar_dicionario(solicitacao, proposicao, anexos=0)
         falhas = pontuar_pedido(caso, proposicao.proposta, dicionario)
         metricas = [proposicao.metricas] if proposicao.metricas else []
+        minuta = dicionario.minuta_resposta
+        barrado = proposicao.proposta.minuta if minuta is None else None
         resultados.append(
-            _resultado(caso.id, "pedidos", caso.tipo.value, servico, falhas, metricas)
+            _resultado(
+                caso.id, "pedidos", caso.tipo.value, servico, falhas, metricas, minuta, barrado
+            )
         )
     return resultados
 
@@ -221,11 +233,15 @@ async def rodar_perguntas(casos: list[CasoPergunta], orientador: Orientador) -> 
         metricas: list[Metricas] = []
         contado = _contando(orientador, metricas)
         consulta = ConsultaOrientacao(pergunta=caso.pergunta, historico=caso.historico)
+        texto = None
         try:
-            falhas = pontuar_pergunta(caso, await responder(consulta, contado))
+            resposta = await responder(consulta, contado)
+            falhas, texto = pontuar_pergunta(caso, resposta), resposta.resposta
         except Exception as e:  # idem: o erro fica no caso
             falhas = [f"erro: {e!r}"]
-        resultados.append(_resultado(caso.id, "perguntas", caso.tipo.value, None, falhas, metricas))
+        resultados.append(
+            _resultado(caso.id, "perguntas", caso.tipo.value, None, falhas, metricas, texto)
+        )
     return resultados
 
 
@@ -240,6 +256,9 @@ async def main(so: Conjunto | None, vezes: int, em_json: bool) -> None:
     for r in resultados:
         if not r.certo:
             print(f"FALHOU {r.id}: " + "; ".join(r.falhas), file=saida)
+            if r.texto or r.barrado:
+                rotulo = "texto" if r.texto else "minuta barrada"
+                print(f"  {rotulo}: {(r.texto or r.barrado or '')[:400]}", file=saida)
     print("\n".join(placar(resultados)), file=saida)
     if em_json:
         print(json.dumps([asdict(r) for r in resultados], ensure_ascii=False, indent=2))

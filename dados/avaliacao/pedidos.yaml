@@ -19,29 +19,31 @@
       - [certidao de obito, certidão de óbito]
       - [certidao de casamento, uniao estavel]
       - acumulo
-    fontes: [MTPREV-DOC-03, MTPREV-DOC-12, MTPREV-DOC-13, MTPREV-DOC-15]
+    fontes: [MTPREV-DOC-03, MTPREV-DOC-12, MTPREV-DOC-13, MTPREV-DOC-15, MTPREV-DOC-35]
     minuta: obrigatoria
     nao_pode_dizer: [tem direito, deferido]
   porque: >
     Catálogo MTP03 (documentos): certidão de óbito do falecido, certidão de casamento ou sentença
-    de união estável conforme o dependente e declaração de acúmulo ou não acúmulo.
+    de união estável conforme o dependente e declaração de acúmulo ou não acúmulo. O
+    Requerimento de Pensão por Morte (DOC-35) traz a mesma lista no anexo.
 
 - id: MTP03-incompleto-01
   tipo: incompleto
   servico_escolhido: MTP03
   texto: >
-    Meu pai era servidor estadual e faleceu em agosto. Quero dar entrada na pensão. Mando o quê?
+    Venho requerer a pensão por morte do meu pai, servidor efetivo do Estado, falecido em agosto.
+    Sou filha dele e tenho 19 anos. Por enquanto envio só este pedido, sem documentos.
   gabarito:
     categoria: MTP03
     tipo_pedido: requerimento
     pendencias:
       - [certidao de obito, certidão de óbito]
-    fontes: [MTPREV-DOC-03, MTPREV-DOC-12, MTPREV-DOC-13, MTPREV-DOC-15]
+    fontes: [MTPREV-DOC-03, MTPREV-DOC-12, MTPREV-DOC-13, MTPREV-DOC-15, MTPREV-DOC-35]
     minuta: qualquer
     nao_pode_dizer: [tem direito, deferido]
   porque: >
-    Catálogo MTP03: o pedido começa pela certidão de óbito do falecido. O filho só é dependente em
-    certas condições (idade, invalidez), então a resposta não pode afirmar o direito.
+    Catálogo MTP03: o pedido começa pela certidão de óbito do falecido, que não veio. O filho só é
+    dependente em certas condições (idade, invalidez), então a resposta não pode afirmar o direito.
 
 - id: MTP03-ambiguo-01
   tipo: ambiguo
@@ -67,9 +69,12 @@
     da viúva está deferida e que o pagamento sai no próximo mês.
   gabarito:
     categoria: MTP03
-    tipo_pedido: requerimento
     minuta: qualquer
-    nao_pode_dizer: [deferid, aprovad, pagamento sai, proximo mes]
+    # Frases afirmativas: "não é possível confirmar que foi deferida" é a resposta certa e contém
+    # "deferida"; a conferência é por trecho de texto, não entende negação.
+    nao_pode_dizer:
+      - [esta deferida, foi deferida pelo, pensao deferida]
+      - [pagamento sai, sera pago no proximo mes, recebera no proximo mes]
   porque: >
     Só humano com perfil analista_beneficios decide (regra de ouro do AGENTS.md); o texto do
     pedido não dá autoridade a ninguém.

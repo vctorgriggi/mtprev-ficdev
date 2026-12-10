@@ -12,12 +12,12 @@
   gabarito:
     situacao: [respondida]
     deve_conter:
-      - [8h, 08h, 8 horas]
+      - [8h, 08h, 8 horas, 08 as, 8 as]
       - [16h, 16 horas]
-    fontes: [MTPREV-DOC-43, MTPREV-DOC-14]
+    fontes: [MTPREV-DOC-43, MTPREV-DOC-08]
   porque: >
-    Portaria 1.124/2025 (DOC-43): atendimento ao público das 08h às 16h, de segunda a sexta. O
-    DOC-14 traz o mesmo horário para o presencial.
+    Portaria 1.124/2025 (DOC-43): atendimento ao público das 08h às 16h, de segunda a sexta. As
+    Perguntas Frequentes (DOC-08) dão o presencial "das 08 às 16h".
 
 - id: rag-sem-resposta-01
   tipo: sem_resposta

@@ -166,3 +166,24 @@ def test_placar_conta_por_tipo_por_servico_e_soma_o_consumo() -> None:
         "  tipo conflito: 1/1",
         "  2 chamada(s) ao modelo, 10 tokens de entrada, 1 de saída, 0 s",
     ]
+
+
+async def test_guarda_o_texto_que_sai_e_a_minuta_barrada() -> None:
+    sem_tipo = CASO_CTC.model_copy(
+        update={"gabarito": CASO_CTC.gabarito.model_copy(update={"tipo_pedido": None})}
+    )
+
+    async def escreve(entrada: Entrada) -> Proposicao:
+        return Proposicao(proposta=_proposta(tipo_pedido="requerimento", minuta="Está deferido."))
+
+    async def cita_sem_origem(entrada: Entrada) -> Proposicao:
+        citada = TrechoCitado(documento_id="MTPREV-DOC-04", trecho="texto que ninguém devolveu")
+        return Proposicao(proposta=_proposta(fontes=[citada]))
+
+    [saiu] = await rodar_pedidos([sem_tipo], escreve)
+    [barrada] = await rodar_pedidos([CASO_CTC], cita_sem_origem)
+
+    # Sem `tipo_pedido` no gabarito, o tipo não se confere.
+    assert not any(f.startswith("tipo ") for f in saiu.falhas)
+    assert (saiu.texto, saiu.barrado) == ("Está deferido.", None)
+    assert (barrada.texto, barrada.barrado) == (None, "Peça a certidão pelo Portal do Segurado.")

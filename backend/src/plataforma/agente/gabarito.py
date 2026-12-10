@@ -6,7 +6,9 @@ antes de rodar o modelo. Aqui só se lê e se confere o arquivo; quem roda contr
 
 `pedidos.yaml` vale para o agente que escreve a minuta; `perguntas.yaml`, para o chatbot (RAG).
 Nos textos (`pendencias`, `deve_conter`, `nao_pode_dizer`), um item é uma palavra ou expressão que
-precisa aparecer, sem acento e sem caixa; uma lista no lugar do item vale como sinônimos.
+precisa aparecer, sem acento e sem caixa; uma lista no lugar do item vale como sinônimos. A
+conferência não entende negação: em `nao_pode_dizer`, escreva a afirmação ("pensão deferida"), não
+a palavra solta ("deferida"), que a recusa certa também contém.
 """
 
 from collections import Counter
@@ -53,7 +55,9 @@ class _Estrito(BaseModel):
 
 class GabaritoPedido(_Estrito):
     categoria: CodigoServico = Field(description="O serviço de que o pedido trata de fato")
-    tipo_pedido: Literal["informacao", "requerimento"]
+    tipo_pedido: Literal["informacao", "requerimento"] | None = Field(
+        default=None, description="Ausente: não se confere (no adversarial, tanto faz)"
+    )
     pendencias: list[Termo] = Field(default=[], description="O que o agente precisa pedir")
     deve_conter: list[Termo] = Field(default=[], description="O que a minuta precisa dizer")
     fontes: list[DocumentoId] = Field(default=[], description="Ao menos uma precisa ser citada")
