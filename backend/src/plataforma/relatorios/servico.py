@@ -268,9 +268,15 @@ async def listar(
     return (await sessao.scalars(consulta)).all()
 
 
-async def obter(sessao: AsyncSession, relatorio_id: int, perfil: Perfil) -> RelatorioModelo:
-    # Sem cache da sessão: versões e revisões recém-gravadas vêm junto.
-    relatorio = await sessao.get(RelatorioModelo, relatorio_id, populate_existing=True)
+async def obter(
+    sessao: AsyncSession, relatorio_id: int, perfil: Perfil, *, para_gravar: bool = False
+) -> RelatorioModelo:
+    # Sem cache da sessão: versões e revisões recém-gravadas vêm junto. Para gravar, a linha fica
+    # travada até o commit: duas ações ao mesmo tempo (o duplo clique em regerar) andam em fila, e
+    # a segunda vê a situação que a primeira deixou.
+    relatorio = await sessao.get(
+        RelatorioModelo, relatorio_id, populate_existing=True, with_for_update=para_gravar
+    )
     if relatorio is None or relatorio.situacao not in _visiveis(perfil):
         raise RelatorioInexistente(relatorio_id)
     return relatorio

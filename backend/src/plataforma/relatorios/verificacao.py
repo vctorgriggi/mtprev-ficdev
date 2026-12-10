@@ -14,6 +14,8 @@ from plataforma.indicadores.esquemas import Filtros, Quadro, Valor
 from plataforma.nucleo.quantidades import numeros, sem_acento
 
 _DATA_ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+# Identificador com letras e algarismos, como o hash do último lote em `versao_dados`.
+_IDENTIFICADOR = re.compile(r"\b(?=[a-z]*\d)(?=\d*[a-z])[a-z0-9]{6,}\b", re.IGNORECASE)
 _CAUSA = re.compile(
     r"\b(devido (a|ao|aos|as)|por causa d|em razao d|em virtude d|em decorrencia d|gracas a|"
     r"porque|causad[oa]s? por|motivad[oa]s? por|provocad[oa]s? por|"
@@ -66,7 +68,7 @@ def permitidos(quadros: Sequence[Quadro], filtros: Filtros, versao_dados: str) -
     for data in (filtros.de, filtros.ate):
         if data:
             p.data(data.isoformat())
-    for n in numeros(versao_dados):
+    for n in numeros(_IDENTIFICADOR.sub(" ", versao_dados)):
         p.digitos.add(n.digitos)
     return p
 
@@ -127,4 +129,8 @@ def verificar(
     texto: str, quadros: Iterable[Quadro], filtros: Filtros, versao_dados: str
 ) -> Verificacao:
     p = permitidos(list(quadros), filtros, versao_dados)
-    return Verificacao(numeros_sem_origem(texto, p), afirmacoes_de_causa(texto))
+    # O hash citado inteiro identifica os dados; os algarismos soltos dele não são números.
+    sem_hash = texto
+    for identificador in _IDENTIFICADOR.findall(versao_dados):
+        sem_hash = sem_hash.replace(identificador, " ")
+    return Verificacao(numeros_sem_origem(sem_hash, p), afirmacoes_de_causa(texto))

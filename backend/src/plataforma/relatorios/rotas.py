@@ -50,9 +50,11 @@ _GERACAO: dict[int | str, dict[str, Any]] = {
 }
 
 
-async def _carregar(sessao: Sessao, relatorio_id: int, perfil: Perfil) -> Any:
+async def _carregar(
+    sessao: Sessao, relatorio_id: int, perfil: Perfil, *, para_gravar: bool = False
+) -> Any:
     try:
-        return await servico.obter(sessao, relatorio_id, perfil)
+        return await servico.obter(sessao, relatorio_id, perfil, para_gravar=para_gravar)
     except servico.RelatorioInexistente:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "relatório inexistente") from None
 
@@ -97,7 +99,7 @@ async def ler(relatorio_id: int, sessao: Sessao, usuario: Leitor) -> Relatorio:
 async def editar(
     relatorio_id: int, corpo: EdicaoDoTexto, sessao: Sessao, usuario: Analista
 ) -> Relatorio:
-    relatorio = await _carregar(sessao, relatorio_id, usuario.perfil)
+    relatorio = await _carregar(sessao, relatorio_id, usuario.perfil, para_gravar=True)
     try:
         return detalhe(await servico.editar(sessao, relatorio, usuario, corpo.texto))
     except estados.TransicaoInvalida as erro:
@@ -108,7 +110,7 @@ async def editar(
 async def decidir(
     relatorio_id: int, corpo: DecisaoSobreRelatorio, sessao: Sessao, usuario: Analista
 ) -> Relatorio:
-    relatorio = await _carregar(sessao, relatorio_id, usuario.perfil)
+    relatorio = await _carregar(sessao, relatorio_id, usuario.perfil, para_gravar=True)
     try:
         return detalhe(
             await servico.decidir(sessao, relatorio, usuario, corpo.decisao, corpo.justificativa)
@@ -125,7 +127,7 @@ async def decidir(
 async def regerar(
     relatorio_id: int, sessao: Sessao, usuario: Analista, redator: RedatorDaMinuta
 ) -> Relatorio:
-    relatorio = await _carregar(sessao, relatorio_id, usuario.perfil)
+    relatorio = await _carregar(sessao, relatorio_id, usuario.perfil, para_gravar=True)
     try:
         return detalhe(await servico.regerar(sessao, redator, relatorio))
     except estados.TransicaoInvalida as erro:

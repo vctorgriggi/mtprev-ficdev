@@ -1,6 +1,7 @@
 """Relatório gerencial (RF08, RF09) com um redator falso: nenhuma chamada paga. Os indicadores
 vêm dos mesmos atendimentos de `test_indicadores`, carregados pela bronze."""
 
+import asyncio
 from collections.abc import Awaitable, Callable
 from datetime import date
 
@@ -276,3 +277,41 @@ async def test_rota_por_perfil_do_pedido_a_publicacao(
     atendente = await entrar_como(Perfil.ATENDENTE)
     assert (await cliente.get("/relatorios", headers=atendente)).status_code == 403
     assert (await cliente.get("/relatorios/999999", headers=analista)).status_code == 404
+
+
+def test_versao_dos_dados_libera_o_hash_mas_nao_os_algarismos_dele() -> None:
+    versao = "atendimentos: 3 lote(s), último 4f27a90c31"
+    citada = verificar("Dados: 3 lote(s), último 4f27a90c31.", [], Filtros(), versao)
+    assert citada.numeros_sem_origem == []
+    # 27 e 90 só aparecem dentro do hash: como contagem, não têm origem.
+    inventada = verificar("Foram 27 atendimentos e 90 avaliações.", [], Filtros(), versao)
+    assert inventada.numeros_sem_origem == ["27", "90"]
+
+
+class RedatorLento(RedatorFalso):
+    async def __call__(self, entrada: EntradaMinuta) -> Redigida:
+        await asyncio.sleep(0.2)
+        return await super().__call__(entrada)
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_regerar_duas_vezes_ao_mesmo_tempo_grava_uma_versao(
+    app: FastAPI,
+    cliente: AsyncClient,
+    entrar_como: Callable[[Perfil], Awaitable[dict[str, str]]],
+) -> None:
+    analista = await entrar_como(Perfil.ANALISTA_GESTAO)
+    app.dependency_overrides[obter_redator] = lambda: RedatorLento(BOM, BOM, BOM)
+    corpo = (await cliente.post("/relatorios", json={}, headers=analista)).json()
+    caminho = f"/relatorios/{corpo['id']}"
+    correcao = {"decisao": "solicitar_correcao", "justificativa": "Fale da qualidade."}
+    assert (await cliente.post(f"{caminho}/decisao", json=correcao, headers=analista)).is_success
+
+    # Duplo clique em "regerar": um processa, o outro encontra o relatório já em revisão.
+    respostas = await asyncio.gather(
+        cliente.post(f"{caminho}/regerar", headers=analista),
+        cliente.post(f"{caminho}/regerar", headers=analista),
+    )
+    assert sorted(r.status_code for r in respostas) == [200, 409]
+    final = (await cliente.get(caminho, headers=analista)).json()
+    assert (final["situacao"], [v["numero"] for v in final["versoes"]]) == ("em_revisao", [1, 2])
