@@ -84,7 +84,7 @@ function DialogoSuspender({
       }
     >
       <Stack spacing={2}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           O agente deixa de usar este documento na hora. O índice fica guardado:
           devolver à busca não precisa reindexar.
         </Typography>
@@ -156,7 +156,7 @@ function DialogoEnviarArquivo({
       }
     >
       <Stack spacing={2}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           Use quando o site de origem bloqueia a coleta automática: baixe o
           documento no navegador e envie aqui. Ele passa pelas mesmas
           conferências da coleta e substitui o arquivo atual. Até{' '}

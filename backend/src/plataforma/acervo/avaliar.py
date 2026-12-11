@@ -126,10 +126,10 @@ PERGUNTAS = [
         (_r("portadores de doença grave, nos termos da lei"), _r("Portadores de doenças graves")),
     ),
     Pergunta(
-        "Até que idade meu filho que faz faculdade conta como dependente?",
+        "Até que idade meu filho que faz faculdade recebe a pensão por morte?",
         (
-            _r("24 (vinte e quatro anos) de idade, se estudante universitário"),
-            _r("universitário(a) ou cursando escola técnica"),
+            _r("filho não emancipado, de qualquer condição, menor de 21 (vinte e um) anos"),
+            _r("Filhos não emancipados, menores de 21 anos"),
         ),
     ),
     Pergunta(

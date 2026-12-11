@@ -1,26 +1,33 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import { classeBotao } from '@/core/publico/estilos';
 import { Icone } from '@/core/publico/icone';
 import { sugestoesDaPagina } from '@/features/orientacao/sugestoes';
 
+import { useAssistente } from './assistente-do-site';
+import { AvatarAssistente } from './avatar-assistente';
 import { Conversa } from './conversa';
+import type { ServicoDoPedido } from './pedido-na-conversa';
 
 /**
  * O assistente em qualquer página do site, num painel que abre do canto. Mora no layout: a
- * conversa continua de uma página para outra. Na página Dúvidas some, porque ela já é o chat.
+ * conversa, guardada no ProvedorAssistente, continua de uma página para outra; o atalho da home
+ * o abre. Na página Dúvidas some, porque ela mostra a mesma conversa no corpo da página.
  * Só o endereço da página escolhe as sugestões; nada da tela vai ao assistente.
  */
 export function ChatFlutuante({
   perguntaDoServico,
+  servicos,
 }: {
   perguntaDoServico: Readonly<Record<string, string>>;
+  servicos: readonly ServicoDoPedido[];
 }) {
   const caminho = usePathname();
-  const [aberto, setAberto] = useState(false);
+  const { aberto, abrir, fechar: fecharPainel } = useAssistente();
+  const escondido = caminho === '/duvidas';
   const id = useId();
   const botao = useRef<HTMLButtonElement>(null);
   const painel = useRef<HTMLElement>(null);
@@ -30,13 +37,13 @@ export function ChatFlutuante({
   }, [aberto]);
 
   function fechar() {
-    setAberto(false);
+    fecharPainel();
     botao.current?.focus();
   }
 
   // Escondido, e não desmontado: voltar da página Dúvidas não apaga a conversa.
   return (
-    <div className={caminho === '/duvidas' ? 'hidden' : 'print:hidden'}>
+    <div className={escondido ? 'hidden' : 'print:hidden'}>
       {/* Fechado, fica invisível e inerte em vez de sair da página: assim a transição roda e a
           conversa não se perde. A visibilidade só transiciona ao fechar: ao abrir, um painel
           ainda invisível recusaria o foco. No computador, longe da borda do VLibras. */}
@@ -52,12 +59,9 @@ export function ChatFlutuante({
         className={`fixed inset-0 z-40 flex origin-bottom-right flex-col bg-surface duration-200 ease-out-cubic motion-reduce:transition-none sm:inset-auto sm:right-16 sm:bottom-24 sm:h-[min(40rem,calc(100dvh-8rem))] sm:w-[26rem] sm:rounded-card sm:border sm:border-border sm:shadow-card ${aberto ? 'visible translate-y-0 scale-100 opacity-100 transition-[opacity,translate,scale]' : 'invisible translate-y-2 scale-[0.98] opacity-0 transition-[opacity,translate,scale,visibility]'}`}
       >
         <header className="flex items-start gap-3 border-b border-border px-4 py-3">
+          <AvatarAssistente />
           <div className="min-w-0 flex-1">
-            <h2
-              id={`${id}-titulo`}
-              className="flex items-center gap-1.5 font-semibold text-text-strong"
-            >
-              <Icone nome="conversa" className="size-5" />
+            <h2 id={`${id}-titulo`} className="font-semibold text-text-strong">
               Assistente virtual
             </h2>
             <p className="mt-0.5 text-sm text-pretty text-text-muted">
@@ -75,7 +79,9 @@ export function ChatFlutuante({
         </header>
         <Conversa
           compacta
+          ativa={aberto && !escondido}
           sugestoes={sugestoesDaPagina(caminho, perguntaDoServico)}
+          servicos={servicos}
         />
       </section>
       <button
@@ -83,11 +89,11 @@ export function ChatFlutuante({
         type="button"
         aria-expanded={aberto}
         aria-controls={`${id}-painel`}
-        onClick={() => (aberto ? fechar() : setAberto(true))}
+        onClick={() => (aberto ? fechar() : abrir())}
         className={`fixed right-6 bottom-6 z-40 min-h-12 sm:right-16 ${classeBotao()} ${aberto ? 'max-sm:hidden' : ''}`}
       >
         <Icone nome={aberto ? 'fechar' : 'conversa'} className="size-5" />
-        {aberto ? 'Fechar' : 'Tire suas dúvidas'}
+        {aberto ? 'Fechar' : 'Fale com o assistente'}
       </button>
     </div>
   );

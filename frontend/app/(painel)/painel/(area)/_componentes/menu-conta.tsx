@@ -77,7 +77,7 @@ export function MenuConta({
           <Typography sx={{ fontWeight: 600 }} noWrap>
             {nome}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {perfil}
           </Typography>
         </Box>
@@ -96,7 +96,7 @@ export function MenuConta({
         {trocaPara.length > 0 && (
           <Typography
             variant="overline"
-            color="text.secondary"
+            color="textSecondary"
             sx={{ display: 'block', px: 2, lineHeight: 2 }}
           >
             Trocar de perfil (demonstração)

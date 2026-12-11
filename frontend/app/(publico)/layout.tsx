@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { DocumentoPublico } from '@/core/publico/moldura';
 
+import { ProvedorAssistente } from './_componentes/assistente-do-site';
 import { ChatDoSite } from './_componentes/chat-do-site';
 
 import '@/core/publico/publico.css';
@@ -19,6 +20,8 @@ export const metadata: Metadata = {
 
 export default function LayoutPublico({ children }: LayoutProps<'/'>) {
   return (
-    <DocumentoPublico flutuante={<ChatDoSite />}>{children}</DocumentoPublico>
+    <ProvedorAssistente>
+      <DocumentoPublico flutuante={<ChatDoSite />}>{children}</DocumentoPublico>
+    </ProvedorAssistente>
   );
 }

@@ -22,3 +22,7 @@ class ServicoCatalogo(BaseModel):
     urls: list[HttpUrl] = Field(min_length=1)
     cobertura: Literal["completa", "parcial"]
     lacunas: list[str] = Field(default_factory=list)
+    divergencias: list[str] = Field(
+        default_factory=list,
+        description="Fontes oficiais que se contradizem e nenhuma resolve; o chatbot se abstém",
+    )

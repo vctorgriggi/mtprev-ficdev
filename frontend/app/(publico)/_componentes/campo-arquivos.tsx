@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { CONTROLE, CONTROLE_ERRO, DICA, ROTULO } from '@/core/publico/estilos';
 import {
@@ -29,6 +29,8 @@ export function CampoArquivos({
   extensoes?: readonly string[];
   dica?: string;
 }) {
+  // Na conversa do site, o campo pode estar na página duas vezes: os ids não se repetem.
+  const id = useId();
   // A escolha, e não a recusa, fica guardada: gravar ou descartar um áudio muda o limite.
   const [escolhidos, setEscolhidos] = useState<File[] | null>(null);
   // Resposta nova do servidor vale mais que a escolha conferida antes dela.
@@ -44,15 +46,15 @@ export function CampoArquivos({
 
   return (
     <div>
-      <label htmlFor="arquivos" className={ROTULO}>
+      <label htmlFor={`${id}-arquivos`} className={ROTULO}>
         {rotulo} <span className="font-normal text-text-muted">(opcional)</span>
       </label>
-      <p id="arquivos-dica" className={DICA}>
+      <p id={`${id}-dica`} className={DICA}>
         {dica ??
           `Até ${ANEXOS_POR_PEDIDO} arquivos de até 10 MB cada, contando a gravação: PDF, Word (.docx), Excel (.xlsx), CSV, JSON ou áudio.`}
       </p>
       <input
-        id="arquivos"
+        id={`${id}-arquivos`}
         name="arquivos"
         type="file"
         multiple
@@ -60,12 +62,12 @@ export function CampoArquivos({
         onChange={(e) => setEscolhidos([...(e.target.files ?? [])])}
         aria-invalid={recusas.length > 0}
         aria-describedby={
-          recusas.length > 0 ? 'arquivos-dica arquivos-erro' : 'arquivos-dica'
+          recusas.length > 0 ? `${id}-dica ${id}-erro` : `${id}-dica`
         }
         className={`mt-1.5 ${CONTROLE} ${recusas.length > 0 ? CONTROLE_ERRO : ''} file:mr-3 file:rounded-btn file:border-0 file:bg-surface-muted file:px-3 file:py-1.5 file:font-semibold`}
       />
       {recusas.length > 0 && (
-        <div id="arquivos-erro" className="mt-1.5 text-sm text-danger">
+        <div id={`${id}-erro`} className="mt-1.5 text-sm text-danger">
           <p className="font-semibold">
             {naEscolha
               ? 'Troque estes arquivos antes de enviar:'

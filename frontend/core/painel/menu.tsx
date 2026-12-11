@@ -5,6 +5,7 @@ import InboxRoundedIcon from '@mui/icons-material/InboxRounded';
 import InsightsRoundedIcon from '@mui/icons-material/InsightsRounded';
 import LibraryBooksRoundedIcon from '@mui/icons-material/LibraryBooksRounded';
 import ManageAccountsRoundedIcon from '@mui/icons-material/ManageAccountsRounded';
+import QuestionAnswerRoundedIcon from '@mui/icons-material/QuestionAnswerRounded';
 import SummarizeRoundedIcon from '@mui/icons-material/SummarizeRounded';
 import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
@@ -25,6 +26,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense, use, useEffect, useState } from 'react';
 
+import { useAjuda } from './ajuda';
 import { MarcaPainel } from './marca';
 import { VISUALMENTE_OCULTO } from './tema';
 
@@ -383,6 +385,77 @@ function ItensDoMenu(props: PropsComAreas) {
   );
 }
 
+/** O assistente de consulta, no pé do menu: sempre no mesmo lugar, com nome, em toda tela. */
+function ItemAjuda({
+  recolhido = false,
+  aoAbrir,
+}: {
+  recolhido?: boolean;
+  aoAbrir?: () => void;
+}) {
+  const ajuda = useAjuda();
+  if (!ajuda) return null;
+  const rotulo = 'Assistente de consulta';
+  return (
+    <Box sx={{ mt: 'auto' }}>
+      <Divider />
+      <List disablePadding sx={{ py: 1 }}>
+        <ListItem disablePadding sx={{ display: 'block' }}>
+          <Tooltip title={recolhido ? rotulo : ''} placement="right">
+            <ListItemButton
+              selected={ajuda.aberto}
+              aria-expanded={ajuda.aberto}
+              aria-controls={ajuda.idPainel}
+              aria-label={recolhido ? rotulo : undefined}
+              onClick={(e) => {
+                if (ajuda.aberto) return ajuda.fechar();
+                aoAbrir?.();
+                ajuda.abrir(e.currentTarget);
+              }}
+              sx={{
+                minHeight: 52,
+                px: 2.5,
+                color: 'text.secondary',
+                justifyContent: recolhido ? 'center' : 'flex-start',
+                '&.Mui-selected': { color: 'primary.main' },
+              }}
+            >
+              <ListItemIcon
+                sx={{
+                  minWidth: 0,
+                  mr: recolhido ? 0 : 2,
+                  justifyContent: 'center',
+                  color: 'inherit',
+                }}
+              >
+                <QuestionAnswerRoundedIcon />
+              </ListItemIcon>
+              {!recolhido && (
+                <ListItemText
+                  primary={rotulo}
+                  secondary="Dúvidas sobre regras e serviços"
+                  slotProps={{
+                    primary: {
+                      sx: {
+                        whiteSpace: 'normal',
+                        lineHeight: 1.3,
+                        fontSize: '0.9375rem',
+                      },
+                    },
+                    secondary: {
+                      sx: { whiteSpace: 'normal', fontSize: '0.75rem' },
+                    },
+                  }}
+                />
+              )}
+            </ListItemButton>
+          </Tooltip>
+        </ListItem>
+      </List>
+    </Box>
+  );
+}
+
 export function Menu({
   abertoNoDesktop,
   aoRecolher,
@@ -431,6 +504,7 @@ export function Menu({
           selos={selos}
           fonteDosSelos={fonteDosSelos}
         />
+        <ItemAjuda aoAbrir={aoFecharNoCelular} />
       </MuiDrawer>
       <TrilhoMenu
         variant="permanent"
@@ -465,6 +539,7 @@ export function Menu({
           selos={selos}
           fonteDosSelos={fonteDosSelos}
         />
+        <ItemAjuda recolhido={!abertoNoDesktop} />
       </TrilhoMenu>
     </>
   );

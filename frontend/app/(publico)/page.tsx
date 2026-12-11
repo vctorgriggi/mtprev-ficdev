@@ -3,38 +3,81 @@ import { Suspense } from 'react';
 
 import { CabecalhoSecao } from '@/core/publico/blocos';
 import { TELEFONE } from '@/core/publico/contato';
-import { DICA } from '@/core/publico/estilos';
 import { Icone, type NomeIcone } from '@/core/publico/icone';
+import { SUGESTOES_DA_HOME } from '@/features/orientacao/sugestoes';
 import { listarServicos } from '@/features/servicos/api';
 
-import { ConsultaPedido } from './_componentes/consulta-pedido';
+import { AtalhoAssistente } from './_componentes/atalho-assistente';
 import {
   ErroCarga,
   GradeServicos,
   GradeServicosCarregando,
 } from './_componentes/servicos';
 
-const PASSOS: { icone: NomeIcone; titulo: string; texto: string }[] = [
+/** O que o assistente faz, cada coisa com uma frase que a pessoa poderia escrever. */
+const FAZ: {
+  icone: NomeIcone;
+  titulo: string;
+  exemplo: string;
+  texto: string;
+}[] = [
   {
     icone: 'busca',
-    titulo: 'Escolha o serviço',
-    texto: 'Leia as orientações e confira se já tem os documentos.',
+    titulo: 'Tira dúvidas',
+    exemplo: 'Quais documentos a pensão por morte exige?',
+    texto:
+      'Responde com os documentos oficiais do MTPrev e mostra de onde tirou cada informação.',
   },
   {
     icone: 'pedido',
-    titulo: 'Faça o pedido',
-    texto: 'Conte com as suas palavras o que precisa e receba um protocolo.',
+    titulo: 'Abre o seu pedido',
+    exemplo: 'Quero pedir a minha certidão de tempo de contribuição.',
+    texto:
+      'Prepara o pedido com o que você contou. Você confere, anexa os documentos e envia.',
   },
   {
-    icone: 'conferido',
-    titulo: 'Acompanhe',
+    icone: 'etapas',
+    titulo: 'Acompanha e responde',
+    exemplo: 'O MTPrev pediu um documento no meu pedido.',
     texto:
-      'Consulte a etapa pelo protocolo. Toda resposta é conferida por um servidor do MTPrev.',
+      'Consulta o pedido pelo protocolo e pelo código, e você envia ali mesmo o que faltava.',
+  },
+];
+
+/** Os limites do assistente, que o código impõe: é o que torna seguro conversar com ele. */
+const LIMITES: {
+  icone: NomeIcone;
+  titulo: string;
+  resumo: string;
+  texto: string;
+}[] = [
+  {
+    icone: 'conferido',
+    titulo: 'Mostra a fonte',
+    resumo: 'A resposta traz o link do documento oficial de onde saiu.',
+    texto:
+      'Cada resposta sai das leis, portarias e orientações oficiais do MTPrev, com o link do documento.',
+  },
+  {
+    icone: 'alerta',
+    titulo: 'Diz quando não sabe',
+    resumo: 'Sem base nos documentos, ele não arrisca.',
+    texto:
+      'Sem base nos documentos, ou com fontes que se contradizem, ele não arrisca: diz que não sabe e indica o pedido.',
+  },
+  {
+    icone: 'pessoas',
+    titulo: 'Um servidor decide',
+    resumo: 'Ele não aprova nem nega pedido nenhum.',
+    texto:
+      'O assistente não aprova nem nega nada. Toda resposta a um pedido é conferida por um servidor do MTPrev.',
   },
 ];
 
 const BOTAO_CLARO =
   'inline-flex items-center gap-2 rounded-btn bg-white px-5 py-3 font-semibold text-band-to shadow-card transition-colors hover:bg-white/90 focus-visible:outline-white';
+const BOTAO_CONTORNO =
+  'inline-flex items-center rounded-btn border border-white/70 px-5 py-3 font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-white';
 
 async function Servicos() {
   const r = await listarServicos();
@@ -67,35 +110,16 @@ function Circulos({ lado }: { lado: keyof typeof POSICAO_CIRCULOS }) {
   );
 }
 
-function ConsultaProtocolo() {
-  return (
-    <div className="rounded-card bg-surface p-6 shadow-card-hover sm:p-8">
-      <div className="flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-card bg-primary-tint text-link">
-          <Icone nome="busca" className="size-5" />
-        </span>
-        <h2 className="text-xl font-bold">Já fez um pedido?</h2>
-      </div>
-      <p className={`mt-3 ${DICA}`}>
-        Digite o protocolo e o código que você recebeu na confirmação do pedido.
-      </p>
-      <div className="mt-5">
-        <ConsultaPedido prefixo="inicio" />
-      </div>
-    </div>
-  );
-}
-
 /**
- * A home conta uma história em faixas que alternam o tom: a pergunta (escuro), o assunto
- * (branco), o caminho (claro) e a saída para quem não se achou (verde, a outra cor da marca).
+ * A home abre com a chamada do assistente, o caminho principal; as faixas seguintes dizem o que
+ * ele faz, quais são os limites dele e como seguir sem ele.
  */
 export default function Inicio() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-linear-to-br from-band-from to-band-to">
         <Circulos lado="direita" />
-        <div className="container-page grid items-center gap-10 py-14 lg:grid-cols-12 lg:py-20">
+        <div className="container-page grid items-center gap-8 py-10 lg:grid-cols-12 lg:gap-12 lg:py-14">
           <div className="rise-in lg:col-span-7">
             <p className="text-sm font-semibold tracking-wider text-white/85 uppercase">
               Atendimento ao segurado
@@ -104,30 +128,92 @@ export default function Inicio() {
               Como podemos ajudar?
             </h1>
             <p className="mt-4 max-w-2xl text-hero-lead text-white/90">
-              Orientação sobre aposentadoria, pensão, certidões e o andamento do
-              seu pedido no Mato Grosso Previdência.
+              Conte com as suas palavras. O assistente virtual tira dúvidas
+              sobre aposentadoria, pensão e certidões, abre o seu pedido e
+              consulta o andamento.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/solicitar" className={BOTAO_CLARO}>
-                Fazer um pedido
-                <Icone nome="seta" className="size-4" />
-              </Link>
-              <Link
-                href="/servicos"
-                className="inline-flex items-center rounded-btn border border-white/70 px-5 py-3 font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-white"
-              >
-                Ver os serviços
-              </Link>
-            </div>
+            <AtalhoAssistente sugestoes={SUGESTOES_DA_HOME} />
           </div>
-          <div className="rise-in [animation-delay:120ms] lg:col-span-5">
-            <ConsultaProtocolo />
+          {/* No celular fica de fora: a faixa "Como o assistente trabalha" vem logo abaixo. */}
+          <div className="rise-in hidden [animation-delay:120ms] lg:col-span-5 lg:block">
+            <div className="rounded-card border border-white/20 bg-white/10 p-6 text-white backdrop-blur-sm">
+              <p className="text-sm font-semibold tracking-wider text-white/85 uppercase">
+                Como ele trabalha
+              </p>
+              <ul className="mt-4 space-y-4">
+                {LIMITES.map((l) => (
+                  <li key={l.titulo} className="flex gap-3">
+                    <Icone
+                      nome={l.icone}
+                      className="mt-0.5 size-5 shrink-0 text-accent"
+                    />
+                    <div>
+                      <p className="font-semibold">{l.titulo}</p>
+                      <p className="mt-1 text-pretty text-white/85">
+                        {l.resumo}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
         <div
           className="h-1.5 bg-linear-to-r from-primary via-primary to-accent"
           aria-hidden="true"
         />
+      </section>
+
+      <section className="container-page py-section">
+        <CabecalhoSecao
+          titulo="O que o assistente faz por você"
+          lead="Você escreve como falaria no balcão. Ele entende o assunto e segue com você até o fim."
+        />
+        <ul className="mt-subsection grid gap-6 md:grid-cols-3">
+          {FAZ.map((f) => (
+            <li
+              key={f.titulo}
+              className="flex flex-col rounded-card border border-border bg-surface p-6 shadow-card"
+            >
+              <span className="grid size-11 place-items-center rounded-card bg-primary-tint text-link">
+                <Icone nome={f.icone} className="size-5" />
+              </span>
+              <h3 className="mt-5 text-lg font-semibold">{f.titulo}</h3>
+              <p className="mt-2 text-pretty">{f.texto}</p>
+              <p className="mt-4 rounded-card bg-surface-muted px-4 py-3 text-sm text-text-strong italic">
+                <span className="sr-only">Exemplo: </span>“{f.exemplo}”
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="bg-primary-tint">
+        <div className="container-page py-section">
+          <CabecalhoSecao
+            titulo="Como o assistente trabalha"
+            lead="Ele usa inteligência artificial, com regras que o sistema confere antes de cada resposta chegar a você."
+          />
+          <ol className="mt-subsection grid gap-6 md:grid-cols-3">
+            {LIMITES.map((l) => (
+              <li
+                key={l.titulo}
+                className="rounded-card border border-border bg-surface p-6 shadow-card"
+              >
+                <span className="grid size-11 place-items-center rounded-card bg-primary text-primary-fg">
+                  <Icone nome={l.icone} className="size-5" />
+                </span>
+                <h3 className="mt-5 text-lg font-semibold">{l.titulo}</h3>
+                <p className="mt-2 text-pretty">{l.texto}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-6 max-w-prose text-pretty text-text">
+            Na conversa, não informe CPF nem telefone. Se você fizer um pedido,
+            o CPF vai num campo próprio, que o assistente não vê.
+          </p>
+        </div>
       </section>
 
       <section className="container-page py-section">
@@ -142,51 +228,28 @@ export default function Inicio() {
         </div>
       </section>
 
-      <section className="bg-primary-tint">
-        <div className="container-page py-section">
-          <CabecalhoSecao
-            titulo="Do pedido à resposta"
-            lead="Três passos, e você acompanha cada um deles."
-          />
-          <ol className="mt-subsection grid gap-6 md:grid-cols-3">
-            {PASSOS.map((p, i) => (
-              <li
-                key={p.titulo}
-                className="rounded-card border border-border bg-surface p-6 shadow-card"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="grid size-11 place-items-center rounded-card bg-primary text-primary-fg">
-                    <Icone nome={p.icone} className="size-5" />
-                  </span>
-                  <span className="text-sm font-semibold text-text-muted">
-                    Passo {i + 1}
-                  </span>
-                </div>
-                <h3 className="mt-5 text-lg font-semibold">{p.titulo}</h3>
-                <p className="mt-2 text-pretty">{p.texto}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
       <section className="relative isolate overflow-hidden bg-linear-to-br from-verde-from to-verde-to">
         <Circulos lado="esquerda" />
         <div className="container-page grid items-center gap-8 py-section lg:grid-cols-12">
           <div className="lg:col-span-7">
             <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Não encontrou o seu assunto?
+              Prefere sem o assistente?
             </h2>
             <p className="mt-3 max-w-xl text-lg text-white/90">
-              Faça um pedido em &ldquo;Outro assunto&rdquo; e conte o que
-              precisa. Se preferir falar com alguém, ligue ou mande mensagem.
+              Faça o pedido pelo formulário, acompanhe com o protocolo e o
+              código, ou fale com o atendimento.
             </p>
           </div>
           <div className="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end">
-            <Link href="/solicitar?servico=OUTROS" className={BOTAO_CLARO}>
-              Fazer um pedido
-              <Icone nome="seta" className="size-4" />
-            </Link>
+            <div className="flex flex-wrap gap-3 lg:justify-end">
+              <Link href="/solicitar" className={BOTAO_CLARO}>
+                Fazer um pedido
+                <Icone nome="seta" className="size-4" />
+              </Link>
+              <Link href="/acompanhar" className={BOTAO_CONTORNO}>
+                Acompanhar pedido
+              </Link>
+            </div>
             <p className="flex items-center gap-2 text-white/90">
               <Icone nome="canal" className="size-5" />
               Telefone e WhatsApp:

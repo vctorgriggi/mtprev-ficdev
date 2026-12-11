@@ -115,7 +115,7 @@ function PreviaDeTexto({
           {legivel.slice(0, CARACTERES_NA_PREVIA)}
         </Box>
         {legivel.length > CARACTERES_NA_PREVIA && (
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+          <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
             Mostrando o começo do arquivo. Baixe para ver tudo.
           </Typography>
         )}
@@ -155,7 +155,7 @@ function PreviaDeTexto({
           </TableBody>
         </Table>
       </TableContainer>
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+      <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
         {total > LINHAS_NA_PREVIA
           ? `Mostrando ${LINHAS_NA_PREVIA} de ${plural(total, 'linha', 'linhas')}. Baixe para ver tudo.`
           : plural(total, 'linha', 'linhas')}
@@ -195,7 +195,7 @@ function Conteudo({ anexo, endereco }: { anexo: Anexo; endereco: string }) {
   if (previa === 'tabela' || previa === 'json')
     return <PreviaDeTexto endereco={endereco} previa={previa} />;
   return (
-    <Typography color="text.secondary">
+    <Typography color="textSecondary">
       Arquivos {formatoLegivel(anexo.tipo)} não abrem no painel. Baixe para ver
       o original.
     </Typography>
@@ -320,7 +320,7 @@ export function Anexos({
               </IconButton>
             </DialogTitle>
             <DialogContent dividers>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
                 {formatoLegivel(aberto.tipo)} · {tamanhoLegivel(aberto.tamanho)}{' '}
                 · {origem[aberto.id]}
               </Typography>

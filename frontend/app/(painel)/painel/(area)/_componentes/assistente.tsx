@@ -1,7 +1,6 @@
 'use client';
 
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import QuestionAnswerRoundedIcon from '@mui/icons-material/QuestionAnswerRounded';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -15,6 +14,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
 
+import { useAjuda } from '@/core/painel/ajuda';
 import { VISUALMENTE_OCULTO } from '@/core/painel/tema';
 import { perguntarNoPainel } from '@/features/orientacao/acoes';
 import { SUGESTOES_DO_PAINEL } from '@/features/orientacao/sugestoes';
@@ -46,7 +46,7 @@ function Resposta({ orientacao }: { orientacao: Orientacao }) {
         <Box sx={{ mt: 1.5, pt: 1.5, borderTop: 1, borderColor: 'divider' }}>
           <Typography
             variant="body2"
-            color="text.secondary"
+            color="textSecondary"
             sx={{ fontWeight: 600 }}
           >
             Com base em
@@ -68,19 +68,19 @@ function Resposta({ orientacao }: { orientacao: Orientacao }) {
 }
 
 /**
- * O assistente de consulta do painel, num botão no canto de toda tela logada: dúvidas de regra e
+ * O painel do assistente de consulta, aberto pelo item no pé do menu: dúvidas de regra e
  * procedimento, respondidas com os documentos do acervo. Não vê pedidos e não decide nada. Mora
  * no layout: a conversa continua de uma tela para outra.
  */
 export function Assistente() {
   const id = useId();
-  const [aberto, setAberto] = useState(false);
+  const ajuda = useAjuda();
+  const aberto = ajuda?.aberto ?? false;
   const [mensagens, setMensagens] = useState<Mensagem[]>([]);
   const [pergunta, setPergunta] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [pensando, iniciar] = useTransition();
   const proximoId = useRef(0);
-  const botao = useRef<HTMLButtonElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
   const fim = useRef<HTMLDivElement>(null);
 
@@ -92,10 +92,7 @@ export function Assistente() {
     fim.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [mensagens, pensando]);
 
-  function fechar() {
-    setAberto(false);
-    botao.current?.focus();
-  }
+  const fechar = () => ajuda?.fechar();
 
   function enviar(texto: string) {
     const limpo = texto.trim();
@@ -132,7 +129,7 @@ export function Assistente() {
   return (
     <>
       <Paper
-        id={`${id}-painel`}
+        id={ajuda?.idPainel}
         role="dialog"
         aria-labelledby={`${id}-titulo`}
         // Fechado, fica invisível e inerte em vez de sair da página: a transição roda e a
@@ -144,9 +141,11 @@ export function Assistente() {
         }}
         sx={{
           position: 'fixed',
+          // Fora da barra do topo, não herda a camada dela: fica acima do conteúdo e do rodapé.
+          zIndex: (t) => t.zIndex.modal,
           display: 'flex',
           flexDirection: 'column',
-          // Abre logo abaixo da barra, do lado do botão.
+          // Abre à direita, logo abaixo da barra.
           inset: { xs: 0, sm: 'auto' },
           top: { sm: 72 },
           right: { sm: 16 },
@@ -192,7 +191,7 @@ export function Assistente() {
             >
               Assistente de consulta
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               Um programa de computador. Responde dúvidas de regra e
               procedimento com os documentos do acervo; não vê pedidos e não
               decide.
@@ -220,7 +219,7 @@ export function Assistente() {
               <Box>
                 <Typography
                   variant="body2"
-                  color="text.secondary"
+                  color="textSecondary"
                   sx={{ mb: 1 }}
                 >
                   Experimente perguntar
@@ -332,31 +331,6 @@ export function Assistente() {
           </Button>
         </Box>
       </Paper>
-
-      <Button
-        ref={botao}
-        color="inherit"
-        size="small"
-        aria-label="Dúvidas: assistente de consulta"
-        aria-expanded={aberto}
-        aria-controls={`${id}-painel`}
-        onClick={() => (aberto ? fechar() : setAberto(true))}
-        startIcon={<QuestionAnswerRoundedIcon fontSize="small" />}
-        sx={{
-          textTransform: 'none',
-          fontWeight: 500,
-          minWidth: 0,
-          // No celular, só o ícone: o nome vai pelo aria-label.
-          '& .MuiButton-startIcon': {
-            mr: { xs: 0, sm: 1 },
-            ml: { xs: 0, sm: -0.5 },
-          },
-        }}
-      >
-        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-          Dúvidas
-        </Box>
-      </Button>
     </>
   );
 }

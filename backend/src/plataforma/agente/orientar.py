@@ -34,6 +34,11 @@ ANDAMENTO = (
     "Posso consultar o seu pedido. Informe abaixo o protocolo e o código de acompanhamento que "
     "você recebeu ao fazer a solicitação."
 )
+PEDIDO = (
+    "Posso registrar o seu pedido aqui mesmo. Confira abaixo o serviço e o que você escreveu, "
+    "anexe os documentos que tiver e envie. Você recebe um protocolo e um código para "
+    "acompanhar, e um servidor do MTPrev analisa e responde por escrito."
+)
 ESCLARECER = (
     "Pode me contar um pouco mais? Diga de qual serviço do MTPrev se trata e se o pedido é para "
     "você ou para um dependente."
@@ -65,11 +70,12 @@ class Textos:
 
     sem_base: str
     andamento: str
+    pedido: str
     esclarecer: str
     fora_do_escopo: str
 
 
-AO_CIDADAO = Textos(SEM_BASE, ANDAMENTO, ESCLARECER, FORA_DO_ESCOPO)
+AO_CIDADAO = Textos(SEM_BASE, ANDAMENTO, PEDIDO, ESCLARECER, FORA_DO_ESCOPO)
 AO_SERVIDOR = Textos(
     sem_base=(
         "Não encontrei nos documentos do acervo uma resposta segura para essa pergunta. Confira "
@@ -78,6 +84,10 @@ AO_SERVIDOR = Textos(
     andamento=(
         "Não vejo pedidos, cadastros nem processos. Para a situação de um pedido, abra a ficha "
         "dele em Solicitações."
+    ),
+    pedido=(
+        "Não registro pedidos: quem pede é o cidadão, pelo site, pela conversa do site ou pela "
+        "área do segurado. Posso tirar dúvidas sobre o serviço."
     ),
     esclarecer=(
         "Pode detalhar? Diga de qual serviço se trata e quem pede: segurado, dependente ou "
@@ -131,6 +141,14 @@ def conferir(
             resposta=textos.andamento,
             fontes=[],
             servico=None,
+        ), []
+    if o.assunto == "pedido":
+        # O modelo só aponta o serviço; quem registra é o cidadão, no formulário que a tela abre.
+        return RespostaOrientacao(
+            situacao=SituacaoOrientacao.PEDIDO,
+            resposta=textos.pedido,
+            fontes=[],
+            servico=servico,
         ), []
     if o.assunto == "fora_do_escopo":
         return RespostaOrientacao(

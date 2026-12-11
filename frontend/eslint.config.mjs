@@ -48,6 +48,15 @@ export default defineConfig([
         },
       ],
       'simple-import-sort/exports': 'error',
+      // O Typography do MUI 9 descarta em silêncio a cor que não está nas suas chaves.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXAttribute[name.name="color"][value.value=/^text\\./]',
+          message:
+            'O Typography ignora color="text.*": use textPrimary, textSecondary ou textDisabled.',
+        },
+      ],
       '@typescript-eslint/no-unused-vars': [
         'error',
         {

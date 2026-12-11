@@ -58,14 +58,14 @@ export function OpcoesPerfil({
                     <Typography
                       component="span"
                       variant="body2"
-                      color="text.secondary"
+                      color="textSecondary"
                     >
                       {' '}
                       (atual)
                     </Typography>
                   )}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="textSecondary">
                   {DESCRICAO_PERFIL[p]}
                 </Typography>
               </Box>

@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useActionState } from 'react';
+import { type ReactNode, useActionState, useEffect, useRef } from 'react';
 
 import { Aviso } from '@/core/publico/blocos';
 import {
@@ -13,7 +13,10 @@ import {
   consultarPedido,
   type EstadoConsulta,
 } from '@/features/solicitacoes/acoes';
-import type { Andamento } from '@/features/solicitacoes/tipos';
+import type {
+  Andamento,
+  PedidoRegistrado,
+} from '@/features/solicitacoes/tipos';
 
 function Erro({ id, texto }: { id: string; texto?: string }) {
   return texto ? (
@@ -29,10 +32,13 @@ export function ConsultaPedido({
   prefixo,
   acao = consultarPedido,
   resultado,
+  focar = false,
 }: {
   prefixo: string;
+  /** Aberta por um botão, que some: o foco vai para o protocolo. */
+  focar?: boolean;
   acao?: (estado: EstadoConsulta, form: FormData) => Promise<EstadoConsulta>;
-  resultado?: (andamento: Andamento) => ReactNode;
+  resultado?: (andamento: Andamento, pedido: PedidoRegistrado) => ReactNode;
 }) {
   const [estado, consultar, consultando] = useActionState<
     EstadoConsulta,
@@ -40,7 +46,12 @@ export function ConsultaPedido({
   >(acao, {});
   const erros = estado.erros ?? {};
   const id = (campo: string) => `${prefixo}-${campo}`;
-  if (estado.andamento && resultado) return resultado(estado.andamento);
+  const protocolo = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (focar) protocolo.current?.focus();
+  }, [focar]);
+  if (estado.andamento && estado.pedido && resultado)
+    return resultado(estado.andamento, estado.pedido);
 
   return (
     <form action={consultar} noValidate className="flex flex-col gap-4">
@@ -54,6 +65,7 @@ export function ConsultaPedido({
           Protocolo
         </label>
         <input
+          ref={protocolo}
           id={id('protocolo')}
           name="protocolo"
           required

@@ -36,6 +36,7 @@ def _texto(s: ServicoCatalogo) -> str:
     linhas.append(f"Prazo: {s.prazo}" if s.prazo else "Prazo: não informado pela fonte")
     linhas += _lista("Canais", s.canais)
     linhas += _lista("Lacunas da fonte", s.lacunas)
+    linhas += _lista("Divergências entre fontes oficiais, sem resolução", s.divergencias)
     if s.documentos_acervo:
         linhas.append(f"Documentos do acervo: {', '.join(s.documentos_acervo)}")
     return "\n".join(linhas)

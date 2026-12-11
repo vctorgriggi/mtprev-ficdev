@@ -1,11 +1,24 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 
 import { Aviso, CabecalhoSecao, Trilha } from '@/core/publico/blocos';
 import { SUGESTOES_GERAIS } from '@/features/orientacao/sugestoes';
+import { listarServicos } from '@/features/servicos/api';
+import { servicosDoPedido } from '@/features/servicos/tipos';
 
 import { Conversa } from '../_componentes/conversa';
 
 export const metadata: Metadata = { title: 'Tire suas dúvidas' };
+
+async function ConversaComCatalogo() {
+  const r = await listarServicos();
+  return (
+    <Conversa
+      sugestoes={SUGESTOES_GERAIS}
+      servicos={r.ok ? servicosDoPedido(r.dados) : []}
+    />
+  );
+}
 
 export default function PaginaDuvidas() {
   return (
@@ -30,12 +43,15 @@ export default function PaginaDuvidas() {
               encontra, diz que não sabe.
             </p>
             <p>
-              Ele não decide nada sobre benefícios. Para um caso seu, faça um
-              pedido: um servidor analisa e responde. Para ver um pedido, ele
-              pede o protocolo e o código de acompanhamento.
+              Ele não decide nada sobre benefícios. Para um caso seu, ele abre o
+              pedido aqui mesmo, com o que você escreveu: você confere e envia,
+              e um servidor do MTPrev analisa e responde. Para ver um pedido,
+              ele pede o protocolo e o código de acompanhamento.
             </p>
           </Aviso>
-          <Conversa sugestoes={SUGESTOES_GERAIS} />
+          <Suspense fallback={<div className="min-h-64" aria-busy="true" />}>
+            <ConversaComCatalogo />
+          </Suspense>
         </div>
       </div>
     </>

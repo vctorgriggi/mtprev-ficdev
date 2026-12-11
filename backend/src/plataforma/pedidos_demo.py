@@ -378,7 +378,7 @@ CASOS = [
                 conclusao="Falta identificar o servidor titular.",
                 fontes=[
                     (
-                        "MTPREV-DOC-05",
+                        "MTPREV-DOC-01",
                         'Declaração de Dependentes Previdenciários, "Até 05 (cinco) dias úteis"',
                     )
                 ],
@@ -391,7 +391,7 @@ CASOS = [
                 conclusao="Emitir a Declaração de Dependentes Previdenciários.",
                 fontes=[
                     (
-                        "MTPREV-DOC-05",
+                        "MTPREV-DOC-01",
                         'Declaração de Dependentes Previdenciários, "Até 05 (cinco) dias úteis"',
                     )
                 ],

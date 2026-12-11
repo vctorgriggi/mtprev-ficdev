@@ -13,6 +13,36 @@ documentos:
     fonte: portal_carta
   MTPREV-DOC-08:
     fonte: portal_faq
+  MTPREV-DOC-48:
+    # Página do site: o menu e o rodapé se repetem em todas, e só o texto do serviço entra.
+    recorte:
+      inicio: É o registro na vida funcional do servidor
+      fim: mtprev Servidores Ativos
+  MTPREV-DOC-49:
+    # O texto da página vai até o fim do arquivo; o recorte tira o menu do site.
+    recorte:
+      inicio: A aposentadoria voluntária é a passagem para a inatividade
+      ate_o_fim: true
+  MTPREV-DOC-50:
+    # O texto da página vai até o fim do arquivo; o recorte tira o menu do site.
+    recorte:
+      inicio: Direito do aposentado ou pensionista de solicitar
+      ate_o_fim: true
+  MTPREV-DOC-51:
+    # O texto da página vai até o fim do arquivo; o recorte tira o menu do site.
+    recorte:
+      inicio: Censo Previdenciário 2027
+      ate_o_fim: true
+  MTPREV-DOC-52:
+    # O texto da página vai até o fim do arquivo; o recorte tira o menu do site.
+    recorte:
+      inicio: MTPrev lança novo sistema e facilita o acesso
+      ate_o_fim: true
+  MTPREV-DOC-53:
+    # O texto da página vai até o fim do arquivo; o recorte tira o menu do site.
+    recorte:
+      inicio: Requerimentos de Protocolo
+      ate_o_fim: true
   MTPREV-DOC-16:
     recorte:
       inicio: Dispõe sobre a Estrutura Organizacional da Fundação Mato Grosso Previdência
@@ -32,6 +62,7 @@ documentos:
       ate_o_fim: true
   MTPREV-DOC-26:
     # O Anexo I lista aposentados e pensionistas com nome e CPF.
+    pendente: o recadastramento MT/MS/União de 2026 terminou em 11/09/2026; o chatbot dava as datas como calendário da prova de vida
     recorte:
       inicio: PORTARIA Nº 473/2026/MTPREV
       fim: ANEXO I RELAÇÃO DE APOSENTADOS

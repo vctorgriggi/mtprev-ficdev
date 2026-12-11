@@ -20,7 +20,6 @@ import {
   ColunaPrincipal,
   GradeFicha,
 } from '@/core/painel/ficha';
-import { LinkVoltar } from '@/core/painel/links';
 import { EstadoErro, TituloSecao, ValorRotulado } from '@/core/painel/textos';
 import { usuarioAtual } from '@/features/autenticacao/api';
 import { obterRelatorio } from '@/features/relatorios/api';
@@ -70,7 +69,7 @@ function Historico({ relatorio }: { relatorio: Relatorio }) {
       {eventos.map((e, i) => (
         <li key={`${e.em}-${i}`}>
           <Typography sx={{ fontWeight: 600 }}>{e.titulo}</Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {dataHora(e.em)} · {e.apoio}
           </Typography>
           {e.texto && (
@@ -111,27 +110,27 @@ async function Ficha({
 
   return (
     <Stack>
-      <LinkVoltar href="/painel/relatorios" rotulo="Relatórios" />
+      <CabecalhoFicha
+        trilha={{ href: '/painel/relatorios', rotulo: 'Relatórios' }}
+        titulo={`Relatório nº ${rel.id}`}
+        situacao={{
+          rotulo: ROTULO_SITUACAO[rel.situacao],
+          tom: TOM_SITUACAO[rel.situacao],
+        }}
+        acoes={
+          revisa && (
+            <RevisaoRelatorio
+              id={rel.id}
+              versao={rel.versaoAtual}
+              texto={rel.texto}
+              situacao={rel.situacao}
+            />
+          )
+        }
+      />
       <GradeFicha>
         <ColunaPrincipal>
           <Cartao>
-            <CabecalhoFicha
-              titulo={`Relatório nº ${rel.id}`}
-              situacao={{
-                rotulo: ROTULO_SITUACAO[rel.situacao],
-                tom: TOM_SITUACAO[rel.situacao],
-              }}
-              acoes={
-                revisa && (
-                  <RevisaoRelatorio
-                    id={rel.id}
-                    versao={rel.versaoAtual}
-                    texto={rel.texto}
-                    situacao={rel.situacao}
-                  />
-                )
-              }
-            />
             {aviso && (
               <Alert severity="info" sx={{ mb: 3 }}>
                 {aviso}
@@ -154,7 +153,7 @@ async function Ficha({
           </Cartao>
           <Cartao>
             <TituloSecao>Indicadores usados</TituloSecao>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+            <Typography variant="body2" color="textSecondary" sx={{ mb: 3 }}>
               Os números que o modelo recebeu, congelados na geração. Todo
               número do texto precisa estar aqui.
             </Typography>
@@ -227,11 +226,10 @@ export default function PaginaRelatorio(
     <Suspense
       fallback={
         <Carregando espaco={0}>
-          <LinkVoltar href="/painel/relatorios" rotulo="Relatórios" />
+          <CabecalhoFichaCarregando acoes={1} />
           <GradeFicha>
             <ColunaPrincipal>
               <Cartao>
-                <CabecalhoFichaCarregando acoes={1} />
                 <SecaoCarregando linhas={12} />
               </Cartao>
               <Cartao>

@@ -53,7 +53,7 @@ interface Paginacao {
 function Vazio({ texto }: { texto: string }) {
   return (
     <Stack sx={{ alignItems: 'center', justifyContent: 'center', py: 6 }}>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         {texto}
       </Typography>
     </Stack>
@@ -153,7 +153,7 @@ export function TabelaLista<T extends GridValidRowModel>({
                     {movel.titulo(linha)}
                   </Typography>
                   {apoio && (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="textSecondary">
                       {apoio}
                     </Typography>
                   )}
@@ -199,7 +199,7 @@ export function TabelaLista<T extends GridValidRowModel>({
               gap: 1,
             }}
           >
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               {numero(inicio + 1)}–{numero(Math.min(inicio + porPagina, total))}{' '}
               de {numero(total)}
             </Typography>

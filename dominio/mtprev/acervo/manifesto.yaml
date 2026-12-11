@@ -1,5 +1,5 @@
 # Acervo do RAG: os documentos oficiais catalogados com os 12 campos do Final §6.
-# Fonte: docs/pesquisa/mtprev-servicos-e-acervo.md (acesso 2026-12-08; DOC-41 em diante, 2026-12-09). Validado por
+# Fonte: docs/pesquisa/mtprev-servicos-e-acervo.md (acesso 2026-12-08; DOC-41 a DOC-47, 2026-12-09; DOC-48 a DOC-53, 2026-12-10). Validado por
 # plataforma.contratos.acervo.DocumentoAcervo. Data de publicação só quando o documento a
 # informa (metadado de arquivo e intervalo de datas ficam None).
 versao: 1
@@ -658,3 +658,89 @@ documentos:
   servicos_relacionados:
   - MTP03
   finalidade: A pensão segue a lei vigente na data do óbito
+- identificador: MTPREV-DOC-48
+  titulo: Averbação de Tempo de Contribuição (página do serviço)
+  orgao: MTPrev
+  tipo: Página de serviço
+  formato: html
+  url: https://www.mtprev.mt.gov.br/-/5939380-averbacao-de-tempo-de-contribuicao
+  data_publicacao: null
+  data_acesso: 2026-12-10
+  versao: null
+  vigencia: não indicada (descreve o Portal do Servidor)
+  servicos_relacionados:
+  - MTP04
+  finalidade: Quem pode pedir, documentos e regras da averbação
+- identificador: MTPREV-DOC-49
+  titulo: Aposentadoria Voluntária (página do serviço)
+  orgao: MTPrev
+  tipo: Página de serviço
+  formato: html
+  url: https://www.mtprev.mt.gov.br/aposentadoria-voluntaria
+  data_publicacao: null
+  data_acesso: 2026-12-10
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP01
+  finalidade: Quem pode, como pedir e o trâmite da aposentadoria voluntária
+- identificador: MTPREV-DOC-50
+  titulo: Revisão de Benefícios de Aposentadoria e Pensão (página do serviço)
+  orgao: MTPrev
+  tipo: Página de serviço
+  formato: html
+  url: https://www.mtprev.mt.gov.br/servicos?c=5939159&e=5939656
+  data_publicacao: null
+  data_acesso: 2026-12-10
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP08
+  finalidade: Quem pode, documentos e procedimento da revisão
+- identificador: MTPREV-DOC-51
+  titulo: Censo Previdenciário 2027 (página do serviço)
+  orgao: MTPrev
+  tipo: Página de serviço
+  formato: html
+  url: https://www.mtprev.mt.gov.br/censo-previdenci%C3%A1rio-2027
+  data_publicacao: null
+  data_acesso: 2026-12-10
+  versao: '"Atualizado em 28/10/2026"'
+  vigencia: null
+  servicos_relacionados:
+  - MTP07
+  finalidade: Quando, quem deve fazer e para que serve o censo de 2027
+- identificador: MTPREV-DOC-52
+  titulo: MTPrev lança novo sistema e facilita o acesso aos serviços previdenciários (notícia do SISPREV)
+  orgao: MTPrev
+  tipo: Notícia
+  formato: html
+  url: https://www.mtprev.mt.gov.br/w/mtprev-lan%C3%A7a-novo-sistema-e-facilita-o-acesso-aos-servi%C3%A7os-previdenci%C3%A1rios
+  data_publicacao: 2026-12-01
+  data_acesso: 2026-12-10
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP01
+  - MTP03
+  - MTP04
+  - MTP05
+  - MTP08
+  - MTP10
+  finalidade: O Portal do Segurado desde 01/12/2026, o que mudou de lugar e o que está fora da internet
+- identificador: MTPREV-DOC-53
+  titulo: Requerimentos de Protocolo (página de formulários)
+  orgao: MTPrev
+  tipo: Página de formulários
+  formato: html
+  url: https://www.mtprev.mt.gov.br/requerimentos-de-protocolo
+  data_publicacao: null
+  data_acesso: 2026-12-10
+  versao: null
+  vigencia: null
+  servicos_relacionados:
+  - MTP03
+  - MTP05
+  - MTP08
+  - MTP09
+  finalidade: Os formulários do protocolo e as regras de autenticação de cópias

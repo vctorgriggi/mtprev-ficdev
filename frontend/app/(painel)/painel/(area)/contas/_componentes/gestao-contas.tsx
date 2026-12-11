@@ -274,7 +274,7 @@ export function GestaoContas({
 
   const acoesDaLinha = (conta: Conta) =>
     conta.login === meuLogin ? (
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         Sua conta
       </Typography>
     ) : (

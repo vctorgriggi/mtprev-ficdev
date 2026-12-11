@@ -1,6 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import { classeBotao, DICA, ROTULO } from '@/core/publico/estilos';
 import {
@@ -60,7 +66,9 @@ export function GravadorDeAudio({
   dica?: string;
   opcional?: boolean;
 }) {
-  // `MediaRecorder` só existe no navegador: no servidor o botão de gravar nasce escondido.
+  // O formulário da página e o da conversa podem estar na tela juntos: os ids não se repetem.
+  const idDoGravador = useId();
+  // `MediaRecorder` só existe no navegador: no servidor o componente nasce escondido.
   const suportado = useSyncExternalStore(
     semAssinatura,
     podeGravar,
@@ -196,14 +204,14 @@ export function GravadorDeAudio({
   }
 
   return (
-    <div role="group" aria-labelledby="gravacao-rotulo">
-      <p id="gravacao-rotulo" className={ROTULO}>
+    <div role="group" aria-labelledby={`${idDoGravador}-rotulo`}>
+      <p id={`${idDoGravador}-rotulo`} className={ROTULO}>
         Áudio{' '}
         {opcional && (
           <span className="font-normal text-text-muted">(opcional)</span>
         )}
       </p>
-      <p id="gravacao-dica" className={DICA}>
+      <p id={`${idDoGravador}-dica`} className={DICA}>
         {dica ??
           `Se preferir, explique por voz (gravando em até ${GRAVACAO_MAXIMA_S / 60} minutos ou enviando um arquivo de áudio).`}
       </p>
@@ -279,7 +287,7 @@ export function GravadorDeAudio({
                 type="button"
                 onClick={gravar}
                 disabled={estado.tipo === 'pedindo'}
-                aria-describedby="gravacao-dica"
+                aria-describedby={`${idDoGravador}-dica`}
                 className={classeBotao('ghost')}
               >
                 {estado.tipo === 'pedindo'
@@ -291,7 +299,7 @@ export function GravadorDeAudio({
               type="button"
               onClick={() => seletor.current?.click()}
               disabled={estado.tipo === 'pedindo'}
-              aria-describedby="gravacao-dica"
+              aria-describedby={`${idDoGravador}-dica`}
               className={classeBotao('ghost')}
             >
               Enviar arquivo de áudio
