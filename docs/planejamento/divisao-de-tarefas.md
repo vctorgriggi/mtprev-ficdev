@@ -25,7 +25,7 @@ mtprev/
 │   └── tests/                                 # cada um no seu módulo
 ├── frontend/                                  # A
 ├── dominio/mtprev/
-│   ├── esquemas/  regras/  prompts/           # A
+│   ├── regras/  prompts/                      # A
 │   ├── servicos/                              # D (catálogo e checklists)
 │   └── acervo/                                # A (manifesto e documentos)
 ├── dados/
@@ -45,7 +45,7 @@ Cada item abaixo é uma issue com o rótulo da trilha; o progresso é o que est�
 - API: autenticação e perfis, solicitações, máquina de estados, revisão, entrega.
 - Dicionário de resposta versionado (RF10).
 - Agente Agno: ferramentas com contrato e teste, barreira no código, geração fundamentada com fontes (RF05, RF06, RF11).
-- Pipeline do acervo: os 40 documentos catalogados, OCR dos que precisam, remoção de dados pessoais, chunks, embeddings, índice, reindexação sem duplicar, exclusão (RF05).
+- Pipeline do acervo: os documentos do manifesto, OCR dos que precisam, remoção de dados pessoais, chunks, embeddings, índice, reindexação sem duplicar, exclusão (RF05).
 - Comparação de duas configurações de chunking.
 - Camadas de dados: schemas `bronze`, `silver` e `gold`, carga idempotente, refino com quarentena e o conjunto de exemplo (`atendimentos`).
 - Next.js inteiro:
