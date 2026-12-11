@@ -167,7 +167,7 @@ export function RevisaoMinuta({
       </Button>
     );
 
-  // No cabeçalho da ficha fica só "Escrever minuta", que muda o texto; a decisão vai para a
+  // No cartão da resposta fica só "Escrever minuta", que muda o texto; a decisão vai para a
   // barra do rodapé, à vista enquanto se lê a minuta inteira.
   return (
     <>

@@ -5,6 +5,13 @@ export const SUGESTOES_GERAIS = [
   'Até que idade o filho recebe pensão?',
 ] as const;
 
+/** Na home, uma de cada coisa que o assistente faz: tirar dúvida, abrir o pedido, consultar. */
+export const SUGESTOES_DA_HOME = [
+  'Quero pedir a minha certidão de tempo de contribuição.',
+  'Quais documentos preciso para pedir pensão por morte?',
+  'Como está o meu pedido?',
+] as const;
+
 // Na página de um serviço, completam a pergunta dele sem repetir o assunto.
 const DE_QUALQUER_SERVICO = [
   'Como acompanho meu pedido depois de enviar?',

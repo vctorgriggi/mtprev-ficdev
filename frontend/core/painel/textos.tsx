@@ -31,7 +31,7 @@ export function CabecalhoPagina({
           {titulo}
         </Typography>
         {descricao && (
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+          <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5 }}>
             {descricao}
           </Typography>
         )}
@@ -41,9 +41,16 @@ export function CabecalhoPagina({
   );
 }
 
-export function TituloSecao({ children }: { children: string }) {
+export function TituloSecao({
+  children,
+  nivel = 'h2',
+}: {
+  children: string;
+  /** h3 quando a seção vive dentro de um cartão que já tem título. */
+  nivel?: 'h2' | 'h3';
+}) {
   return (
-    <Typography component="h2" sx={{ ...ESCALA_TITULOS.secao, mb: 2 }}>
+    <Typography component={nivel} sx={{ ...ESCALA_TITULOS.secao, mb: 2 }}>
       {children}
     </Typography>
   );
@@ -61,12 +68,12 @@ export function ValorRotulado({
     valor == null || typeof valor === 'string' ? ouTraco(valor) : valor;
   return (
     <Stack spacing={0.25} sx={{ minWidth: 0 }}>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         {rotulo}
       </Typography>
       <Typography
         component="div"
-        color="text.primary"
+        color="textPrimary"
         sx={{ overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}
       >
         {exibido}
@@ -124,7 +131,7 @@ export function EstadoErro({
         {titulo}
       </Typography>
       {mensagem && (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {mensagem}
         </Typography>
       )}

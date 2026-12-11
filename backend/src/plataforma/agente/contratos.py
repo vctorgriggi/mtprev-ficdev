@@ -112,7 +112,7 @@ class Consulta(BaseModel):
 class Orientacao(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    assunto: Literal["orientacao", "esclarecimento", "andamento", "fora_do_escopo"]
+    assunto: Literal["orientacao", "esclarecimento", "andamento", "pedido", "fora_do_escopo"]
     servico: CodigoServico | None = Field(description="O serviço de que a pergunta trata, se algum")
     resposta: str | None = Field(
         description=(

@@ -13,8 +13,16 @@ import { alpha, styled } from '@mui/material/styles';
 import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { type ReactNode, useState, ViewTransition } from 'react';
+import {
+  type ReactNode,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  ViewTransition,
+} from 'react';
 
+import { ContextoAjuda } from './ajuda';
 import { LARGURA_MENU, Menu, type Selos } from './menu';
 import { RodapeDaPagina } from './rodape-da-pagina';
 import { SeletorTema } from './seletor-tema';
@@ -104,7 +112,10 @@ export function MolduraPainel({
   children: ReactNode;
   /** Quem está logado; vem do servidor, que é quem lê a sessão. */
   usuario?: ReactNode;
-  /** O assistente de consulta: na barra, e não no canto da tela, onde cobriria as ações do rodapé. */
+  /**
+   * O painel do assistente de consulta. Abre pelo item fixo no pé do menu: no canto da tela,
+   * cobriria as ações do rodapé; na barra, se perdia entre o tema e a conta.
+   */
   ajuda?: ReactNode;
   /** As rotas do menu para o perfil de quem está logado. */
   areas: Promise<readonly string[]>;
@@ -118,116 +129,135 @@ export function MolduraPainel({
   const [abertoNoDesktop, setAbertoNoDesktop] = useState(true);
   const [abertoNoCelular, setAbertoNoCelular] = useState(false);
   const [rodape, setRodape] = useState<HTMLElement | null>(null);
+  const [ajudaAberta, setAjudaAberta] = useState(false);
+  const idPainel = useId();
+  const gatilho = useRef<HTMLElement | null>(null);
+  const contextoAjuda = useMemo(
+    () => ({
+      aberto: ajudaAberta,
+      abrir: (quem: HTMLElement) => {
+        gatilho.current = quem;
+        setAjudaAberta(true);
+      },
+      fechar: () => {
+        setAjudaAberta(false);
+        gatilho.current?.focus();
+      },
+      idPainel,
+    }),
+    [ajudaAberta, idPainel],
+  );
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh' }}>
-      <Barra
-        position="fixed"
-        open={abertoNoDesktop}
-        elevation={0}
-        enableColorOnDark
-      >
-        <Toolbar sx={{ gap: 1 }}>
-          <IconButton
-            edge="start"
-            aria-label="Abrir navegação"
-            onClick={() => setAbertoNoCelular(true)}
-            sx={{ display: { md: 'none' } }}
-          >
-            <MenuRoundedIcon />
-          </IconButton>
-          <IconButton
-            edge="start"
-            aria-label="Abrir navegação"
-            onClick={() => setAbertoNoDesktop(true)}
-            sx={{
-              display: abertoNoDesktop
-                ? 'none'
-                : { xs: 'none', md: 'inline-flex' },
-            }}
-          >
-            <MenuRoundedIcon />
-          </IconButton>
-          {/* O nome da aplicação, fixo: não é título (o h1 é o da página) nem link (a marca e
-              o menu já levam ao início). */}
-          <Typography
-            sx={{
-              fontWeight: 600,
-              ml: 0.5,
-              minWidth: 0,
-              fontSize: { xs: '1.0625rem', sm: '1.25rem' },
-              lineHeight: 1.25,
-            }}
-          >
-            MTPrev
-            <Box
-              component="span"
+    <ContextoAjuda value={ajuda ? contextoAjuda : null}>
+      <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+        <Barra
+          position="fixed"
+          open={abertoNoDesktop}
+          elevation={0}
+          enableColorOnDark
+        >
+          <Toolbar sx={{ gap: 1 }}>
+            <IconButton
+              edge="start"
+              aria-label="Abrir navegação"
+              onClick={() => setAbertoNoCelular(true)}
+              sx={{ display: { md: 'none' } }}
+            >
+              <MenuRoundedIcon />
+            </IconButton>
+            <IconButton
+              edge="start"
+              aria-label="Abrir navegação"
+              onClick={() => setAbertoNoDesktop(true)}
               sx={{
-                display: { xs: 'none', sm: 'inline' },
-                fontWeight: 400,
-                opacity: 0.8,
+                display: abertoNoDesktop
+                  ? 'none'
+                  : { xs: 'none', md: 'inline-flex' },
               }}
             >
-              {' · Painel de atendimento'}
-            </Box>
-          </Typography>
-          <Box sx={{ flexGrow: 1 }} />
-          {/* À direita: o link para fora (o site) e, depois do divisor, as ferramentas de quem usa
-              o painel, em ícones: a ajuda, o tema e a conta. */}
-          <VerOSite />
-          <Divider
-            orientation="vertical"
-            flexItem
-            sx={{ borderColor: alpha('#fff', 0.24), my: 1.5, mx: 0.5 }}
-          />
-          {ajuda}
-          <SeletorTema />
-          {usuario}
-        </Toolbar>
-      </Barra>
-      <Menu
-        abertoNoDesktop={abertoNoDesktop}
-        aoRecolher={() => setAbertoNoDesktop(false)}
-        abertoNoCelular={abertoNoCelular}
-        aoFecharNoCelular={() => setAbertoNoCelular(false)}
-        areas={areas}
-        dashboard={dashboard}
-        selos={selos}
-        fonteDosSelos={fonteDosSelos}
-      />
-      <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          minWidth: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          bgcolor: 'background.default',
-          // `clip`, não `auto`: corta o que vazar de lado sem virar contêiner de rolagem, senão o
-          // rodapé sticky grudaria no <main>, que não rola, e não na janela.
-          overflowX: 'clip',
-        }}
-      >
-        <Toolbar />
-        <Container
-          maxWidth="xl"
-          sx={{ my: { xs: 2, sm: 4 }, px: { xs: 2, sm: 3 }, flexGrow: 1 }}
-        >
-          <RodapeDaPagina value={rodape}>
-            <ViewTransition>
-              <Stack spacing={3}>{children}</Stack>
-            </ViewTransition>
-          </RodapeDaPagina>
-        </Container>
-        <Box
-          ref={setRodape}
-          sx={{
-            position: 'sticky',
-            bottom: 0,
-            zIndex: (theme) => theme.zIndex.appBar,
-          }}
+              <MenuRoundedIcon />
+            </IconButton>
+            {/* O nome da aplicação, fixo: não é título (o h1 é o da página) nem link (a marca e
+              o menu já levam ao início). */}
+            <Typography
+              sx={{
+                fontWeight: 600,
+                ml: 0.5,
+                minWidth: 0,
+                fontSize: { xs: '1.0625rem', sm: '1.25rem' },
+                lineHeight: 1.25,
+              }}
+            >
+              MTPrev
+              <Box
+                component="span"
+                sx={{
+                  display: { xs: 'none', sm: 'inline' },
+                  fontWeight: 400,
+                  opacity: 0.8,
+                }}
+              >
+                {' · Painel de atendimento'}
+              </Box>
+            </Typography>
+            <Box sx={{ flexGrow: 1 }} />
+            {/* À direita: o link para fora (o site) e, depois do divisor, o tema e a conta. */}
+            <VerOSite />
+            <Divider
+              orientation="vertical"
+              flexItem
+              sx={{ borderColor: alpha('#fff', 0.24), my: 1.5, mx: 0.5 }}
+            />
+            <SeletorTema />
+            {usuario}
+          </Toolbar>
+        </Barra>
+        <Menu
+          abertoNoDesktop={abertoNoDesktop}
+          aoRecolher={() => setAbertoNoDesktop(false)}
+          abertoNoCelular={abertoNoCelular}
+          aoFecharNoCelular={() => setAbertoNoCelular(false)}
+          areas={areas}
+          dashboard={dashboard}
+          selos={selos}
+          fonteDosSelos={fonteDosSelos}
         />
+        {ajuda}
+        <Box
+          component="main"
+          sx={{
+            flexGrow: 1,
+            minWidth: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            bgcolor: 'background.default',
+            // `clip`, não `auto`: corta o que vazar de lado sem virar contêiner de rolagem, senão o
+            // rodapé sticky grudaria no <main>, que não rola, e não na janela.
+            overflowX: 'clip',
+          }}
+        >
+          <Toolbar />
+          <Container
+            maxWidth="xl"
+            sx={{ my: { xs: 2, sm: 4 }, px: { xs: 2, sm: 3 }, flexGrow: 1 }}
+          >
+            <RodapeDaPagina value={rodape}>
+              <ViewTransition>
+                <Stack spacing={3}>{children}</Stack>
+              </ViewTransition>
+            </RodapeDaPagina>
+          </Container>
+          <Box
+            ref={setRodape}
+            sx={{
+              position: 'sticky',
+              bottom: 0,
+              zIndex: (theme) => theme.zIndex.appBar,
+            }}
+          />
+        </Box>
       </Box>
-    </Box>
+    </ContextoAjuda>
   );
 }

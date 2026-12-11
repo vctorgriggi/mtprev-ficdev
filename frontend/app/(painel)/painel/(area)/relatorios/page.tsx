@@ -7,7 +7,7 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { plural } from '@/core/lib/formatos';
-import { EsqueletoFiltros } from '@/core/painel/cartao-filtros';
+import { EsqueletoFiltros } from '@/core/painel/barra-filtros';
 import { Carregando, EsqueletoTabela } from '@/core/painel/esqueletos';
 import { CabecalhoPagina, EstadoErro } from '@/core/painel/textos';
 import { usuarioAtual } from '@/features/autenticacao/api';
@@ -52,7 +52,7 @@ async function Lista({
   return (
     <Stack spacing={2}>
       {revisa && (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {fila === 0
             ? 'Nenhum relatório espera revisão.'
             : `${plural(fila, 'relatório espera', 'relatórios esperam')} revisão.`}

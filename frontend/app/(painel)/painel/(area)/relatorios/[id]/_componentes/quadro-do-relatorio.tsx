@@ -25,11 +25,11 @@ export function QuadroDoRelatorio({ quadro }: { quadro: Quadro }) {
       >
         {quadro.titulo}
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+      <Typography variant="body2" color="textSecondary" sx={{ mb: 1.5 }}>
         {quadro.descricao}
       </Typography>
       {quadro.linhas.length === 0 ? (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           Sem dados neste recorte.
         </Typography>
       ) : (

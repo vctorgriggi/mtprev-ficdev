@@ -21,7 +21,7 @@ interface Opcao {
   nome: string;
 }
 
-function Erro({ id, texto }: { id: string; texto?: string }) {
+export function Erro({ id, texto }: { id: string; texto?: string }) {
   return texto ? (
     <p id={id} className="mt-1.5 text-sm font-semibold text-danger">
       {texto}

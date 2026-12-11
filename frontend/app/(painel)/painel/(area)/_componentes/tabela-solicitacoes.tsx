@@ -13,11 +13,11 @@ import { useMemo, useTransition } from 'react';
 import { dataHora, haQuantoTempo, numero } from '@/core/lib/formatos';
 import { avisarNavegacao } from '@/core/navegacao/barra-progresso';
 import {
-  CartaoFiltros,
+  BarraFiltros,
   FiltroSelect,
   FiltroTexto,
   useFiltros,
-} from '@/core/painel/cartao-filtros';
+} from '@/core/painel/barra-filtros';
 import {
   CelulaData,
   CelulaEmpilhada,
@@ -218,10 +218,10 @@ export function FilaDeSolicitacoes({
         spacing={2}
         sx={{ pt: 3 }}
       >
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {LEAD[filtro.aba]}
         </Typography>
-        <CartaoFiltros
+        <BarraFiltros
           {...filtros.barra}
           busca={
             <FiltroTexto
@@ -240,7 +240,7 @@ export function FilaDeSolicitacoes({
               id="filtro-situacao"
               rotulo="Situação"
               valor={filtros.rascunho.situacao}
-              aoMudar={filtros.definir('situacao')}
+              aoMudar={filtros.escolher('situacao')}
             >
               <MenuItem value={TODAS}>Todas as situações</MenuItem>
               {SITUACOES_EM_ABERTO.map((s) => (
@@ -255,7 +255,7 @@ export function FilaDeSolicitacoes({
             id="filtro-servico"
             rotulo="Serviço"
             valor={filtros.rascunho.servico}
-            aoMudar={filtros.definir('servico')}
+            aoMudar={filtros.escolher('servico')}
           >
             <MenuItem value={TODAS}>Todos os serviços</MenuItem>
             {CODIGOS_SERVICO.filter((c) => nomesServico[c]).map((c) => (
@@ -264,7 +264,7 @@ export function FilaDeSolicitacoes({
               </MenuItem>
             ))}
           </FiltroSelect>
-        </CartaoFiltros>
+        </BarraFiltros>
         <TabelaLista
           rotulo={ROTULO_ABA[filtro.aba]}
           linhas={pagina.itens}

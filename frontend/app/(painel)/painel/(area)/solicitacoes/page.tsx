@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
-import { EsqueletoFiltros } from '@/core/painel/cartao-filtros';
+import { EsqueletoFiltros } from '@/core/painel/barra-filtros';
 import {
   Carregando,
   EsqueletoAbas,
@@ -64,10 +64,7 @@ export default function PaginaSolicitacoes(
 ) {
   return (
     <Stack spacing={3}>
-      <CabecalhoPagina
-        titulo="Solicitações"
-        descricao="Os pedidos que chegam pelo site e pelos outros canais. Nenhuma resposta vai ao solicitante sem a revisão de um analista."
-      />
+      <CabecalhoPagina titulo="Solicitações" />
       <Suspense
         fallback={
           <Carregando espaco={0}>

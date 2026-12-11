@@ -9,10 +9,10 @@ import { useTransition } from 'react';
 import { dataHora } from '@/core/lib/formatos';
 import { avisarNavegacao } from '@/core/navegacao/barra-progresso';
 import {
-  CartaoFiltros,
+  BarraFiltros,
   FiltroSelect,
   useFiltros,
-} from '@/core/painel/cartao-filtros';
+} from '@/core/painel/barra-filtros';
 import {
   CelulaData,
   CelulaEmpilhada,
@@ -108,14 +108,14 @@ export function TabelaRelatorios({
   return (
     <Stack spacing={2}>
       {comFiltro && (
-        <CartaoFiltros
+        <BarraFiltros
           {...filtros.barra}
           busca={
             <FiltroSelect
               id="filtro-situacao"
               rotulo="Situação"
               valor={filtros.rascunho.situacao}
-              aoMudar={filtros.definir('situacao')}
+              aoMudar={filtros.escolher('situacao')}
             >
               <MenuItem value={TODAS}>Todas as situações</MenuItem>
               {SITUACOES_DO_RELATORIO.map((s) => (

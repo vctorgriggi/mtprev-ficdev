@@ -14,7 +14,12 @@ import {
   reprocessarSolicitacao,
   revisarSolicitacao,
 } from './api';
-import { type Andamento, type Decisao, DECISOES } from './tipos';
+import {
+  type Andamento,
+  type Decisao,
+  DECISOES,
+  type PedidoRegistrado,
+} from './tipos';
 import {
   type CamposConsulta,
   type CamposPedido,
@@ -38,10 +43,10 @@ export interface EstadoPedido {
 
 const texto = (form: FormData, nome: string) => String(form.get(nome) ?? '');
 
-export async function registrarPedido(
-  _anterior: EstadoPedido,
+/** O pedido registrado, ou o estado do formulário com o que impediu o registro. */
+async function enviarPedido(
   form: FormData,
-): Promise<EstadoPedido> {
+): Promise<{ estado: EstadoPedido } | { registrado: PedidoRegistrado }> {
   const campos: CamposPedido = {
     servico: texto(form, 'servico'),
     texto: texto(form, 'texto'),
@@ -52,9 +57,12 @@ export async function registrarPedido(
   const recusados = recusasNaEscolha(escolhidos);
   if (!validado.ok || recusados.length > 0)
     return {
-      erros: validado.ok ? undefined : validado.erros,
-      recusas: recusados.length > 0 ? recusados.map(fraseDaRecusa) : undefined,
-      campos,
+      estado: {
+        erros: validado.ok ? undefined : validado.erros,
+        recusas:
+          recusados.length > 0 ? recusados.map(fraseDaRecusa) : undefined,
+        campos,
+      },
     };
 
   // A chave nasce com o formulário: reenviar o mesmo formulário não cria um segundo pedido.
@@ -65,34 +73,61 @@ export async function registrarPedido(
     (await headers()).get('x-forwarded-for'),
   );
   if (!r.ok)
-    return r.falha.tipo === 'anexos'
-      ? { recusas: r.falha.recusas.map(fraseDaRecusa), campos }
-      : { erro: r.falha.mensagem, campos };
+    return {
+      estado:
+        r.falha.tipo === 'anexos'
+          ? { recusas: r.falha.recusas.map(fraseDaRecusa), campos }
+          : { erro: r.falha.mensagem, campos },
+    };
 
+  // A página Acompanhar abre direto neste pedido, sem pedir protocolo e código de novo.
   await gravarConsulta(r.dados);
+  return { registrado: r.dados };
+}
+
+export async function registrarPedido(
+  _anterior: EstadoPedido,
+  form: FormData,
+): Promise<EstadoPedido> {
+  const r = await enviarPedido(form);
+  if ('estado' in r) return r.estado;
   redirect('/acompanhar?novo=1');
+}
+
+export interface EstadoPedidoNaConversa extends EstadoPedido {
+  registrado?: PedidoRegistrado;
+}
+
+/** O mesmo pedido do formulário, feito na conversa: a confirmação fica nela, sem sair da página. */
+export async function registrarPedidoNaConversa(
+  _anterior: EstadoPedidoNaConversa,
+  form: FormData,
+): Promise<EstadoPedidoNaConversa> {
+  const r = await enviarPedido(form);
+  return 'estado' in r ? r.estado : { registrado: r.registrado };
 }
 
 export interface EstadoComplementacao {
   erro?: string;
   recusas?: string[];
   texto?: string;
+  /** Só na conversa: a página do pedido redireciona com `?complementado=1`. */
+  enviada?: boolean;
 }
 
-export async function complementarPedido(
-  _anterior: EstadoComplementacao,
+const SEM_CONSULTA =
+  'A consulta expirou. Copie o que escreveu, consulte o pedido de novo com o protocolo e o código, e envie outra vez.';
+
+/**
+ * Envia a complementação ao `pedido`, que a API confere pelo código; devolve o estado do
+ * formulário quando não deu para enviar. Sem pedido, nada sai, e o texto escrito volta.
+ */
+async function complementar(
   form: FormData,
-): Promise<EstadoComplementacao> {
-  // O protocolo e o código vêm do cookie da consulta, nunca do formulário.
-  const pedido = await lerConsulta();
+  pedido: PedidoRegistrado | null,
+): Promise<EstadoComplementacao | null> {
   const textoInformado = texto(form, 'texto');
-  // O cookie vence 30 minutos depois da consulta: quem juntou documentos por mais tempo não
-  // pode perder o que escreveu num redirecionamento mudo.
-  if (!pedido)
-    return {
-      erro: 'A consulta expirou. Copie o que escreveu, consulte o pedido de novo com o protocolo e o código, e envie outra vez.',
-      texto: textoInformado,
-    };
+  if (!pedido) return { erro: SEM_CONSULTA, texto: textoInformado };
   const escolhidos = arquivosEscolhidos(form);
   const erro = erroNaComplementacao(textoInformado, escolhidos.length);
   if (erro) return { erro, texto: textoInformado };
@@ -108,7 +143,38 @@ export async function complementarPedido(
     return r.falha.tipo === 'anexos'
       ? { recusas: r.falha.recusas.map(fraseDaRecusa), texto: textoInformado }
       : { erro: r.falha.mensagem, texto: textoInformado };
+  return null;
+}
+
+export async function complementarPedido(
+  _anterior: EstadoComplementacao,
+  form: FormData,
+): Promise<EstadoComplementacao> {
+  // O protocolo e o código vêm do cookie da consulta, nunca do formulário. O cookie vence 30
+  // minutos depois da consulta: quem juntou documentos por mais tempo recebe o texto de volta.
+  const estado = await complementar(form, await lerConsulta());
+  if (estado) return estado;
   redirect('/acompanhar?complementado=1');
+}
+
+/**
+ * A mesma complementação, enviada na conversa. O cookie da consulta só vale em /acompanhar, e a
+ * conversa está em todo o site: o protocolo e o código vêm do formulário, no corpo, digitados
+ * pela própria pessoa na consulta que a conversa mostra.
+ */
+export async function complementarPedidoNaConversa(
+  _anterior: EstadoComplementacao,
+  form: FormData,
+): Promise<EstadoComplementacao> {
+  const pedido = validarConsulta({
+    protocolo: texto(form, 'protocolo'),
+    codigo: texto(form, 'codigo'),
+  });
+  return (
+    (await complementar(form, pedido.ok ? pedido.dados : null)) ?? {
+      enviada: true,
+    }
+  );
 }
 
 export interface EstadoConsulta {
@@ -116,6 +182,8 @@ export interface EstadoConsulta {
   erro?: string;
   campos?: CamposConsulta;
   andamento?: Andamento;
+  /** O protocolo e o código conferidos: a conversa os usa para responder ao pedido. */
+  pedido?: PedidoRegistrado;
 }
 
 async function consultar(form: FormData): Promise<EstadoConsulta> {
@@ -138,7 +206,7 @@ async function consultar(form: FormData): Promise<EstadoConsulta> {
     };
 
   await gravarConsulta(validado.dados);
-  return { andamento: r.dados };
+  return { andamento: r.dados, pedido: validado.dados };
 }
 
 export async function consultarPedido(

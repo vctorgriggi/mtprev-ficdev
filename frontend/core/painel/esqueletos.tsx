@@ -212,28 +212,30 @@ export function Carregando({
 /** O topo do primeiro cartão da ficha: o nome com o chip ao lado e o lugar das ações. */
 export function CabecalhoFichaCarregando({ acoes = 0 }: { acoes?: number }) {
   return (
-    <Stack
-      direction="row"
-      sx={{
-        flexWrap: 'wrap',
-        justifyContent: 'space-between',
-        columnGap: 3,
-        rowGap: 2,
-        mb: 3,
-      }}
-    >
-      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-        <Skeleton variant="text" width={260} sx={{ fontSize: '1.375rem' }} />
-        <Skeleton variant="rounded" width={150} height={24} />
-      </Stack>
-      {acoes > 0 && (
-        <Stack direction="row" spacing={1.5}>
-          {Array.from({ length: acoes }, (_, i) => (
-            <Skeleton key={i} variant="rounded" width={120} height={36} />
-          ))}
+    <Box sx={{ mb: 3 }}>
+      <Skeleton variant="text" width={200} sx={{ mb: 1 }} />
+      <Stack
+        direction="row"
+        sx={{
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          columnGap: 3,
+          rowGap: 2,
+        }}
+      >
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+          <Skeleton variant="text" width={260} sx={{ fontSize: '1.375rem' }} />
+          <Skeleton variant="rounded" width={150} height={24} />
         </Stack>
-      )}
-    </Stack>
+        {acoes > 0 && (
+          <Stack direction="row" spacing={1.5}>
+            {Array.from({ length: acoes }, (_, i) => (
+              <Skeleton key={i} variant="rounded" width={120} height={36} />
+            ))}
+          </Stack>
+        )}
+      </Stack>
+    </Box>
   );
 }
 

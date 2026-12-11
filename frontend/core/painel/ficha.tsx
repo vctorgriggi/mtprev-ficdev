@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import type { Tom } from '@/core/lib/tipos';
 
 import { ChipSituacao } from './celulas';
+import { Trilha } from './links';
 import { ESCALA_TITULOS } from './tema';
 
 /** Toda ficha: conteúdo à esquerda, metadados e arquivos à direita (70/30). */
@@ -51,74 +52,125 @@ export function ColunaLateral({ children }: { children: ReactNode }) {
   );
 }
 
-export function Cartao({ children }: { children: ReactNode }) {
+/**
+ * Um bloco da ficha. Com `titulo`, abre com o h2 e, à direita dele, as ações que mexem só neste
+ * bloco (como "Editar minuta" na resposta).
+ */
+export function Cartao({
+  titulo,
+  acoes,
+  children,
+}: {
+  titulo?: string;
+  acoes?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <Paper variant="outlined" sx={{ p: 3, minWidth: 0 }}>
+      {titulo && (
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            columnGap: 2,
+            rowGap: 1,
+            mb: 2,
+          }}
+        >
+          <Typography component="h2" sx={ESCALA_TITULOS.grupo}>
+            {titulo}
+          </Typography>
+          {acoes && (
+            <Box
+              sx={{
+                display: 'flex',
+                gap: 1.5,
+                '& .MuiButton-root': { whiteSpace: 'nowrap' },
+              }}
+            >
+              {acoes}
+            </Box>
+          )}
+        </Box>
+      )}
       {children}
     </Paper>
   );
 }
 
 /**
- * O topo do primeiro cartão da ficha: o nome (h1) com o chip de situação ao lado e as ações à
- * direita. Nada embaixo do nome; o resto são campos rotulados do corpo. Os botões descem de linha
- * inteiros e nunca quebram o próprio texto.
+ * O topo de toda ficha, acima da grade e fora dos cartões: a trilha (de que lista ela veio), o
+ * nome (h1) com o chip de situação, as ações da ficha inteira à direita e, embaixo, a orientação
+ * do que fazer agora. Os botões descem de linha inteiros e nunca quebram o próprio texto.
  */
 export function CabecalhoFicha({
+  trilha,
   titulo,
   situacao,
   acoes,
+  orientacao,
 }: {
+  trilha: { href: string; rotulo: string };
   titulo: string;
   situacao?: { rotulo: string; tom: Tom };
   acoes?: ReactNode;
+  orientacao?: ReactNode;
 }) {
-  // Ações que não cabem ao lado do nome descem inteiras para a linha de baixo, em vez de
-  // espremer o título até partir o protocolo.
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'flex-start',
-        justifyContent: 'space-between',
-        columnGap: 3,
-        rowGap: 2,
-        mb: 3,
-      }}
-    >
+    <Box component="header" sx={{ mb: 3 }}>
+      <Trilha href={trilha.href} rotulo={trilha.rotulo} atual={titulo} />
+      {/* Ações que não cabem ao lado do nome descem inteiras para a linha de baixo, em vez de
+          espremer o título até partir o protocolo. */}
       <Box
         sx={{
-          minWidth: 0,
           display: 'flex',
           flexWrap: 'wrap',
-          alignItems: 'center',
-          columnGap: 1.5,
-          rowGap: 0.75,
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          columnGap: 3,
+          rowGap: 2,
         }}
       >
-        <Typography
-          component="h1"
-          sx={{ ...ESCALA_TITULOS.pagina, overflowWrap: 'anywhere' }}
-        >
-          {titulo}
-        </Typography>
-        {situacao && (
-          <ChipSituacao rotulo={situacao.rotulo} tom={situacao.tom} />
-        )}
-      </Box>
-      {acoes && (
         <Box
           sx={{
+            minWidth: 0,
             display: 'flex',
             flexWrap: 'wrap',
-            gap: 1.5,
-            minWidth: 0,
-            '& .MuiButton-root': { whiteSpace: 'nowrap' },
+            alignItems: 'center',
+            columnGap: 1.5,
+            rowGap: 0.75,
           }}
         >
-          {acoes}
+          <Typography
+            component="h1"
+            sx={{ ...ESCALA_TITULOS.pagina, overflowWrap: 'anywhere' }}
+          >
+            {titulo}
+          </Typography>
+          {situacao && (
+            <ChipSituacao rotulo={situacao.rotulo} tom={situacao.tom} />
+          )}
         </Box>
+        {acoes && (
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 1.5,
+              minWidth: 0,
+              '& .MuiButton-root': { whiteSpace: 'nowrap' },
+            }}
+          >
+            {acoes}
+          </Box>
+        )}
+      </Box>
+      {orientacao && (
+        <Typography color="textSecondary" sx={{ mt: 1, maxWidth: '75ch' }}>
+          {orientacao}
+        </Typography>
       )}
     </Box>
   );
@@ -127,7 +179,7 @@ export function CabecalhoFicha({
 /** Uma linha de apoio quando a seção não tem o que mostrar. */
 export function LinhaVazia({ children }: { children: string }) {
   return (
-    <Typography variant="body2" color="text.secondary">
+    <Typography variant="body2" color="textSecondary">
       {children}
     </Typography>
   );

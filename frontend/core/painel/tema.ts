@@ -39,6 +39,8 @@ const colorSchemes: CssVarsThemeOptions['colorSchemes'] = {
     palette: {
       primary: { main: AZUL_CLARO },
       marca: { main: PETROLEO, contrastText: '#ffffff' },
+      // O padrão do MUI pinta página e card com o mesmo #121212: o card só se separava pela borda.
+      background: { default: '#0e1114', paper: '#171b20' },
     },
   },
 };
