@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { numero, plural } from '@/core/lib/formatos';
-import { EsqueletoFiltros } from '@/core/painel/cartao-filtros';
+import { EsqueletoFiltros } from '@/core/painel/barra-filtros';
 import { Carregando, EsqueletoTabela } from '@/core/painel/esqueletos';
 import { CabecalhoPagina, EstadoErro } from '@/core/painel/textos';
 import { listarAcervo } from '@/features/acervo/api';
@@ -26,7 +26,7 @@ function Resumo({ documentos }: { documentos: DocumentoNoAcervo[] }) {
     plural(contar('pendente'), 'pendente', 'pendentes'),
   ];
   return (
-    <Typography variant="body2" color="text.secondary">
+    <Typography variant="body2" color="textSecondary">
       {`${plural(documentos.length, 'documento', 'documentos')}: ${partes.join(', ')}.`}
     </Typography>
   );

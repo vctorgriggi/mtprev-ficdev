@@ -39,7 +39,7 @@ export function CartaoAcesso({
         </Typography>
         <Typography
           variant="body2"
-          color="text.secondary"
+          color="textSecondary"
           sx={{ mt: 0.5, mb: 3 }}
         >
           {descricao}

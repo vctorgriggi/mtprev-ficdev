@@ -55,7 +55,7 @@ function Hash({ rotulo, valor }: { rotulo: string; valor: string | null }) {
   return (
     <Typography
       variant="body2"
-      color="text.secondary"
+      color="textSecondary"
       sx={{ overflowWrap: 'anywhere' }}
     >
       {rotulo}:{' '}
@@ -90,7 +90,7 @@ function ItemDaTrilha({ e }: { e: Execucao }) {
           {e.tentativa > 1 && ` (tentativa ${e.tentativa})`}
         </Typography>
       </Stack>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         {dataHora(e.inicio)} · {duracao(e.duracaoMs)} · {ROTULO_ATOR[e.ator]}
         {e.ferramenta && ` · ${e.ferramenta}`}
       </Typography>
@@ -100,7 +100,7 @@ function ItemDaTrilha({ e }: { e: Execucao }) {
           variant="body2"
           sx={{ overflowWrap: 'anywhere' }}
         >
-          <Typography component="span" variant="body2" color="text.secondary">
+          <Typography component="span" variant="body2" color="textSecondary">
             {rotulo}:
           </Typography>{' '}
           {valor}
@@ -129,7 +129,7 @@ export async function TrilhaDeAuditoria({ protocolo }: { protocolo: string }) {
         </LinhaVazia>
       ) : (
         <Stack spacing={3}>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {frase(resumir(r.dados))}
           </Typography>
           <Stack

@@ -20,7 +20,6 @@ import {
   GradeFicha,
   LinhaVazia,
 } from '@/core/painel/ficha';
-import { LinkVoltar } from '@/core/painel/links';
 import {
   EstadoErro,
   TituloSecao,
@@ -101,29 +100,29 @@ async function Ficha({
 
   return (
     <Stack>
-      <LinkVoltar href="/painel/acervo" rotulo="Acervo" />
       {f.estado.naFila && <AtualizarEnquantoNaFila />}
+      <CabecalhoFicha
+        trilha={{ href: '/painel/acervo', rotulo: 'Acervo' }}
+        titulo={d.titulo}
+        situacao={{
+          rotulo: ROTULO_ESTADO[estado],
+          tom: TOM_ESTADO[estado],
+        }}
+        acoes={
+          <AcoesDocumento
+            identificador={d.identificador}
+            formato={d.formato}
+            suspenso={f.estado.suspenso}
+            naFila={f.estado.naFila}
+            bloqueadoNaCuradoria={f.pendenteNaCuradoria !== null}
+            recebeArquivo={f.recebeArquivo}
+            temArquivo={f.estado.arquivo !== null}
+          />
+        }
+      />
       <GradeFicha>
         <ColunaPrincipal>
           <Cartao>
-            <CabecalhoFicha
-              titulo={d.titulo}
-              situacao={{
-                rotulo: ROTULO_ESTADO[estado],
-                tom: TOM_ESTADO[estado],
-              }}
-              acoes={
-                <AcoesDocumento
-                  identificador={d.identificador}
-                  formato={d.formato}
-                  suspenso={f.estado.suspenso}
-                  naFila={f.estado.naFila}
-                  bloqueadoNaCuradoria={f.pendenteNaCuradoria !== null}
-                  recebeArquivo={f.recebeArquivo}
-                  temArquivo={f.estado.arquivo !== null}
-                />
-              }
-            />
             <Avisos f={f} />
             <TituloSecao>Ficha do documento</TituloSecao>
             <ValoresRotulados>
@@ -217,7 +216,7 @@ async function Ficha({
                     <Typography sx={{ fontWeight: 600 }}>
                       {ROTULO_ACAO[e.acao]}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="textSecondary">
                       {dataHora(e.em)} · {e.autor ?? 'Sistema'}
                     </Typography>
                     {e.detalhe && (
@@ -246,11 +245,10 @@ export default function PaginaDocumento(
     <Suspense
       fallback={
         <Carregando espaco={0}>
-          <LinkVoltar href="/painel/acervo" rotulo="Acervo" />
+          <CabecalhoFichaCarregando acoes={2} />
           <GradeFicha>
             <ColunaPrincipal>
               <Cartao>
-                <CabecalhoFichaCarregando acoes={2} />
                 <SecaoCarregando campos={6} linhas={2} />
               </Cartao>
             </ColunaPrincipal>

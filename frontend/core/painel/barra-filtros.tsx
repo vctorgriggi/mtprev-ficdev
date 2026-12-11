@@ -1,13 +1,13 @@
 'use client';
 
 import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import CardActions from '@mui/material/CardActions';
-import CardContent from '@mui/material/CardContent';
 import FormControl from '@mui/material/FormControl';
 import FormLabel from '@mui/material/FormLabel';
+import IconButton from '@mui/material/IconButton';
+import InputAdornment from '@mui/material/InputAdornment';
 import Skeleton from '@mui/material/Skeleton';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -36,9 +36,9 @@ const COMPACTO = { '& .MuiInputBase-root': { fontSize: '0.875rem' } } as const;
 const ALTURA_CONTROLE = 40;
 
 /**
- * Os filtros de uma lista cujo filtro aplicado mora na URL. Mudar um campo só marca o
- * RASCUNHO; a lista muda com "Aplicar filtros" (ou Enter na busca), que leva o rascunho à
- * URL. "Limpar filtros" zera os dois num clique.
+ * Os filtros de uma lista cujo filtro aplicado mora na URL. Escolher numa lista (`escolher`)
+ * aplica na hora; digitar na busca (`definir`) só marca o RASCUNHO, que vai à URL com Enter ou
+ * com a lupa. "Limpar filtros" zera os dois num clique.
  */
 export function useFiltros<T extends ValoresFiltro<T>>(
   aplicados: T,
@@ -60,10 +60,18 @@ export function useFiltros<T extends ValoresFiltro<T>>(
         setRascunho((v) => (v[campo] === valor ? v : { ...v, [campo]: valor })),
     [],
   );
+  const escolher =
+    <K extends keyof T>(campo: K) =>
+    (valor: T[K]) => {
+      const novo = { ...rascunho, [campo]: valor };
+      setRascunho(novo);
+      aplicar(novo);
+    };
   const barra = estadoDaBarra(rascunho, aplicados, padrao);
   return {
     rascunho,
     definir,
+    escolher,
     barra: {
       ...barra,
       aoAplicar: () => {
@@ -78,13 +86,13 @@ export function useFiltros<T extends ValoresFiltro<T>>(
 }
 
 /**
- * A barra de filtros de toda lista do painel, num card. Os campos numa grade de 12 colunas em
- * que toda linha fecha cheia; no rodapé, "Limpar filtros" e "Aplicar filtros" no canto
- * direito. "Limpar" fica sempre ali, desativado quando não há o que limpar: botão que aparece
- * do nada desloca os outros. Marcado e não aplicado, um aviso ao lado dos botões. No celular,
- * a busca fica à vista e o resto recolhe atrás de "Filtros", com o número dos aplicados.
+ * A barra de filtros de toda lista do painel, numa linha acima da tabela: os campos numa grade
+ * de 12 colunas em que toda linha fecha cheia e, ao fim, "Limpar filtros", sempre ali e
+ * desativado quando não há o que limpar (botão que aparece do nada desloca os outros). Busca
+ * digitada e não aplicada ganha o aviso "Enter para buscar". No celular, a busca fica à vista e o
+ * resto recolhe atrás de "Filtros", com o número dos aplicados.
  */
-export function CartaoFiltros({
+export function BarraFiltros({
   busca,
   ativos,
   algumAtivo,
@@ -104,7 +112,6 @@ export function CartaoFiltros({
   const [aberto, setAberto] = useState(false);
   const idFiltros = useId();
   const idAviso = useId();
-  const idRodape = useId();
   const filtros = Children.toArray(children);
   const temFiltros = filtros.length > 0;
   const visivelNoCelular = aberto || !temFiltros;
@@ -114,8 +121,7 @@ export function CartaoFiltros({
     e.preventDefault();
     aoAplicar();
   };
-  // Enter num campo de texto envia mesmo com o botão recolhido no celular; o select segue
-  // abrindo o menu.
+  // Enter num campo de texto envia; o select segue abrindo o menu.
   const enterEnvia = (e: KeyboardEvent<HTMLFormElement>) => {
     if (
       e.key === 'Enter' &&
@@ -129,156 +135,149 @@ export function CartaoFiltros({
   };
 
   return (
-    <Card variant="outlined">
+    <Box
+      component="form"
+      role="search"
+      aria-label="Filtros"
+      noValidate
+      onSubmit={enviar}
+      onKeyDown={enterEnvia}
+      sx={{
+        display: 'flex',
+        flexDirection: { xs: 'column', md: 'row' },
+        alignItems: { md: 'flex-start' },
+        gap: 2,
+      }}
+    >
       <Box
-        component="form"
-        role="search"
-        aria-label="Filtros"
-        noValidate
-        onSubmit={enviar}
-        onKeyDown={enterEnvia}
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          display: 'grid',
+          gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
+          alignItems: 'start',
+          columnGap: 2,
+          rowGap: 2,
+        }}
       >
-        <CardContent
+        <Box
           sx={{
-            p: { xs: 2, sm: 3 },
-            '&:last-child': { pb: { xs: 2, sm: 3 } },
-            display: 'grid',
-            gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
-            alignItems: 'start',
-            columnGap: 2,
-            rowGap: 2.5,
-          }}
-        >
-          <Box
-            sx={{
-              gridColumn: { xs: '1 / -1', lg: `span ${colunas.busca}` },
-              display: 'flex',
-              alignItems: 'flex-end',
-              gap: 1,
-              minWidth: 0,
-            }}
-          >
-            <Box sx={{ flex: 1, minWidth: 0 }}>{busca}</Box>
-            {temFiltros && (
-              <Button
-                variant="outlined"
-                onClick={() => setAberto((a) => !a)}
-                aria-expanded={aberto}
-                aria-controls={`${idFiltros} ${idRodape}`}
-                startIcon={<FilterListRoundedIcon />}
-                sx={{
-                  display: { xs: 'inline-flex', sm: 'none' },
-                  flexShrink: 0,
-                  height: ALTURA_CONTROLE,
-                }}
-              >
-                Filtros
-                {ativos > 0 && (
-                  <>
-                    <Box
-                      component="span"
-                      aria-hidden
-                      sx={{
-                        ml: 1,
-                        minWidth: 20,
-                        height: 20,
-                        px: 0.75,
-                        borderRadius: 10,
-                        bgcolor: 'primary.main',
-                        color: 'primary.contrastText',
-                        fontSize: '0.75rem',
-                        fontWeight: 600,
-                        lineHeight: '20px',
-                        textAlign: 'center',
-                      }}
-                    >
-                      {ativos}
-                    </Box>
-                    <Box component="span" sx={VISUALMENTE_OCULTO}>
-                      {` (${ativos} ${ativos === 1 ? 'ativo' : 'ativos'})`}
-                    </Box>
-                  </>
-                )}
-              </Button>
-            )}
-          </Box>
-          <Box
-            id={idFiltros}
-            sx={{
-              // `contents`: cada filtro entra direto numa célula da grade.
-              display: {
-                xs: visivelNoCelular ? 'contents' : 'none',
-                sm: 'contents',
-              },
-            }}
-          >
-            {filtros.map((filtro, i) => (
-              <Box
-                key={isValidElement(filtro) ? filtro.key : i}
-                sx={{
-                  minWidth: 0,
-                  gridColumn: {
-                    xs: '1 / -1',
-                    sm: `span ${colunas.tablet.filtros[i]}`,
-                    lg: `span ${colunas.filtros[i]}`,
-                  },
-                }}
-              >
-                {filtro}
-              </Box>
-            ))}
-          </Box>
-        </CardContent>
-        <CardActions
-          id={idRodape}
-          disableSpacing
-          sx={{
-            px: { xs: 2, sm: 3 },
-            pt: { xs: 0.5, sm: 1 },
-            pb: { xs: 2, sm: 3 },
-            display: { xs: visivelNoCelular ? 'flex' : 'none', sm: 'flex' },
-            flexDirection: { xs: 'column-reverse', sm: 'row' },
-            alignItems: { xs: 'stretch', sm: 'center' },
-            justifyContent: 'flex-end',
+            gridColumn: { xs: '1 / -1', lg: `span ${colunas.busca}` },
+            display: 'flex',
+            alignItems: 'flex-end',
             gap: 1,
+            minWidth: 0,
           }}
         >
-          {/* Sempre no DOM: a região viva só anuncia o que muda dentro dela. */}
-          <Typography
-            id={idAviso}
-            role="status"
-            variant="caption"
-            sx={{
-              color: 'text.secondary',
-              textAlign: { xs: 'center', sm: 'right' },
-              mr: { sm: 1 },
-            }}
-          >
-            {pendente ? 'Filtros não aplicados' : ''}
-          </Typography>
-          <Button
-            variant="outlined"
-            onClick={aoLimpar}
-            disabled={!algumAtivo}
-            sx={{ height: ALTURA_CONTROLE }}
-          >
-            Limpar filtros
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            aria-describedby={pendente ? idAviso : undefined}
-            sx={{ height: ALTURA_CONTROLE }}
-          >
-            Aplicar filtros
-          </Button>
-        </CardActions>
+          <Box sx={{ flex: 1, minWidth: 0 }}>{busca}</Box>
+          {temFiltros && (
+            <Button
+              variant="outlined"
+              onClick={() => setAberto((a) => !a)}
+              aria-expanded={aberto}
+              aria-controls={idFiltros}
+              startIcon={<FilterListRoundedIcon />}
+              sx={{
+                display: { xs: 'inline-flex', sm: 'none' },
+                flexShrink: 0,
+                height: ALTURA_CONTROLE,
+              }}
+            >
+              Filtros
+              {ativos > 0 && (
+                <>
+                  <Box
+                    component="span"
+                    aria-hidden
+                    sx={{
+                      ml: 1,
+                      minWidth: 20,
+                      height: 20,
+                      px: 0.75,
+                      borderRadius: 10,
+                      bgcolor: 'primary.main',
+                      color: 'primary.contrastText',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      lineHeight: '20px',
+                      textAlign: 'center',
+                    }}
+                  >
+                    {ativos}
+                  </Box>
+                  <Box component="span" sx={VISUALMENTE_OCULTO}>
+                    {` (${ativos} ${ativos === 1 ? 'ativo' : 'ativos'})`}
+                  </Box>
+                </>
+              )}
+            </Button>
+          )}
+        </Box>
+        <Box
+          id={idFiltros}
+          sx={{
+            // `contents`: cada filtro entra direto numa célula da grade.
+            display: {
+              xs: visivelNoCelular ? 'contents' : 'none',
+              sm: 'contents',
+            },
+          }}
+        >
+          {filtros.map((filtro, i) => (
+            <Box
+              key={isValidElement(filtro) ? filtro.key : i}
+              sx={{
+                minWidth: 0,
+                gridColumn: {
+                  xs: '1 / -1',
+                  sm: `span ${colunas.tablet.filtros[i]}`,
+                  lg: `span ${colunas.filtros[i]}`,
+                },
+              }}
+            >
+              {filtro}
+            </Box>
+          ))}
+        </Box>
       </Box>
-    </Card>
+      <Box
+        sx={{
+          display: { xs: visivelNoCelular ? 'flex' : 'none', sm: 'flex' },
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: { xs: 'stretch', sm: 'center' },
+          justifyContent: 'flex-end',
+          gap: 1.5,
+          // Alinha o botão à caixa dos campos, abaixo do rótulo.
+          pt: { md: '24px' },
+          flexShrink: 0,
+        }}
+      >
+        {/* Sempre no DOM: a região viva só anuncia o que muda dentro dela. */}
+        <Typography
+          id={idAviso}
+          role="status"
+          variant="caption"
+          sx={{
+            color: 'text.secondary',
+            textAlign: { xs: 'center', sm: 'right' },
+          }}
+        >
+          {pendente ? 'Enter para buscar' : ''}
+        </Typography>
+        <Button
+          variant="outlined"
+          onClick={aoLimpar}
+          disabled={!algumAtivo}
+          sx={{ height: ALTURA_CONTROLE, whiteSpace: 'nowrap' }}
+        >
+          Limpar filtros
+        </Button>
+      </Box>
+    </Box>
   );
 }
 
-/** Filtro de texto: cada tecla só marca; aplica com o botão ou Enter. */
+/** Filtro de texto: cada tecla só marca; aplica com Enter ou com a lupa. */
 export function FiltroTexto({
   id,
   rotulo,
@@ -307,6 +306,20 @@ export function FiltroTexto({
         placeholder={exemplo}
         onChange={(e) => aoMudar(e.target.value)}
         slotProps={{
+          input: {
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton
+                  type="submit"
+                  edge="end"
+                  size="small"
+                  aria-label="Buscar"
+                >
+                  <SearchRoundedIcon fontSize="small" />
+                </IconButton>
+              </InputAdornment>
+            ),
+          },
           htmlInput: {
             type: 'search',
             autoComplete: 'off',
@@ -319,7 +332,7 @@ export function FiltroTexto({
   );
 }
 
-/** Filtro de escolha: escolher só marca; aplica com o botão. A opção '' ("Todas…") vem primeiro. */
+/** Filtro de escolha: a lista muda assim que se escolhe. A opção '' ("Todas…") vem primeiro. */
 export function FiltroSelect({
   id,
   rotulo,
@@ -370,22 +383,29 @@ function CampoCarregando() {
 }
 
 /**
- * A barra de filtros enquanto a lista carrega, na mesma grade e com os mesmos botões: a página
+ * A barra de filtros enquanto a lista carrega, na mesma grade e com o mesmo botão: a página
  * não pula quando o dado chega. No celular, como na pronta, só a busca e o botão "Filtros".
  */
 export function EsqueletoFiltros({ filtros }: { filtros: number }) {
   const colunas = colunasDosFiltros(filtros);
   return (
-    <Card variant="outlined" aria-hidden>
-      <CardContent
+    <Box
+      aria-hidden
+      sx={{
+        display: 'flex',
+        flexDirection: { xs: 'column', md: 'row' },
+        alignItems: { md: 'flex-start' },
+        gap: 2,
+      }}
+    >
+      <Box
         sx={{
-          p: { xs: 2, sm: 3 },
-          '&:last-child': { pb: { xs: 2, sm: 3 } },
+          flex: 1,
           display: 'grid',
           gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
           alignItems: 'start',
           columnGap: 2,
-          rowGap: 2.5,
+          rowGap: 2,
         }}
       >
         <Box
@@ -422,21 +442,18 @@ export function EsqueletoFiltros({ filtros }: { filtros: number }) {
             <CampoCarregando />
           </Box>
         ))}
-      </CardContent>
-      <CardActions
-        disableSpacing
+      </Box>
+      <Skeleton
+        variant="rounded"
+        width={118}
+        height={ALTURA_CONTROLE}
         sx={{
-          px: 3,
-          pt: 1,
-          pb: 3,
-          display: { xs: filtros > 0 ? 'none' : 'flex', sm: 'flex' },
-          justifyContent: 'flex-end',
-          gap: 1,
+          display: { xs: filtros > 0 ? 'none' : 'block', sm: 'block' },
+          mt: { md: '24px' },
+          flexShrink: 0,
+          alignSelf: { xs: 'flex-end', md: 'auto' },
         }}
-      >
-        <Skeleton variant="rounded" width={118} height={ALTURA_CONTROLE} />
-        <Skeleton variant="rounded" width={118} height={ALTURA_CONTROLE} />
-      </CardActions>
-    </Card>
+      />
+    </Box>
   );
 }

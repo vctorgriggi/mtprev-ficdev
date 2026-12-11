@@ -9,11 +9,11 @@ import { useTransition } from 'react';
 import { dataHora, numero, plural } from '@/core/lib/formatos';
 import { avisarNavegacao } from '@/core/navegacao/barra-progresso';
 import {
-  CartaoFiltros,
+  BarraFiltros,
   FiltroSelect,
   FiltroTexto,
   useFiltros,
-} from '@/core/painel/cartao-filtros';
+} from '@/core/painel/barra-filtros';
 import {
   CelulaData,
   CelulaEmpilhada,
@@ -111,7 +111,7 @@ export function TabelaAcervo({
 
   return (
     <Stack spacing={2}>
-      <CartaoFiltros
+      <BarraFiltros
         {...filtros.barra}
         busca={
           <FiltroTexto
@@ -128,7 +128,7 @@ export function TabelaAcervo({
           id="filtro-estado"
           rotulo="Estado"
           valor={filtros.rascunho.estado}
-          aoMudar={filtros.definir('estado')}
+          aoMudar={filtros.escolher('estado')}
         >
           <MenuItem value={TODOS}>Todos os estados</MenuItem>
           {ESTADOS.map((e) => (
@@ -137,7 +137,7 @@ export function TabelaAcervo({
             </MenuItem>
           ))}
         </FiltroSelect>
-      </CartaoFiltros>
+      </BarraFiltros>
       <TabelaLista
         rotulo="Documentos do acervo"
         linhas={itens}

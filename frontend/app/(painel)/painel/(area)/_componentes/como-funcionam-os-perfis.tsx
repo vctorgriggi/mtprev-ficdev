@@ -245,7 +245,7 @@ export function ComoFuncionamOsPerfis() {
       >
         <DialogTitle id={idTitulo}>Como funcionam os perfis</DialogTitle>
         <DialogContent dividers>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
             Cada conta do painel tem um perfil, definido pela administração.
             Nenhuma resposta vai ao solicitante sem a aprovação de alguém de{' '}
             {ROTULO_PERFIL.analista_beneficios}. Ninguém altera a própria conta.
@@ -253,7 +253,7 @@ export function ComoFuncionamOsPerfis() {
           <Tabela />
           <Lista />
           {PERFIS_SEM_TELA.length > 0 && (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+            <Typography variant="body2" color="textSecondary" sx={{ mt: 2 }}>
               {lista.format(PERFIS_SEM_TELA.map((p) => ROTULO_PERFIL[p]))}{' '}
               {PERFIS_SEM_TELA.length > 1 ? 'ainda não têm' : 'ainda não tem'}{' '}
               tela no painel.
