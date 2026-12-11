@@ -20,6 +20,7 @@ class Configuracao(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     dominio_dir: Path = _RAIZ_REPO / "dominio" / "mtprev"
     avaliacao_dir: Path = _RAIZ_REPO / "dados" / "avaliacao"
+    geradores_dir: Path = _RAIZ_REPO / "dados" / "geradores"
     arquivos_dir: Path = Path("/var/lib/mtprev/arquivos")
     openai_api_key: SecretStr | None = None
     modelo_agente: str = "gpt-6-luna"

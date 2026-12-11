@@ -23,7 +23,9 @@ docker compose exec api python -m plataforma.pedidos_demo    # nove pedidos, um 
   painel de `gestor` ou `analista_gestao`; em produção, `/painel/dashboard` no mesmo endereço
 - Postgres no host: porta 55432 (troque com `POSTGRES_PORTA_HOST` no `.env`)
 
-A API aplica as migrações ao subir. O worker consome a fila do Redis.
+A API aplica as migrações ao subir e grava os dados sintéticos de `dados/geradores/` (88.371
+segurados fictícios e 24 meses de atendimentos); na primeira vez isso leva uns 20 s. O worker
+consome a fila do Redis.
 
 No painel, o usuário é o nome do perfil (`atendente`, `analista_beneficios`, `gestor`…) e a
 senha é a `SENHA_DEMO` do `.env`. Entrando com qualquer um deles, o menu da conta troca para os

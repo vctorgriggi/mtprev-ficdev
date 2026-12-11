@@ -43,7 +43,8 @@ services:
 
   api:
     <<: *backend
-    command: sh -c "alembic upgrade head && uvicorn plataforma.api.app:app --host 0.0.0.0 --port 8000 --reload --reload-dir src"
+    # Na primeira subida o `semear` grava a massa sintética (uns 20 s); depois, só confere.
+    command: sh -c "alembic upgrade head && python -m plataforma.geradores semear && uvicorn plataforma.api.app:app --host 0.0.0.0 --port 8000 --reload --reload-dir src"
     ports:
       - "8000:8000"
     healthcheck:
