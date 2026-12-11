@@ -23,9 +23,11 @@ Como o sistema funciona no código. As escolhas de ferramenta e as camadas de da
   lado no outro dá 401, e pedido de outra pessoa dá 404.
 - **CPF.** Só o login da área do segurado liga um pedido a uma pessoa. O CPF digitado no portal
   fica em `cpf_informado`, para o servidor localizar o cadastro, e não dá acesso a nada.
-- **Modelo externo.** Recebe o texto do cidadão sem CPF, e-mail, telefone nem números longos
-  (`nucleo/minimizacao.py`). Também não recebe dado funcional do segurado. O texto original
-  fica no banco, para o servidor.
+- **Modelo externo.** Recebe o texto do cidadão e o que a ingestão leu dos anexos sem CPF,
+  e-mail, telefone nem números longos (`nucleo/minimizacao.py`); nomes não são mascarados. Também
+  não recebe dado funcional do segurado. O texto e os arquivos originais ficam no banco e no
+  volume, para o servidor. O OCR roda local (Tesseract) por padrão; o áudio vai inteiro à
+  transcrição da OpenAI, e um `OCR_PROVEDOR` em nuvem manda a imagem do documento sem máscara.
 - **Saída do modelo.** É proposta, nunca ação. A barreira (`nucleo/barreira.py`) confere que
   cada dado da minuta ou da resposta do chatbot está no que o solicitante escreveu ou no que as
   ferramentas devolveram. Barrada, a minuta não chega ao revisor e o chatbot responde com texto
@@ -41,8 +43,11 @@ Como o sistema funciona no código. As escolhas de ferramenta e as camadas de da
 
 **Pedido.** O formulário (portal ou área do segurado) chama `POST /solicitacoes`. A API valida
 e grava os anexos, abre o pedido como `recebida` com a chave de idempotência do formulário e
-enfileira `processar:{protocolo}:{rodada}`. O worker passa o pedido a `em_processamento` e roda
-o agente: máscara, modelo com ferramentas, barreira e dicionário de resposta. O pedido termina
+enfileira `processar:{protocolo}:{rodada}`. O pedido pode vir só em áudio, sem texto. O worker
+passa o pedido a `em_processamento`, lê cada anexo (`ingestao/`: texto nativo do PDF, OCR das
+páginas digitalizadas, DOCX, planilhas, JSON e transcrição de áudio, cada trecho com página, linha
+ou seção) e roda o agente: máscara, modelo com ferramentas, barreira e dicionário de resposta. A
+leitura fica em `extracoes_anexo`, pelo sha256 do arquivo, e as rodadas seguintes não a refazem. O pedido termina
 em `aguardando_revisao`, ou em `erro_processamento` depois de três tentativas.
 
 **Revisão e entrega.** O `analista_beneficios` aprova, reprova, devolve para correção ou pede
@@ -91,8 +96,6 @@ da busca sem apagar o índice.
 
 Depende de outras trilhas ([divisão](planejamento/divisao-de-tarefas.md)):
 
-- extração do conteúdo dos anexos, OCR e transcrição de áudio (B). Hoje o agente sabe quantos
-  anexos chegaram, mas não o que dizem;
 - geradores de dados sintéticos e a carga deles na `bronze` e na `silver` (B). Sem carga, o
   dashboard e o relatório gerencial mostram quadros vazios;
 - canal WhatsApp (C).

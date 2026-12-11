@@ -92,6 +92,11 @@ module = [
 ]
 ignore_missing_imports = true
 
+# O PyMuPDF traz tipos parciais: as chamadas sem anotação ficam liberadas só onde ele é usado.
+[[tool.mypy.overrides]]
+module = ["plataforma.ingestao.pdf", "tests.test_ingestao"]
+disallow_untyped_calls = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"

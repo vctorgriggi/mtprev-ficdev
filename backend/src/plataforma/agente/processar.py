@@ -24,7 +24,7 @@ from plataforma.agente.ferramentas import (
     trecho_citado,
     verificar_documentacao,
 )
-from plataforma.aplicacao import revisao
+from plataforma.aplicacao import extracoes, revisao
 from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.armazenamento import Armazenamento, ArmazenamentoLocal
 from plataforma.auditoria.registro import auditar
@@ -42,7 +42,7 @@ from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
 from plataforma.ingestao.audio import TranscritorAudio, transcritor_configurado
 from plataforma.ingestao.contratos import ResultadoExtracao
 from plataforma.ingestao.extrator import detectar_formato, extrair_anexo
-from plataforma.ingestao.ocr import MotorOCR, motor_ocr_configurado
+from plataforma.ingestao.ocr import MotorOCR, ocr_disponivel
 from plataforma.nucleo import barreira
 from plataforma.nucleo.minimizacao import mascarar
 from plataforma.persistencia.modelos import ArquivoModelo, SolicitacaoModelo
@@ -164,6 +164,7 @@ def montar_entrada(
 
 
 async def extrair_anexos_da_solicitacao(
+    sessao: AsyncSession,
     solicitacao: SolicitacaoModelo,
     *,
     armazenamento: Armazenamento | None = None,
@@ -174,11 +175,23 @@ async def extrair_anexos_da_solicitacao(
     if not solicitacao.arquivos:
         return []
     destino = armazenamento or ArmazenamentoLocal(configuracao().arquivos_dir / "anexos")
-    ocr_ativo = motor_ocr if motor_ocr is not None else motor_ocr_configurado()
+    ocr_ativo = motor_ocr if motor_ocr is not None else ocr_disponivel()
     stt_ativo = transcritor if transcritor is not None else transcritor_configurado()
+    leitor = (
+        f"ocr={ocr_ativo.provedor if ocr_ativo else 'nenhum'};stt={'sim' if stt_ativo else 'nao'}"
+    )
 
     resultados: list[ResultadoExtracao] = []
     for arquivo in solicitacao.arquivos:
+        lida = await extracoes.guardada(sessao, arquivo.sha256, leitor)
+        if lida is not None:
+            # O nome é de quem anexou desta vez; o conteúdo é o mesmo.
+            resultados.append(
+                lida.model_copy(
+                    update={"nome_original": arquivo.nome_original, "tipo_mime": arquivo.tipo_mime}
+                )
+            )
+            continue
         existe = await asyncio.to_thread(destino.existe, arquivo.sha256)
         if not existe:
             resultados.append(
@@ -202,6 +215,7 @@ async def extrair_anexos_da_solicitacao(
             motor_ocr=ocr_ativo,
             transcritor=stt_ativo,
         )
+        await extracoes.guardar(sessao, resultado, leitor)
         resultados.append(resultado)
     return resultados
 
@@ -344,6 +358,7 @@ async def processar(
                 ]
             }
             extraidos = await extrair_anexos_da_solicitacao(
+                sessao,
                 solicitacao,
                 armazenamento=armazenamento,
                 motor_ocr=motor_ocr,

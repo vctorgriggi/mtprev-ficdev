@@ -43,9 +43,7 @@ def _limpar_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     limpo.columns = [str(c).strip() for c in limpo.columns]
     for coluna in limpo.columns:
         if limpo[coluna].dtype == object or str(limpo[coluna].dtype) == "string":
-            limpo[coluna] = limpo[coluna].map(
-                lambda v: v.strip() if isinstance(v, str) else v
-            )
+            limpo[coluna] = limpo[coluna].map(lambda v: v.strip() if isinstance(v, str) else v)
             limpo[coluna] = limpo[coluna].replace("", pd.NA)
     return limpo
 
@@ -126,7 +124,7 @@ def _valor_str(valor: Any) -> str:
     try:
         if bool(pd.isna(valor)):
             return ""
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         pass
     return str(valor).strip()
 
@@ -244,9 +242,7 @@ def extrair_xlsx(
             linhas_tabela.append(valores)
             if len(trechos) < _LIMITE_TRECHOS_TABULARES:
                 pares = [
-                    f"{col}: {val}"
-                    for col, val in zip(cabecalhos, valores, strict=False)
-                    if val
+                    f"{col}: {val}" for col, val in zip(cabecalhos, valores, strict=False) if val
                 ]
                 if pares:
                     trechos.append(
@@ -359,11 +355,11 @@ def extrair_json(
                     )
                 )
     elif isinstance(dado, dict):
-        pares = _achatar_json(dado)
-        nulos = [caminho for caminho, valor in pares if valor == ""]
+        caminhos = _achatar_json(dado)
+        nulos = [caminho for caminho, valor in caminhos if valor == ""]
         if nulos:
             inconsistencias.append(f"campos ausentes/vazios: {', '.join(nulos[:10])}")
-        for idx, (caminho, valor) in enumerate(pares[:_LIMITE_TRECHOS_TABULARES], start=1):
+        for idx, (caminho, valor) in enumerate(caminhos[:_LIMITE_TRECHOS_TABULARES], start=1):
             if valor:
                 trechos.append(
                     TrechoExtraido(

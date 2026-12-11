@@ -8,6 +8,7 @@ import io
 import math
 import struct
 import wave
+from pathlib import Path
 
 import pandas as pd
 import pymupdf
@@ -25,6 +26,7 @@ from plataforma.agente.contratos import (
     Proposta,
     TrechoCitado,
 )
+from plataforma.agente.processar import extrair_anexos_da_solicitacao
 from plataforma.aplicacao import revisao, solicitacoes
 from plataforma.armazenamento import ArmazenamentoLocal
 from plataforma.auditoria import consultas
@@ -348,7 +350,7 @@ def test_provedores_ocr_plugaveis_validam_chaves(monkeypatch: pytest.MonkeyPatch
         assert criar_motor_ocr("easyocr").provedor == "easyocr"
         for provedor in ("mistral", "gemini", "groq", "huggingface"):
             with pytest.raises(RuntimeError):
-                criar_motor_ocr(provedor)  # type: ignore[arg-type]
+                criar_motor_ocr(provedor)
     finally:
         configuracao.cache_clear()
 
@@ -497,3 +499,38 @@ async def test_worker_extrai_anexos_mascara_pii_e_rastreia_origem_no_dicionario(
     etapas = [e.etapa for e in trilha]
     assert "ingestao.extrair" in etapas
     assert "agente.propor" in etapas
+
+
+async def test_nova_rodada_usa_a_leitura_guardada_e_troca_de_leitor_le_de_novo(
+    cliente: AsyncClient,
+    sessao: AsyncSession,
+    armazenamento: ArmazenamentoLocal,
+    tmp_path: Path,
+) -> None:
+    docx = _docx_teste()
+    r = await cliente.post(
+        "/solicitacoes",
+        data={"servico": "MTP01", "texto": "Segue o requerimento em anexo."},
+        files=[("arquivos", ("requerimento.docx", docx, "application/octet-stream"))],
+    )
+    assert r.status_code == 201, r.text
+    solicitacao = await solicitacoes.buscar(sessao, r.json()["protocolo"])
+    assert solicitacao is not None
+
+    primeira = await extrair_anexos_da_solicitacao(
+        sessao, solicitacao, armazenamento=armazenamento, motor_ocr=MotorOCRFalso()
+    )
+    assert primeira[0].sucesso is True
+
+    # Sem o arquivo no armazenamento, só a leitura guardada explica o sucesso.
+    vazio = ArmazenamentoLocal(tmp_path / "vazio")
+    segunda = await extrair_anexos_da_solicitacao(
+        sessao, solicitacao, armazenamento=vazio, motor_ocr=MotorOCRFalso()
+    )
+    assert segunda[0].sucesso is True
+    assert segunda[0].texto_completo == primeira[0].texto_completo
+
+    outro_leitor = await extrair_anexos_da_solicitacao(
+        sessao, solicitacao, armazenamento=vazio, motor_ocr=OCRTesseract()
+    )
+    assert outro_leitor[0].sucesso is False

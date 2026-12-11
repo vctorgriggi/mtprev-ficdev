@@ -12,9 +12,7 @@ def extrair_docx(
     *,
     sha256: str,
     nome_original: str,
-    tipo_mime: str = (
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    ),
+    tipo_mime: str = ("application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
 ) -> ResultadoExtracao:
     """Extrai parágrafos numerados e tabelas estruturadas de um arquivo DOCX."""
     doc = Document(io.BytesIO(conteudo))
@@ -43,8 +41,8 @@ def extrair_docx(
         inconsistencias.append("documento DOCX sem texto nem tabelas legíveis")
 
     partes_texto = [t.texto for t in trechos]
-    for tabela in tabelas:
-        md = tabela.em_markdown()
+    for extraida in tabelas:
+        md = extraida.em_markdown()
         if md:
             partes_texto.append(md)
 

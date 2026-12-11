@@ -19,7 +19,7 @@ from plataforma.auditoria.registro import auditar
 from plataforma.config import configuracao
 from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
 from plataforma.ingestao.audio import transcritor_configurado
-from plataforma.ingestao.ocr import motor_ocr_configurado
+from plataforma.ingestao.ocr import ocr_disponivel
 from plataforma.logs import mostrar_logs
 from plataforma.persistencia.sessao import fabrica_sessoes
 
@@ -32,7 +32,7 @@ async def ao_iniciar(ctx: dict[str, Any]) -> None:
     mostrar_logs()
     cfg = configuracao()
     ctx["armazenamento"] = ArmazenamentoLocal(cfg.arquivos_dir / "anexos")
-    ctx["motor_ocr"] = motor_ocr_configurado()
+    ctx["motor_ocr"] = ocr_disponivel()
     if cfg.openai_api_key is None:
         log.warning("sem OPENAI_API_KEY: as solicitações param em em_processamento")
         return

@@ -34,12 +34,11 @@ class NovaSolicitacaoDoSegurado(BaseModel):
     )
 
     @model_validator(mode="after")
-    def _texto_ou_audio(self) -> Self:
+    def _texto_de_tres_letras(self) -> Self:
+        # Texto ou áudio é regra da rota, que conhece o tipo real de cada anexo.
         limpo = self.texto.strip()
         if limpo and len(limpo) < 3:
             raise ValueError("escreva pelo menos 3 caracteres")
-        if not limpo and not self.arquivos:
-            raise ValueError("informe o texto ou envie um áudio")
         return self
 
 
@@ -68,12 +67,11 @@ class NovaSolicitacao(BaseModel):
     )
 
     @model_validator(mode="after")
-    def _texto_ou_audio(self) -> Self:
+    def _texto_de_tres_letras(self) -> Self:
+        # Texto ou áudio é regra da rota, que conhece o tipo real de cada anexo.
         limpo = self.texto.strip()
         if limpo and len(limpo) < 3:
             raise ValueError("escreva pelo menos 3 caracteres")
-        if not limpo and not self.arquivos:
-            raise ValueError("informe o texto ou envie um áudio")
         return self
 
 

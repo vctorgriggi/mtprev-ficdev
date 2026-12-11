@@ -153,6 +153,19 @@ class ArquivoModelo(Base):
     )
 
 
+class ExtracaoAnexoModelo(Base):
+    """O que a ingestão leu de um arquivo (RF03), pelo conteúdo: o mesmo original anexado em
+    rodadas ou pedidos diferentes é lido uma vez só."""
+
+    __tablename__ = "extracoes_anexo"
+
+    sha256: Mapped[str] = mapped_column(CHAR(64), primary_key=True)
+    # Quem leu (motor de OCR, com ou sem transcrição): trocar o leitor lê o arquivo de novo.
+    leitor: Mapped[str] = mapped_column(String(200))
+    resultado: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class ComplementacaoModelo(Base):
     """O que o solicitante enviou quando o pedido esperava por ele."""
 

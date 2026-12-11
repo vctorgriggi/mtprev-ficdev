@@ -8,6 +8,7 @@ no `.env`, sem inflar a imagem padrão do container.
 import asyncio
 import base64
 import importlib
+import logging
 from typing import Any, Protocol, cast
 
 import httpx
@@ -19,6 +20,8 @@ from PIL import Image
 from plataforma.config import ProvedorOCR, configuracao
 from plataforma.ingestao.contratos import ResultadoOCR
 from plataforma.ingestao.imagem import imagem_para_base64, imagem_para_bytes, preprocessar_para_ocr
+
+log = logging.getLogger(__name__)
 
 _PROMPT_OCR = (
     "Transcreva fielmente todo o texto visível nesta imagem ou documento em português, "
@@ -59,7 +62,7 @@ class OCRTesseract:
                 continue
             try:
                 valor = float(conf)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 continue
             if valor >= 0:
                 confiancas.append(valor / 100.0)
@@ -435,3 +438,15 @@ def criar_motor_ocr(provedor: ProvedorOCR | None = None) -> MotorOCR:
 
 def motor_ocr_configurado() -> MotorOCR:
     return criar_motor_ocr()
+
+
+def ocr_disponivel() -> MotorOCR | None:
+    """O motor configurado, ou nenhum se falta a chave do provedor: o pedido segue sem OCR, com
+    a página digitalizada marcada como não lida, em vez de derrubar o worker."""
+    try:
+        return criar_motor_ocr()
+    except RuntimeError:
+        log.exception(
+            "OCR_PROVEDOR sem a chave do provedor: anexos digitalizados ficam sem leitura"
+        )
+        return None

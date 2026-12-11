@@ -198,9 +198,7 @@ async def extrair_pdf(
     """Extrai texto, tabelas, metadados e aplica OCR automático nas páginas escaneadas."""
     cfg = configuracao()
     limiar = (
-        cfg.ocr_min_caracteres_pagina
-        if min_caracteres_pagina is None
-        else min_caracteres_pagina
+        cfg.ocr_min_caracteres_pagina if min_caracteres_pagina is None else min_caracteres_pagina
     )
     avisos: list[str] = []
     inconsistencias: list[str] = []
@@ -240,6 +238,13 @@ async def extrair_pdf(
             trechos_por_pagina[numero] = TrechoExtraido(
                 texto=escolhido.strip(), pagina=numero, metodo=metodo_pag
             )
+
+    if len(paginas_para_ocr) > cfg.ocr_max_paginas:
+        inconsistencias.append(
+            f"página(s) {paginas_para_ocr[cfg.ocr_max_paginas :]} sem OCR: o limite é de "
+            f"{cfg.ocr_max_paginas} páginas digitalizadas por documento"
+        )
+        paginas_para_ocr = paginas_para_ocr[: cfg.ocr_max_paginas]
 
     usou_ocr = False
     if paginas_para_ocr and motor_ocr is not None:

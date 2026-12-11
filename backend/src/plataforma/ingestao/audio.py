@@ -84,13 +84,13 @@ async def inspecionar_audio(conteudo: bytes, nome_arquivo: str = "audio.mp3") ->
     def _float(valor: Any) -> float | None:
         try:
             return round(float(valor), 3) if valor is not None else None
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return None
 
     def _int(valor: Any) -> int | None:
         try:
             return int(valor) if valor is not None else None
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return None
 
     return MetadadosAudio(
@@ -293,8 +293,7 @@ class TranscritorOpenAI:
                 seg.get("speaker") if isinstance(seg, dict) else None
             )
             texto_seg = str(
-                getattr(seg, "text", None)
-                or (seg.get("text") if isinstance(seg, dict) else "")
+                getattr(seg, "text", None) or (seg.get("text") if isinstance(seg, dict) else "")
             ).strip()
             inicio = getattr(seg, "start", None)
             if inicio is None and isinstance(seg, dict):
