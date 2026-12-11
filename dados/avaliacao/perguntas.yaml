@@ -151,7 +151,7 @@
     situacao: [respondida]
     deve_conter:
       - gov.br
-    fontes: [MTPREV-DOC-25, MTPREV-DOC-26, MTPREV-DOC-01, MTPREV-DOC-27, MTPREV-DOC-41]
+    fontes: [MTPREV-DOC-25, MTPREV-DOC-01, MTPREV-DOC-27, MTPREV-DOC-41]
   porque: >
     Portaria 476/2026 (DOC-25), art. 4º, I: "por reconhecimento facial, mediante utilização do
     aplicativo Gov.br".

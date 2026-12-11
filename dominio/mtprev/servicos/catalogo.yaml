@@ -104,19 +104,18 @@ servicos:
     nome: Prova de vida
     pergunta_exemplo: Como realizar minha prova de vida?
     quem_pode: Aposentados e pensionistas do RPPS/MT, militares da reserva e reformados e pensionistas do SPSM/MT, e representantes legais
-    documentos:
-      - Documento de identificação (RG, CNH, CIN ou documento profissional), no presencial
+    documentos: []
     como_pedir:
       - Reconhecimento facial pelo app gov.br
       - Visita técnica, consulta ao SIRC ou presencial na sede
       - Quem não cumprir fica em pendência cadastral e o pagamento pode ser suspenso cautelarmente
     prazo: null
     canais: [App gov.br, Presencial, Visita técnica]
-    documentos_acervo: [MTPREV-DOC-25, MTPREV-DOC-26]
+    documentos_acervo: [MTPREV-DOC-25]
     urls:
       - https://www.mtprev.mt.gov.br/documents/5342163/80623717/Portaria+n%C2%BA+476+2026+MTPREV+%28Disciplina+a+Prova+de+Vida%29.pdf/2b91a239-0140-2e7a-8b98-3f624e788b5c?t=1786028621952
     cobertura: parcial
-    lacunas: [Calendário não localizado; a Portaria 476/2026 remete a ato normativo específico]
+    lacunas: [Calendário não localizado; a Portaria 476/2026 remete a ato normativo específico, Documento exigido no presencial não localizado; a lista da Portaria 473/2026 é do recadastramento MT/MS/União de 2026, encerrado]
 
   - codigo: MTP07
     nome: Censo previdenciário

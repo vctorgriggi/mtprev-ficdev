@@ -62,6 +62,7 @@ documentos:
       ate_o_fim: true
   MTPREV-DOC-26:
     # O Anexo I lista aposentados e pensionistas com nome e CPF.
+    pendente: o recadastramento MT/MS/União de 2026 terminou em 11/09/2026; o chatbot dava as datas como calendário da prova de vida
     recorte:
       inicio: PORTARIA Nº 473/2026/MTPREV
       fim: ANEXO I RELAÇÃO DE APOSENTADOS

@@ -227,7 +227,7 @@
     tipo_pedido: informacao
     deve_conter:
       - [gov.br, reconhecimento facial]
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-06, MTPREV-DOC-25, MTPREV-DOC-26, MTPREV-DOC-27, MTPREV-DOC-29, MTPREV-DOC-41]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-06, MTPREV-DOC-25, MTPREV-DOC-27, MTPREV-DOC-29, MTPREV-DOC-41]
     minuta: obrigatoria
   porque: >
     Portaria 476/2026 (DOC-25), art. 4º: a prova de vida pode ser feita "por reconhecimento
