@@ -48,7 +48,8 @@ class OCRTesseract:
     def provedor(self) -> str:
         return "tesseract"
 
-    def _executar(self, imagem: Image.Image) -> ResultadoOCR:
+    def ler(self, imagem: Image.Image) -> ResultadoOCR:
+        """Síncrono, para quem já está fora do event loop (a indexação do acervo)."""
         preparada = preprocessar_para_ocr(imagem) if self._preprocessar else imagem
         dados = pytesseract.image_to_data(
             preparada,
@@ -75,7 +76,7 @@ class OCRTesseract:
         )
 
     async def reconhecer_imagem(self, imagem: Image.Image) -> ResultadoOCR:
-        return await asyncio.to_thread(self._executar, imagem)
+        return await asyncio.to_thread(self.ler, imagem)
 
 
 class OCREasyOCR:

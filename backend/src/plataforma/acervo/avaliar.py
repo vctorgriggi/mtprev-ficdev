@@ -178,7 +178,7 @@ def corpus() -> list[tuple[DocumentoAcervo, list[Pagina]]]:
         caminho = coleta.localizar(doc, ajuste)
         if ajuste.pendente or caminho is None:
             continue
-        docs.append((doc, extracao.extrair(caminho, ajuste)))
+        docs.append((doc, extracao.extrair(caminho, ajuste, extracao.leitor_local())))
     return docs
 
 

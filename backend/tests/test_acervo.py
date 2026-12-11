@@ -1,5 +1,6 @@
 """Pipeline do acervo sem rede e sem OpenAI: extração, recorte, trechos, índice e a ferramenta."""
 
+import io
 import json
 import re
 import zlib
@@ -8,6 +9,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from PIL import Image, ImageDraw
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.acervo import avaliar, coleta, extracao, indice
@@ -353,3 +355,43 @@ def test_gabarito_da_avaliacao_separa_documento_e_secao() -> None:
     assert avaliar.relevante(pergunta, "MTPREV-DOC-01", trecho("Solicitar Pensão por Morte"))
     assert not avaliar.relevante(pergunta, "MTPREV-DOC-01", trecho("Solicitar CTC"))
     assert not avaliar.relevante(pergunta, "MTPREV-DOC-04", trecho(None))
+
+
+def _pdf_so_imagem() -> bytes:
+    """Uma página sem camada de texto, como a portaria digitalizada."""
+    imagem = Image.new("RGB", (400, 120), "white")
+    ImageDraw.Draw(imagem).text((20, 50), "PORTARIA 1068", fill="black")
+    saida = io.BytesIO()
+    imagem.save(saida, format="PDF")
+    return saida.getvalue()
+
+
+def _jpeg() -> bytes:
+    saida = io.BytesIO()
+    Image.new("RGB", (40, 20), "white").save(saida, format="JPEG")
+    return saida.getvalue()
+
+
+def test_pagina_digitalizada_e_imagem_passam_pelo_ocr_do_acervo() -> None:
+    lidas: list[tuple[int, int]] = []
+
+    def ler(imagem: Image.Image) -> str:
+        lidas.append(imagem.size)
+        return "Art. 1º Fica instituído o SISPREV Web no âmbito do MTPrev."
+
+    sem_ajuste = carregar_curadoria().de("MTPREV-DOC-32")
+    pdf = extracao.extrair_conteudo(_pdf_so_imagem(), "pdf", sem_ajuste, ler)
+    assert [p.numero for p in pdf] == [1]
+    assert "SISPREV Web" in pdf[0].texto
+
+    jpg = extracao.extrair_conteudo(_jpeg(), "jpg", sem_ajuste, ler)
+    assert jpg == [Pagina(1, None, "Art. 1º Fica instituído o SISPREV Web no âmbito do MTPrev.")]
+    assert len(lidas) == 2
+
+    # Sem leitor (fora do contêiner), o documento digitalizado não tem texto: não entra.
+    assert extracao.extrair_conteudo(_jpeg(), "jpg", sem_ajuste) == []
+    assert extracao.extrair_conteudo(_pdf_so_imagem(), "pdf", sem_ajuste) == []
+
+
+def test_coleta_reconhece_a_imagem_do_calendario() -> None:
+    assert coleta.conferir(_jpeg(), FormatoDocumento.OUTRO) == "jpg"
