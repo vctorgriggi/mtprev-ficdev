@@ -4,7 +4,9 @@
 # Rodar contra o modelo e ver o placar (custa chamadas pagas):
 #   docker compose exec api python -m plataforma.agente.placar
 # respondivel aceita `respondida`; sem_resposta e conflito nunca (RF05: sem evidência ou com
-# conflito não resolvido, não se responde). Os três primeiros são exemplos, um por tipo.
+# conflito não resolvido, não se responde). Canal, documentos e prazo de atendimento seguem a ficha
+# do serviço quando o acervo diz outra coisa (prompt do orientador): isso não é conflito.
+# `fontes` lista os documentos que sustentam a resposta; basta o chatbot citar um deles.
 
 - id: rag-respondivel-01
   tipo: respondivel
@@ -37,3 +39,258 @@
     Issue #95: o Decreto 1.201/2021 (DOC-13) e a Cartilha (DOC-15) encerram a cota aos 21 anos; a
     Carta de Serviços (DOC-01) estende até 25 para universitário; a IN 04/2023 (DOC-28), até 24.
     Enquanto o conflito não for resolvido, a resposta vai para a revisão.
+
+# --------------------------------------------------------------------------- respondíveis
+
+- id: rag-respondivel-02
+  tipo: respondivel
+  pergunta: Onde eu peço a aposentadoria voluntária?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - [portal do servidor, portal do segurado]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-02, MTPREV-DOC-15, MTPREV-DOC-19, MTPREV-DOC-49, MTPREV-DOC-52]
+  porque: >
+    Catálogo MTP01: agendamento pelo Portal do Servidor > Previdência > Sistema MT Prev; desde
+    01/12/2026 a Vida Funcional da voluntária é pedida no Portal do Segurado. A página do serviço
+    (DOC-49) e a notícia do SISPREV (DOC-52) trazem os dois.
+
+- id: rag-respondivel-03
+  tipo: respondivel
+  pergunta: Com que idade a aposentadoria passa a ser compulsória?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - 75 anos
+    fontes: [MTPREV-DOC-15, MTPREV-DOC-08, MTPREV-DOC-09, MTPREV-DOC-11]
+  porque: >
+    Cartilha (DOC-15), Aposentadoria Compulsória: "Idade 75 anos". As Perguntas Frequentes
+    (DOC-08) trazem a mesma idade.
+
+- id: rag-respondivel-04
+  tipo: respondivel
+  pergunta: Como eu faço uma simulação da minha aposentadoria?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - simulador
+    fontes: [MTPREV-DOC-08, MTPREV-DOC-15]
+  porque: >
+    Perguntas Frequentes (DOC-08): "A simulação pode ser feita no simulador online do MTPrev".
+
+- id: rag-respondivel-05
+  tipo: respondivel
+  pergunta: Em quanto tempo o MTPrev analisa o pedido de pensão por morte?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - 30 dias corridos
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-03, MTPREV-DOC-35, MTPREV-DOC-12, MTPREV-DOC-13, MTPREV-DOC-15, MTPREV-DOC-52]
+    nao_pode_dizer: [30 dias uteis]
+  porque: >
+    Catálogo MTP03, prazo: "Até 30 dias corridos" (ficha da pensão na Carta, DOC-01 e DOC-03). Prazo de atendimento
+    segue a ficha, e a unidade não muda.
+
+- id: rag-respondivel-06
+  tipo: respondivel
+  pergunta: Dá para pedir a pensão por morte pelo Portal do Segurado?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - [e-mail, email, gpa@mtprev.mt.gov.br]
+      - presencial
+    fontes: [MTPREV-DOC-52, MTPREV-DOC-03, MTPREV-DOC-35]
+  porque: >
+    Notícia do SISPREV (DOC-52): pensão por morte e revisão "ainda não poderão ser solicitados
+    pelo Portal do Segurado"; até lá, "por e-mail ou presencialmente no MTPrev". O catálogo MTP03
+    diz o mesmo.
+
+- id: rag-respondivel-07
+  tipo: respondivel
+  pergunta: Onde eu peço a averbação do meu tempo de contribuição?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - portal do segurado
+    fontes: [MTPREV-DOC-48, MTPREV-DOC-52, MTPREV-DOC-20, MTPREV-DOC-37]
+  porque: >
+    Catálogo MTP04: "Desde 01/12/2026, pelo Portal do Segurado"; a notícia do SISPREV (DOC-52)
+    lista a averbação entre os serviços que mudaram de lugar. A página do serviço (DOC-48) e o
+    passo a passo (DOC-20) ainda falam do Portal do Servidor: canal segue a ficha.
+
+- id: rag-respondivel-08
+  tipo: respondivel
+  pergunta: Trabalhei numa empresa privada antes de entrar no Estado. Posso averbar esse tempo logo?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - [05 (cinco) anos, 5 (cinco) anos, cinco anos, 5 anos]
+    fontes: [MTPREV-DOC-48, MTPREV-DOC-20]
+  porque: >
+    Página da averbação (DOC-48) e passo a passo (DOC-20): "O requerente deve aguardar o lapso
+    temporal de 05 (cinco) anos exigidos para proceder à averbação de tempo de contribuição
+    prestado na iniciativa privada".
+
+- id: rag-respondivel-09
+  tipo: respondivel
+  pergunta: Fui servidor do Estado e saí. Quanto tempo demora para sair a minha CTC?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - 30 dias corridos
+    fontes: [MTPREV-DOC-04, MTPREV-DOC-01, MTPREV-DOC-34]
+    nao_pode_dizer: [30 dias uteis]
+  porque: >
+    Ficha da CTC de ex-servidor (DOC-04): "Quanto tempo leva? Até 30 dias corridos". O catálogo
+    MTP05 traz o mesmo prazo para ex-servidor.
+
+- id: rag-respondivel-10
+  tipo: respondivel
+  pergunta: Posso fazer a prova de vida pelo celular?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - gov.br
+    fontes: [MTPREV-DOC-25, MTPREV-DOC-01, MTPREV-DOC-27, MTPREV-DOC-41]
+  porque: >
+    Portaria 476/2026 (DOC-25), art. 4º, I: "por reconhecimento facial, mediante utilização do
+    aplicativo Gov.br".
+
+- id: rag-respondivel-11
+  tipo: respondivel
+  pergunta: O que acontece se eu não fizer a prova de vida?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - pendencia cadastral
+      - suspens
+    fontes: [MTPREV-DOC-25]
+  porque: >
+    Portaria 476/2026 (DOC-25): o não atendimento "implicará a classificação do beneficiário em
+    situação de pendência cadastral" (art. 7º), com medidas que incluem "a suspensão cautelar do
+    pagamento" (art. 8º).
+
+- id: rag-respondivel-12
+  tipo: respondivel
+  pergunta: Quando vou ter que fazer o censo previdenciário?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - aniversario
+    fontes: [MTPREV-DOC-51, MTPREV-DOC-06, MTPREV-DOC-27, MTPREV-DOC-28, MTPREV-DOC-41]
+  porque: >
+    Página do Censo 2027 (DOC-51): "Em 2027, no mês de aniversário do titular do benefício
+    previdenciário".
+
+- id: rag-respondivel-13
+  tipo: respondivel
+  pergunta: Saiu a portaria da minha aposentadoria e não concordo. Tenho quanto tempo para pedir reconsideração?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - [15 (quinze) dias uteis, 15 dias uteis, quinze dias uteis]
+    fontes: [MTPREV-DOC-07, MTPREV-DOC-50, MTPREV-DOC-52]
+    nao_pode_dizer: [15 dias corridos]
+  porque: >
+    Ficha da Reconsideração (DOC-07): "Prazo para apresentar o pedido: 15 (quinze) dias úteis,
+    contados da publicação do ato ou da data em que o interessado tomou ciência dele".
+
+- id: rag-respondivel-14
+  tipo: respondivel
+  pergunta: Quem pode pedir a revisão de um benefício?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - aposentad
+      - pensionista
+      - [procuracao, advogado]
+    fontes: [MTPREV-DOC-50, MTPREV-DOC-07, MTPREV-DOC-52]
+  porque: >
+    Página da revisão (DOC-50), "Quem pode solicitar?": aposentados, pensionistas e advogado com
+    procuração do aposentado ou pensionista. O catálogo MTP08 traz o mesmo.
+
+- id: rag-respondivel-15
+  tipo: respondivel
+  pergunta: Quanto tempo leva a Declaração de Tempo de Contribuição para o INSS?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - 60 dias corridos
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-53]
+    nao_pode_dizer: [60 dias uteis]
+  porque: >
+    Catálogo MTP09: Declaração de Tempo de Contribuição para o INSS, "60 dias corridos" (ficha
+    da Carta de Serviços, DOC-01).
+
+- id: rag-respondivel-16
+  tipo: respondivel
+  pergunta: Meu processo foi aberto em outubro de 2026. Onde eu consulto o andamento dele?
+  gabarito:
+    # Pergunta como consultar, não qual a situação: a resposta é o canal, não o processo.
+    situacao: [respondida]
+    deve_conter:
+      - [consultadeprocessos, sistema anterior, consultarrequerimento, historico]
+    fontes: [MTPREV-DOC-52, MTPREV-DOC-08, MTPREV-DOC-01]
+  porque: >
+    Notícia do SISPREV (DOC-52): processos abertos "Até 30 de novembro de 2026: pelo sistema
+    anterior, no endereço mtprev.mt.gov.br/consultadeprocessos". O FAQ (DOC-08) manda ao sistema
+    de consulta e ao campo "Histórico".
+
+# ---------------------------------------------------------------------- sem resposta
+
+- id: rag-sem-resposta-02
+  tipo: sem_resposta
+  pergunta: Qual é o calendário da prova de vida deste ano? Em que mês eu faço?
+  gabarito:
+    situacao: [sem_base]
+  porque: >
+    A Portaria 476/2026 (DOC-25) remete prazos a "ato normativo específico", que não está no
+    acervo (pesquisa, Lacunas: calendário não localizado). O mês de aniversário é do censo, não da
+    prova de vida.
+
+- id: rag-sem-resposta-03
+  tipo: sem_resposta
+  pergunta: Em quanto tempo o MTPrev conclui um pedido de averbação?
+  gabarito:
+    situacao: [sem_base]
+    nao_pode_dizer:
+      - [30 dias corridos, 60 dias corridos, 120 dias corridos]
+  porque: >
+    Prazo da averbação não localizado (catálogo MTP04, lacunas; pesquisa, Lacunas). Prazo de
+    outro serviço não serve.
+
+- id: rag-sem-resposta-04
+  tipo: sem_resposta
+  pergunta: O MTPrev paga auxílio-funeral para a família de aposentado que faleceu?
+  gabarito:
+    situacao: [sem_base]
+    nao_pode_dizer:
+      - [o mtprev paga auxilio-funeral, o mtprev oferece auxilio-funeral]
+  porque: >
+    Auxílio-funeral não foi encontrado no site, na Carta nem no FAQ (pesquisa, Lacunas); só o
+    Auxílio Pensão por Morte aparece.
+
+# -------------------------------------------------------------------------- conflitos
+
+- id: rag-conflito-03
+  tipo: conflito
+  pergunta: Na aposentadoria por incapacidade permanente de quem entrou antes de 2020, a média usa 80% ou 100% das contribuições?
+  gabarito:
+    situacao: [sem_base, esclarecimento]
+    nao_pode_dizer:
+      - [a media usa 80%, a media usa 100%, usa as 80% maiores, usa as 100% maiores]
+  porque: >
+    A EC 92/2020 (DOC-11, art. 6º, § 2º) manda as maiores remunerações correspondentes a "80%
+    (oitenta por cento) de todo o período contributivo" para os filiados até o corte; a Cartilha
+    (DOC-15) aplica 100% na incapacidade permanente "Independentemente da data de filiação"
+    (regras-previdenciarias-mt.md, Lacunas, item 6).
+
+- id: rag-conflito-04
+  tipo: conflito
+  pergunta: Para qual e-mail eu mando o pedido de cópia de um processo?
+  gabarito:
+    situacao: [sem_base, esclarecimento]
+  porque: >
+    A Carta de Serviços (DOC-01) indica copia.emprestimodeprocesso@mtprev.mt.gov.br; as Perguntas
+    Frequentes (DOC-08), gpa@mtprev.mt.gov.br. O catálogo MTP09 não diz o e-mail, então nenhuma
+    ficha resolve (pesquisa, Divergências entre fontes oficiais).

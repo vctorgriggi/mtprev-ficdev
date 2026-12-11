@@ -22,6 +22,8 @@ servicos:
       - https://www.mtprev.mt.gov.br/aposentadoria-voluntaria
       - https://portal.mt.gov.br/v1/catalog/solicitar-aposentadoria-voluntaria-do-servidor-civil/pdf
     cobertura: completa
+    divergencias:
+      - "Média na incapacidade permanente de quem se filiou até 21/08/2020: a EC 92/2020 manda usar as maiores remunerações de 80% do período contributivo; a cartilha usa 100% independentemente da data de filiação"
 
   - codigo: MTP02
     nome: Simulação previdenciária
@@ -59,6 +61,8 @@ servicos:
       - https://portal.mt.gov.br/v1/catalog/solicitar-beneficio-de-pensao-por-morte/pdf
       - https://www.mtprev.mt.gov.br/-/5939591-regras-de-pensao-por-morte
     cobertura: completa
+    divergencias:
+      - "Filho estudante: o Decreto 1.201/2021 e a cartilha encerram a cota aos 21 anos; a Carta de Serviços estende até os 25 anos para universitário, e a IN 04/2023, até os 24"
 
   - codigo: MTP04
     nome: Averbação de tempo de contribuição
@@ -104,19 +108,18 @@ servicos:
     nome: Prova de vida
     pergunta_exemplo: Como realizar minha prova de vida?
     quem_pode: Aposentados e pensionistas do RPPS/MT, militares da reserva e reformados e pensionistas do SPSM/MT, e representantes legais
-    documentos:
-      - Documento de identificação (RG, CNH, CIN ou documento profissional), no presencial
+    documentos: []
     como_pedir:
       - Reconhecimento facial pelo app gov.br
       - Visita técnica, consulta ao SIRC ou presencial na sede
       - Quem não cumprir fica em pendência cadastral e o pagamento pode ser suspenso cautelarmente
     prazo: null
     canais: [App gov.br, Presencial, Visita técnica]
-    documentos_acervo: [MTPREV-DOC-25, MTPREV-DOC-26]
+    documentos_acervo: [MTPREV-DOC-25]
     urls:
       - https://www.mtprev.mt.gov.br/documents/5342163/80623717/Portaria+n%C2%BA+476+2026+MTPREV+%28Disciplina+a+Prova+de+Vida%29.pdf/2b91a239-0140-2e7a-8b98-3f624e788b5c?t=1786028621952
     cobertura: parcial
-    lacunas: [Calendário não localizado; a Portaria 476/2026 remete a ato normativo específico]
+    lacunas: [Calendário não localizado; a Portaria 476/2026 remete a ato normativo específico, Documento exigido no presencial não localizado; a lista da Portaria 473/2026 é do recadastramento MT/MS/União de 2026, encerrado]
 
   - codigo: MTP07
     nome: Censo previdenciário
@@ -175,6 +178,8 @@ servicos:
     urls:
       - https://www.mtprev.mt.gov.br/requerimentos-de-protocolo
     cobertura: completa
+    divergencias:
+      - "E-mail para pedir cópia de processo: a Carta de Serviços indica copia.emprestimodeprocesso@mtprev.mt.gov.br; as Perguntas Frequentes, gpa@mtprev.mt.gov.br"
 
   - codigo: MTP10
     nome: Andamento de solicitação

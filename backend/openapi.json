@@ -5469,6 +5469,14 @@
             },
             "type": "array",
             "title": "Lacunas"
+          },
+          "divergencias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Divergencias",
+            "description": "Fontes oficiais que se contradizem e nenhuma resolve; o chatbot se abstém"
           }
         },
         "additionalProperties": false,
