@@ -6,7 +6,6 @@ import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { dataHora } from '@/core/lib/formatos';
 import { LinkExterno, Pill } from '@/core/publico/blocos';
 import { classeBotao, CONTROLE, DICA, ROTULO } from '@/core/publico/estilos';
-import { Icone } from '@/core/publico/icone';
 import { perguntar } from '@/features/orientacao/acoes';
 import {
   MAXIMO_DE_TURNOS,
@@ -27,6 +26,7 @@ import {
   TOM_ETAPA,
 } from '@/features/solicitacoes/tipos';
 
+import { AvatarAssistente } from './avatar-assistente';
 import { FormularioComplementacao } from './complementacao';
 import { ConsultaPedido } from './consulta-pedido';
 import { PedidoNaConversa, type ServicoDoPedido } from './pedido-na-conversa';
@@ -193,8 +193,8 @@ function Resposta({
   const { servico } = orientacao;
   return (
     <div className="max-w-prose rounded-card border border-border bg-surface p-5 shadow-card">
-      <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-text-muted">
-        <Icone nome="conversa" className="size-4" />
+      <p className="mb-3 flex items-center gap-2.5 text-sm font-semibold text-text-muted">
+        <AvatarAssistente tamanho="p" />
         Assistente virtual
       </p>
       <p className="whitespace-pre-line text-text-strong">{orientacao.texto}</p>
