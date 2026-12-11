@@ -328,11 +328,11 @@ async def test_trecho_do_acervo_vira_fonte_que_a_barreira_aceita(sessao: AsyncSe
     assert [(f.titulo, f.pagina, f.secao) for f in certo.fontes] == [(doc.titulo, 1, None)]
 
     trocado = montar_dicionario(
-        _solicitacao(), Proposicao(proposta("MTPREV-DOC-25"), evidencias), 0
+        _solicitacao(), Proposicao(proposta("MTPREV-DOC-29"), evidencias), 0
     )
     barreira = next(v for v in trocado.verificacoes if v.regra == REGRA)
     assert trocado.minuta_resposta is None
-    assert "MTPREV-DOC-25: nenhuma ferramenta devolveu este documento" in barreira.detalhe
+    assert "MTPREV-DOC-29: nenhuma ferramenta devolveu este documento" in barreira.detalhe
 
 
 def test_gabarito_da_avaliacao_separa_documento_e_secao() -> None:

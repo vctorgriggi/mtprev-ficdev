@@ -172,15 +172,15 @@ export function MolduraPainel({
             </Box>
           </Typography>
           <Box sx={{ flexGrow: 1 }} />
-          {/* À direita: a ajuda, o link para fora (o site) e, depois do divisor, o que é da
-              pessoa. */}
-          {ajuda}
+          {/* À direita: o link para fora (o site) e, depois do divisor, as ferramentas de quem usa
+              o painel, em ícones: a ajuda, o tema e a conta. */}
           <VerOSite />
           <Divider
             orientation="vertical"
             flexItem
             sx={{ borderColor: alpha('#fff', 0.24), my: 1.5, mx: 0.5 }}
           />
+          {ajuda}
           <SeletorTema />
           {usuario}
         </Toolbar>

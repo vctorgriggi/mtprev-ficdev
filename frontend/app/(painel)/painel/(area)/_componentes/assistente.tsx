@@ -12,6 +12,7 @@ import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
 
@@ -333,30 +334,19 @@ export function Assistente() {
         </Box>
       </Paper>
 
-      <Button
-        ref={botao}
-        color="inherit"
-        size="small"
-        aria-label="Dúvidas: assistente de consulta"
-        aria-expanded={aberto}
-        aria-controls={`${id}-painel`}
-        onClick={() => (aberto ? fechar() : setAberto(true))}
-        startIcon={<QuestionAnswerRoundedIcon fontSize="small" />}
-        sx={{
-          textTransform: 'none',
-          fontWeight: 500,
-          minWidth: 0,
-          // No celular, só o ícone: o nome vai pelo aria-label.
-          '& .MuiButton-startIcon': {
-            mr: { xs: 0, sm: 1 },
-            ml: { xs: 0, sm: -0.5 },
-          },
-        }}
-      >
-        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-          Dúvidas
-        </Box>
-      </Button>
+      <Tooltip title="Dúvidas: assistente de consulta">
+        <IconButton
+          ref={botao}
+          color="inherit"
+          size="small"
+          aria-label="Dúvidas: assistente de consulta"
+          aria-expanded={aberto}
+          aria-controls={`${id}-painel`}
+          onClick={() => (aberto ? fechar() : setAberto(true))}
+        >
+          <QuestionAnswerRoundedIcon />
+        </IconButton>
+      </Tooltip>
     </>
   );
 }

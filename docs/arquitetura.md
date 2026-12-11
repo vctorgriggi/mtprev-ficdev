@@ -9,8 +9,9 @@ Como o sistema funciona no código. As escolhas de ferramenta e as camadas de da
 | Contêiner | O que roda |
 |---|---|
 | `web` | Next.js: site público e área do segurado (Tailwind), painel interno (MUI). Só o servidor do Next chama a API. O navegador recebe HTML e envia server actions. |
-| `api` | FastAPI: login do painel e da área do segurado, solicitações, revisão, chatbot, simulador, catálogo de serviços e acervo. Aplica as migrações ao subir. |
+| `api` | FastAPI: login do painel e da área do segurado, solicitações, revisão, chatbot do site e assistente do painel, simulador, catálogo de serviços, acervo, indicadores, relatório gerencial e trilha de auditoria. Aplica as migrações ao subir. |
 | `worker` | arq sobre o Redis. Roda o agente num pedido, entrega a resposta aprovada, coleta e indexa um documento do acervo a pedido do painel e, a cada minuto, reenfileira o pedido parado. |
+| `dashboard` | Streamlit, em `/painel/dashboard`: os indicadores da `gold`, só leitura. É cliente da API como o `web`, com o token do cookie do painel. |
 | `postgres` | PostgreSQL com pgvector: base operacional, índice do acervo e os schemas `bronze`, `silver` e `gold`. |
 | `redis` | Fila do worker e cota do chatbot. |
 | volume `arquivos` | Anexos dos pedidos, guardados pelo sha256, e os arquivos do acervo. |
@@ -54,6 +55,21 @@ pergunta e chama o orientador. Uma resposta barrada ganha uma segunda tentativa,
 problemas apontados. Pergunta sobre um pedido abre a consulta por protocolo e código, e o
 modelo nunca vê o pedido.
 
+**Assistente do painel.** `POST /orientacao/painel` passa pelo mesmo caminho do chatbot, com o
+prompt `consultor.md` e textos fixos para o servidor. Exige login no painel, a cota conta por
+conta, e o assistente não vê pedido nenhum.
+
+**Relatório gerencial.** O `analista_gestao` gera o relatório com um recorte. A API calcula os 5
+quadros na `gold`, congela-os no relatório e o modelo redige só a partir deles, sem ferramentas.
+A barreira dos números (`relatorios/verificacao.py`) recusa número sem origem nos quadros, com
+uma segunda chance; recusada de novo, nada é gravado. O analista edita, regera, aprova, reprova ou
+pede correção (`relatorios/estados.py`), e o `gestor` vê só o aprovado. Aprovar um relatório não
+aprova solicitação nenhuma.
+
+**Auditoria.** Cada execução do modelo e cada entrega gravam uma linha em `auditoria`, com
+etapa, tentativa, tempo, modelo, versão do prompt, tokens, custo e hash da entrada e da saída
+(`agente.propor`, `worker.entregar`, `relatorio.gerar`). O `auditor` a lê na ficha do pedido.
+
 **Acervo.** O catálogo e a curadoria ficam em `dominio/mtprev/acervo/`, revisados por PR. A
 coleta e a indexação rodam pela linha de comando (`python -m plataforma.acervo`) ou pelo
 painel do curador, que põe o pedido na fila do worker. O painel também suspende um documento
@@ -68,6 +84,7 @@ da busca sem apagar o índice.
 | Fila fora do ar quando o pedido foi gravado | `varrer_parados`, a cada minuto, reenfileira o pedido parado há mais de 2 minutos |
 | Duas decisões ao mesmo tempo | Trava otimista na solicitação (`versao_registro`); a segunda recebe 409 |
 | Modelo fora do ar ou lento | Tempo limite por chamada, até 4 chamadas de ferramenta por execução e 3 tentativas com espera crescente; depois, `erro_processamento` e o botão Reprocessar |
+| Duas ações no mesmo relatório (o duplo clique em regerar) | A linha do relatório fica travada até o commit; a segunda ação espera, vê a situação que a primeira deixou e recebe 409 se não couber mais |
 | Pedido do acervo perdido | Um pedido por documento; passados 20 minutos sem conclusão, o painel aceita outro |
 
 ## O que ainda não existe
@@ -76,6 +93,6 @@ Depende de outras trilhas ([divisão](planejamento/divisao-de-tarefas.md)):
 
 - extração do conteúdo dos anexos, OCR e transcrição de áudio (B). Hoje o agente sabe quantos
   anexos chegaram, mas não o que dizem;
-- registro de auditoria por execução, com ferramentas, tempos e custos (C);
-- indicadores na `gold`, dashboard e relatório gerencial (C, com as telas da A);
+- geradores de dados sintéticos e a carga deles na `bronze` e na `silver` (B). Sem carga, o
+  dashboard e o relatório gerencial mostram quadros vazios;
 - canal WhatsApp (C).
