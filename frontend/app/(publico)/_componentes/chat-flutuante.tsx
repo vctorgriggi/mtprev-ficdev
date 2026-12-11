@@ -1,20 +1,21 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import { classeBotao } from '@/core/publico/estilos';
 import { Icone } from '@/core/publico/icone';
 import { sugestoesDaPagina } from '@/features/orientacao/sugestoes';
 
+import { useAssistente } from './assistente-do-site';
 import { AvatarAssistente } from './avatar-assistente';
 import { Conversa } from './conversa';
 import type { ServicoDoPedido } from './pedido-na-conversa';
 
 /**
  * O assistente em qualquer página do site, num painel que abre do canto. Mora no layout: a
- * conversa continua de uma página para outra. Na home e na página Dúvidas some, porque nelas a
- * conversa já está na página.
+ * conversa continua de uma página para outra, e a entrada da home pergunta por ele. Na página
+ * Dúvidas some, porque ela já é o chat.
  * Só o endereço da página escolhe as sugestões; nada da tela vai ao assistente.
  */
 export function ChatFlutuante({
@@ -25,7 +26,7 @@ export function ChatFlutuante({
   servicos: readonly ServicoDoPedido[];
 }) {
   const caminho = usePathname();
-  const [aberto, setAberto] = useState(false);
+  const { aberto, abrir, fechar: fecharPainel, conversa } = useAssistente();
   const id = useId();
   const botao = useRef<HTMLButtonElement>(null);
   const painel = useRef<HTMLElement>(null);
@@ -35,17 +36,13 @@ export function ChatFlutuante({
   }, [aberto]);
 
   function fechar() {
-    setAberto(false);
+    fecharPainel();
     botao.current?.focus();
   }
 
   // Escondido, e não desmontado: voltar da página Dúvidas não apaga a conversa.
   return (
-    <div
-      className={
-        caminho === '/' || caminho === '/duvidas' ? 'hidden' : 'print:hidden'
-      }
-    >
+    <div className={caminho === '/duvidas' ? 'hidden' : 'print:hidden'}>
       {/* Fechado, fica invisível e inerte em vez de sair da página: assim a transição roda e a
           conversa não se perde. A visibilidade só transiciona ao fechar: ao abrir, um painel
           ainda invisível recusaria o foco. No computador, longe da borda do VLibras. */}
@@ -80,6 +77,7 @@ export function ChatFlutuante({
           </button>
         </header>
         <Conversa
+          ref={conversa}
           compacta
           sugestoes={sugestoesDaPagina(caminho, perguntaDoServico)}
           servicos={servicos}
@@ -90,7 +88,7 @@ export function ChatFlutuante({
         type="button"
         aria-expanded={aberto}
         aria-controls={`${id}-painel`}
-        onClick={() => (aberto ? fechar() : setAberto(true))}
+        onClick={() => (aberto ? fechar() : abrir())}
         className={`fixed right-6 bottom-6 z-40 min-h-12 sm:right-16 ${classeBotao()} ${aberto ? 'max-sm:hidden' : ''}`}
       >
         <Icone nome={aberto ? 'fechar' : 'conversa'} className="size-5" />

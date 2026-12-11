@@ -6,10 +6,9 @@ import { TELEFONE } from '@/core/publico/contato';
 import { Icone, type NomeIcone } from '@/core/publico/icone';
 import { SUGESTOES_DA_HOME } from '@/features/orientacao/sugestoes';
 import { listarServicos } from '@/features/servicos/api';
-import { servicosDoPedido } from '@/features/servicos/tipos';
 
 import { AvatarAssistente } from './_componentes/avatar-assistente';
-import { Conversa } from './_componentes/conversa';
+import { EntradaAssistente } from './_componentes/entrada-assistente';
 import {
   ErroCarga,
   GradeServicos,
@@ -82,16 +81,6 @@ async function Servicos() {
   );
 }
 
-async function ConversaDaHome() {
-  const r = await listarServicos();
-  return (
-    <Conversa
-      sugestoes={SUGESTOES_DA_HOME}
-      servicos={r.ok ? servicosDoPedido(r.dados) : []}
-    />
-  );
-}
-
 const POSICAO_CIRCULOS = {
   direita: '-top-28 -right-32',
   esquerda: '-bottom-48 -left-40 rotate-180',
@@ -114,7 +103,7 @@ function Circulos({ lado }: { lado: keyof typeof POSICAO_CIRCULOS }) {
   );
 }
 
-/** A conversa é a porta de entrada; o chat flutuante some nesta página para não haver duas. */
+/** A porta de entrada: perguntar aqui abre o chat do site, onde a conversa continua. */
 function Assistente() {
   return (
     <div className="rounded-card bg-surface p-5 text-text-strong shadow-card-hover sm:p-7">
@@ -128,9 +117,7 @@ function Assistente() {
           </p>
         </div>
       </div>
-      <Suspense fallback={<div className="min-h-72" aria-busy="true" />}>
-        <ConversaDaHome />
-      </Suspense>
+      <EntradaAssistente sugestoes={SUGESTOES_DA_HOME} />
     </div>
   );
 }

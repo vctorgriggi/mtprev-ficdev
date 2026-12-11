@@ -1,7 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, useTransition } from 'react';
+import {
+  type Ref,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
 
 import { dataHora } from '@/core/lib/formatos';
 import { LinkExterno, Pill } from '@/core/publico/blocos';
@@ -263,15 +271,20 @@ function Resposta({
  * A conversa com o assistente: na página Dúvidas e no chat flutuante do site. `compacta` é a
  * versão do painel flutuante, com a caixa de pergunta menor.
  */
+/** O que fica de fora pode fazer com a conversa: mandar uma pergunta, como a entrada da home. */
+export type ControleConversa = { perguntar: (texto: string) => void };
+
 export function Conversa({
   sugestoes,
   servicos,
   compacta = false,
+  ref,
 }: {
   sugestoes: readonly string[];
   /** Os serviços que viram pedido; vazio, o pedido segue pelo formulário do site. */
   servicos: readonly ServicoDoPedido[];
   compacta?: boolean;
+  ref?: Ref<ControleConversa>;
 }) {
   // As duas conversas podem estar no HTML ao mesmo tempo: os ids não se repetem.
   const id = useId();
@@ -328,6 +341,8 @@ export function Conversa({
       ]);
     });
   }
+
+  useImperativeHandle(ref, () => ({ perguntar: enviar }));
 
   const registro = (
     <div
