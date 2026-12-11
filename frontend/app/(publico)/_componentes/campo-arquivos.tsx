@@ -19,11 +19,15 @@ export function CampoArquivos({
   rotulo,
   recusasDoServidor,
   jaAnexados = 0,
+  extensoes = EXTENSOES_ACEITAS,
+  dica,
 }: {
   rotulo: string;
   recusasDoServidor?: string[];
   /** Anexos que vão antes destes no formulário: a gravação de áudio. */
   jaAnexados?: number;
+  extensoes?: readonly string[];
+  dica?: string;
 }) {
   // Na conversa do site, o campo pode estar na página duas vezes: os ids não se repetem.
   const id = useId();
@@ -46,15 +50,15 @@ export function CampoArquivos({
         {rotulo} <span className="font-normal text-text-muted">(opcional)</span>
       </label>
       <p id={`${id}-dica`} className={DICA}>
-        Até {ANEXOS_POR_PEDIDO} arquivos de até 10 MB cada, contando a gravação:
-        PDF, Word (.docx), Excel (.xlsx), CSV, JSON ou áudio.
+        {dica ??
+          `Até ${ANEXOS_POR_PEDIDO} arquivos de até 10 MB cada, contando a gravação: PDF, Word (.docx), Excel (.xlsx), CSV, JSON ou áudio.`}
       </p>
       <input
         id={`${id}-arquivos`}
         name="arquivos"
         type="file"
         multiple
-        accept={EXTENSOES_ACEITAS.join(',')}
+        accept={extensoes.join(',')}
         onChange={(e) => setEscolhidos([...(e.target.files ?? [])])}
         aria-invalid={recusas.length > 0}
         aria-describedby={

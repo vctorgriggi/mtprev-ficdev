@@ -4476,8 +4476,9 @@
           "texto": {
             "type": "string",
             "maxLength": 5000,
-            "minLength": 3,
-            "title": "Texto"
+            "title": "Texto",
+            "description": "Obrigatório quando nenhum áudio for enviado; se preenchido, ao menos 3 chars",
+            "default": ""
           },
           "cpf": {
             "anyOf": [
@@ -4506,8 +4507,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "servico",
-          "texto"
+          "servico"
         ],
         "title": "NovaSolicitacao",
         "description": "O pedido do portal, sem login. O canal não vem do cliente: um \"area_segurado\" informado\naqui faria o painel tratar como autenticado quem não entrou."
@@ -4520,8 +4520,9 @@
           "texto": {
             "type": "string",
             "maxLength": 5000,
-            "minLength": 3,
-            "title": "Texto"
+            "title": "Texto",
+            "description": "Obrigatório quando nenhum áudio for enviado; se preenchido, ao menos 3 chars",
+            "default": ""
           },
           "arquivos": {
             "items": {
@@ -4537,8 +4538,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "servico",
-          "texto"
+          "servico"
         ],
         "title": "NovaSolicitacaoDoSegurado",
         "description": "Na área logada o vínculo com o segurado vem da sessão, não de um CPF digitado."
