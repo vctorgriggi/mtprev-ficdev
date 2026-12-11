@@ -4,14 +4,18 @@ semear                  segurados na base e atendimentos na bronze, refinados at
                         `docker compose up` roda este na subida, e rodar de novo não duplica
 segurados ARQUIVO       grava a massa em JSONL, sem tocar no banco
 atendimentos ARQUIVO    grava os atendimentos em JSONL, como a bronze recebe
+casos [PASTA]           grava os casos com arquivos (requerimentos preenchidos, digitalizados ou
+                        fotografados) e o casos.jsonl; padrão: casos/ no volume de arquivos
 """
 
 import argparse
 import asyncio
 from pathlib import Path
 
+from plataforma.config import configuracao
 from plataforma.geradores.atendimentos import gerar_atendimentos
 from plataforma.geradores.carga import semear
+from plataforma.geradores.casos import gerar_casos
 from plataforma.geradores.parametros import parametros
 from plataforma.geradores.segurados import gerar_segurados
 from plataforma.persistencia.sessao import fabrica_sessoes
@@ -24,6 +28,9 @@ def main() -> None:
     comandos.add_parser("semear")
     for nome in ("segurados", "atendimentos"):
         comandos.add_parser(nome).add_argument("arquivo", type=Path)
+    c = comandos.add_parser("casos")
+    c.add_argument("pasta", type=Path, nargs="?", default=configuracao().arquivos_dir / "casos")
+    c.add_argument("--quantos", type=int, default=12)
     args = raiz.parse_args()
     p = parametros()
 
@@ -36,6 +43,9 @@ def main() -> None:
             linhas = gerar_atendimentos(p, args.escala)
             args.arquivo.write_text("\n".join(linhas) + "\n", encoding="utf-8")
             print(f"{len(linhas)} atendimento(s) em {args.arquivo}")
+        case "casos":
+            casos = gerar_casos(p, args.pasta, args.quantos)
+            print(f"{len(casos)} caso(s) em {args.pasta}")
         case "semear":
 
             async def rodar() -> None:

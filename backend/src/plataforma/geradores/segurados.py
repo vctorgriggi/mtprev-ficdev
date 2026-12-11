@@ -82,7 +82,8 @@ def gerar_segurados(p: Parametros, escala: float = 1.0) -> list[Segurado]:
         segurados.append(
             Segurado(
                 matricula=f"{p.prefixo_matricula}{numero:06d}",
-                nome=" ".join([primeiro, *rng.sample(p.nomes.sobrenomes, 2)]),
+                # Em letra de forma, como os formulários do MTPrev pedem e o órgão registra.
+                nome=" ".join([primeiro, *rng.sample(p.nomes.sobrenomes, 2)]).upper(),
                 cpf=cpf_ficticio(base),
                 data_nascimento=_nascimento(p, rng, plano, situacao),
                 sexo="F" if feminino else "M",

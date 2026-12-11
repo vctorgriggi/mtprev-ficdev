@@ -2,7 +2,10 @@
 
 import json
 from collections import Counter
+from pathlib import Path
 
+from PIL import Image
+from pypdf import PdfReader
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,6 +14,7 @@ from plataforma.contratos.enums import Plano, SituacaoSegurado
 from plataforma.contratos.segurado import cpf_tem_digitos_validos
 from plataforma.geradores.atendimentos import gerar_atendimentos
 from plataforma.geradores.carga import semear
+from plataforma.geradores.casos import gerar_casos
 from plataforma.geradores.parametros import parametros
 from plataforma.geradores.segurados import cpf_ficticio, gerar_segurados, total
 from plataforma.persistencia.modelos import AtendimentoSilverModelo, RejeitadoModelo, SeguradoModelo
@@ -27,6 +31,8 @@ def test_massa_inteira_bate_com_o_draa_e_o_cpf_nunca_existe() -> None:
     assert len({s.cpf for s in segurados}) == len({s.matricula for s in segurados}) == 88_371
     assert not any(cpf_tem_digitos_validos(s.cpf) for s in segurados)
     assert all(s.matricula.startswith(P.prefixo_matricula) for s in segurados)
+    # Em letra de forma, como o órgão registra.
+    assert all(s.nome == s.nome.upper() for s in segurados)
     assert all(s.cargo is None for s in segurados if s.situacao is SituacaoSegurado.PENSIONISTA)
     militares = {s.orgao_sigla for s in segurados if s.plano is Plano.MILITAR}
     assert militares == set(P.orgao_militar)
@@ -82,3 +88,27 @@ async def test_semear_grava_e_rodar_de_novo_nao_duplica(sessao: AsyncSession) ->
     rejeitados = await sessao.scalar(select(func.count()).select_from(RejeitadoModelo))
     assert gravados is not None and rejeitados is not None
     assert gravados + rejeitados == linhas
+
+
+def test_casos_trazem_o_requerimento_do_servico_e_o_manifesto(tmp_path: Path) -> None:
+    casos = gerar_casos(P, tmp_path, quantos=4)
+    matriculas = {s.matricula for s in gerar_segurados(P)}
+    manifesto = [json.loads(linha) for linha in (tmp_path / "casos.jsonl").read_text().splitlines()]
+    assert [c["identificador"] for c in manifesto] == [c.identificador for c in casos]
+    assert {c.servico.value for c in casos} == {"MTP03", "MTP05", "MTP08", "MTP09"}
+    for caso in casos:
+        assert caso.matricula in matriculas
+        assert not cpf_tem_digitos_validos(caso.cpf)
+        (arquivo,) = caso.arquivos
+        caminho = tmp_path / caso.identificador / arquivo.nome
+        if arquivo.formato == "pdf":
+            leitor = PdfReader(caminho)
+            assert len(leitor.pages) == 1
+            # Digitalizado: só imagem, o texto sai pelo OCR.
+            assert not (leitor.pages[0].extract_text() or "").strip()
+        else:
+            with Image.open(caminho) as imagem:
+                assert imagem.format == "JPEG"
+    # Na pensão, quem pede não está na massa; a matrícula é a do instituidor.
+    pensao = next(c for c in casos if c.servico.value == "MTP03")
+    assert pensao.cpf not in {s.cpf for s in gerar_segurados(P)}

@@ -118,7 +118,7 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
 | Serviços, documentos exigidos e regras de aposentadoria | `dominio/mtprev/servicos/` e `dominio/mtprev/regras/` |
 | Documentos do acervo | `dominio/mtprev/acervo/manifesto.yaml` e `curadoria.yaml` |
 | Dados do dashboard | `backend/src/plataforma/camadas/` (bronze e silver) e `indicadores/` (gold) |
-| Dados sintéticos (segurados e atendimentos) | `dados/geradores/parametros.yaml` (números, com a fonte) e `backend/src/plataforma/geradores/` |
+| Dados sintéticos (segurados, atendimentos e casos com arquivos) | `dados/geradores/parametros.yaml` (números, com a fonte) e `backend/src/plataforma/geradores/`; `python -m plataforma.geradores casos` grava requerimentos preenchidos no volume de arquivos |
 | A tela do dashboard | `dashboard/` (Streamlit; lê só a API) |
 | O relatório gerencial | `backend/src/plataforma/relatorios/`; a tela, em `frontend/app/(painel)/painel/(area)/relatorios/` |
 | O conjunto de avaliação com gabarito | `dados/avaliacao/`; formato em `agente/gabarito.py`, placar em `agente/placar.py` |
