@@ -1982,7 +1982,7 @@ export interface components {
          * SituacaoOrientacao
          * @enum {string}
          */
-        SituacaoOrientacao: "respondida" | "sem_base" | "esclarecimento" | "andamento" | "fora_do_escopo" | "apoio";
+        SituacaoOrientacao: "respondida" | "sem_base" | "esclarecimento" | "andamento" | "pedido" | "fora_do_escopo" | "apoio";
         /**
          * SituacaoRelatorio
          * @description Relatório gerencial (RF09). Não se confunde com a situação de uma solicitação: aprovar um

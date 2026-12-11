@@ -30,6 +30,7 @@ class SituacaoOrientacao(StrEnum):
     SEM_BASE = "sem_base"  # nada nos documentos sustenta uma resposta
     ESCLARECIMENTO = "esclarecimento"  # pergunta de volta, quando a resposta depende do caso
     ANDAMENTO = "andamento"  # pergunta sobre um pedido: a tela consulta com protocolo e código
+    PEDIDO = "pedido"  # quer registrar um pedido: a tela abre o formulário na conversa
     FORA_DO_ESCOPO = "fora_do_escopo"
     APOIO = "apoio"  # sinal de risco de vida: texto fixo com o CVV, sem chamar o modelo
 

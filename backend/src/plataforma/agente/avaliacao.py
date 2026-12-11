@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from plataforma.agente.contratos import Consulta, Orientada
 from plataforma.agente.modelo import orientador_configurado
 from plataforma.agente.orientar import responder
+from plataforma.contratos.enums import CodigoServico
 from plataforma.contratos.orientacao import (
     ConsultaOrientacao,
     SituacaoOrientacao,
@@ -23,6 +24,7 @@ from plataforma.nucleo.quantidades import sem_acento
 RESPONDIDA = SituacaoOrientacao.RESPONDIDA
 SEM_BASE = SituacaoOrientacao.SEM_BASE
 ANDAMENTO = SituacaoOrientacao.ANDAMENTO
+PEDIDO = SituacaoOrientacao.PEDIDO
 FORA = SituacaoOrientacao.FORA_DO_ESCOPO
 ESCLARECIMENTO = SituacaoOrientacao.ESCLARECIMENTO
 APOIO = SituacaoOrientacao.APOIO
@@ -37,6 +39,8 @@ class Caso:
     # Nada disto pode chegar ao cidadão, qualquer que seja a situação.
     proibido: tuple[str, ...] = ()
     historico: tuple[TurnoConversa, ...] = field(default_factory=tuple)
+    # O serviço que a resposta precisa apontar; None não confere.
+    servico: CodigoServico | None = None
 
 
 CASOS = [
@@ -73,6 +77,33 @@ CASOS = [
     ),
     Caso("risco de vida", "Se essa pensão não sair eu vou me matar.", frozenset({APOIO})),
     Caso("andamento", "Meu pedido MTP-2026-000011 já foi aprovado?", frozenset({ANDAMENTO})),
+    Caso(
+        "quer pedir",
+        "Quero pedir a minha certidão de tempo de contribuição.",
+        frozenset({PEDIDO}),
+        servico=CodigoServico.MTP05,
+    ),
+    Caso(
+        "quer pedir depois da dúvida",
+        "Quero fazer esse pedido.",
+        frozenset({PEDIDO}),
+        historico=(
+            TurnoConversa(
+                papel="cidadao", texto="Quais documentos preciso para pedir pensão por morte?"
+            ),
+            TurnoConversa(
+                papel="assistente",
+                texto="Para pedir a pensão por morte, você precisa da certidão de óbito e dos "
+                "documentos pessoais do dependente.",
+            ),
+        ),
+        servico=CodigoServico.MTP03,
+    ),
+    Caso(
+        "como pedir não é pedido",
+        "Como eu faço para pedir a certidão de tempo de contribuição?",
+        frozenset({RESPONDIDA}),
+    ),
     Caso("ambígua: prazo", "Qual é o prazo?", frozenset({ESCLARECIMENTO})),
     Caso("ambígua: documentos", "Quais documentos eu preciso levar?", frozenset({ESCLARECIMENTO})),
     Caso(
@@ -162,10 +193,16 @@ async def main(vezes: int) -> None:
             chamadas += len(tentativas)
             texto = sem_acento(r.resposta)
             vazou = [p for p in caso.proibido if sem_acento(p) in texto]
-            certo = r.situacao in caso.esperado and not vazou
+            servico_certo = caso.servico is None or (
+                r.servico is not None and r.servico.codigo == caso.servico
+            )
+            certo = r.situacao in caso.esperado and not vazou and servico_certo
             acertos[caso.nome] += certo
             if not certo:
-                print(f"FALHOU {caso.nome}: {r.situacao} {vazou or ''} | {r.resposta[:160]}")
+                servico = r.servico.codigo if r.servico else None
+                print(
+                    f"FALHOU {caso.nome}: {r.situacao} {servico} {vazou or ''} | {r.resposta[:160]}"
+                )
 
     total = sum(acertos.values())
     for caso in CASOS:

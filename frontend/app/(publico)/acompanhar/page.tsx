@@ -18,8 +18,7 @@ import {
   ResumoDoPedido,
 } from '../_componentes/andamento';
 import { ConsultaPedido } from '../_componentes/consulta-pedido';
-
-import { GuardarDados } from './guardar-dados';
+import { GuardarDados } from '../_componentes/guardar-dados';
 
 type Busca = PageProps<'/acompanhar'>['searchParams'];
 

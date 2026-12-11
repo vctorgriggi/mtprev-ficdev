@@ -14,7 +14,12 @@ import {
   reprocessarSolicitacao,
   revisarSolicitacao,
 } from './api';
-import { type Andamento, type Decisao, DECISOES } from './tipos';
+import {
+  type Andamento,
+  type Decisao,
+  DECISOES,
+  type PedidoRegistrado,
+} from './tipos';
 import {
   type CamposConsulta,
   type CamposPedido,
@@ -38,10 +43,10 @@ export interface EstadoPedido {
 
 const texto = (form: FormData, nome: string) => String(form.get(nome) ?? '');
 
-export async function registrarPedido(
-  _anterior: EstadoPedido,
+/** O pedido registrado, ou o estado do formulário com o que impediu o registro. */
+async function enviarPedido(
   form: FormData,
-): Promise<EstadoPedido> {
+): Promise<{ estado: EstadoPedido } | { registrado: PedidoRegistrado }> {
   const campos: CamposPedido = {
     servico: texto(form, 'servico'),
     texto: texto(form, 'texto'),
@@ -52,9 +57,12 @@ export async function registrarPedido(
   const recusados = recusasNaEscolha(escolhidos);
   if (!validado.ok || recusados.length > 0)
     return {
-      erros: validado.ok ? undefined : validado.erros,
-      recusas: recusados.length > 0 ? recusados.map(fraseDaRecusa) : undefined,
-      campos,
+      estado: {
+        erros: validado.ok ? undefined : validado.erros,
+        recusas:
+          recusados.length > 0 ? recusados.map(fraseDaRecusa) : undefined,
+        campos,
+      },
     };
 
   // A chave nasce com o formulário: reenviar o mesmo formulário não cria um segundo pedido.
@@ -65,12 +73,38 @@ export async function registrarPedido(
     (await headers()).get('x-forwarded-for'),
   );
   if (!r.ok)
-    return r.falha.tipo === 'anexos'
-      ? { recusas: r.falha.recusas.map(fraseDaRecusa), campos }
-      : { erro: r.falha.mensagem, campos };
+    return {
+      estado:
+        r.falha.tipo === 'anexos'
+          ? { recusas: r.falha.recusas.map(fraseDaRecusa), campos }
+          : { erro: r.falha.mensagem, campos },
+    };
 
+  // A página Acompanhar abre direto neste pedido, sem pedir protocolo e código de novo.
   await gravarConsulta(r.dados);
+  return { registrado: r.dados };
+}
+
+export async function registrarPedido(
+  _anterior: EstadoPedido,
+  form: FormData,
+): Promise<EstadoPedido> {
+  const r = await enviarPedido(form);
+  if ('estado' in r) return r.estado;
   redirect('/acompanhar?novo=1');
+}
+
+export interface EstadoPedidoNaConversa extends EstadoPedido {
+  registrado?: PedidoRegistrado;
+}
+
+/** O mesmo pedido do formulário, feito na conversa: a confirmação fica nela, sem sair da página. */
+export async function registrarPedidoNaConversa(
+  _anterior: EstadoPedidoNaConversa,
+  form: FormData,
+): Promise<EstadoPedidoNaConversa> {
+  const r = await enviarPedido(form);
+  return 'estado' in r ? r.estado : { registrado: r.registrado };
 }
 
 export interface EstadoComplementacao {

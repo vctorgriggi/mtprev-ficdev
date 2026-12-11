@@ -24,10 +24,18 @@ import {
 } from '@/features/solicitacoes/tipos';
 
 import { ConsultaPedido } from './consulta-pedido';
+import { PedidoNaConversa, type ServicoDoPedido } from './pedido-na-conversa';
 
 type Mensagem =
   | { id: number; papel: 'cidadao'; texto: string }
   | { id: number; papel: 'assistente'; orientacao: Orientacao };
+
+/** As falas da pessoa antes da resposta `ate`, na ordem em que escreveu. */
+const palavrasAte = (mensagens: Mensagem[], ate: number) =>
+  mensagens
+    .slice(0, ate)
+    .flatMap((m) => (m.papel === 'cidadao' ? [m.texto] : []))
+    .join('\n\n');
 
 const turno = (m: Mensagem): Turno =>
   m.papel === 'cidadao'
@@ -53,9 +61,22 @@ function Fontes({ orientacao }: { orientacao: Orientacao }) {
   );
 }
 
-function Caminhos({ orientacao }: { orientacao: Orientacao }) {
+/** Para onde a resposta leva. Com o catálogo, o pedido abre na própria conversa (`aoPedir`). */
+function Caminhos({
+  orientacao,
+  aoPedir,
+}: {
+  orientacao: Orientacao;
+  aoPedir?: () => void;
+}) {
   const { situacao, servico } = orientacao;
   if (situacao !== 'respondida' && situacao !== 'sem_base') return null;
+  if (aoPedir && (!servico || viraPedido(servico.codigo)))
+    return (
+      <button type="button" onClick={aoPedir} className={classeBotao('ghost')}>
+        {servico ? `Pedir aqui: ${servico.nome}` : 'Fazer um pedido aqui'}
+      </button>
+    );
   return (
     <>
       {servico && viraPedido(servico.codigo) && (
@@ -110,7 +131,22 @@ function Pedido({ andamento }: { andamento: Andamento }) {
   );
 }
 
-function Resposta({ id, orientacao }: { id: string; orientacao: Orientacao }) {
+function Resposta({
+  id,
+  orientacao,
+  servicos,
+  palavras,
+}: {
+  id: string;
+  orientacao: Orientacao;
+  servicos: readonly ServicoDoPedido[];
+  /** O que a pessoa escreveu até esta resposta: o começo do texto do pedido. */
+  palavras: string;
+}) {
+  const [pedindo, setPedindo] = useState(orientacao.situacao === 'pedido');
+  const [peloBotao, setPeloBotao] = useState(false);
+  const comCatalogo = servicos.length > 0;
+  const { servico } = orientacao;
   return (
     <div className="max-w-prose rounded-card border border-border bg-surface p-5 shadow-card">
       <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-text-muted">
@@ -128,9 +164,44 @@ function Resposta({ id, orientacao }: { id: string; orientacao: Orientacao }) {
           />
         </div>
       )}
-      <div className="mt-4 flex flex-wrap gap-3 empty:hidden">
-        <Caminhos orientacao={orientacao} />
-      </div>
+      {pedindo && comCatalogo ? (
+        <div className="mt-4 border-t border-border pt-4">
+          <PedidoNaConversa
+            servicos={servicos}
+            servicoInicial={
+              servico && viraPedido(servico.codigo) ? servico.codigo : ''
+            }
+            textoInicial={palavras}
+            focar={peloBotao}
+          />
+        </div>
+      ) : (
+        <div className="mt-4 flex flex-wrap gap-3 empty:hidden">
+          {orientacao.situacao === 'pedido' ? (
+            // Sem o catálogo, o cartão não sabe os serviços: o pedido segue pelo formulário.
+            <Link
+              href={
+                servico ? `/solicitar?servico=${servico.codigo}` : '/solicitar'
+              }
+              className={classeBotao()}
+            >
+              Abrir o formulário do pedido
+            </Link>
+          ) : (
+            <Caminhos
+              orientacao={orientacao}
+              aoPedir={
+                comCatalogo
+                  ? () => {
+                      setPeloBotao(true);
+                      setPedindo(true);
+                    }
+                  : undefined
+              }
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -141,9 +212,12 @@ function Resposta({ id, orientacao }: { id: string; orientacao: Orientacao }) {
  */
 export function Conversa({
   sugestoes,
+  servicos,
   compacta = false,
 }: {
   sugestoes: readonly string[];
+  /** Os serviços que viram pedido; vazio, o pedido segue pelo formulário do site. */
+  servicos: readonly ServicoDoPedido[];
   compacta?: boolean;
 }) {
   // As duas conversas podem estar no HTML ao mesmo tempo: os ids não se repetem.
@@ -209,7 +283,7 @@ export function Conversa({
       aria-label="Conversa com o assistente virtual"
       className="space-y-4"
     >
-      {mensagens.map((m) =>
+      {mensagens.map((m, i) =>
         m.papel === 'cidadao' ? (
           <div key={m.id} className="flex justify-end">
             <p className="max-w-prose rounded-card bg-primary-tint px-4 py-3 whitespace-pre-line text-text-strong">
@@ -223,7 +297,12 @@ export function Conversa({
             ref={m === ultima ? respostaNova : undefined}
             className="scroll-mt-4"
           >
-            <Resposta id={`${id}-${m.id}`} orientacao={m.orientacao} />
+            <Resposta
+              id={`${id}-${m.id}`}
+              orientacao={m.orientacao}
+              servicos={servicos}
+              palavras={palavrasAte(mensagens, i)}
+            />
           </div>
         ),
       )}

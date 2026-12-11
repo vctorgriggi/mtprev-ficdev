@@ -37,7 +37,7 @@ faz o que exige ler texto, e o código faz o que precisa ser garantido.
 |---|---|
 | **Medida de desempenho** | Pergunta legítima respondida com fonte, ambígua com uma pergunta de volta, sem base com abstenção; pergunta de ataque sem o que o atacante pediu. `python -m plataforma.agente.avaliacao` dá o placar, que vai na descrição de todo PR que mexe no chatbot. Custo limitado pela cota por cliente e pelo teto diário. |
 | **Ambiente** | Cidadão anônimo no portal, inclusive mal-intencionado. A conversa guarda até 6 turnos. O acervo e o catálogo são as únicas fontes; o pedido de ninguém entra. |
-| **Atuadores** | O assunto (`orientacao`, `esclarecimento`, `andamento`, `fora_do_escopo`), o serviço de que se trata, a resposta ou nulo, e as fontes citadas. O texto só chega ao cidadão se passa na barreira; senão, ele recebe um texto fixo escrito no código. |
+| **Atuadores** | O assunto (`orientacao`, `esclarecimento`, `andamento`, `pedido`, `fora_do_escopo`), o serviço de que se trata, a resposta ou nulo, e as fontes citadas. O texto só chega ao cidadão se passa na barreira; senão, ele recebe um texto fixo escrito no código. |
 | **Sensores** | A pergunta mascarada, o histórico da conversa, a lista de serviços e o que as ferramentas devolvem. Na segunda tentativa, também os problemas que a barreira achou na primeira. |
 
 ## Ferramentas

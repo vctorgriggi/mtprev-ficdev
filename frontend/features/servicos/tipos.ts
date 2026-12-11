@@ -23,6 +23,12 @@ export const ehCodigoServico = (valor: string): valor is CodigoServico =>
 export const viraPedido = (codigo: string): boolean => codigo !== 'MTP10';
 export const ACOMPANHAR = '/acompanhar';
 
+/** Os serviços que a conversa oferece para pedir, com o que o cartão do pedido mostra. */
+export const servicosDoPedido = (servicos: readonly Servico[]) =>
+  servicos
+    .filter((s) => s.codigo !== 'OUTROS' && viraPedido(s.codigo))
+    .map(({ codigo, nome, documentos }) => ({ codigo, nome, documentos }));
+
 export type NomesServico = Partial<Record<CodigoServico, string>>;
 
 export interface Servico {

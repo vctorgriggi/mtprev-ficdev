@@ -8,6 +8,7 @@ import { Icone } from '@/core/publico/icone';
 import { sugestoesDaPagina } from '@/features/orientacao/sugestoes';
 
 import { Conversa } from './conversa';
+import type { ServicoDoPedido } from './pedido-na-conversa';
 
 /**
  * O assistente em qualquer página do site, num painel que abre do canto. Mora no layout: a
@@ -16,8 +17,10 @@ import { Conversa } from './conversa';
  */
 export function ChatFlutuante({
   perguntaDoServico,
+  servicos,
 }: {
   perguntaDoServico: Readonly<Record<string, string>>;
+  servicos: readonly ServicoDoPedido[];
 }) {
   const caminho = usePathname();
   const [aberto, setAberto] = useState(false);
@@ -76,6 +79,7 @@ export function ChatFlutuante({
         <Conversa
           compacta
           sugestoes={sugestoesDaPagina(caminho, perguntaDoServico)}
+          servicos={servicos}
         />
       </section>
       <button

@@ -10,6 +10,7 @@ export type SituacaoOrientacao =
   | 'sem_base'
   | 'esclarecimento'
   | 'andamento'
+  | 'pedido'
   | 'fora_do_escopo'
   | 'apoio';
 

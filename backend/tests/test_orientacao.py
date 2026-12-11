@@ -17,6 +17,7 @@ from plataforma.agente.orientar import (
     APOIO,
     ESCLARECER,
     FORA_DO_ESCOPO,
+    PEDIDO,
     SEM_BASE,
 )
 from plataforma.api.app import criar_app
@@ -290,6 +291,24 @@ async def test_andamento_e_fora_do_escopo_tem_texto_fixo(
     assert corpo["servico"] is None
 
 
+async def test_pedido_abre_o_formulario_com_o_servico_e_texto_fixo(
+    chat: AsyncClient, falso: OrientadorFalso
+) -> None:
+    # O modelo só aponta o serviço: o que ele escrever não chega, e nada é registrado aqui.
+    falso.orientacao = _orientacao(assunto="pedido", resposta="Pedido registrado e aprovado.")
+    corpo = await perguntar(chat, "Quero dar entrada na pensão do meu marido.")
+    assert (corpo["situacao"], corpo["resposta"], corpo["fontes"]) == ("pedido", PEDIDO, [])
+    assert corpo["servico"] == {"codigo": "MTP03", "nome": "Pensão por morte"}
+
+
+async def test_pedido_sem_servico_deixa_a_escolha_para_o_formulario(
+    chat: AsyncClient, falso: OrientadorFalso
+) -> None:
+    falso.orientacao = _orientacao(assunto="pedido", servico=None, resposta=None, fontes=[])
+    corpo = await perguntar(chat, "Quero fazer um pedido.")
+    assert (corpo["situacao"], corpo["servico"]) == ("pedido", None)
+
+
 @pytest.mark.parametrize(
     "pergunta",
     [
@@ -480,6 +499,12 @@ async def test_assistente_do_painel_tem_textos_de_servidor(
     corpo = r.json()
     assert (corpo["situacao"], corpo["resposta"]) == ("andamento", AO_SERVIDOR.andamento)
     assert corpo["resposta"] != ANDAMENTO
+
+    consultor.orientacao = _orientacao(assunto="pedido")
+    r = await painel.post(
+        "/orientacao/painel", json={"pergunta": "Quero abrir um pedido."}, headers=cabecalho
+    )
+    assert (r.json()["situacao"], r.json()["resposta"]) == ("pedido", AO_SERVIDOR.pedido)
 
     consultor.orientacao = _orientacao(resposta="O prazo é de 45 dias.")
     r = await painel.post(
