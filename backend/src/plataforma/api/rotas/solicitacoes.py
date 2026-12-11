@@ -106,6 +106,13 @@ async def abrir_solicitacao(
 ) -> SolicitacaoRegistrada:
     """Grava os anexos, abre o pedido e o põe na fila; o reenvio com a mesma chave responde 200."""
     recebidos = await receber_anexos(arquivos)
+    texto_limpo = texto.strip()
+    tem_audio = any(a.tipo_mime.startswith("audio/") for a in recebidos)
+    if not texto_limpo and not tem_audio:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "informe o texto ou envie um áudio explicando o pedido",
+        )
     # O mesmo arquivo duas vezes é um anexo só: o original é endereçado pelo conteúdo.
     guardados: dict[str, anexos.AnexoGuardado] = {}
     for anexo in recebidos:
@@ -114,7 +121,7 @@ async def abrir_solicitacao(
     solicitacao, criada, codigo = await solicitacoes.criar(
         sessao,
         servico=servico,
-        texto=texto,
+        texto=texto_limpo,
         canal=canal,
         cpf=cpf,
         segurado_id=segurado_id,

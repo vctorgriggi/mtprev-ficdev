@@ -5,7 +5,12 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { apagarConsulta, gravarConsulta, lerConsulta } from './acompanhamento';
-import { arquivosEscolhidos, fraseDaRecusa, recusasNaEscolha } from './anexos';
+import {
+  arquivosEscolhidos,
+  ehArquivoDeAudio,
+  fraseDaRecusa,
+  recusasNaEscolha,
+} from './anexos';
 import {
   consultarAndamento,
   editarMinuta,
@@ -52,8 +57,8 @@ async function enviarPedido(
     texto: texto(form, 'texto'),
     cpf: texto(form, 'cpf'),
   };
-  const validado = validarPedido(campos);
   const escolhidos = arquivosEscolhidos(form);
+  const validado = validarPedido(campos, escolhidos.some(ehArquivoDeAudio));
   const recusados = recusasNaEscolha(escolhidos);
   if (!validado.ok || recusados.length > 0)
     return {

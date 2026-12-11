@@ -14,6 +14,7 @@ import type {
 } from '@/features/solicitacoes/acoes';
 import {
   arquivosEscolhidos,
+  ehArquivoDeAudio,
   fraseDaRecusa,
   recusasNaEscolha,
 } from '@/features/solicitacoes/anexos';
@@ -72,8 +73,8 @@ export async function registrarMeuPedido(
     texto: texto(form, 'texto'),
     cpf: '',
   };
-  const validado = validarPedido(campos);
   const escolhidos = arquivosEscolhidos(form);
+  const validado = validarPedido(campos, escolhidos.some(ehArquivoDeAudio));
   const recusados = recusasNaEscolha(escolhidos);
   if (!validado.ok || recusados.length > 0)
     return {
