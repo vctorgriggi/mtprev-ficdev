@@ -22,6 +22,8 @@ servicos:
       - https://www.mtprev.mt.gov.br/aposentadoria-voluntaria
       - https://portal.mt.gov.br/v1/catalog/solicitar-aposentadoria-voluntaria-do-servidor-civil/pdf
     cobertura: completa
+    divergencias:
+      - "Média na incapacidade permanente de quem se filiou até 21/08/2020: a EC 92/2020 manda usar as maiores remunerações de 80% do período contributivo; a cartilha usa 100% independentemente da data de filiação"
 
   - codigo: MTP02
     nome: Simulação previdenciária
@@ -59,6 +61,8 @@ servicos:
       - https://portal.mt.gov.br/v1/catalog/solicitar-beneficio-de-pensao-por-morte/pdf
       - https://www.mtprev.mt.gov.br/-/5939591-regras-de-pensao-por-morte
     cobertura: completa
+    divergencias:
+      - "Filho estudante: o Decreto 1.201/2021 e a cartilha encerram a cota aos 21 anos; a Carta de Serviços estende até os 25 anos para universitário, e a IN 04/2023, até os 24"
 
   - codigo: MTP04
     nome: Averbação de tempo de contribuição
@@ -174,6 +178,8 @@ servicos:
     urls:
       - https://www.mtprev.mt.gov.br/requerimentos-de-protocolo
     cobertura: completa
+    divergencias:
+      - "E-mail para pedir cópia de processo: a Carta de Serviços indica copia.emprestimodeprocesso@mtprev.mt.gov.br; as Perguntas Frequentes, gpa@mtprev.mt.gov.br"
 
   - codigo: MTP10
     nome: Andamento de solicitação

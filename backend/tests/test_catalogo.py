@@ -1,3 +1,4 @@
+from plataforma.agente.ferramentas import consultar_servico
 from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.contratos.enums import CodigoServico
 
@@ -19,3 +20,16 @@ def test_todo_servico_aponta_documento_do_acervo() -> None:
     # nenhum, a minuta tirada só da ficha é recusada sempre.
     for servico in carregar_catalogo().servicos:
         assert servico.documentos_acervo, servico.codigo
+
+
+def test_ficha_leva_ao_modelo_as_divergencias_conhecidas() -> None:
+    # O prompt do orientador manda se abster quando a pergunta toca uma delas; fora da ficha,
+    # o modelo só veria o lado que a busca trouxe.
+    com_divergencia = [s for s in carregar_catalogo().servicos if s.divergencias]
+    assert com_divergencia
+    for servico in com_divergencia:
+        ficha = consultar_servico(servico.codigo)
+        assert ficha is not None
+        assert "Divergências entre fontes oficiais" in ficha.texto
+        for divergencia in servico.divergencias:
+            assert f"- {divergencia}" in ficha.texto

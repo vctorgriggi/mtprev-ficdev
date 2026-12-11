@@ -1906,6 +1906,11 @@ export interface components {
             cobertura: "completa" | "parcial";
             /** Lacunas */
             lacunas?: string[];
+            /**
+             * Divergencias
+             * @description Fontes oficiais que se contradizem e nenhuma resolve; o chatbot se abstém
+             */
+            divergencias?: string[];
         };
         /** ServicoIndicado */
         ServicoIndicado: {
