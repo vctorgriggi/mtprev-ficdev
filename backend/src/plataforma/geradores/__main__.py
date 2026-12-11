@@ -30,7 +30,7 @@ def main() -> None:
         comandos.add_parser(nome).add_argument("arquivo", type=Path)
     c = comandos.add_parser("casos")
     c.add_argument("pasta", type=Path, nargs="?", default=configuracao().arquivos_dir / "casos")
-    c.add_argument("--quantos", type=int, default=12)
+    c.add_argument("--quantos", type=int, default=60)
     args = raiz.parse_args()
     p = parametros()
 

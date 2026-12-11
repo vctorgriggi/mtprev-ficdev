@@ -40,8 +40,11 @@ class Folha:
         self._d.text(((A4[0] - largura) / 2, self.y), texto, font=fonte, fill=cor)
         self.y += int(fonte.size * 1.35)
 
-    def cabecalho(self) -> None:
+    def cabecalho(self, *setores: str) -> None:
+        """`setores`: a diretoria e a coordenadoria que alguns formulários trazem sob o nome."""
         self._centro(ORGAO, _fonte(30, negrito=True, serifa=True), PRETO)
+        for setor in setores:
+            self._centro(setor, _fonte(16, negrito=True), PRETO)
         self._centro(ENDERECO, _fonte(15), PRETO)
         self._centro(CONTATO, _fonte(15), PRETO)
         self.y += 6

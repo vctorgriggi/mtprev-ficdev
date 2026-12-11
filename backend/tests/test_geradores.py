@@ -14,7 +14,7 @@ from plataforma.contratos.enums import Plano, SituacaoSegurado
 from plataforma.contratos.segurado import cpf_tem_digitos_validos
 from plataforma.geradores.atendimentos import gerar_atendimentos
 from plataforma.geradores.carga import semear
-from plataforma.geradores.casos import gerar_casos
+from plataforma.geradores.casos import MODELOS, gerar_casos
 from plataforma.geradores.parametros import parametros
 from plataforma.geradores.segurados import cpf_ficticio, gerar_segurados, total
 from plataforma.persistencia.modelos import AtendimentoSilverModelo, RejeitadoModelo, SeguradoModelo
@@ -90,25 +90,27 @@ async def test_semear_grava_e_rodar_de_novo_nao_duplica(sessao: AsyncSession) ->
     assert gravados + rejeitados == linhas
 
 
-def test_casos_trazem_o_requerimento_do_servico_e_o_manifesto(tmp_path: Path) -> None:
-    casos = gerar_casos(P, tmp_path, quantos=4)
-    matriculas = {s.matricula for s in gerar_segurados(P)}
+def test_casos_cobrem_os_modelos_com_o_formulario_de_cada_servico(tmp_path: Path) -> None:
+    casos = gerar_casos(P, tmp_path, quantos=len(MODELOS))
+    massa = gerar_segurados(P)
+    matriculas, cpfs = {s.matricula for s in massa}, {s.cpf for s in massa}
     manifesto = [json.loads(linha) for linha in (tmp_path / "casos.jsonl").read_text().splitlines()]
     assert [c["identificador"] for c in manifesto] == [c.identificador for c in casos]
-    assert {c.servico.value for c in casos} == {"MTP03", "MTP05", "MTP08", "MTP09"}
+    assert [c.modelo for c in casos] == [m.__name__ for m in MODELOS]
+    assert {c.servico.value for c in casos} >= {"MTP01", "MTP03", "MTP04", "MTP05", "MTP08"}
     for caso in casos:
         assert caso.matricula in matriculas
         assert not cpf_tem_digitos_validos(caso.cpf)
-        (arquivo,) = caso.arquivos
-        caminho = tmp_path / caso.identificador / arquivo.nome
-        if arquivo.formato == "pdf":
-            leitor = PdfReader(caminho)
-            assert len(leitor.pages) == 1
-            # Digitalizado: só imagem, o texto sai pelo OCR.
-            assert not (leitor.pages[0].extract_text() or "").strip()
-        else:
-            with Image.open(caminho) as imagem:
-                assert imagem.format == "JPEG"
+        assert caso.arquivos
+        for arquivo in caso.arquivos:
+            caminho = tmp_path / caso.identificador / arquivo.nome
+            if arquivo.formato == "pdf":
+                for pagina in PdfReader(caminho).pages:
+                    # Digitalizado: só imagem, o texto sai pelo OCR.
+                    assert not (pagina.extract_text() or "").strip()
+            else:
+                with Image.open(caminho) as imagem:
+                    assert imagem.format == {"jpg": "JPEG", "png": "PNG"}[arquivo.formato]
     # Na pensão, quem pede não está na massa; a matrícula é a do instituidor.
-    pensao = next(c for c in casos if c.servico.value == "MTP03")
-    assert pensao.cpf not in {s.cpf for s in gerar_segurados(P)}
+    pensao = next(c for c in casos if c.modelo == "pensao")
+    assert pensao.cpf not in cpfs
