@@ -1,6 +1,8 @@
 """Coletar e indexar um documento do manifesto: o mesmo passo na linha de comando e no worker.
 Cada função devolve uma linha que diz o que aconteceu."""
 
+import asyncio
+
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -43,7 +45,10 @@ async def indexar(
         await indice.marcar(sessao, doc.identificador, SituacaoAcervo.PENDENTE, motivo)
         return f"pendente  {motivo}"
     try:
-        paginas = extracao.extrair(caminho, ajuste)
+        # O OCR leva segundos por página: fora do event loop do worker.
+        paginas = await asyncio.to_thread(
+            extracao.extrair, caminho, ajuste, extracao.leitor_local()
+        )
     except extracao.RecorteFalhou as e:
         await indice.marcar(sessao, doc.identificador, SituacaoAcervo.PENDENTE, f"recorte: {e}")
         return f"pendente  recorte: {e}"
