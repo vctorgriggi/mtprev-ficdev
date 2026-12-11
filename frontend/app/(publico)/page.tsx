@@ -6,9 +6,10 @@ import { TELEFONE } from '@/core/publico/contato';
 import { Icone, type NomeIcone } from '@/core/publico/icone';
 import { SUGESTOES_DA_HOME } from '@/features/orientacao/sugestoes';
 import { listarServicos } from '@/features/servicos/api';
+import { servicosDoPedido } from '@/features/servicos/tipos';
 
 import { AvatarAssistente } from './_componentes/avatar-assistente';
-import { EntradaAssistente } from './_componentes/entrada-assistente';
+import { Conversa } from './_componentes/conversa';
 import {
   ErroCarga,
   GradeServicos,
@@ -81,6 +82,17 @@ async function Servicos() {
   );
 }
 
+async function ConversaDaHome() {
+  const r = await listarServicos();
+  return (
+    <Conversa
+      compacta
+      sugestoes={SUGESTOES_DA_HOME}
+      servicos={r.ok ? servicosDoPedido(r.dados) : []}
+    />
+  );
+}
+
 const POSICAO_CIRCULOS = {
   direita: '-top-28 -right-32',
   esquerda: '-bottom-48 -left-40 rotate-180',
@@ -103,11 +115,14 @@ function Circulos({ lado }: { lado: keyof typeof POSICAO_CIRCULOS }) {
   );
 }
 
-/** A porta de entrada: perguntar aqui abre o chat do site, onde a conversa continua. */
+/**
+ * A conversa do site no próprio cartão, com altura fixa: as respostas rolam dentro dele e o hero
+ * não cresce. É a mesma do chat flutuante, que some nesta página e a leva para as outras.
+ */
 function Assistente() {
   return (
-    <div className="rounded-card bg-surface p-5 text-text-strong shadow-card-hover sm:p-7">
-      <div className="mb-5 flex items-start gap-3 border-b border-border pb-4">
+    <div className="flex h-[min(38rem,calc(100dvh-8rem))] flex-col overflow-hidden rounded-card bg-surface text-text-strong shadow-card-hover">
+      <div className="flex items-start gap-3 border-b border-border px-5 py-4">
         <AvatarAssistente tamanho="g" />
         <div>
           <h2 className="text-lg font-bold">Assistente virtual do MTPrev</h2>
@@ -117,7 +132,9 @@ function Assistente() {
           </p>
         </div>
       </div>
-      <EntradaAssistente sugestoes={SUGESTOES_DA_HOME} />
+      <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
+        <ConversaDaHome />
+      </Suspense>
     </div>
   );
 }

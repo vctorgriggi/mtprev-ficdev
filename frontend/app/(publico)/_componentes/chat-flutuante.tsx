@@ -14,8 +14,8 @@ import type { ServicoDoPedido } from './pedido-na-conversa';
 
 /**
  * O assistente em qualquer página do site, num painel que abre do canto. Mora no layout: a
- * conversa continua de uma página para outra, e a entrada da home pergunta por ele. Na página
- * Dúvidas some, porque ela já é o chat.
+ * conversa, guardada no ProvedorAssistente, continua de uma página para outra. Na home e na página
+ * Dúvidas some, porque elas mostram a mesma conversa no corpo da página.
  * Só o endereço da página escolhe as sugestões; nada da tela vai ao assistente.
  */
 export function ChatFlutuante({
@@ -26,7 +26,8 @@ export function ChatFlutuante({
   servicos: readonly ServicoDoPedido[];
 }) {
   const caminho = usePathname();
-  const { aberto, abrir, fechar: fecharPainel, conversa } = useAssistente();
+  const { aberto, abrir, fechar: fecharPainel } = useAssistente();
+  const escondido = caminho === '/' || caminho === '/duvidas';
   const id = useId();
   const botao = useRef<HTMLButtonElement>(null);
   const painel = useRef<HTMLElement>(null);
@@ -42,7 +43,7 @@ export function ChatFlutuante({
 
   // Escondido, e não desmontado: voltar da página Dúvidas não apaga a conversa.
   return (
-    <div className={caminho === '/duvidas' ? 'hidden' : 'print:hidden'}>
+    <div className={escondido ? 'hidden' : 'print:hidden'}>
       {/* Fechado, fica invisível e inerte em vez de sair da página: assim a transição roda e a
           conversa não se perde. A visibilidade só transiciona ao fechar: ao abrir, um painel
           ainda invisível recusaria o foco. No computador, longe da borda do VLibras. */}
@@ -77,8 +78,8 @@ export function ChatFlutuante({
           </button>
         </header>
         <Conversa
-          ref={conversa}
           compacta
+          ativa={aberto && !escondido}
           sugestoes={sugestoesDaPagina(caminho, perguntaDoServico)}
           servicos={servicos}
         />
