@@ -14,8 +14,8 @@ import type { ServicoDoPedido } from './pedido-na-conversa';
 
 /**
  * O assistente em qualquer página do site, num painel que abre do canto. Mora no layout: a
- * conversa, guardada no ProvedorAssistente, continua de uma página para outra. Na home e na página
- * Dúvidas some, porque elas mostram a mesma conversa no corpo da página.
+ * conversa, guardada no ProvedorAssistente, continua de uma página para outra; o atalho da home
+ * o abre. Na página Dúvidas some, porque ela mostra a mesma conversa no corpo da página.
  * Só o endereço da página escolhe as sugestões; nada da tela vai ao assistente.
  */
 export function ChatFlutuante({
@@ -27,7 +27,7 @@ export function ChatFlutuante({
 }) {
   const caminho = usePathname();
   const { aberto, abrir, fechar: fecharPainel } = useAssistente();
-  const escondido = caminho === '/' || caminho === '/duvidas';
+  const escondido = caminho === '/duvidas';
   const id = useId();
   const botao = useRef<HTMLButtonElement>(null);
   const painel = useRef<HTMLElement>(null);
