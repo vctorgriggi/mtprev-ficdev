@@ -24,6 +24,20 @@ class ComplementacaoEnviada(BaseModel):
     arquivos_enviados: int
 
 
+class AnexoExtraidoEntrada(BaseModel):
+    """Conteúdo extraído de um anexo pela ingestão, já mascarado contra dados pessoais."""
+
+    arquivo_sha256: str
+    nome_original: str
+    tipo_mime: str
+    complementacao_id: int | None = None
+    sucesso: bool
+    metodo: str
+    conteudo_mascarado: str = ""
+    erro: str | None = None
+    inconsistencias: list[str] = Field(default_factory=list)
+
+
 class CorrecaoPedida(BaseModel):
     """O revisor devolveu a minuta anterior: o que ela dizia e o que ele pediu para corrigir."""
 
@@ -39,6 +53,7 @@ class Entrada(BaseModel):
     canal: Canal
     texto_do_solicitante: str
     complementacoes: list[ComplementacaoEnviada] = []
+    anexos_extraidos: list[AnexoExtraidoEntrada] = Field(default_factory=list)
     correcao: CorrecaoPedida | None = None
     ficha_do_servico: str | None
     servicos: list[ServicoListado]

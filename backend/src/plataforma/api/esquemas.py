@@ -24,10 +24,23 @@ class NovaSolicitacaoDoSegurado(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     servico: CodigoServico
-    texto: str = Field(min_length=3, max_length=5000)
+    texto: str = Field(
+        default="",
+        max_length=5000,
+        description="Obrigatório quando nenhum áudio for enviado; se preenchido, ao menos 3 chars",
+    )
     arquivos: list[UploadFile] = Field(
         default_factory=list, description="PDF, DOCX, XLSX, CSV, JSON ou áudio"
     )
+
+    @model_validator(mode="after")
+    def _texto_ou_audio(self) -> Self:
+        limpo = self.texto.strip()
+        if limpo and len(limpo) < 3:
+            raise ValueError("escreva pelo menos 3 caracteres")
+        if not limpo and not self.arquivos:
+            raise ValueError("informe o texto ou envie um áudio")
+        return self
 
 
 class NovaSolicitacao(BaseModel):
@@ -37,7 +50,11 @@ class NovaSolicitacao(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     servico: CodigoServico
-    texto: str = Field(min_length=3, max_length=5000)
+    texto: str = Field(
+        default="",
+        max_length=5000,
+        description="Obrigatório quando nenhum áudio for enviado; se preenchido, ao menos 3 chars",
+    )
     cpf: str | None = Field(
         default=None,
         pattern=r"^\d{11}$",
@@ -49,6 +66,15 @@ class NovaSolicitacao(BaseModel):
     arquivos: list[UploadFile] = Field(
         default_factory=list, description="PDF, DOCX, XLSX, CSV, JSON ou áudio"
     )
+
+    @model_validator(mode="after")
+    def _texto_ou_audio(self) -> Self:
+        limpo = self.texto.strip()
+        if limpo and len(limpo) < 3:
+            raise ValueError("escreva pelo menos 3 caracteres")
+        if not limpo and not self.arquivos:
+            raise ValueError("informe o texto ou envie um áudio")
+        return self
 
 
 class EventoHistorico(BaseModel):

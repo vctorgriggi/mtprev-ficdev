@@ -240,3 +240,25 @@ async def test_corpo_alem_do_teto_e_cortado_antes_da_rota(cliente: AsyncClient) 
     enorme = [(f"parte{i}.pdf", PDF + bytes(MAXIMO)) for i in range(6)]
     r = await cliente.post("/solicitacoes", data=PEDIDO, files=_arquivos(*enorme))
     assert r.status_code == 413
+
+
+async def test_pedido_aceita_audio_sem_texto_mas_recusa_so_documento(
+    cliente: AsyncClient, fila: FilaFalsa
+) -> None:
+    # Só PDF sem texto e sem áudio é recusado (documentos são à parte).
+    so_pdf = await cliente.post(
+        "/solicitacoes",
+        data={"servico": "MTP03", "texto": ""},
+        files=_arquivos(("certidao.pdf", PDF)),
+    )
+    assert so_pdf.status_code == 422
+    assert fila.protocolos == []
+
+    # Áudio sem texto é aceito (com ou sem documentos juntos).
+    com_audio = await cliente.post(
+        "/solicitacoes",
+        data={"servico": "MTP03", "texto": ""},
+        files=_arquivos(("relato.ogg", b"OggS" + bytes(64)), ("certidao.pdf", PDF)),
+    )
+    assert com_audio.status_code == 201, com_audio.text
+    assert len(fila.protocolos) == 1

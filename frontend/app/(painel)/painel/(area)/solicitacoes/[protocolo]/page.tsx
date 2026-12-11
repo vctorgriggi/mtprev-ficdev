@@ -384,7 +384,12 @@ async function Ficha({
               />
             </ValoresRotulados>
             <Box sx={{ mt: 2 }}>
-              <ValorRotulado rotulo="Texto do solicitante" valor={s.texto} />
+              <ValorRotulado
+                rotulo="Texto do solicitante"
+                valor={
+                  s.texto || 'Pedido enviado por áudio (sem texto digitado).'
+                }
+              />
             </Box>
             {s.complementacoes.length > 0 && (
               <>

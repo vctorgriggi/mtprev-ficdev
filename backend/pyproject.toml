@@ -16,9 +16,33 @@ dependencies = [
     "pyyaml>=6.0.4",
     "agno>=3.3.1",
     "openai>=3.66.0",
+    "httpx>=0.28.0",
     "pypdf>=6",
+    "pdfplumber>=0.11.4",
+    "pymupdf>=1.25.0",
+    "pdf2image>=1.17.0",
+    "python-docx>=1.1.2",
+    "pandas>=2.2.3",
+    "openpyxl>=3.1.5",
+    "pillow>=11.0.0",
+    "opencv-python-headless>=4.10.0",
+    "pytesseract>=0.3.13",
     "beautifulsoup4>=4.13",
     "python-multipart>=0.0.34",
+]
+
+[project.optional-dependencies]
+ocr-easyocr = ["easyocr>=1.7.2"]
+ocr-gemini = ["google-genai>=1.0.0"]
+ocr-mistral = ["mistralai>=1.5.0"]
+ocr-groq = ["groq>=0.18.0"]
+ocr-huggingface = ["huggingface-hub>=0.29.0"]
+ocr-avancado = [
+    "easyocr>=1.7.2",
+    "google-genai>=1.0.0",
+    "mistralai>=1.5.0",
+    "groq>=0.18.0",
+    "huggingface-hub>=0.29.0",
 ]
 
 [dependency-groups]
@@ -48,7 +72,24 @@ plugins = ["pydantic.mypy"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["arq.*", "pgvector.*"]
+module = [
+    "arq.*",
+    "pgvector.*",
+    "pdfplumber.*",
+    "fitz.*",
+    "pymupdf.*",
+    "pdf2image.*",
+    "docx.*",
+    "pandas.*",
+    "openpyxl.*",
+    "cv2.*",
+    "pytesseract.*",
+    "easyocr.*",
+    "google.genai.*",
+    "mistralai.*",
+    "groq.*",
+    "huggingface_hub.*",
+]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -48,6 +48,26 @@ describe('validarPedido', () => {
       },
     });
   });
+
+  it('exige texto ou áudio (documentos sozinhos não bastam)', () => {
+    const semNada = validarPedido(
+      { servico: 'MTP01', texto: '   ', cpf: '' },
+      false,
+    );
+    expect(semNada).toEqual({
+      ok: false,
+      erros: { texto: 'Escreva o que você precisa ou envie um áudio.' },
+    });
+
+    const comAudio = validarPedido(
+      { servico: 'MTP01', texto: '   ', cpf: '' },
+      true,
+    );
+    expect(comAudio).toEqual({
+      ok: true,
+      dados: { servico: 'MTP01', texto: '', cpf: null },
+    });
+  });
 });
 
 describe('validarConsulta', () => {

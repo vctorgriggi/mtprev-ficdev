@@ -14,9 +14,12 @@ from plataforma.agente.modelo import proponente_configurado
 from plataforma.agente.processar import processar
 from plataforma.api.fila import FilaArq
 from plataforma.aplicacao import acervo, revisao, solicitacoes
+from plataforma.armazenamento import ArmazenamentoLocal
 from plataforma.auditoria.registro import auditar
 from plataforma.config import configuracao
 from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
+from plataforma.ingestao.audio import transcritor_configurado
+from plataforma.ingestao.ocr import motor_ocr_configurado
 from plataforma.logs import mostrar_logs
 from plataforma.persistencia.sessao import fabrica_sessoes
 
@@ -27,11 +30,15 @@ TENTATIVAS = 3
 
 async def ao_iniciar(ctx: dict[str, Any]) -> None:
     mostrar_logs()
-    if configuracao().openai_api_key is None:
+    cfg = configuracao()
+    ctx["armazenamento"] = ArmazenamentoLocal(cfg.arquivos_dir / "anexos")
+    ctx["motor_ocr"] = motor_ocr_configurado()
+    if cfg.openai_api_key is None:
         log.warning("sem OPENAI_API_KEY: as solicitações param em em_processamento")
         return
     ctx["proponente"] = proponente_configurado()
     ctx["embutidor"] = embutidor_configurado()
+    ctx["transcritor"] = transcritor_configurado()
 
 
 async def iniciar_processamento(ctx: dict[str, Any], protocolo: str) -> str:
@@ -53,7 +60,15 @@ async def iniciar_processamento(ctx: dict[str, Any], protocolo: str) -> str:
             return "em_processamento"
         tentativa = int(ctx.get("job_try", 1))
         try:
-            await processar(sessao, solicitacao, proponente, tentativa)
+            await processar(
+                sessao,
+                solicitacao,
+                proponente,
+                tentativa,
+                armazenamento=ctx.get("armazenamento"),
+                motor_ocr=ctx.get("motor_ocr"),
+                transcritor=ctx.get("transcritor"),
+            )
         except Exception:
             if tentativa < TENTATIVAS:
                 log.warning("agente falhou em %s (tentativa %s)", protocolo, tentativa)

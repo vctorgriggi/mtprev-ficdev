@@ -5,12 +5,15 @@
 export const ANEXOS_POR_PEDIDO = 5;
 export const ANEXO_MAX_BYTES = 10 * 1024 * 1024;
 
-export const EXTENSOES_ACEITAS = [
+export const EXTENSOES_DOCUMENTOS = [
   '.pdf',
   '.docx',
   '.xlsx',
   '.csv',
   '.json',
+] as const;
+
+export const EXTENSOES_AUDIO = [
   '.ogg',
   '.oga',
   '.opus',
@@ -18,6 +21,11 @@ export const EXTENSOES_ACEITAS = [
   '.wav',
   '.m4a',
   '.webm',
+] as const;
+
+export const EXTENSOES_ACEITAS = [
+  ...EXTENSOES_DOCUMENTOS,
+  ...EXTENSOES_AUDIO,
 ] as const;
 
 export const MOTIVOS_RECUSA = [
@@ -55,6 +63,13 @@ const extensao = (nome: string): string => {
   const ponto = nome.lastIndexOf('.');
   return ponto < 0 ? '' : nome.slice(ponto).toLowerCase();
 };
+
+export const ehArquivoDeAudio = (arquivo: {
+  name: string;
+  type?: string;
+}): boolean =>
+  (EXTENSOES_AUDIO as readonly string[]).includes(extensao(arquivo.name)) ||
+  Boolean(arquivo.type?.toLowerCase().startsWith('audio/'));
 
 /** Os arquivos do campo `arquivos`. Campo sem escolha manda uma parte vazia com `filename=""`;
  * no servidor de actions do Next (busboy + React) ela vira um File de 0 bytes chamado

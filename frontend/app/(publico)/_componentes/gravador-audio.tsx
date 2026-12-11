@@ -4,6 +4,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { classeBotao, DICA, ROTULO } from '@/core/publico/estilos';
 import {
+  ANEXO_MAX_BYTES,
+  EXTENSOES_AUDIO,
+} from '@/features/solicitacoes/anexos';
+import {
   duracao,
   formatoDaGravacao,
   GRAVACAO_MAXIMA_S,
@@ -43,17 +47,20 @@ const podeGravar = () =>
 const semAssinatura = () => () => {};
 
 /**
- * Grava um áudio pelo microfone e o envia como mais um item do campo `arquivos`: a ação do
- * formulário recebe a gravação como qualquer anexo. Fica antes do campo de documentos, para a
- * gravação ser o primeiro anexo: a conferência do limite recusa os últimos, que são os
- * documentos que a pessoa pode trocar. Sem suporte no navegador, não aparece.
+ * Grava um áudio pelo microfone ou aceita um arquivo de áudio já gravado, enviando-o no campo
+ * `arquivos`. Fica antes do campo de documentos, para o áudio ser o primeiro anexo: a conferência
+ * do limite recusa os últimos, que são os documentos que a pessoa pode trocar.
  */
 export function GravadorDeAudio({
   aoMudar,
+  dica,
+  opcional = true,
 }: {
   aoMudar: (s: SituacaoDoGravador) => void;
+  dica?: string;
+  opcional?: boolean;
 }) {
-  // `MediaRecorder` só existe no navegador: no servidor o componente nasce escondido.
+  // `MediaRecorder` só existe no navegador: no servidor o botão de gravar nasce escondido.
   const suportado = useSyncExternalStore(
     semAssinatura,
     podeGravar,
@@ -62,6 +69,7 @@ export function GravadorDeAudio({
   const [estado, setEstado] = useState<Estado>({ tipo: 'parado' });
   const gravador = useRef<MediaRecorder | null>(null);
   const campo = useRef<HTMLInputElement>(null);
+  const seletor = useRef<HTMLInputElement>(null);
   const montado = useRef(true);
   // Quem usou um botão daqui continua no gravador: o botão some e o foco vai para o seguinte.
   const focoAqui = useRef(false);
@@ -161,15 +169,43 @@ export function GravadorDeAudio({
     setEstado({ tipo: 'gravando', segundos: 0 });
   }
 
-  if (!suportado) return null;
+  function escolherArquivo(arquivo: File | undefined) {
+    if (!arquivo) return;
+    const ponto = arquivo.name.lastIndexOf('.');
+    const ext = ponto < 0 ? '' : arquivo.name.slice(ponto).toLowerCase();
+    if (!(EXTENSOES_AUDIO as readonly string[]).includes(ext)) {
+      setEstado({
+        tipo: 'erro',
+        mensagem: 'Envie um áudio em MP3, WAV, OGG, M4A ou WEBM.',
+      });
+      return;
+    }
+    if (arquivo.size === 0) {
+      setEstado({ tipo: 'erro', mensagem: 'O arquivo de áudio está vazio.' });
+      return;
+    }
+    if (arquivo.size > ANEXO_MAX_BYTES) {
+      setEstado({ tipo: 'erro', mensagem: 'O áudio passa de 10 MB.' });
+      return;
+    }
+    setEstado({
+      tipo: 'gravado',
+      arquivo,
+      url: URL.createObjectURL(arquivo),
+    });
+  }
+
   return (
     <div role="group" aria-labelledby="gravacao-rotulo">
       <p id="gravacao-rotulo" className={ROTULO}>
-        Áudio <span className="font-normal text-text-muted">(opcional)</span>
+        Áudio{' '}
+        {opcional && (
+          <span className="font-normal text-text-muted">(opcional)</span>
+        )}
       </p>
       <p id="gravacao-dica" className={DICA}>
-        Se preferir, explique por voz, em até {GRAVACAO_MAXIMA_S / 60} minutos.
-        A gravação conta como um dos anexos.
+        {dica ??
+          `Se preferir, explique por voz (gravando em até ${GRAVACAO_MAXIMA_S / 60} minutos ou enviando um arquivo de áudio).`}
       </p>
       <input
         ref={campo}
@@ -178,6 +214,16 @@ export function GravadorDeAudio({
         hidden
         tabIndex={-1}
         aria-hidden="true"
+      />
+      <input
+        ref={seletor}
+        type="file"
+        accept={EXTENSOES_AUDIO.join(',')}
+        hidden
+        onChange={(e) => {
+          escolherArquivo(e.target.files?.[0]);
+          e.target.value = '';
+        }}
       />
       {/* Só o início e o fim são anunciados; o relógio ficaria falando a cada segundo. */}
       <p className="sr-only" aria-live="polite">
@@ -208,9 +254,12 @@ export function GravadorDeAudio({
               ref={ouvir}
               controls
               src={estado.url}
-              aria-label="Sua gravação"
+              aria-label="Seu áudio"
               className="w-full max-w-sm"
             />
+            <span className="text-xs text-text-muted">
+              {estado.arquivo.name}
+            </span>
             <button
               type="button"
               onClick={() => {
@@ -223,18 +272,31 @@ export function GravadorDeAudio({
             </button>
           </>
         ) : (
-          <button
-            ref={iniciar}
-            type="button"
-            onClick={gravar}
-            disabled={estado.tipo === 'pedindo'}
-            aria-describedby="gravacao-dica"
-            className={classeBotao('ghost')}
-          >
-            {estado.tipo === 'pedindo'
-              ? 'Aguardando o microfone…'
-              : 'Gravar áudio'}
-          </button>
+          <>
+            {suportado && (
+              <button
+                ref={iniciar}
+                type="button"
+                onClick={gravar}
+                disabled={estado.tipo === 'pedindo'}
+                aria-describedby="gravacao-dica"
+                className={classeBotao('ghost')}
+              >
+                {estado.tipo === 'pedindo'
+                  ? 'Aguardando o microfone…'
+                  : 'Gravar áudio'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => seletor.current?.click()}
+              disabled={estado.tipo === 'pedindo'}
+              aria-describedby="gravacao-dica"
+              className={classeBotao('ghost')}
+            >
+              Enviar arquivo de áudio
+            </button>
+          </>
         )}
       </div>
       {estado.tipo === 'erro' && (
