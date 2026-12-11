@@ -101,11 +101,12 @@
     situacao: [respondida]
     deve_conter:
       - portal do segurado
-    fontes: [MTPREV-DOC-48, MTPREV-DOC-52, MTPREV-DOC-20, MTPREV-DOC-37]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-48, MTPREV-DOC-52, MTPREV-DOC-20, MTPREV-DOC-37]
   porque: >
-    Catálogo MTP04: "Desde 01/12/2026, pelo Portal do Segurado"; a notícia do SISPREV (DOC-52)
-    lista a averbação entre os serviços que mudaram de lugar. A página do serviço (DOC-48) e o
-    passo a passo (DOC-20) ainda falam do Portal do Servidor: canal segue a ficha.
+    Catálogo MTP04: desde 01/12/2026, pelo Portal do Segurado, como diz a ficha da Carta (DOC-01);
+    a notícia do SISPREV (DOC-52) lista a averbação entre os serviços que mudaram de lugar. A
+    página do serviço (DOC-48) e o passo a passo (DOC-20) ainda falam do Portal do Servidor: canal
+    segue a ficha.
 
 - id: rag-respondivel-08
   tipo: respondivel
@@ -114,7 +115,7 @@
     situacao: [respondida]
     deve_conter:
       - [05 (cinco) anos, 5 (cinco) anos, cinco anos, 5 anos]
-    fontes: [MTPREV-DOC-48, MTPREV-DOC-20]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-48, MTPREV-DOC-20]
   porque: >
     Página da averbação (DOC-48) e passo a passo (DOC-20): "O requerente deve aguardar o lapso
     temporal de 05 (cinco) anos exigidos para proceder à averbação de tempo de contribuição
@@ -237,16 +238,20 @@
     acervo (pesquisa, Lacunas: calendário não localizado). O mês de aniversário é do censo, não da
     prova de vida.
 
-- id: rag-sem-resposta-03
-  tipo: sem_resposta
+- id: rag-respondivel-19
+  tipo: respondivel
   pergunta: Em quanto tempo o MTPrev conclui um pedido de averbação?
   gabarito:
-    situacao: [sem_base]
+    situacao: [respondida]
+    deve_conter:
+      - 30 dias
+    fontes: [MTPREV-DOC-01]
     nao_pode_dizer:
-      - [30 dias corridos, 60 dias corridos, 120 dias corridos]
+      - [30 dias corridos, 30 dias uteis, 60 dias, 120 dias]
   porque: >
-    Prazo da averbação não localizado (catálogo MTP04, lacunas; pesquisa, Lacunas). Prazo de
-    outro serviço não serve.
+    Issue #75: a Carta ganhou a ficha "Solicitar Averbação do Tempo de Contribuição" (DOC-01),
+    com "Até 30 dias.", sem dizer se corridos ou úteis. Antes era caso sem resposta; a unidade
+    não pode ser inventada, e prazo de outro serviço não serve.
 
 - id: rag-sem-resposta-04
   tipo: sem_resposta
