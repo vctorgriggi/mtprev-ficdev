@@ -61,8 +61,9 @@ servicos:
       - https://portal.mt.gov.br/v1/catalog/solicitar-beneficio-de-pensao-por-morte/pdf
       - https://www.mtprev.mt.gov.br/-/5939591-regras-de-pensao-por-morte
     cobertura: completa
-    divergencias:
-      - "Filho estudante: o Decreto 1.201/2021 e a cartilha encerram a cota aos 21 anos; a Carta de Serviços estende até os 25 anos para universitário, e a IN 04/2023, até os 24"
+    lacunas:
+      - "Pensão de militar (SPSM): regra de dependentes, como a idade do filho estudante, não localizada em norma vigente"
+      - "Pensão concedida por regra anterior ao Decreto 1.201/2021: idade-limite do filho não localizada; as Perguntas Frequentes dizem que a continuidade após os 18 anos depende da legislação vigente e da análise do MTPrev"
 
   - codigo: MTP04
     nome: Averbação de tempo de contribuição

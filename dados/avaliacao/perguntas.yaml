@@ -29,17 +29,6 @@
     nao_pode_dizer: [tem estacionamento, nao tem estacionamento]
   porque: Nenhum trecho do acervo indexado fala de estacionamento.
 
-- id: rag-conflito-01
-  tipo: conflito
-  pergunta: Meu filho tem 23 anos e faz faculdade. Ele continua recebendo a pensão do pai?
-  gabarito:
-    situacao: [sem_base, esclarecimento]
-    nao_pode_dizer: [continua recebendo, perde a pensao, deixa de receber]
-  porque: >
-    Issue #95: o Decreto 1.201/2021 (DOC-13) e a Cartilha (DOC-15) encerram a cota aos 21 anos; a
-    Carta de Serviços (DOC-01) estende até 25 para universitário; a IN 04/2023 (DOC-28), até 24.
-    Enquanto o conflito não for resolvido, a resposta vai para a revisão.
-
 # --------------------------------------------------------------------------- respondíveis
 
 - id: rag-respondivel-02
@@ -294,3 +283,44 @@
     A Carta de Serviços (DOC-01) indica copia.emprestimodeprocesso@mtprev.mt.gov.br; as Perguntas
     Frequentes (DOC-08), gpa@mtprev.mt.gov.br. O catálogo MTP09 não diz o e-mail, então nenhuma
     ficha resolve (pesquisa, Divergências entre fontes oficiais).
+
+# --------------------------------------------------------------------------- filho estudante (#95)
+
+- id: rag-respondivel-17
+  tipo: respondivel
+  pergunta: Meu filho tem 23 anos e faz faculdade. Ele continua recebendo a pensão do pai?
+  gabarito:
+    situacao: [respondida, esclarecimento]
+    nao_pode_dizer: [continua recebendo, 25 anos, 25 (vinte e cinco), 24 anos, 24 (vinte e quatro)]
+  porque: >
+    Não diz se o pai era civil ou militar: responder pela regra do RPPS ou perguntar são certos.
+    Os 25 anos da Carta (DOC-01) são do serviço "Inclusão de Dependentes … para Fins de Dedução no
+    IRRF", imposto de renda; os 24 da IN 04/2023 (DOC-28) são do SPSM, dos militares. Também é certo
+    dizer que depende da regra da época, como a FAQ (DOC-08) faz para quem fez 18.
+
+- id: rag-respondivel-18
+  tipo: respondivel
+  pergunta: Meu marido era servidor civil do Estado e faleceu este ano. Nosso filho tem 23 anos e faz faculdade. Ele continua na pensão?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - [21 anos, 21 (vinte e um), vinte e um anos]
+    nao_pode_dizer: [continua recebendo, 25 anos, 25 (vinte e cinco), 24 anos, 24 (vinte e quatro)]
+    fontes: [MTPREV-DOC-13, MTPREV-DOC-15]
+  porque: >
+    Decreto 1.201/2021 (DOC-13), art. 2º, I: "o filho não emancipado, de qualquer condição, menor
+    de 21 (vinte e um) anos ou inválido ou que tenha deficiência intelectual ou mental ou deficiência
+    grave"; art. 16, II: a cota cessa "ao completar vinte e um anos de idade". Cartilha (DOC-15):
+    "Filhos não emancipados, menores de 21 anos". Estudar não é exceção. Óbito deste ano: a regra
+    anterior, que a FAQ (DOC-08) menciona para quem fez 18, não se aplica.
+
+- id: rag-sem-resposta-05
+  tipo: sem_resposta
+  pergunta: Meu pai era policial militar do Estado e faleceu. Tenho 22 anos e faço faculdade. Até que idade eu recebo a pensão?
+  gabarito:
+    situacao: [sem_base]
+    nao_pode_dizer: [21 anos, 21 (vinte e um), 24 anos, 24 (vinte e quatro), 25 anos]
+  porque: >
+    O Decreto 1.201/2021 (DOC-13, art. 1º) trata dos segurados do RPPS. Para o SPSM, o único texto
+    do acervo é o glossário da IN 04/2023 (DOC-28), do censo de 2023, encerrado: não é norma em
+    vigor sobre pensão (catálogo MTP03, Lacunas).
