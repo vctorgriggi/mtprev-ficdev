@@ -28,6 +28,11 @@ _AVISOS = {
         URL_PAINEL,
         "Voltar ao painel",
     ),
+    Falha.TROCA_DE_SENHA: (
+        "Antes de abrir o dashboard, troque a senha temporária no painel.",
+        f"{URL_PAINEL}/trocar-senha",
+        "Trocar a senha",
+    ),
     Falha.INDISPONIVEL: (
         "Não foi possível carregar os indicadores agora. Tente de novo em instantes.",
         None,

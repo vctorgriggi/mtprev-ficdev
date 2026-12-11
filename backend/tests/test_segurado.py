@@ -14,7 +14,7 @@ from plataforma.aplicacao.contas_segurado import gravar_conta
 from plataforma.contratos.enums import Canal, Perfil, Plano, SituacaoSegurado
 from plataforma.persistencia.modelos import SeguradoModelo, SolicitacaoModelo
 from plataforma.worker import entregar_resposta
-from tests.conftest import SENHA_TESTE, FilaFalsa
+from tests.conftest import SENHA_TESTE, CotaFalsa, FilaFalsa
 from tests.test_revisao import MINUTA, _revisar, propor_revisao
 
 EntrarComo = Callable[[Perfil], Awaitable[dict[str, str]]]
@@ -321,3 +321,18 @@ async def test_avaliacao_recusa_nota_fora_da_escala(
         f"/segurado/solicitacoes/{protocolo}/avaliacao", json={"nota": "10"}, headers=ana
     )
     assert r.status_code == 422
+
+
+async def test_pedidos_demais_do_mesmo_segurado_nao_abrem_nem_rodam_o_agente(
+    cliente: AsyncClient, sessao: AsyncSession, fila: FilaFalsa, cota_de_pedidos: CotaFalsa
+) -> None:
+    ana = await _entrar(cliente, sessao, ANA)
+    cota_de_pedidos.livre = False
+    r = await cliente.post("/segurado/solicitacoes", data=NOVA, headers=ana)
+    assert r.status_code == 429
+    dona = (
+        await sessao.execute(select(SeguradoModelo).where(SeguradoModelo.cpf == ANA))
+    ).scalar_one()
+    assert cota_de_pedidos.clientes == [f"segurado:{dona.id}"]
+    assert fila.protocolos == []
+    assert (await cliente.get("/segurado/solicitacoes", headers=ana)).json() == []

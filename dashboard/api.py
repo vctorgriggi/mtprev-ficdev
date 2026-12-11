@@ -39,6 +39,7 @@ class Quadro(ResumoQuadro):
 class Falha(StrEnum):
     SEM_SESSAO = "sem_sessao"
     SEM_PERMISSAO = "sem_permissao"
+    TROCA_DE_SENHA = "troca_de_senha"
     INDISPONIVEL = "indisponivel"
 
 
@@ -93,6 +94,9 @@ class Cliente:
             raise FalhaDaApi(Falha.SEM_SESSAO)
         if r.status_code == 403:
             raise FalhaDaApi(Falha.SEM_PERMISSAO)
+        # Conta com senha temporária: a API recusa tudo até a troca, que só o painel faz.
+        if r.status_code == 428:
+            raise FalhaDaApi(Falha.TROCA_DE_SENHA)
         if r.status_code != 200:
             raise FalhaDaApi(Falha.INDISPONIVEL)
         return r.json()

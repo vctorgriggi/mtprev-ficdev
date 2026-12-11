@@ -3077,6 +3077,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeAnexos"];
                 };
             };
+            /** @description Muitos pedidos do mesmo segurado, ou do dia */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     minha_solicitacao_segurado_solicitacoes__protocolo__get: {

@@ -1355,6 +1355,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Muitos pedidos do mesmo segurado, ou do dia"
           }
         }
       }

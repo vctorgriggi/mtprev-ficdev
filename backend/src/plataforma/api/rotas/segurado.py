@@ -6,11 +6,13 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, Header, HTTPException, Response, status
 
+from plataforma.api.cota import Cota
 from plataforma.api.dependencias import (
     Portador,
     SeguradoAtual,
     Sessao,
     obter_armazenamento,
+    obter_cota_de_pedidos,
     obter_fila,
     obter_locutor,
 )
@@ -165,7 +167,8 @@ async def ouvir_resposta(
     max_body_size=LIMITE_DO_CORPO,
     form_limits={"max_files": ARQUIVOS_NO_FORMULARIO, "max_fields": 20},
     responses={
-        422: {"model": ErroDeAnexos, "description": "Anexo recusado, com o motivo de cada um"}
+        422: {"model": ErroDeAnexos, "description": "Anexo recusado, com o motivo de cada um"},
+        429: {"description": "Muitos pedidos do mesmo segurado, ou do dia"},
     },
 )
 async def nova_solicitacao(
@@ -175,8 +178,14 @@ async def nova_solicitacao(
     fila: Annotated[Fila, Depends(obter_fila)],
     armazenamento: Annotated[Armazenamento, Depends(obter_armazenamento)],
     resposta: Response,
+    cota: Annotated[Cota, Depends(obter_cota_de_pedidos)],
     chave_idempotencia: Annotated[str | None, Header(max_length=80)] = None,
 ) -> SolicitacaoRegistrada:
+    # Cada pedido roda o agente, como o do portal: a conta é a do segurado, não a do endereço.
+    if not await cota.consumir(f"segurado:{segurado.id}"):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS, "muitos pedidos em pouco tempo; tente mais tarde"
+        )
     return await abrir_solicitacao(
         sessao,
         fila,
