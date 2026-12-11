@@ -27,9 +27,9 @@ faz o que exige ler texto, e o código faz o que precisa ser garantido.
 | | |
 |---|---|
 | **Medida de desempenho** | Saída dentro do esquema `Proposta`; minuta que passa na barreira (todo dado com origem); categoria certa; abstenção quando o acervo não sustenta a resposta; tempo e custo por pedido. `python -m plataforma.agente.comparar` mede tudo isso contra o modelo, em pedidos fictícios, e orientou a escolha do modelo padrão. Em uso, a medida é a decisão do revisor (aprovada como veio, editada, devolvida para correção ou reprovada), que fica no histórico de cada pedido; nenhum indicador a soma ainda. |
-| **Ambiente** | Pedidos dos serviços MTP01 a MTP10 (e `OUTROS`) abertos pelo portal ou pela área do segurado; o catálogo de serviços e o acervo de documentos oficiais; o revisor humano. Parcialmente observável: o agente não vê o conteúdo dos anexos nem o cadastro do segurado. Estocástico, porque o modelo varia. Sequencial entre rodadas: complementação e correção trazem a rodada anterior. |
+| **Ambiente** | Pedidos dos serviços MTP01 a MTP10 (e `OUTROS`) abertos pelo portal ou pela área do segurado; o catálogo de serviços e o acervo de documentos oficiais; o revisor humano. Parcialmente observável: o agente lê o que a ingestão extraiu dos anexos, mas não confere autenticidade, e não vê o cadastro do segurado. Estocástico, porque o modelo varia. Sequencial entre rodadas: complementação e correção trazem a rodada anterior. |
 | **Atuadores** | Os campos da `Proposta` (categoria, tipo de pedido, campos com o trecho de onde saíram, pendências, conclusão, fundamentos, fontes citadas, minuta ou nulo) e as chamadas de ferramenta. O agente não grava, não muda situação, não aprova nem entrega: o código faz isso depois de conferir. |
-| **Sensores** | A `Entrada`: protocolo, serviço escolhido, canal, texto do solicitante mascarado, complementações (texto e quantos arquivos), pedido de correção do revisor com a minuta anterior, ficha do serviço e lista de serviços. Mais o que as ferramentas devolvem. |
+| **Sensores** | A `Entrada`: protocolo, serviço escolhido, canal, texto do solicitante mascarado, complementações (texto e quantos arquivos), o conteúdo mascarado de cada anexo com a origem (`anexos_extraidos`), pedido de correção do revisor com a minuta anterior, ficha do serviço e lista de serviços. Mais o que as ferramentas devolvem. |
 
 ## PEAS do orientador
 
@@ -46,7 +46,7 @@ faz o que exige ler texto, e o código faz o que precisa ser garantido.
 |---|---|---|---|
 | `consultar_servico(codigo)` | Modelo | Ficha do catálogo: quem pode pedir, documentos, como pedir, prazo, canais, lacunas e os documentos do acervo de onde a ficha vem | `tests/test_agente.py` |
 | `buscar_acervo(pergunta)` | Modelo | Os 5 trechos mais próximos, cada um com documento, página ou seção e versão | `tests/test_acervo.py` |
-| `verificar_documentacao` | Código | O checklist do serviço contra os anexos; sem a extração (trilha B), conta os anexos e marca o resultado como inconclusivo | `tests/test_agente.py` |
+| `verificar_documentacao` | Código | O checklist do serviço contra os anexos e o resultado da leitura de cada um; a conferência item a item fica com o servidor, então o checklist sai inconclusivo, e anexo ilegível vira "Leitura dos anexos" falhou | `tests/test_agente.py` |
 | Barreira | Código | Os problemas da minuta ou da resposta: dado sem origem, número ou unidade que não confere, endereço ou e-mail inventado; no chatbot, também decisão sobre o caso de quem pergunta | `tests/test_barreira.py` |
 
 Toda devolução de ferramenta vira evidência (`Proposicao.evidencias`). A barreira só aceita o

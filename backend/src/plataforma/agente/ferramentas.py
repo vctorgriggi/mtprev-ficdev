@@ -1,5 +1,7 @@
 """Ferramentas determinísticas do agente: contrato de entrada e saída, sem modelo."""
 
+from collections.abc import Sequence
+
 from pydantic import BaseModel
 
 from plataforma.acervo.indice import TrechoEncontrado
@@ -7,6 +9,7 @@ from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.contratos.dicionario import Verificacao
 from plataforma.contratos.enums import CodigoServico
 from plataforma.contratos.servico import ServicoCatalogo
+from plataforma.ingestao.contratos import ResultadoExtracao
 from plataforma.nucleo.barreira import Evidencia
 
 
@@ -57,30 +60,79 @@ def consultar_servico(codigo: CodigoServico) -> FichaServico | None:
     )
 
 
-def verificar_documentacao(codigo: CodigoServico, anexos: int) -> list[Verificacao]:
-    """O checklist do serviço contra os anexos recebidos. Sem extração de anexos ainda, o que
-    dá para afirmar é se o pedido trouxe algum."""
+def verificar_documentacao(
+    codigo: CodigoServico,
+    anexos: int,
+    extraidos: Sequence[ResultadoExtracao] = (),
+) -> list[Verificacao]:
+    """O checklist do serviço contra os anexos recebidos e o resultado da ingestão."""
     servico = carregar_catalogo().por_codigo(codigo)
-    if servico is None or not servico.documentos:
-        return []
-    if anexos == 0:
-        return [
-            Verificacao(
-                regra="Documentos do checklist do serviço",
-                resultado="inconclusivo",
-                detalhe=f"pedido sem anexos; o checklist tem {len(servico.documentos)} itens",
+    verificacoes: list[Verificacao] = []
+    if servico is not None and servico.documentos:
+        if anexos == 0:
+            verificacoes.append(
+                Verificacao(
+                    regra="Documentos do checklist do serviço",
+                    resultado="inconclusivo",
+                    detalhe=f"pedido sem anexos; o checklist tem {len(servico.documentos)} itens",
+                )
             )
+        else:
+            lidos = sum(1 for r in extraidos if r.sucesso)
+            qtd = "1 anexo recebido" if anexos == 1 else f"{anexos} anexos recebidos"
+            if extraidos:
+                verificacoes.append(
+                    Verificacao(
+                        regra="Documentos do checklist do serviço",
+                        resultado="inconclusivo",
+                        detalhe=(
+                            f"{qtd} ({lidos}/{len(extraidos)} lido(s) pela ingestão); "
+                            "autenticidade e conferência final com o servidor"
+                        ),
+                    )
+                )
+            else:
+                verificacoes.append(
+                    Verificacao(
+                        regra="Documentos do checklist do serviço",
+                        resultado="inconclusivo",
+                        detalhe=f"{qtd}; a conferência item a item vem com a extração",
+                    )
+                )
+
+    if extraidos:
+        falhas = [f"{r.nome_original}: {r.erro}" for r in extraidos if not r.sucesso]
+        inconsistencias = [
+            f"{r.nome_original} ({inc})"
+            for r in extraidos
+            if r.sucesso
+            for inc in r.inconsistencias
         ]
-    return [
-        Verificacao(
-            regra="Documentos do checklist do serviço",
-            resultado="inconclusivo",
-            detalhe=(
-                f"{'1 anexo recebido' if anexos == 1 else f'{anexos} anexos recebidos'}; "
-                "a conferência item a item vem com a extração"
-            ),
-        )
-    ]
+        if falhas:
+            verificacoes.append(
+                Verificacao(
+                    regra="Leitura dos anexos (ingestão)",
+                    resultado="falhou",
+                    detalhe="; ".join(falhas),
+                )
+            )
+        elif inconsistencias:
+            verificacoes.append(
+                Verificacao(
+                    regra="Leitura dos anexos (ingestão)",
+                    resultado="inconclusivo",
+                    detalhe="; ".join(inconsistencias),
+                )
+            )
+        else:
+            verificacoes.append(
+                Verificacao(
+                    regra="Leitura dos anexos (ingestão)",
+                    resultado="ok",
+                    detalhe=f"{len(extraidos)} anexo(s) extraído(s) com rastreabilidade",
+                )
+            )
+    return verificacoes
 
 
 def resultado_da_busca(achados: list[TrechoEncontrado]) -> tuple[str, list[Evidencia]]:

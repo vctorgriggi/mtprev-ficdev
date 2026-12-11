@@ -1522,7 +1522,11 @@ export interface components {
          */
         NovaSolicitacao: {
             servico: components["schemas"]["CodigoServico"];
-            /** Texto */
+            /**
+             * Texto
+             * @description Obrigatório quando nenhum áudio for enviado; se preenchido, ao menos 3 chars
+             * @default
+             */
             texto: string;
             /**
              * Cpf
@@ -1541,7 +1545,11 @@ export interface components {
          */
         NovaSolicitacaoDoSegurado: {
             servico: components["schemas"]["CodigoServico"];
-            /** Texto */
+            /**
+             * Texto
+             * @description Obrigatório quando nenhum áudio for enviado; se preenchido, ao menos 3 chars
+             * @default
+             */
             texto: string;
             /**
              * Arquivos
