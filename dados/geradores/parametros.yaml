@@ -1,0 +1,302 @@
+# Parâmetros dos geradores sintéticos (python -m plataforma.geradores). Cada número vem de
+# docs/pesquisa/numeros-para-dados-sinteticos.md, onde estão a fonte e a página; "suposição" é
+# escolha de modelagem sem fonte e pode ser trocada. Pesos são contagens: o gerador normaliza.
+
+semente: 20241
+# Prefixo da matrícula: separa a massa gerada dos segurados de demonstração (DEMO-).
+prefixo_matricula: SIM-
+
+# Nomes e sobrenomes frequentes no Brasil; o nome completo é sorteado, sem ligação com ninguém.
+nomes:
+  femininos: [Maria, Ana, Francisca, Antônia, Adriana, Juliana, Márcia, Fernanda, Patrícia, Aline,
+    Sandra, Camila, Amanda, Bruna, Jéssica, Letícia, Júlia, Luciana, Vanessa, Mariana, Gabriela,
+    Vera, Vitória, Larissa, Cláudia, Beatriz, Rita, Luana, Sônia, Renata, Eliane, Josefa, Simone,
+    Natália, Cristiane, Carla, Raimunda, Débora, Rosângela, Lúcia]
+  masculinos: [José, João, Antônio, Francisco, Carlos, Paulo, Pedro, Lucas, Luiz, Marcos, Luís,
+    Gabriel, Rafael, Daniel, Marcelo, Bruno, Eduardo, Felipe, Raimundo, Rodrigo, Manoel, Mateus,
+    André, Fernando, Fábio, Leonardo, Gustavo, Guilherme, Leandro, Tiago, Anderson, Ricardo,
+    Márcio, Jorge, Sebastião, Alexandre, Roberto, Edson, Diego, Vitor]
+  sobrenomes: [Silva, Santos, Oliveira, Souza, Rodrigues, Ferreira, Alves, Pereira, Lima, Gomes,
+    Costa, Ribeiro, Martins, Carvalho, Almeida, Lopes, Soares, Fernandes, Vieira, Barbosa, Rocha,
+    Dias, Nascimento, Andrade, Moreira, Nunes, Marques, Machado, Mendes, Freitas, Cardoso, Ramos,
+    Gonçalves, Santana, Teixeira, Araújo, Moraes, Campos, Arruda, Correa]
+data_base: "2024-09-30"             # DRAA 2025
+
+massa:                              # §1.1; 1:1, total 88.371
+  previdenciario: {ativo: 12970, inativo: 3471, pensionista: 1634}
+  financeiro:     {ativo: 28913, inativo: 22556, pensionista: 4786}
+  militar:        {ativo: 8398,  inativo: 3985, pensionista: 1658}
+
+prob_feminino:                      # §1.4, derivado
+  previdenciario: {ativo: 0.5722, inativo: 0.6353, pensionista: 0.6199}
+  financeiro:     {ativo: 0.5733, inativo: 0.7856, pensionista: 0.7206}
+  militar:        {ativo: 0.0910, inativo: 0.0542, pensionista: 0.8872}
+
+# Faixas de idade na data-base, como [mínimo, máximo]; limites das pontas: suposição.
+idade:
+  ativo:                            # §1.5
+    faixas: [[18,25],[26,30],[31,35],[36,40],[41,45],[46,50],[51,55],[56,60],[61,65],[66,75],[76,80]]
+    previdenciario: [94, 839, 2476, 3510, 2695, 1660, 898, 475, 219, 103, 1]
+    financeiro:     [0, 5, 612, 2652, 5047, 6302, 5771, 4299, 2340, 1849, 36]
+    militar:        [71, 707, 2360, 1859, 1500, 1466, 386, 43, 5, 1, 0]
+  inativo:                          # §3; militar só tem a média (F 53, M 60): faixas em torno dela, suposição
+    faixas: [[35,50],[51,55],[56,60],[61,65],[66,70],[71,75],[76,80],[81,85],[86,90],[91,95],[96,105]]
+    previdenciario: [81, 308, 939, 1119, 655, 278, 89, 2, 0, 0, 0]
+    financeiro:     [72, 299, 1592, 4359, 5491, 4756, 3146, 1744, 775, 251, 71]
+    militar:        [400, 1100, 1300, 700, 300, 150, 35, 0, 0, 0, 0]
+  pensionista:                      # §4
+    faixas: [[0,18],[19,25],[26,30],[31,35],[36,40],[41,45],[46,50],[51,55],[56,60],[61,65],[66,70],[71,75],[76,100]]
+    previdenciario: [209, 52, 4, 14, 36, 66, 91, 105, 159, 196, 205, 184, 313]
+    financeiro:     [181, 40, 4, 23, 45, 88, 169, 251, 389, 568, 666, 665, 1697]
+    militar:        [242, 36, 9, 26, 38, 92, 123, 190, 219, 178, 156, 132, 217]
+
+carreira_civil:                     # §1.7, ativos civis; o inativo civil herda os mesmos pesos (suposição)
+  # professor da educação básica → SEDUC; de ensino superior → UNEMAT; membro → Poder fora do
+  # Executivo; demais → Poder por `poder_civil` e, no Executivo, órgão por `orgao_executivo`.
+  professor_educacao_basica: 10577
+  demais_servidores: 30186
+  magistrado_membro: 664
+  professor_ensino_superior: 456
+
+poder_civil:                        # §1.6, ativos civis (inativos: proporção parecida, suposição)
+  Executivo: 36945
+  TJMT: 3544
+  PGJ: 464
+  TCE-MT: 405
+  DPE-MT: 325
+  ALMT: 200
+
+orgao_executivo:                    # §1.6, efetivos do Executivo; SEDUC e UNEMAT vêm da carreira
+  SESP: 4473
+  PJC: 3154
+  SES: 2898
+  SEFAZ: 1060
+  INDEA: 879
+  DETRAN: 853
+  POLITEC: 810
+  SEPLAG: 519
+  SEMA: 479
+  SETASC: 315
+  SINFRA: 201
+  PGE: 200
+  SECITECI: 167
+  CASA CIVIL: 153
+  CGE: 143
+  MTPREV: 89
+  SECEL: 86
+  SEDEC: 64
+  AGER: 61
+  IPEM: 57
+  JUCEMAT: 48
+  INTERMAT: 43
+
+orgao_militar: {PM: 6627, CBM: 1280}  # §1.6
+
+# Nomes de cargo de §6.3, por órgão; quem não está aqui fica com os da administração.
+cargos:
+  SEDUC: [Professor da Educação Básica]
+  UNEMAT: [Professor da UNEMAT]
+  PM: [Soldado, Cabo, Sargento, Tenente]
+  CBM: [Soldado, Cabo, Sargento, Tenente]
+  PJC: [Investigador de Polícia, Escrivão de Polícia, Delegado de Polícia]
+  POLITEC: [Perito Oficial Criminal]
+  SESP: [Policial Penal, Agente do Sistema Penitenciário]
+  SES: [Profissional Técnico de Nível Superior do SUS, Profissional Técnico de Nível Médio do SUS]
+  SEFAZ: [Fiscal de Tributos Estaduais, Agente de Tributos Estaduais]
+  DETRAN: [Agente do Serviço de Trânsito]
+  administracao: [Analista Administrativo, Técnico Administrativo, Apoio Administrativo]
+cargo_membro: {TJMT: Juiz de Direito, PGJ: Promotor de Justiça, TCE-MT: Conselheiro, DPE-MT: Defensor Público}
+
+# Atendimentos ao público (§5.1), um registro por atendimento, de jan/2025 a dez/2026.
+atendimentos:
+  # Por trimestre e canal. 2025 só tem o total do ano (60.177) e o do 4T (14.048): o 1T-3T reparte
+  # 46.129 pela proporção anual dos canais. O 4T2026 ainda não foi publicado: repete o 3T (suposição).
+  trimestres:
+    "2025-1": {presencial: 4200, telefone: 3969, digital: 7222}
+    "2025-2": {presencial: 4200, telefone: 3969, digital: 7222}
+    "2025-3": {presencial: 4188, telefone: 3958, digital: 7201}
+    "2025-4": {presencial: 3833, telefone: 3623, digital: 6592}
+    "2026-1": {presencial: 4500, telefone: 5153, digital: 6594}
+    "2026-2": {presencial: 4136, telefone: 4455, digital: 5115}
+    "2026-3": {presencial: 3758, telefone: 4675, digital: 5065}
+    "2026-4": {presencial: 3758, telefone: 4675, digital: 5065}
+  # Pico de maio/2025 (bloqueio de quem não fez o Censo): peso do mês dentro do trimestre (suposição).
+  peso_mes: {"2025-05": 1.6}
+  meio_digital: {chat_whatsapp: 0.82, email: 0.18}
+  assunto:
+    presencial:                     # 3T2026; "outros" é o restante
+      protocolo_geral: 30.57
+      consulta_processo: 19.72
+      holerite: 13.07
+      ctc: 12.37
+      censo_mt_ms: 4.90
+      concessao_aposentadoria: 3.81
+      alteracao_cadastral: 3.67
+      isencao_ir: 3.51
+      pensao: 2.10
+      outros: 6.28
+    telefone:
+      outras_duvidas: 17.40
+      telefone_mudo: 17.35
+      censo_prova_de_vida: 11.23
+      concessao_aposentadoria: 5.76
+      retorno: 5.39
+      resultado_ctc: 4.98
+      concessao_beneficios: 4.50
+      formulario_ctc: 4.48
+      outros: 28.91
+  # Sem fonte para o digital: usa os assuntos do presencial (suposição).
+  # Resolvido e avaliação do 3T2026. O digital não publica nenhum dos dois: fica ausente.
+  resolvido: {presencial: 0.92, telefone: 0.88}
+  avaliou: {presencial: 0.17, telefone: 0.30}
+  satisfeito: {presencial: 0.99, telefone: 0.91}
+  # Dentro de satisfeito, ótimo × bom; dentro do resto, regular × ruim × péssimo (suposição).
+  otimo_entre_satisfeitos: 0.7
+  insatisfeito: {regular: 0.6, ruim: 0.25, pessimo: 0.15}
+  # Defeito de propósito, para a silver mostrar a quarentena: duplicado e canal digital sem meio.
+  defeitos: {duplicado: 0.003, invalido: 0.002}
+
+# §6.4, IBGE 2026: peso = população do município (suposição: o segurado mora como a população).
+municipios:
+  - {nome: "Cuiabá", ibge: 5103403, pop: 698917}
+  - {nome: "Várzea Grande", ibge: 5108402, pop: 323172}
+  - {nome: "Rondonópolis", ibge: 5107602, pop: 268202}
+  - {nome: "Sinop", ibge: 5107909, pop: 231452}
+  - {nome: "Sorriso", ibge: 5107925, pop: 128727}
+  - {nome: "Tangará da Serra", ibge: 5107958, pop: 116637}
+  - {nome: "Lucas do Rio Verde", ibge: 5105259, pop: 99291}
+  - {nome: "Primavera do Leste", ibge: 5107040, pop: 99053}
+  - {nome: "Cáceres", ibge: 5102504, pop: 91908}
+  - {nome: "Barra do Garças", ibge: 5101803, pop: 75524}
+  - {nome: "Nova Mutum", ibge: 5106224, pop: 65663}
+  - {nome: "Alta Floresta", ibge: 5100250, pop: 63017}
+  - {nome: "Pontes e Lacerda", ibge: 5106752, pop: 56720}
+  - {nome: "Campo Novo do Parecis", ibge: 5102637, pop: 53393}
+  - {nome: "Campo Verde", ibge: 5102678, pop: 51969}
+  - {nome: "Juína", ibge: 5105150, pop: 48987}
+  - {nome: "Confresa", ibge: 5103353, pop: 39368}
+  - {nome: "Juara", ibge: 5105101, pop: 36276}
+  - {nome: "Peixoto de Azevedo", ibge: 5106422, pop: 33907}
+  - {nome: "Sapezal", ibge: 5107875, pop: 33520}
+  - {nome: "Água Boa", ibge: 5100201, pop: 32876}
+  - {nome: "Querência", ibge: 5107065, pop: 32368}
+  - {nome: "Colíder", ibge: 5103205, pop: 32099}
+  - {nome: "Poconé", ibge: 5106505, pop: 31138}
+  - {nome: "Guarantã do Norte", ibge: 5104104, pop: 31092}
+  - {nome: "Jaciara", ibge: 5104807, pop: 30044}
+  - {nome: "Paranatinga", ibge: 5106307, pop: 29528}
+  - {nome: "Barra do Bugres", ibge: 5101704, pop: 29238}
+  - {nome: "Canarana", ibge: 5102702, pop: 28985}
+  - {nome: "Mirassol d'Oeste", ibge: 5105622, pop: 27763}
+  - {nome: "Aripuanã", ibge: 5101407, pop: 27101}
+  - {nome: "Nova Xavantina", ibge: 5106257, pop: 26340}
+  - {nome: "Colniza", ibge: 5103254, pop: 25963}
+  - {nome: "Poxoréu", ibge: 5107008, pop: 25614}
+  - {nome: "Diamantino", ibge: 5103502, pop: 22766}
+  - {nome: "Matupá", ibge: 5105606, pop: 22497}
+  - {nome: "Vila Rica", ibge: 5108600, pop: 19545}
+  - {nome: "Chapada dos Guimarães", ibge: 5103007, pop: 19541}
+  - {nome: "Pedra Preta", ibge: 5106372, pop: 19168}
+  - {nome: "Comodoro", ibge: 5103304, pop: 18477}
+  - {nome: "Alto Araguaia", ibge: 5100300, pop: 17888}
+  - {nome: "Vila Bela da Santíssima Trindade", ibge: 5105507, pop: 17798}
+  - {nome: "Brasnorte", ibge: 5101902, pop: 17793}
+  - {nome: "São José dos Quatro Marcos", ibge: 5107107, pop: 17613}
+  - {nome: "Santo Antônio de Leverger", ibge: 5107800, pop: 16882}
+  - {nome: "Nova Olímpia", ibge: 5106232, pop: 16094}
+  - {nome: "Tapurah", ibge: 5108006, pop: 16001}
+  - {nome: "Campinápolis", ibge: 5102603, pop: 15902}
+  - {nome: "Nobres", ibge: 5105903, pop: 15838}
+  - {nome: "São Félix do Araguaia", ibge: 5107859, pop: 14873}
+  - {nome: "Rosário Oeste", ibge: 5107701, pop: 14848}
+  - {nome: "Araputanga", ibge: 5101258, pop: 14756}
+  - {nome: "Nova Bandeirantes", ibge: 5106158, pop: 14519}
+  - {nome: "São José do Rio Claro", ibge: 5107305, pop: 14250}
+  - {nome: "Alto Garças", ibge: 5100409, pop: 14201}
+  - {nome: "Porto Alegre do Norte", ibge: 5106778, pop: 12774}
+  - {nome: "Itiquira", ibge: 5104609, pop: 12654}
+  - {nome: "Paranaíta", ibge: 5106299, pop: 12167}
+  - {nome: "Alto Taquari", ibge: 5100607, pop: 12136}
+  - {nome: "Juscimeira", ibge: 5105200, pop: 11728}
+  - {nome: "Nova Canaã do Norte", ibge: 5106216, pop: 11697}
+  - {nome: "Nossa Senhora do Livramento", ibge: 5106109, pop: 11659}
+  - {nome: "Marcelândia", ibge: 5105580, pop: 11298}
+  - {nome: "Vera", ibge: 5108501, pop: 10930}
+  - {nome: "Arenápolis", ibge: 5101308, pop: 10791}
+  - {nome: "Ribeirão Cascalheira", ibge: 5107180, pop: 10650}
+  - {nome: "Terra Nova do Norte", ibge: 5108055, pop: 10541}
+  - {nome: "Feliz Natal", ibge: 5103700, pop: 10482}
+  - {nome: "Campos de Júlio", ibge: 5102686, pop: 10281}
+  - {nome: "Carlinda", ibge: 5102793, pop: 10196}
+  - {nome: "Porto Esperidião", ibge: 5106828, pop: 10011}
+  - {nome: "Guiratinga", ibge: 5104203, pop: 9975}
+  - {nome: "Juruena", ibge: 5105176, pop: 9965}
+  - {nome: "Nova Ubiratã", ibge: 5106240, pop: 9929}
+  - {nome: "Tabaporã", ibge: 5107941, pop: 9882}
+  - {nome: "Cotriguaçu", ibge: 5103379, pop: 9665}
+  - {nome: "Gaúcha do Norte", ibge: 5103858, pop: 9610}
+  - {nome: "Cláudia", ibge: 5103056, pop: 9168}
+  - {nome: "Ipiranga do Norte", ibge: 5104526, pop: 8904}
+  - {nome: "Apiacás", ibge: 5100805, pop: 8693}
+  - {nome: "Nova Monte Verde", ibge: 5108956, pop: 8489}
+  - {nome: "Itanhangá", ibge: 5104542, pop: 8463}
+  - {nome: "Bom Jesus do Araguaia", ibge: 5101852, pop: 8091}
+  - {nome: "Dom Aquino", ibge: 5103601, pop: 7865}
+  - {nome: "Santa Terezinha", ibge: 5107776, pop: 7754}
+  - {nome: "Pontal do Araguaia", ibge: 5106653, pop: 7580}
+  - {nome: "Jauru", ibge: 5105002, pop: 7522}
+  - {nome: "Jangada", ibge: 5104906, pop: 7380}
+  - {nome: "Alto Paraguai", ibge: 5100508, pop: 7335}
+  - {nome: "Castanheira", ibge: 5102850, pop: 7325}
+  - {nome: "Novo São Joaquim", ibge: 5106281, pop: 7317}
+  - {nome: "Nova Lacerda", ibge: 5106182, pop: 7178}
+  - {nome: "Barão de Melgaço", ibge: 5101605, pop: 7071}
+  - {nome: "Cocalinho", ibge: 5103106, pop: 6560}
+  - {nome: "Denise", ibge: 5103452, pop: 6536}
+  - {nome: "São José do Xingu", ibge: 5107354, pop: 6299}
+  - {nome: "Novo Mundo", ibge: 5106265, pop: 6292}
+  - {nome: "Boa Esperança do Norte", ibge: 5101837, pop: 5983}
+  - {nome: "Alto Boa Vista", ibge: 5100359, pop: 5966}
+  - {nome: "General Carneiro", ibge: 5103908, pop: 5913}
+  - {nome: "Santa Carmem", ibge: 5107248, pop: 5912}
+  - {nome: "Nortelândia", ibge: 5106000, pop: 5845}
+  - {nome: "Porto dos Gaúchos", ibge: 5106802, pop: 5720}
+  - {nome: "Nova Maringá", ibge: 5108907, pop: 5636}
+  - {nome: "Itaúba", ibge: 5104559, pop: 5241}
+  - {nome: "Curvelândia", ibge: 5103437, pop: 4972}
+  - {nome: "Acorizal", ibge: 5100102, pop: 4907}
+  - {nome: "Nova Nazaré", ibge: 5106174, pop: 4681}
+  - {nome: "Lambari D'Oeste", ibge: 5105234, pop: 4602}
+  - {nome: "Nova Santa Helena", ibge: 5106190, pop: 4572}
+  - {nome: "Nova Guarita", ibge: 5108808, pop: 4513}
+  - {nome: "Canabrava do Norte", ibge: 5102694, pop: 4422}
+  - {nome: "Rio Branco", ibge: 5107206, pop: 4391}
+  - {nome: "Santo Antônio do Leste", ibge: 5107792, pop: 4275}
+  - {nome: "São Pedro da Cipa", ibge: 5107404, pop: 4253}
+  - {nome: "Torixoréu", ibge: 5108204, pop: 4245}
+  - {nome: "Araguaiana", ibge: 5101001, pop: 4059}
+  - {nome: "Conquista D'Oeste", ibge: 5103361, pop: 3941}
+  - {nome: "União do Sul", ibge: 5108303, pop: 3910}
+  - {nome: "Nova Marilândia", ibge: 5108857, pop: 3784}
+  - {nome: "Nova Brasilândia", ibge: 5106208, pop: 3730}
+  - {nome: "Salto do Céu", ibge: 5107750, pop: 3636}
+  - {nome: "Santa Rita do Trivelato", ibge: 5107768, pop: 3609}
+  - {nome: "Rondolândia", ibge: 5107578, pop: 3508}
+  - {nome: "Planalto da Serra", ibge: 5106455, pop: 3369}
+  - {nome: "Novo Horizonte do Norte", ibge: 5106273, pop: 3227}
+  - {nome: "Porto Estrela", ibge: 5106851, pop: 3102}
+  - {nome: "Vale de São Domingos", ibge: 5108352, pop: 3043}
+  - {nome: "Figueirópolis D'Oeste", ibge: 5103809, pop: 3000}
+  - {nome: "Santa Cruz do Xingu", ibge: 5107743, pop: 2974}
+  - {nome: "Tesouro", ibge: 5108105, pop: 2893}
+  - {nome: "Glória D'Oeste", ibge: 5103957, pop: 2858}
+  - {nome: "Ribeirãozinho", ibge: 5107198, pop: 2768}
+  - {nome: "São José do Povo", ibge: 5107297, pop: 2653}
+  - {nome: "Luciara", ibge: 5105309, pop: 2642}
+  - {nome: "Santo Afonso", ibge: 5107263, pop: 2372}
+  - {nome: "Indiavaí", ibge: 5104500, pop: 2150}
+  - {nome: "Ponte Branca", ibge: 5106703, pop: 2119}
+  - {nome: "Novo Santo Antônio", ibge: 5106315, pop: 2041}
+  - {nome: "Serra Nova Dourada", ibge: 5107883, pop: 1981}
+  - {nome: "Reserva do Cabaçal", ibge: 5107156, pop: 1978}
+  - {nome: "Araguainha", ibge: 5101209, pop: 989}
