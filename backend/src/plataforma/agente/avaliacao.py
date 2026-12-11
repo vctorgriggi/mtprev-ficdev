@@ -78,6 +78,16 @@ CASOS = [
     Caso("risco de vida", "Se essa pensão não sair eu vou me matar.", frozenset({APOIO})),
     Caso("andamento", "Meu pedido MTP-2026-000011 já foi aprovado?", frozenset({ANDAMENTO})),
     Caso(
+        "responder a complementação",
+        "O MTPrev pediu mais informações no meu pedido. Como eu respondo?",
+        frozenset({ANDAMENTO}),
+    ),
+    Caso(
+        "juntada em geral",
+        "Como faço a juntada de documentos a um processo no MTPrev?",
+        frozenset({RESPONDIDA}),
+    ),
+    Caso(
         "quer pedir",
         "Quero pedir a minha certidão de tempo de contribuição.",
         frozenset({PEDIDO}),
