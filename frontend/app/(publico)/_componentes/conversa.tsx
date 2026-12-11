@@ -15,14 +15,19 @@ import {
   type Turno,
 } from '@/features/orientacao/tipos';
 import { erroNaPergunta } from '@/features/orientacao/validacao';
-import { ACOMPANHAR, viraPedido } from '@/features/servicos/tipos';
-import { consultarPedidoNoChat } from '@/features/solicitacoes/acoes';
+import { viraPedido } from '@/features/servicos/tipos';
+import {
+  complementarPedidoNaConversa,
+  consultarPedidoNoChat,
+} from '@/features/solicitacoes/acoes';
 import {
   type Andamento,
+  type PedidoRegistrado,
   ROTULO_ETAPA,
   TOM_ETAPA,
 } from '@/features/solicitacoes/tipos';
 
+import { FormularioComplementacao } from './complementacao';
 import { ConsultaPedido } from './consulta-pedido';
 import { PedidoNaConversa, type ServicoDoPedido } from './pedido-na-conversa';
 
@@ -65,9 +70,12 @@ function Fontes({ orientacao }: { orientacao: Orientacao }) {
 function Caminhos({
   orientacao,
   aoPedir,
+  aoConsultar,
 }: {
   orientacao: Orientacao;
   aoPedir?: () => void;
+  /** Abre a consulta por protocolo e código na conversa, como no assunto "andamento". */
+  aoConsultar: () => void;
 }) {
   const { situacao, servico } = orientacao;
   if (situacao !== 'respondida' && situacao !== 'sem_base') return null;
@@ -88,9 +96,13 @@ function Caminhos({
         </Link>
       )}
       {servico && !viraPedido(servico.codigo) && (
-        <Link href={ACOMPANHAR} className={classeBotao('ghost')}>
-          Acompanhar pedido
-        </Link>
+        <button
+          type="button"
+          onClick={aoConsultar}
+          className={classeBotao('ghost')}
+        >
+          Consultar o meu pedido aqui
+        </button>
       )}
       {!servico && situacao === 'sem_base' && (
         <Link href="/solicitar" className={classeBotao('ghost')}>
@@ -101,8 +113,17 @@ function Caminhos({
   );
 }
 
-/** O pedido do cidadão, lido pela mesma consulta da página Acompanhar. */
-function Pedido({ andamento }: { andamento: Andamento }) {
+/**
+ * O pedido do cidadão, lido pela mesma consulta da página Acompanhar. Se ele espera
+ * complementação, a resposta vai daqui mesmo, com o protocolo e o código desta consulta.
+ */
+function Pedido({
+  andamento,
+  pedido,
+}: {
+  andamento: Andamento;
+  pedido: PedidoRegistrado;
+}) {
   const atualizado = andamento.etapas.at(-1)?.em ?? andamento.criadaEm;
   const pendencias = andamento.pendencias.length;
   return (
@@ -118,11 +139,31 @@ function Pedido({ andamento }: { andamento: Andamento }) {
         <p className="text-text-strong">O MTPrev já respondeu ao seu pedido.</p>
       )}
       {pendencias > 0 && (
-        <p className="text-text-strong">
-          {pendencias === 1
-            ? 'O pedido tem uma pendência; veja qual no pedido completo.'
-            : `O pedido tem ${pendencias} pendências; veja quais no pedido completo.`}
-        </p>
+        <div className="rounded-card bg-surface-muted px-4 py-3">
+          <p className="text-sm font-semibold text-text-strong">
+            {pendencias === 1
+              ? 'O MTPrev pediu uma informação'
+              : `O MTPrev pediu ${pendencias} informações`}
+          </p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-text-strong">
+            {andamento.pendencias.map((p, i) => (
+              <li key={`${p}-${i}`}>{p}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {andamento.etapa === 'aguardando_complementacao' && (
+        <div className="border-t border-border pt-4">
+          <p className="mb-3 text-text-strong">
+            Você pode responder aqui mesmo. Quando enviar, o pedido volta para
+            análise.
+          </p>
+          <FormularioComplementacao
+            acao={complementarPedidoNaConversa}
+            emCartao={false}
+            pedido={pedido}
+          />
+        </div>
       )}
       <Link href="/acompanhar" className={classeBotao('ghost')}>
         Ver o pedido completo
@@ -144,6 +185,9 @@ function Resposta({
   palavras: string;
 }) {
   const [pedindo, setPedindo] = useState(orientacao.situacao === 'pedido');
+  const [consultando, setConsultando] = useState(
+    orientacao.situacao === 'andamento',
+  );
   const [peloBotao, setPeloBotao] = useState(false);
   const comCatalogo = servicos.length > 0;
   const { servico } = orientacao;
@@ -155,12 +199,15 @@ function Resposta({
       </p>
       <p className="whitespace-pre-line text-text-strong">{orientacao.texto}</p>
       <Fontes orientacao={orientacao} />
-      {orientacao.situacao === 'andamento' && (
+      {consultando && (
         <div className="mt-4 border-t border-border pt-4">
           <ConsultaPedido
             prefixo={`conversa-${id}`}
+            focar={peloBotao}
             acao={consultarPedidoNoChat}
-            resultado={(andamento) => <Pedido andamento={andamento} />}
+            resultado={(andamento, pedido) => (
+              <Pedido andamento={andamento} pedido={pedido} />
+            )}
           />
         </div>
       )}
@@ -188,17 +235,23 @@ function Resposta({
               Abrir o formulário do pedido
             </Link>
           ) : (
-            <Caminhos
-              orientacao={orientacao}
-              aoPedir={
-                comCatalogo
-                  ? () => {
-                      setPeloBotao(true);
-                      setPedindo(true);
-                    }
-                  : undefined
-              }
-            />
+            !consultando && (
+              <Caminhos
+                orientacao={orientacao}
+                aoConsultar={() => {
+                  setPeloBotao(true);
+                  setConsultando(true);
+                }}
+                aoPedir={
+                  comCatalogo
+                    ? () => {
+                        setPeloBotao(true);
+                        setPedindo(true);
+                      }
+                    : undefined
+                }
+              />
+            )
           )}
         </div>
       )}

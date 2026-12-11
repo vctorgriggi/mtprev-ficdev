@@ -1,6 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import { classeBotao, DICA, ROTULO } from '@/core/publico/estilos';
 import {
@@ -53,6 +59,8 @@ export function GravadorDeAudio({
 }: {
   aoMudar: (s: SituacaoDoGravador) => void;
 }) {
+  // O formulário da página e o da conversa podem estar na tela juntos: os ids não se repetem.
+  const idDoGravador = useId();
   // `MediaRecorder` só existe no navegador: no servidor o componente nasce escondido.
   const suportado = useSyncExternalStore(
     semAssinatura,
@@ -163,11 +171,11 @@ export function GravadorDeAudio({
 
   if (!suportado) return null;
   return (
-    <div role="group" aria-labelledby="gravacao-rotulo">
-      <p id="gravacao-rotulo" className={ROTULO}>
+    <div role="group" aria-labelledby={`${idDoGravador}-rotulo`}>
+      <p id={`${idDoGravador}-rotulo`} className={ROTULO}>
         Áudio <span className="font-normal text-text-muted">(opcional)</span>
       </p>
-      <p id="gravacao-dica" className={DICA}>
+      <p id={`${idDoGravador}-dica`} className={DICA}>
         Se preferir, explique por voz, em até {GRAVACAO_MAXIMA_S / 60} minutos.
         A gravação conta como um dos anexos.
       </p>
@@ -228,7 +236,7 @@ export function GravadorDeAudio({
             type="button"
             onClick={gravar}
             disabled={estado.tipo === 'pedindo'}
-            aria-describedby="gravacao-dica"
+            aria-describedby={`${idDoGravador}-dica`}
             className={classeBotao('ghost')}
           >
             {estado.tipo === 'pedindo'
