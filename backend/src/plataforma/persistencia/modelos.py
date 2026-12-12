@@ -422,6 +422,22 @@ class AtendimentoSilverModelo(SilverModelo):
     avaliacao: Mapped[Avaliacao | None] = mapped_column(_enum(Avaliacao, "avaliacao"))
 
 
+class SolicitacaoSilverModelo(SilverModelo):
+    """`contratos.registro_solicitacao.RegistroSolicitacao` validado."""
+
+    __tablename__ = "solicitacoes"
+    __table_args__ = {"schema": SILVER}
+
+    protocolo: Mapped[str] = mapped_column(String(20), unique=True)
+    servico: Mapped[CodigoServico] = mapped_column(_enum(CodigoServico, "servico"))
+    canal: Mapped[Canal] = mapped_column(_enum(Canal, "canal"))
+    recebida_em: Mapped[date] = mapped_column(Date, index=True)
+    situacao: Mapped[SituacaoSolicitacao] = mapped_column(_enum(SituacaoSolicitacao, "situacao"))
+    concluida_em: Mapped[date | None] = mapped_column(Date)
+    complementacoes: Mapped[int] = mapped_column(Integer)
+    reprovacoes: Mapped[int] = mapped_column(Integer)
+
+
 class EventoAuditoriaModelo(Base):
     """Trilha de auditoria (RF12): uma linha por execução de etapa do agente, do worker ou do
     relatório, com quem fez, quanto durou, quanto custou e como terminou."""

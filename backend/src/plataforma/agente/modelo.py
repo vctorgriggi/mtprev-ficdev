@@ -2,7 +2,9 @@
 
 import hashlib
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Any
 
@@ -14,6 +16,7 @@ from pydantic import BaseModel
 from plataforma.acervo.embeddings import embutidor_configurado
 from plataforma.acervo.indice import Buscador, buscador_do_acervo
 from plataforma.agente.contratos import (
+    ChamadaFerramenta,
     Consulta,
     Entrada,
     Metricas,
@@ -47,9 +50,36 @@ def chave_da_openai() -> str:
     return cfg.openai_api_key.get_secret_value()
 
 
-def ferramentas(evidencias: list[Evidencia], buscador: Buscador | None) -> list[Callable[..., Any]]:
+@contextmanager
+def _anotar(
+    chamadas: list[ChamadaFerramenta] | None,
+    evidencias: list[Evidencia],
+    nome: str,
+    **argumentos: str,
+) -> Iterator[None]:
+    """Anota a chamada com as fontes que ela juntou às evidências, dê certo ou não."""
+    antes, inicio = len(evidencias), datetime.now(UTC)
+    erro = None
+    try:
+        yield
+    except Exception as excecao:
+        erro = f"{type(excecao).__name__}: {excecao}"
+        raise
+    finally:
+        if chamadas is not None:
+            fontes = {d for e in evidencias[antes:] for d in e.documentos}
+            chamadas.append(
+                ChamadaFerramenta(nome, argumentos, inicio, datetime.now(UTC), sorted(fontes), erro)
+            )
+
+
+def ferramentas(
+    evidencias: list[Evidencia],
+    buscador: Buscador | None,
+    chamadas: list[ChamadaFerramenta] | None = None,
+) -> list[Callable[..., Any]]:
     """As ferramentas do modelo. Tudo o que elas devolvem vai para `evidencias`, a base da
-    barreira."""
+    barreira; cada chamada vai para `chamadas`, a base da auditoria."""
 
     def consultar_servico(codigo: str) -> str:
         """Ficha oficial de um serviço do MTPrev: quem pode pedir, documentos, como pedir,
@@ -58,14 +88,15 @@ def ferramentas(evidencias: list[Evidencia], buscador: Buscador | None) -> list[
         Args:
             codigo: código do serviço, de MTP01 a MTP10.
         """
-        try:
-            ficha = ficha_do_servico(CodigoServico(codigo.strip().upper()))
-        except ValueError:
-            ficha = None
-        if ficha is None:
-            return f"Não há serviço com o código {codigo}."
-        evidencias.append(ficha.evidencia())
-        return ficha.texto
+        with _anotar(chamadas, evidencias, "consultar_servico", codigo=codigo):
+            try:
+                ficha = ficha_do_servico(CodigoServico(codigo.strip().upper()))
+            except ValueError:
+                ficha = None
+            if ficha is None:
+                return f"Não há serviço com o código {codigo}."
+            evidencias.append(ficha.evidencia())
+            return ficha.texto
 
     if buscador is None:
         return [consultar_servico]
@@ -78,9 +109,10 @@ def ferramentas(evidencias: list[Evidencia], buscador: Buscador | None) -> list[
         Args:
             pergunta: o que procurar, numa frase curta e específica.
         """
-        texto, achadas = resultado_da_busca(await buscador(pergunta))
-        evidencias.extend(achadas)
-        return texto
+        with _anotar(chamadas, evidencias, "buscar_acervo", pergunta=pergunta):
+            texto, achadas = resultado_da_busca(await buscador(pergunta))
+            evidencias.extend(achadas)
+            return texto
 
     return [consultar_servico, buscar_acervo]
 
@@ -134,15 +166,18 @@ def criar_proponente(
 
     async def propor(entrada: Entrada) -> Proposicao:
         evidencias: list[Evidencia] = []
+        chamadas: list[ChamadaFerramenta] = []
         proposta, metricas = await executar(
             modelo=modelo,
             esforco=esforco,
             instrucoes=instrucoes("agente"),
-            ferramentas=ferramentas(evidencias, buscador),
+            ferramentas=ferramentas(evidencias, buscador, chamadas),
             esquema=Proposta,
             mensagem=entrada.model_dump_json(indent=2),
         )
-        return Proposicao(proposta=proposta, evidencias=evidencias, metricas=metricas)
+        return Proposicao(
+            proposta=proposta, evidencias=evidencias, metricas=metricas, chamadas=chamadas
+        )
 
     return propor
 

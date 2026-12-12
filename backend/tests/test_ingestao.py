@@ -498,6 +498,8 @@ async def test_worker_extrai_anexos_mascara_pii_e_rastreia_origem_no_dicionario(
     trilha = await consultas.trilha(sessao, protocolo=protocolo)
     etapas = [e.etapa for e in trilha]
     assert "ingestao.extrair" in etapas
+    leitura = next(e for e in trilha if e.etapa == "ingestao.extrair")
+    assert leitura.ferramenta == "extrair_anexo"
     assert "agente.propor" in etapas
 
 

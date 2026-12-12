@@ -89,12 +89,16 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
    índice e o que dá para fazer com eles.
 
 9. **Dashboard.** Entre como `gestor` (ou troque para Gestão no menu da conta) e abra
-   "Dashboard", na seção Gestão do menu: volume por canal e por assunto, satisfação, canal digital e qualidade dos dados,
-   com filtros de período, categoria e situação. Ele lê só a `gold`. A subida do compose já
-   carrega 24 meses de atendimentos sintéticos (`python -m plataforma.geradores semear`), com
-   uma fração defeituosa de propósito para o quadro de qualidade. Outro arquivo JSONL no formato
-   de `backend/src/plataforma/contratos/atendimento.py` entra por
-   `python -m plataforma.camadas carregar atendimentos <arquivo>` e depois `refinar atendimentos`.
+   "Dashboard", na seção Gestão do menu: cartões de solicitações e de atendimento na Visão geral;
+   solicitações por serviço e situação, mês a mês e tempo até a resposta contra o prazo da Carta;
+   atendimentos por canal e assunto, satisfação, canal digital e qualidade dos dados. Os filtros
+   de período, serviço, situação, assunto e desfecho recortam cada um o seu tema. Ele lê só a
+   `gold`. A subida do compose já carrega 24 meses de atendimentos e de solicitações sintéticos
+   (`python -m plataforma.geradores semear`), com uma fração defeituosa de propósito para o
+   quadro de qualidade. Outro arquivo JSONL no formato de
+   `backend/src/plataforma/contratos/atendimento.py` (ou `registro_solicitacao.py`) entra por
+   `python -m plataforma.camadas carregar atendimentos <arquivo>` (ou `solicitacoes`) e depois
+   `refinar` do mesmo conjunto.
 10. **Auditoria.** Troque para Controle interno e abra a ficha de um pedido que o agente já
     processou: a "Trilha de auditoria" mostra cada execução (tentativa, tempo, modelo, versão do
     prompt, tokens, custo, fontes, erro e hash da entrada e da saída). As decisões humanas ficam
@@ -118,7 +122,7 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
 | Serviços, documentos exigidos e regras de aposentadoria | `dominio/mtprev/servicos/` e `dominio/mtprev/regras/` |
 | Documentos do acervo | `dominio/mtprev/acervo/manifesto.yaml` e `curadoria.yaml` |
 | Dados do dashboard | `backend/src/plataforma/camadas/` (bronze e silver) e `indicadores/` (gold) |
-| Dados sintéticos (segurados, atendimentos e casos com arquivos) | `dados/geradores/parametros.yaml` (números, com a fonte) e `backend/src/plataforma/geradores/`; `python -m plataforma.geradores casos` grava requerimentos preenchidos no volume de arquivos |
+| Dados sintéticos (segurados, atendimentos, histórico de solicitações e casos com arquivos) | `dados/geradores/parametros.yaml` (números, com a fonte) e `backend/src/plataforma/geradores/`; `python -m plataforma.geradores casos` grava requerimentos preenchidos no volume de arquivos |
 | A tela do dashboard | `dashboard/` (Streamlit; lê só a API) |
 | O relatório gerencial | `backend/src/plataforma/relatorios/`; a tela, em `frontend/app/(painel)/painel/(area)/relatorios/` |
 | O conjunto de avaliação com gabarito | `dados/avaliacao/`; formato em `agente/gabarito.py`, placar em `agente/placar.py` |

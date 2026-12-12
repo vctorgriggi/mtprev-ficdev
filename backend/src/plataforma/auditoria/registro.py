@@ -8,7 +8,7 @@ import asyncio
 import hashlib
 import json
 import logging
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -19,6 +19,7 @@ from time import perf_counter
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from plataforma.agente.contratos import ChamadaFerramenta
 from plataforma.contratos.enums import StatusEvento, TipoAtor
 from plataforma.nucleo.minimizacao import mascarar
 from plataforma.persistencia.modelos import EventoAuditoriaModelo
@@ -166,6 +167,30 @@ async def auditar(
         except Exception:
             # Falha da auditoria não derruba o atendimento; fica no log para quem opera.
             log.exception("não gravou a auditoria de %s (%s)", etapa, protocolo)
+
+
+async def registrar_chamadas(
+    chamadas: Iterable[ChamadaFerramenta], *, protocolo: str, tentativa: int = 1
+) -> None:
+    """Uma linha `agente.ferramenta` por chamada que o modelo fez, com a ferramenta, os
+    argumentos (só o resumo) e as fontes que ela devolveu. Sessão própria, como `auditar`."""
+    try:
+        async with fabrica_sessoes()() as sessao:
+            for c in chamadas:
+                await registrar_evento(
+                    sessao,
+                    etapa="agente.ferramenta",
+                    ator=TipoAtor.AGENTE,
+                    status=StatusEvento.ERRO if c.erro else StatusEvento.OK,
+                    inicio=c.inicio,
+                    fim=c.fim,
+                    protocolo=protocolo,
+                    tentativa=tentativa,
+                    erro=c.erro,
+                    execucao=Execucao(ferramenta=c.nome, fontes=c.fontes, entrada=c.argumentos),
+                )
+    except Exception:
+        log.exception("não gravou as chamadas de ferramenta de %s", protocolo)
 
 
 def auditado[**P, R](
