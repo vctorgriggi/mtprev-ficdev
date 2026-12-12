@@ -2084,6 +2084,38 @@
               ],
               "title": "Situacao"
             }
+          },
+          {
+            "name": "servico",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CodigoServico"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Servico"
+            }
+          },
+          {
+            "name": "situacao_solicitacao",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SituacaoSolicitacao"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Situacao Solicitacao"
+            }
           }
         ],
         "responses": {
@@ -4025,11 +4057,32 @@
                 "type": "null"
               }
             ]
+          },
+          "servico": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodigoServico"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Serviço da solicitação"
+          },
+          "situacao_solicitacao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SituacaoSolicitacao"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "title": "Filtros",
-        "description": "Período em meses inteiros: `de` e `ate` contam o mês em que caem."
+        "description": "Período em meses inteiros: `de` e `ate` contam o mês em que caem. Categoria e situação têm\num par de campos por conjunto, porque o assunto de um atendimento não é o serviço de uma\nsolicitação; cada quadro aplica só o par do seu conjunto."
       },
       "FonteCitada": {
         "properties": {
@@ -4823,6 +4876,23 @@
             "type": "boolean",
             "title": "Usa Filtros"
           },
+          "conjunto": {
+            "type": "string",
+            "enum": [
+              "atendimentos",
+              "solicitacoes"
+            ],
+            "title": "Conjunto"
+          },
+          "forma": {
+            "type": "string",
+            "enum": [
+              "destaque",
+              "detalhe"
+            ],
+            "title": "Forma",
+            "description": "destaque: uma linha de números para o topo; detalhe: tabela e gráfico"
+          },
           "colunas": {
             "items": {
               "$ref": "#/components/schemas/Coluna"
@@ -4881,6 +4951,8 @@
           "titulo",
           "descricao",
           "usa_filtros",
+          "conjunto",
+          "forma",
           "colunas",
           "linhas",
           "denominador",
@@ -5197,6 +5269,23 @@
           "usa_filtros": {
             "type": "boolean",
             "title": "Usa Filtros"
+          },
+          "conjunto": {
+            "type": "string",
+            "enum": [
+              "atendimentos",
+              "solicitacoes"
+            ],
+            "title": "Conjunto"
+          },
+          "forma": {
+            "type": "string",
+            "enum": [
+              "destaque",
+              "detalhe"
+            ],
+            "title": "Forma",
+            "description": "destaque: uma linha de números para o topo; detalhe: tabela e gráfico"
           }
         },
         "type": "object",
@@ -5204,7 +5293,9 @@
           "nome",
           "titulo",
           "descricao",
-          "usa_filtros"
+          "usa_filtros",
+          "conjunto",
+          "forma"
         ],
         "title": "ResumoQuadro"
       },

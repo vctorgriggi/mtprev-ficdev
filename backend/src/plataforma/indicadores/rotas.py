@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import ValidationError
 
 from plataforma.api.dependencias import Sessao, exigir_perfil
-from plataforma.contratos.enums import Perfil
+from plataforma.contratos.enums import CodigoServico, Perfil, SituacaoSolicitacao
 from plataforma.indicadores import consultas
 from plataforma.indicadores.esquemas import Filtros, Quadro, ResumoQuadro, SituacaoAtendimento
 from plataforma.persistencia.modelos import UsuarioModelo
@@ -34,9 +34,18 @@ async def ler_quadro(
     ate: date | None = None,
     categoria: Annotated[str | None, Query(max_length=60)] = None,
     situacao: SituacaoAtendimento | None = None,
+    servico: CodigoServico | None = None,
+    situacao_solicitacao: SituacaoSolicitacao | None = None,
 ) -> Quadro:
     try:
-        filtros = Filtros(de=de, ate=ate, categoria=categoria, situacao=situacao)
+        filtros = Filtros(
+            de=de,
+            ate=ate,
+            categoria=categoria,
+            situacao=situacao,
+            servico=servico,
+            situacao_solicitacao=situacao_solicitacao,
+        )
     except ValidationError as erro:
         detalhe = [e["msg"] for e in erro.errors(include_url=False, include_input=False)]
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detalhe) from None

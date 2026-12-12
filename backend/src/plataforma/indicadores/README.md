@@ -7,16 +7,20 @@ Os números do dashboard, calculados só a partir das views da `gold`, que por s
 | Arquivo | O que faz |
 | --- | --- |
 | `../../../migrations/versions/0014_indicadores_gold.py` | Views `gold.atendimentos_agregados`, `qualidade_dos_dados`, `versao_dos_dados` |
-| `quadros.py` | Os cinco quadros: SQL, colunas, denominador e tratamento de cada um |
+| `../../../migrations/versions/0018_solicitacoes_nas_camadas.py` | `silver.solicitacoes` e as views `gold.solicitacoes_agregadas` e `solicitacoes_tempos` |
+| `quadros.py` | Os quadros: SQL, colunas, denominador, tratamento, conjunto e forma de cada um |
+| `prazos.py` | O prazo da Carta em dias, quando ela o escreve em dias corridos |
 | `consultas.py` | `calcular(sessao, nome, filtros)` e `catalogo()` |
 | `esquemas.py` | `Filtros` e `Quadro`, o formato que sai pela API |
 | `rotas.py` | `GET /indicadores` e `GET /indicadores/{nome}`, perfis `gestor` e `analista_gestao` |
 
 ## Por que contagens, e não taxas, na view
 
-A `gold.atendimentos_agregados` guarda contagens por mês, canal, meio, assunto e situação. O
+A `gold.atendimentos_agregados` e a `gold.solicitacoes_agregadas` guardam contagens. O
 quadro soma numerador e denominador com o filtro aplicado e só então divide. Assim, a taxa de
-julho e agosto juntos é a conta certa, e não a média das duas taxas.
+julho e agosto juntos é a conta certa, e não a média das duas taxas. A exceção é o tempo:
+mediana e p90 não se somam, então `gold.solicitacoes_tempos` guarda uma linha por solicitação
+respondida, com os dias.
 
 ## Regras que valem para todo quadro
 
@@ -30,12 +34,6 @@ julho e agosto juntos é a conta certa, e não a média das duas taxas.
 
 1. Se precisar de dado que a view não tem, uma migração nova com a view na `gold` (nunca editar
    migração que já entrou).
-2. Uma `DefinicaoQuadro` em `quadros.py`, com denominador e tratamento escritos.
+2. Uma `DefinicaoQuadro` em `quadros.py`, com denominador, tratamento e `conjunto` escritos. Se
+   ler outro conjunto, o `WHERE {onde}` usa os filtros dele (`consultas._onde`).
 3. Um teste em `tests/test_indicadores.py` com a conta feita à mão.
-
-## O que falta
-
-- As telas (#62) leem `colunas` e `linhas` de cada quadro.
-- TODO(parte B): quando o histórico das solicitações chegar à `silver` (#67, #69), entram os
-  quadros de solicitações por serviço e situação e de tempo de processamento, como descrito no
-  contrato.

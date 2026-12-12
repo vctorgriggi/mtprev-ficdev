@@ -5,7 +5,7 @@ As views guardam contagens somáveis; aqui se soma com os filtros aplicados e s�
 
 from dataclasses import dataclass
 
-from plataforma.indicadores.esquemas import Coluna, TipoColuna
+from plataforma.indicadores.esquemas import Coluna, ConjuntoDoQuadro, FormaQuadro, TipoColuna
 
 
 @dataclass(frozen=True)
@@ -19,6 +19,10 @@ class DefinicaoQuadro:
     denominador: str
     tratamento: str
     usa_filtros: bool = True
+    conjunto: ConjuntoDoQuadro = "atendimentos"
+    forma: FormaQuadro = "detalhe"
+    # O SQL recebe `:prazos`, o JSON {serviço: dias} dos prazos da Carta (`indicadores.prazos`).
+    usa_prazos: bool = False
 
     def colunas_publicas(self) -> list[Coluna]:
         return [Coluna(nome=n, titulo=t, tipo=tipo) for n, t, tipo in self.colunas]
@@ -185,4 +189,235 @@ QUALIDADE = DefinicaoQuadro(
     usa_filtros=False,
 )
 
-QUADROS = {q.nome: q for q in (POR_CANAL, POR_ASSUNTO, SATISFACAO, CANAL_DIGITAL, QUALIDADE)}
+_DA_SILVER_SOLICITACOES = (
+    "Protocolo repetido e registro que falha no contrato (como data de resposta em pedido não "
+    "respondido) ficam na silver.rejeitados e não entram na conta. O mês é o do recebimento."
+)
+
+POR_SITUACAO = DefinicaoQuadro(
+    nome="solicitacoes_por_situacao",
+    titulo="Solicitações por serviço e situação",
+    descricao="Quantas solicitações cada serviço recebeu e onde cada uma está hoje.",
+    sql="""
+        SELECT servico, situacao,
+            sum(solicitacoes) AS solicitacoes,
+            round(sum(solicitacoes)::numeric
+                / nullif(sum(sum(solicitacoes)) OVER (PARTITION BY servico), 0), 4)
+                AS participacao_no_servico
+        FROM gold.solicitacoes_agregadas WHERE {onde}
+        GROUP BY 1, 2 ORDER BY 1, 3 DESC, 2
+    """,
+    colunas=(
+        ("servico", "Código", "texto"),
+        ("servico_nome", "Serviço", "texto"),
+        ("situacao", "Situação", "texto"),
+        ("solicitacoes", "Solicitações", "inteiro"),
+        ("participacao_no_servico", "Participação no serviço", "taxa"),
+    ),
+    denominador="participacao_no_servico = solicitações na situação / solicitações do serviço.",
+    tratamento=f"{_DA_SILVER_SOLICITACOES} A situação é a de hoje: a solicitação aparece uma vez.",
+    conjunto="solicitacoes",
+)
+
+MENSAIS = DefinicaoQuadro(
+    nome="solicitacoes_mensais",
+    titulo="Solicitações mês a mês: entrada, resposta e decisões",
+    descricao=(
+        "Recebidas no mês, quantas já foram respondidas, as pendentes e as decisões do revisor "
+        "sobre a resposta proposta."
+    ),
+    sql="""
+        SELECT mes,
+            sum(solicitacoes) AS recebidas,
+            coalesce(sum(solicitacoes) FILTER (WHERE situacao = 'respondida'), 0) AS respondidas,
+            coalesce(sum(solicitacoes) FILTER (WHERE situacao <> 'respondida'), 0) AS pendentes,
+            coalesce(sum(solicitacoes) FILTER (WHERE situacao = 'aguardando_complementacao'), 0)
+                AS aguardando_complementacao,
+            sum(aprovadas) AS aprovacoes,
+            sum(reprovacoes) AS reprovacoes,
+            round(sum(reprovacoes)::numeric / nullif(sum(aprovadas) + sum(reprovacoes), 0), 4)
+                AS taxa_reprovacao
+        FROM gold.solicitacoes_agregadas WHERE {onde}
+        GROUP BY 1 ORDER BY 1
+    """,
+    colunas=(
+        ("mes", "Mês", "mes"),
+        ("recebidas", "Recebidas", "inteiro"),
+        ("respondidas", "Respondidas", "inteiro"),
+        ("pendentes", "Pendentes", "inteiro"),
+        ("aguardando_complementacao", "Aguardando complementação", "inteiro"),
+        ("aprovacoes", "Aprovações", "inteiro"),
+        ("reprovacoes", "Reprovações", "inteiro"),
+        ("taxa_reprovacao", "Taxa de reprovação", "taxa"),
+    ),
+    denominador=(
+        "pendentes = recebidas no mês que ainda não foram respondidas; "
+        "taxa_reprovacao = reprovações / (aprovações + reprovações), ou seja, sobre as decisões "
+        "do revisor. Aprovação conta a solicitação aprovada ou respondida; reprovação conta cada "
+        "minuta reprovada ou devolvida para correção."
+    ),
+    tratamento=f"{_DA_SILVER_SOLICITACOES} Uma solicitação reprovada e depois aprovada conta "
+    "nas duas colunas; aprovar o relatório gerencial não entra aqui.",
+    conjunto="solicitacoes",
+)
+
+TEMPO = DefinicaoQuadro(
+    nome="tempo_de_processamento",
+    titulo="Tempo até a resposta e prazo da Carta de Serviços",
+    descricao=(
+        "Dias corridos do recebimento à resposta, por serviço, e quantas respostas saíram dentro "
+        "do prazo publicado na Carta (indicador do domínio)."
+    ),
+    sql="""
+        WITH prazos AS (
+            SELECT key AS servico, value::int AS prazo_dias
+            FROM jsonb_each_text(CAST(:prazos AS jsonb))
+        )
+        SELECT t.servico,
+            count(*) FILTER (WHERE t.dias IS NOT NULL) AS respondidas,
+            count(*) FILTER (WHERE t.dias IS NULL) AS em_aberto,
+            round(percentile_cont(0.5) WITHIN GROUP (ORDER BY t.dias))::int AS mediana_dias,
+            round(percentile_cont(0.9) WITHIN GROUP (ORDER BY t.dias))::int AS p90_dias,
+            max(p.prazo_dias) AS prazo_dias,
+            CASE WHEN max(p.prazo_dias) IS NOT NULL
+                THEN count(*) FILTER (WHERE t.dias <= p.prazo_dias) END AS no_prazo,
+            CASE WHEN max(p.prazo_dias) IS NOT NULL
+                THEN round(count(*) FILTER (WHERE t.dias <= p.prazo_dias)::numeric
+                    / nullif(count(*) FILTER (WHERE t.dias IS NOT NULL), 0), 4) END
+                AS taxa_no_prazo
+        FROM (SELECT * FROM gold.solicitacoes_tempos WHERE {onde}) t
+        LEFT JOIN prazos p ON p.servico = t.servico
+        GROUP BY 1 ORDER BY 1
+    """,
+    colunas=(
+        ("servico", "Código", "texto"),
+        ("servico_nome", "Serviço", "texto"),
+        ("respondidas", "Respondidas", "inteiro"),
+        ("em_aberto", "Em aberto", "inteiro"),
+        ("mediana_dias", "Mediana (dias)", "inteiro"),
+        ("p90_dias", "90% em até (dias)", "inteiro"),
+        ("prazo_dias", "Prazo da Carta (dias)", "inteiro"),
+        ("no_prazo", "Respondidas no prazo", "inteiro"),
+        ("taxa_no_prazo", "Taxa no prazo", "taxa"),
+    ),
+    denominador=(
+        "mediana_dias e p90_dias sobre as respondidas; taxa_no_prazo = respondidas em até "
+        "prazo_dias / respondidas."
+    ),
+    tratamento=f"{_DA_SILVER_SOLICITACOES} Em aberto fica fora da mediana e é contada à parte. "
+    "Mediana, e não média, porque a espera por complementação alonga poucos pedidos. O prazo "
+    "só vale para serviço cuja Carta diz quantos dias corridos: sem prazo assim, as colunas de "
+    "prazo ficam vazias, não zero.",
+    conjunto="solicitacoes",
+    usa_prazos=True,
+)
+
+RESUMO_ATENDIMENTOS = DefinicaoQuadro(
+    nome="resumo_atendimentos",
+    titulo="Atendimento em números",
+    descricao="Volume, resolução, satisfação e participação do digital no recorte.",
+    sql=f"""
+        SELECT
+            sum(atendimentos) AS atendimentos,
+            {_TAXA.format(num=_RESOLUCAO[1], den=_RESOLUCAO[0])} AS taxa_resolucao,
+            {_TAXA.format(num="sum(satisfeitos)", den="sum(avaliados)")} AS taxa_satisfacao,
+            {
+        _TAXA.format(
+            num="sum(atendimentos) FILTER (WHERE canal = 'digital')", den="sum(atendimentos)"
+        )
+    } AS participacao_digital
+        FROM gold.atendimentos_agregados WHERE {{onde}}
+        HAVING count(*) > 0
+    """,
+    colunas=(
+        ("atendimentos", "Atendimentos", "inteiro"),
+        ("taxa_resolucao", "Taxa de resolução", "taxa"),
+        ("taxa_satisfacao", "Taxa de satisfação", "taxa"),
+        ("participacao_digital", "Participação do digital", "taxa"),
+    ),
+    denominador=(
+        "taxa_resolucao = resolvidos / com desfecho informado; taxa_satisfacao = satisfeitos "
+        "(ótimo ou bom) / avaliados; participacao_digital = digitais / atendimentos."
+    ),
+    tratamento=f"{_DA_SILVER} As mesmas contas dos quadros de detalhe, sobre o recorte inteiro.",
+    forma="destaque",
+)
+
+RESUMO_SOLICITACOES = DefinicaoQuadro(
+    nome="resumo_solicitacoes",
+    titulo="Solicitações em números",
+    descricao="Entrada, pendências, decisões do revisor, tempo até a resposta e prazo da Carta.",
+    sql="""
+        WITH agregado AS (
+            SELECT
+                sum(solicitacoes) AS recebidas,
+                coalesce(sum(solicitacoes) FILTER (WHERE situacao <> 'respondida'), 0)
+                    AS pendentes,
+                coalesce(
+                    sum(solicitacoes) FILTER (WHERE situacao = 'aguardando_complementacao'), 0
+                ) AS aguardando_complementacao,
+                sum(aprovadas) AS aprovacoes,
+                sum(reprovacoes) AS reprovacoes
+            FROM gold.solicitacoes_agregadas WHERE {onde}
+        ),
+        prazos AS (
+            SELECT key AS servico, value::int AS prazo_dias
+            FROM jsonb_each_text(CAST(:prazos AS jsonb))
+        ),
+        tempos AS (
+            SELECT
+                round(percentile_cont(0.5) WITHIN GROUP (ORDER BY t.dias))::int AS mediana_dias,
+                count(*) FILTER (WHERE t.dias IS NOT NULL AND p.prazo_dias IS NOT NULL)
+                    AS respondidas_com_prazo,
+                count(*) FILTER (WHERE t.dias <= p.prazo_dias) AS no_prazo
+            FROM (SELECT * FROM gold.solicitacoes_tempos WHERE {onde}) t
+            LEFT JOIN prazos p ON p.servico = t.servico
+        )
+        SELECT a.recebidas, a.pendentes, a.aguardando_complementacao,
+            a.aprovacoes, a.reprovacoes,
+            round(a.reprovacoes::numeric / nullif(a.aprovacoes + a.reprovacoes, 0), 4)
+                AS taxa_reprovacao,
+            t.mediana_dias, t.respondidas_com_prazo, t.no_prazo,
+            round(t.no_prazo::numeric / nullif(t.respondidas_com_prazo, 0), 4) AS taxa_no_prazo
+        FROM agregado a CROSS JOIN tempos t
+        WHERE a.recebidas IS NOT NULL
+    """,
+    colunas=(
+        ("recebidas", "Recebidas", "inteiro"),
+        ("pendentes", "Pendentes", "inteiro"),
+        ("aguardando_complementacao", "Aguardando complementação", "inteiro"),
+        ("aprovacoes", "Aprovações", "inteiro"),
+        ("reprovacoes", "Reprovações", "inteiro"),
+        ("taxa_reprovacao", "Taxa de reprovação", "taxa"),
+        ("mediana_dias", "Mediana até a resposta (dias)", "inteiro"),
+        ("respondidas_com_prazo", "Respondidas com prazo na Carta", "inteiro"),
+        ("no_prazo", "Respondidas no prazo", "inteiro"),
+        ("taxa_no_prazo", "Taxa no prazo", "taxa"),
+    ),
+    denominador=(
+        "taxa_reprovacao = reprovações / (aprovações + reprovações); mediana_dias sobre as "
+        "respondidas; taxa_no_prazo = respondidas no prazo / respondidas de serviço cuja Carta "
+        "dá o prazo em dias corridos."
+    ),
+    tratamento=f"{_DA_SILVER_SOLICITACOES} As mesmas contas dos quadros de detalhe, sobre o "
+    "recorte inteiro; serviço sem prazo em dias corridos fica fora da taxa no prazo.",
+    conjunto="solicitacoes",
+    usa_prazos=True,
+    forma="destaque",
+)
+
+QUADROS = {
+    q.nome: q
+    for q in (
+        RESUMO_SOLICITACOES,
+        RESUMO_ATENDIMENTOS,
+        POR_CANAL,
+        POR_ASSUNTO,
+        SATISFACAO,
+        CANAL_DIGITAL,
+        QUALIDADE,
+        POR_SITUACAO,
+        MENSAIS,
+        TEMPO,
+    )
+}

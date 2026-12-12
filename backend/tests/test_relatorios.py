@@ -44,7 +44,7 @@ BOM = (
     "## Assuntos mais procurados\nctc teve resolução de 66,7% entre os 3 com desfecho informado.\n"
     "## Satisfação\nSatisfação de 50% entre os 2 que avaliaram, nos dois meses."
 )
-INVENTADO = "Foram 42 atendimentos, alta de 75% sobre o mês anterior."
+INVENTADO = "Foram 42 atendimentos, alta de 83% sobre o mês anterior."
 
 
 class RedatorFalso:
@@ -99,7 +99,7 @@ async def test_verificacao_aceita_os_numeros_dos_quadros_em_qualquer_forma(
 async def test_verificacao_pega_numero_inventado_e_causa(sessao: AsyncSession) -> None:
     quadros, versao = await _quadros(sessao)
     v = verificar(INVENTADO, quadros, Filtros(), versao)
-    assert v.numeros_sem_origem == ["42", "75%"]
+    assert v.numeros_sem_origem == ["42", "83%"]
 
     causal = "A satisfação caiu devido à fila. Houve 2 atendimentos porque o sistema parou."
     v = verificar(causal, quadros, Filtros(), versao)
@@ -158,7 +158,7 @@ async def test_numero_inventado_ganha_uma_segunda_chance(
     assert r.versoes[0].texto == BOM
     assert redator.entradas[1].revisar == [
         "número sem origem nos indicadores: 42",
-        "número sem origem nos indicadores: 75%",
+        "número sem origem nos indicadores: 83%",
     ]
     eventos = await auditoria.trilha(sessao, relatorio_id=r.id)
     assert [(e.tentativa, e.status) for e in eventos] == [
@@ -221,14 +221,14 @@ async def test_correcao_editada_a_mao_volta_a_revisao_com_alertas(
     assert r.situacao is S.EM_CORRECAO
 
     # Humano não é bloqueado: o que a barreira acharia vira alerta gravado na versão.
-    texto = BOM + "\nA queda de 75% aconteceu devido às férias."
+    texto = BOM + "\nA queda de 83% aconteceu devido às férias."
     r = await servico.editar(sessao, r, analista, texto)
     assert r.situacao is S.EM_REVISAO
     v = r.versoes[-1]
     assert (v.numero, v.autor, v.usuario and v.usuario.nome) == (2, TipoAtor.HUMANO, "Ana Gestão")
     assert v.alertas == [
-        "número sem origem nos indicadores: 75%",
-        "afirma causa sem evidência: A queda de 75% aconteceu devido às férias.",
+        "número sem origem nos indicadores: 83%",
+        "afirma causa sem evidência: A queda de 83% aconteceu devido às férias.",
     ]
 
 
@@ -255,7 +255,7 @@ async def test_rota_por_perfil_do_pedido_a_publicacao(
     assert (corpo["situacao"], corpo["versao_atual"], corpo["criado_por"]) == (
         "em_revisao", 1, "Teste analista_gestao",
     )  # fmt: skip
-    assert len(corpo["quadros"]) == 5 and corpo["texto"] == BOM
+    assert len(corpo["quadros"]) == len(QUADROS) and corpo["texto"] == BOM
     caminho = f"/relatorios/{corpo['id']}"
 
     assert (await cliente.get("/relatorios", headers=gestor)).json() == []
