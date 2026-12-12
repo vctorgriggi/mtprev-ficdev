@@ -1344,7 +1344,9 @@ export interface components {
         };
         /**
          * Filtros
-         * @description Período em meses inteiros: `de` e `ate` contam o mês em que caem.
+         * @description Período em meses inteiros: `de` e `ate` contam o mês em que caem. Categoria e situação têm
+         *     um par de campos por conjunto, porque o assunto de um atendimento não é o serviço de uma
+         *     solicitação; cada quadro aplica só o par do seu conjunto.
          */
         Filtros: {
             /** De */
@@ -1357,6 +1359,9 @@ export interface components {
              */
             categoria?: string | null;
             situacao?: components["schemas"]["SituacaoAtendimento"] | null;
+            /** @description Serviço da solicitação */
+            servico?: components["schemas"]["CodigoServico"] | null;
+            situacao_solicitacao?: components["schemas"]["SituacaoSolicitacao"] | null;
         };
         /** FonteCitada */
         FonteCitada: {
@@ -1522,7 +1527,11 @@ export interface components {
          */
         NovaSolicitacao: {
             servico: components["schemas"]["CodigoServico"];
-            /** Texto */
+            /**
+             * Texto
+             * @description Obrigatório quando nenhum áudio for enviado; se preenchido, ao menos 3 chars
+             * @default
+             */
             texto: string;
             /**
              * Cpf
@@ -1541,7 +1550,11 @@ export interface components {
          */
         NovaSolicitacaoDoSegurado: {
             servico: components["schemas"]["CodigoServico"];
-            /** Texto */
+            /**
+             * Texto
+             * @description Obrigatório quando nenhum áudio for enviado; se preenchido, ao menos 3 chars
+             * @default
+             */
             texto: string;
             /**
              * Arquivos
@@ -1657,6 +1670,17 @@ export interface components {
             descricao: string;
             /** Usa Filtros */
             usa_filtros: boolean;
+            /**
+             * Conjunto
+             * @enum {string}
+             */
+            conjunto: "atendimentos" | "solicitacoes";
+            /**
+             * Forma
+             * @description destaque: uma linha de números para o topo; detalhe: tabela e gráfico
+             * @enum {string}
+             */
+            forma: "destaque" | "detalhe";
             /** Colunas */
             colunas: components["schemas"]["Coluna"][];
             /** Linhas */
@@ -1798,6 +1822,17 @@ export interface components {
             descricao: string;
             /** Usa Filtros */
             usa_filtros: boolean;
+            /**
+             * Conjunto
+             * @enum {string}
+             */
+            conjunto: "atendimentos" | "solicitacoes";
+            /**
+             * Forma
+             * @description destaque: uma linha de números para o topo; detalhe: tabela e gráfico
+             * @enum {string}
+             */
+            forma: "destaque" | "detalhe";
         };
         /** ResumoRelatorio */
         ResumoRelatorio: {
@@ -3077,6 +3112,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErroDeAnexos"];
                 };
             };
+            /** @description Muitos pedidos do mesmo segurado, ou do dia */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     minha_solicitacao_segurado_solicitacoes__protocolo__get: {
@@ -3544,6 +3586,8 @@ export interface operations {
                 ate?: string | null;
                 categoria?: string | null;
                 situacao?: components["schemas"]["SituacaoAtendimento"] | null;
+                servico?: components["schemas"]["CodigoServico"] | null;
+                situacao_solicitacao?: components["schemas"]["SituacaoSolicitacao"] | null;
             };
             header?: never;
             path: {

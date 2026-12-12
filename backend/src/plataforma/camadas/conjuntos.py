@@ -3,7 +3,12 @@ from dataclasses import dataclass
 from pydantic import BaseModel
 
 from plataforma.contratos.atendimento import Atendimento
-from plataforma.persistencia.modelos import AtendimentoSilverModelo, SilverModelo
+from plataforma.contratos.registro_solicitacao import RegistroSolicitacao
+from plataforma.persistencia.modelos import (
+    AtendimentoSilverModelo,
+    SilverModelo,
+    SolicitacaoSilverModelo,
+)
 
 
 @dataclass(frozen=True)
@@ -24,6 +29,12 @@ CONJUNTOS = {
             contrato=Atendimento,
             silver=AtendimentoSilverModelo,
             chave="identificador",
-        )
+        ),
+        Conjunto(
+            nome="solicitacoes",
+            contrato=RegistroSolicitacao,
+            silver=SolicitacaoSilverModelo,
+            chave="protocolo",
+        ),
     ]
 }

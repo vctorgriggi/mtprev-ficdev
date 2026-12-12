@@ -12,6 +12,10 @@ import {
   ROTULO,
 } from '@/core/publico/estilos';
 import type { EstadoPedido } from '@/features/solicitacoes/acoes';
+import {
+  ANEXOS_POR_PEDIDO,
+  EXTENSOES_DOCUMENTOS,
+} from '@/features/solicitacoes/anexos';
 
 import { CampoArquivos } from './campo-arquivos';
 import { GravadorDeAudio, type SituacaoDoGravador } from './gravador-audio';
@@ -101,27 +105,52 @@ export function FormularioPedido({
         <Erro id="servico-erro" texto={erros.servico} />
       </div>
 
-      <div>
-        <label htmlFor="texto" className={ROTULO}>
-          O que você precisa?
-        </label>
-        <p id="texto-dica" className={DICA}>
-          Escreva com as suas palavras. Não inclua senhas nem dados de cartão.
-        </p>
-        <textarea
-          id="texto"
-          name="texto"
-          rows={6}
-          maxLength={5000}
-          defaultValue={estado.campos?.texto}
-          aria-invalid={Boolean(erros.texto)}
-          aria-describedby={
-            erros.texto ? 'texto-dica texto-erro' : 'texto-dica'
-          }
-          className={`mt-1.5 ${CONTROLE} ${borda('texto')}`}
+      <fieldset className="space-y-5 rounded-card border border-border bg-surface p-5">
+        <legend className="px-1 text-sm font-semibold text-text">
+          Descrição do pedido{' '}
+          <span className="font-normal text-text-muted">
+            (preencha o texto, o áudio ou os dois)
+          </span>
+        </legend>
+
+        <div>
+          <label htmlFor="texto" className={ROTULO}>
+            O que você precisa?
+          </label>
+          <p id="texto-dica" className={DICA}>
+            Escreva com as suas palavras ou use o áudio abaixo — pelo menos um
+            dos dois precisa estar preenchido. Não inclua senhas nem dados de
+            cartão.
+          </p>
+          <textarea
+            id="texto"
+            name="texto"
+            rows={6}
+            maxLength={5000}
+            defaultValue={estado.campos?.texto}
+            aria-invalid={Boolean(erros.texto)}
+            aria-describedby={
+              erros.texto ? 'texto-dica texto-erro' : 'texto-dica'
+            }
+            className={`mt-1.5 ${CONTROLE} ${borda('texto')}`}
+          />
+          <Erro id="texto-erro" texto={erros.texto} />
+        </div>
+
+        <GravadorDeAudio
+          aoMudar={setGravador}
+          opcional={false}
+          dica="Grave pelo microfone (até 5 minutos) ou envie um arquivo de áudio (.mp3, .wav, .ogg, .m4a, .webm). Dispensa digitar texto."
         />
-        <Erro id="texto-erro" texto={erros.texto} />
-      </div>
+      </fieldset>
+
+      <CampoArquivos
+        rotulo="Documentos"
+        extensoes={EXTENSOES_DOCUMENTOS}
+        dica={`Opcional, separado do texto e do áudio. Até ${ANEXOS_POR_PEDIDO} arquivos no total (de até 10 MB cada): PDF, Word (.docx), Excel (.xlsx), CSV ou JSON.`}
+        recusasDoServidor={estado.recusas}
+        jaAnexados={gravador === 'gravado' ? 1 : 0}
+      />
 
       {comCpf && (
         <div>
@@ -145,13 +174,6 @@ export function FormularioPedido({
           <Erro id="cpf-erro" texto={erros.cpf} />
         </div>
       )}
-
-      <GravadorDeAudio aoMudar={setGravador} />
-      <CampoArquivos
-        rotulo="Documentos"
-        recusasDoServidor={estado.recusas}
-        jaAnexados={gravador === 'gravado' ? 1 : 0}
-      />
       <div>
         <button
           type="submit"

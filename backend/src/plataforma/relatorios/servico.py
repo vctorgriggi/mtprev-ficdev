@@ -64,7 +64,7 @@ def versao_atual(relatorio: RelatorioModelo) -> RelatorioVersaoModelo:
 
 async def _calcular(sessao: AsyncSession, filtros: Filtros) -> tuple[list[Quadro], str]:
     quadros = [await consultas.calcular(sessao, nome, filtros) for nome in QUADROS]
-    return quadros, await consultas.versao_dos_dados(sessao)
+    return quadros, await consultas.versao_dos_dados(sessao, consultas.conjuntos_usados())
 
 
 class _Recusada(Exception):

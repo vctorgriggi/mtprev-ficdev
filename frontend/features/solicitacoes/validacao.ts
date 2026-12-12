@@ -17,6 +17,7 @@ export type ErrosPedido = Partial<Record<keyof CamposPedido, string>>;
 /** As mesmas regras da API (`NovaSolicitacao`), com a frase de cada campo para a tela. */
 export function validarPedido(
   campos: CamposPedido,
+  temAudio = false,
 ):
   | { ok: true; dados: Omit<NovaSolicitacao, 'anexos'> }
   | { ok: false; erros: ErrosPedido } {
@@ -28,7 +29,9 @@ export function validarPedido(
   else if (!viraPedido(campos.servico))
     erros.servico =
       'Para saber o andamento de um pedido, use Acompanhar pedido, com o protocolo e o código.';
-  if (texto.length < 3)
+  if (!texto && !temAudio)
+    erros.texto = 'Escreva o que você precisa ou envie um áudio.';
+  else if (texto && texto.length < 3)
     erros.texto = 'Conte em poucas palavras o que você precisa.';
   else if (texto.length > 5000) erros.texto = 'Use no máximo 5.000 caracteres.';
   if (cpf && cpf.length !== 11) erros.cpf = 'O CPF tem 11 números.';

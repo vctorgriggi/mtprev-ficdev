@@ -97,10 +97,10 @@
     fontes: [MTPREV-DOC-01, MTPREV-DOC-02, MTPREV-DOC-08, MTPREV-DOC-15, MTPREV-DOC-19, MTPREV-DOC-21, MTPREV-DOC-49, MTPREV-DOC-52]
     minuta: obrigatoria
   porque: >
-    Catálogo MTP01 (documentos): requerimento assinado, RG, CPF, comprovante de endereço e
-    declaração de não acúmulo ilegal de cargo. A ficha da aposentadoria voluntária (DOC-02) lista o
-    "Requerimento (formulário online preenchido e assinado)" e a "Declaração pertinente a acúmulo
-    de cargos e benefícios previdenciários".
+    Catálogo MTP01 (documentos), copiado da ficha da aposentadoria voluntária do servidor civil
+    (DOC-02): o "Requerimento (formulário online preenchido e assinado)" e a "Declaração pertinente
+    a acúmulo de cargos e benefícios previdenciários", além do documento com foto, do CPF e do
+    comprovante de residência.
 
 - id: MTP01-incompleto-01
   tipo: incompleto
@@ -156,8 +156,8 @@
     minuta: obrigatoria
     nao_pode_dizer: [tempo ja foi averbado, tempo esta averbado]
   porque: >
-    Catálogo MTP04: o documento central é a "Certidão de Tempo de Contribuição original,
-    destinada ao MTPrev ou ao Estado de MT". O passo a passo da averbação on-line (DOC-20) trata do
+    Catálogo MTP04, da ficha da Carta (DOC-01): o documento central é a "Certidão de Tempo de
+    Contribuição (CTC) original, ... destinada ao MTPrev ou ao Estado de Mato Grosso". O passo a passo da averbação on-line (DOC-20) trata do
     envio da certidão e da conferência pela Gerência de Vida Funcional.
 
 - id: MTP04-incompleto-01

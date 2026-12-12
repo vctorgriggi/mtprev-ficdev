@@ -17,9 +17,9 @@ faz o que exige ler texto, e o código faz o que precisa ser garantido.
 | Papel do RF11 | Quem faz |
 |---|---|
 | Identificar a tarefa | O modelo: `categoria` (o serviço de que o pedido trata de fato) e `tipo_pedido` (informação ou requerimento) |
-| Selecionar ferramentas | O modelo, entre as que o código oferece, com no máximo 4 chamadas por execução |
+| Selecionar ferramentas | O modelo, entre as que o código oferece, com no máximo 4 chamadas por execução; cada chamada vira um evento `agente.ferramenta` na auditoria, com a ferramenta, o resumo dos argumentos e as fontes devolvidas |
 | Interpretar os resultados | O modelo propõe campos, pendências, fundamentos e fontes; a barreira confere cada dado contra o que as ferramentas devolveram |
-| Acompanhar o estado | O código: o worker decide quando o agente roda, e `aplicacao.solicitacoes.transicionar` muda a situação |
+| Acompanhar o estado | O código: o worker decide quando o agente roda, e `aplicacao.solicitacoes.transicionar` muda a situação. A trilha de auditoria do pedido mostra cada passo na ordem: leitura dos anexos, proposta, ferramentas, verificação e encaminhamento |
 | Encaminhar exceções | O código, a partir do que o modelo propõe: sem base (`minuta` nula), minuta barrada ou serviço diferente do escolhido viram verificações que o revisor vê na ficha. Nenhuma resposta sai sem o `analista_beneficios` |
 
 ## PEAS do agente de pedidos
@@ -27,9 +27,9 @@ faz o que exige ler texto, e o código faz o que precisa ser garantido.
 | | |
 |---|---|
 | **Medida de desempenho** | Saída dentro do esquema `Proposta`; minuta que passa na barreira (todo dado com origem); categoria certa; abstenção quando o acervo não sustenta a resposta; tempo e custo por pedido. `python -m plataforma.agente.comparar` mede tudo isso contra o modelo, em pedidos fictícios, e orientou a escolha do modelo padrão. Em uso, a medida é a decisão do revisor (aprovada como veio, editada, devolvida para correção ou reprovada), que fica no histórico de cada pedido; nenhum indicador a soma ainda. |
-| **Ambiente** | Pedidos dos serviços MTP01 a MTP10 (e `OUTROS`) abertos pelo portal ou pela área do segurado; o catálogo de serviços e o acervo de documentos oficiais; o revisor humano. Parcialmente observável: o agente não vê o conteúdo dos anexos nem o cadastro do segurado. Estocástico, porque o modelo varia. Sequencial entre rodadas: complementação e correção trazem a rodada anterior. |
+| **Ambiente** | Pedidos dos serviços MTP01 a MTP10 (e `OUTROS`) abertos pelo portal ou pela área do segurado; o catálogo de serviços e o acervo de documentos oficiais; o revisor humano. Parcialmente observável: o agente lê o que a ingestão extraiu dos anexos, mas não confere autenticidade, e não vê o cadastro do segurado. Estocástico, porque o modelo varia. Sequencial entre rodadas: complementação e correção trazem a rodada anterior. |
 | **Atuadores** | Os campos da `Proposta` (categoria, tipo de pedido, campos com o trecho de onde saíram, pendências, conclusão, fundamentos, fontes citadas, minuta ou nulo) e as chamadas de ferramenta. O agente não grava, não muda situação, não aprova nem entrega: o código faz isso depois de conferir. |
-| **Sensores** | A `Entrada`: protocolo, serviço escolhido, canal, texto do solicitante mascarado, complementações (texto e quantos arquivos), pedido de correção do revisor com a minuta anterior, ficha do serviço e lista de serviços. Mais o que as ferramentas devolvem. |
+| **Sensores** | A `Entrada`: protocolo, serviço escolhido, canal, texto do solicitante mascarado, complementações (texto e quantos arquivos), o conteúdo mascarado de cada anexo com a origem (`anexos_extraidos`), pedido de correção do revisor com a minuta anterior, ficha do serviço e lista de serviços. Mais o que as ferramentas devolvem. |
 
 ## PEAS do orientador
 
@@ -42,12 +42,18 @@ faz o que exige ler texto, e o código faz o que precisa ser garantido.
 
 ## Ferramentas
 
-| Ferramenta | Quem chama | O que devolve | Teste sem modelo |
-|---|---|---|---|
-| `consultar_servico(codigo)` | Modelo | Ficha do catálogo: quem pode pedir, documentos, como pedir, prazo, canais, lacunas e os documentos do acervo de onde a ficha vem | `tests/test_agente.py` |
-| `buscar_acervo(pergunta)` | Modelo | Os 5 trechos mais próximos, cada um com documento, página ou seção e versão | `tests/test_acervo.py` |
-| `verificar_documentacao` | Código | O checklist do serviço contra os anexos; sem a extração (trilha B), conta os anexos e marca o resultado como inconclusivo | `tests/test_agente.py` |
-| Barreira | Código | Os problemas da minuta ou da resposta: dado sem origem, número ou unidade que não confere, endereço ou e-mail inventado; no chatbot, também decisão sobre o caso de quem pergunta | `tests/test_barreira.py` |
+| Ferramenta | Quem chama | Entrada → saída | Teste sem modelo | Evento na auditoria |
+|---|---|---|---|---|
+| `extrair_anexo` (`ingestao/extrator.py`) | Código, antes do modelo | Arquivo do pedido → `ResultadoExtracao`: texto com página e linha, tabelas, método (texto, OCR, transcrição) ou o erro | `tests/test_ingestao.py` | `ingestao.extrair` |
+| `consultar_servico(codigo)` | Modelo | Código MTP01 a MTP10 → ficha do catálogo: quem pode pedir, documentos, como pedir, prazo, canais, lacunas e os documentos do acervo de onde a ficha vem | `tests/test_agente.py` | `agente.ferramenta` |
+| `buscar_acervo(pergunta)` | Modelo | Frase → os 5 trechos mais próximos, cada um com documento, página ou seção e versão | `tests/test_acervo.py` | `agente.ferramenta` |
+| `verificar_documentacao` | Código | Serviço, anexos e leituras → `Verificacao` por item: o checklist sai inconclusivo, porque a conferência item a item é do servidor, e anexo ilegível vira "Leitura dos anexos" falhou | `tests/test_agente.py` | `agente.verificar` |
+| Barreira (`nucleo/barreira.py`) | Código | Minuta, evidências e citações → lista de problemas: dado sem origem, número ou unidade que não confere, endereço ou e-mail inventado; no chatbot, também decisão sobre o caso de quem pergunta | `tests/test_barreira.py` | `agente.verificar` |
+| `revisao.propor_minuta` | Código | `DicionarioResposta` → nova rodada na fila do `analista_beneficios`, pela transição `aguardando_revisao` | `tests/test_revisao.py` | `agente.encaminhar` |
+
+O cálculo de indicadores (`indicadores.consultas.calcular`) é ferramenta do relatório
+gerencial, não do agente de pedidos: o redator recebe os quadros já calculados
+(`relatorios/minuta.py`) e entra na auditoria como `relatorio.gerar`.
 
 Toda devolução de ferramenta vira evidência (`Proposicao.evidencias`). A barreira só aceita o
 que está nas evidências ou no que o solicitante escreveu, e no chatbot nem o que o cidadão

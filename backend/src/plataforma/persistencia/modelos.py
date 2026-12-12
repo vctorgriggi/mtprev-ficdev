@@ -153,6 +153,19 @@ class ArquivoModelo(Base):
     )
 
 
+class ExtracaoAnexoModelo(Base):
+    """O que a ingestão leu de um arquivo (RF03), pelo conteúdo: o mesmo original anexado em
+    rodadas ou pedidos diferentes é lido uma vez só."""
+
+    __tablename__ = "extracoes_anexo"
+
+    sha256: Mapped[str] = mapped_column(CHAR(64), primary_key=True)
+    # Quem leu (motor de OCR, com ou sem transcrição): trocar o leitor lê o arquivo de novo.
+    leitor: Mapped[str] = mapped_column(String(200))
+    resultado: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class ComplementacaoModelo(Base):
     """O que o solicitante enviou quando o pedido esperava por ele."""
 
@@ -407,6 +420,22 @@ class AtendimentoSilverModelo(SilverModelo):
     assunto: Mapped[str] = mapped_column(String(60))
     resolvido: Mapped[bool | None] = mapped_column(Boolean)
     avaliacao: Mapped[Avaliacao | None] = mapped_column(_enum(Avaliacao, "avaliacao"))
+
+
+class SolicitacaoSilverModelo(SilverModelo):
+    """`contratos.registro_solicitacao.RegistroSolicitacao` validado."""
+
+    __tablename__ = "solicitacoes"
+    __table_args__ = {"schema": SILVER}
+
+    protocolo: Mapped[str] = mapped_column(String(20), unique=True)
+    servico: Mapped[CodigoServico] = mapped_column(_enum(CodigoServico, "servico"))
+    canal: Mapped[Canal] = mapped_column(_enum(Canal, "canal"))
+    recebida_em: Mapped[date] = mapped_column(Date, index=True)
+    situacao: Mapped[SituacaoSolicitacao] = mapped_column(_enum(SituacaoSolicitacao, "situacao"))
+    concluida_em: Mapped[date | None] = mapped_column(Date)
+    complementacoes: Mapped[int] = mapped_column(Integer)
+    reprovacoes: Mapped[int] = mapped_column(Integer)
 
 
 class EventoAuditoriaModelo(Base):

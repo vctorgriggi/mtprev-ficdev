@@ -25,6 +25,8 @@ class ResumoQuadro(TypedDict):
     titulo: str
     descricao: str
     usa_filtros: bool
+    conjunto: Literal["atendimentos", "solicitacoes"]
+    forma: Literal["destaque", "detalhe"]
 
 
 class Quadro(ResumoQuadro):
@@ -39,6 +41,7 @@ class Quadro(ResumoQuadro):
 class Falha(StrEnum):
     SEM_SESSAO = "sem_sessao"
     SEM_PERMISSAO = "sem_permissao"
+    TROCA_DE_SENHA = "troca_de_senha"
     INDISPONIVEL = "indisponivel"
 
 
@@ -56,6 +59,8 @@ class Filtros:
     ate: date | None = None
     categoria: str | None = None
     situacao: str | None = None
+    servico: str | None = None
+    situacao_solicitacao: str | None = None
 
     def parametros(self) -> dict[str, str]:
         valores = {
@@ -63,6 +68,8 @@ class Filtros:
             "ate": self.ate.isoformat() if self.ate else None,
             "categoria": self.categoria,
             "situacao": self.situacao,
+            "servico": self.servico,
+            "situacao_solicitacao": self.situacao_solicitacao,
         }
         return {k: v for k, v in valores.items() if v}
 
@@ -93,6 +100,9 @@ class Cliente:
             raise FalhaDaApi(Falha.SEM_SESSAO)
         if r.status_code == 403:
             raise FalhaDaApi(Falha.SEM_PERMISSAO)
+        # Conta com senha temporária: a API recusa tudo até a troca, que só o painel faz.
+        if r.status_code == 428:
+            raise FalhaDaApi(Falha.TROCA_DE_SENHA)
         if r.status_code != 200:
             raise FalhaDaApi(Falha.INDISPONIVEL)
         return r.json()

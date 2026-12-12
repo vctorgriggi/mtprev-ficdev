@@ -76,15 +76,9 @@ documentos:
   MTPREV-DOC-29:
     recorte:
       inicio: PORTARIA Nº 326/2023/MTPREV
-  MTPREV-DOC-32:
-    pendente: PDF sem camada de texto; aguarda o OCR da trilha B
-  MTPREV-DOC-39:
-    pendente: imagem JPEG; aguarda o OCR da trilha B
   MTPREV-DOC-41:
     recorte:
       inicio: RESOLUÇÃO Nº 108/2025
-  MTPREV-DOC-42:
-    pendente: PDF sem camada de texto; aguarda o OCR da trilha B
   MTPREV-DOC-43:
     # O ato anterior no mesmo extrato lista servidores com nome e matrícula.
     recorte:

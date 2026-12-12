@@ -44,7 +44,11 @@ export interface Execucao {
 
 // Etapa nova aparece com o nome técnico até ganhar rótulo aqui.
 const ROTULO_ETAPA: Partial<Record<string, string>> = {
+  'ingestao.extrair': 'Leitura dos anexos',
   'agente.propor': 'Proposta do agente',
+  'agente.ferramenta': 'Ferramenta do agente',
+  'agente.verificar': 'Verificação da minuta',
+  'agente.encaminhar': 'Encaminhamento à revisão',
   'worker.entregar': 'Entrega da resposta',
   'relatorio.gerar': 'Geração do relatório',
   'whatsapp.enviar': 'Envio pelo WhatsApp',

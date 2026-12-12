@@ -7,6 +7,8 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
+from plataforma.contratos.enums import CodigoServico, SituacaoSolicitacao
+
 
 class SituacaoAtendimento(StrEnum):
     RESOLVIDO = "resolvido"
@@ -15,8 +17,13 @@ class SituacaoAtendimento(StrEnum):
     NAO_INFORMADO = "nao_informado"
 
 
+ConjuntoDoQuadro = Literal["atendimentos", "solicitacoes"]
+
+
 class Filtros(BaseModel):
-    """Período em meses inteiros: `de` e `ate` contam o mês em que caem."""
+    """Período em meses inteiros: `de` e `ate` contam o mês em que caem. Categoria e situação têm
+    um par de campos por conjunto, porque o assunto de um atendimento não é o serviço de uma
+    solicitação; cada quadro aplica só o par do seu conjunto."""
 
     de: date | None = None
     ate: date | None = None
@@ -24,6 +31,14 @@ class Filtros(BaseModel):
         default=None, pattern=r"^[a-z0-9_]{1,60}$", description="Assunto do atendimento"
     )
     situacao: SituacaoAtendimento | None = None
+    servico: CodigoServico | None = Field(default=None, description="Serviço da solicitação")
+    situacao_solicitacao: SituacaoSolicitacao | None = None
+
+    def do_conjunto(self, conjunto: ConjuntoDoQuadro) -> Self:
+        """Só o período e o par do conjunto: o quadro não anuncia um recorte que não aplicou."""
+        if conjunto == "atendimentos":
+            return self.model_copy(update={"servico": None, "situacao_solicitacao": None})
+        return self.model_copy(update={"categoria": None, "situacao": None})
 
     @model_validator(mode="after")
     def _periodo_em_ordem(self) -> Self:
@@ -42,11 +57,18 @@ class Coluna(BaseModel):
     tipo: TipoColuna
 
 
+FormaQuadro = Literal["destaque", "detalhe"]
+
+
 class ResumoQuadro(BaseModel):
     nome: str
     titulo: str
     descricao: str
     usa_filtros: bool
+    conjunto: ConjuntoDoQuadro
+    forma: FormaQuadro = Field(
+        description="destaque: uma linha de números para o topo; detalhe: tabela e gráfico"
+    )
 
 
 class Quadro(ResumoQuadro):

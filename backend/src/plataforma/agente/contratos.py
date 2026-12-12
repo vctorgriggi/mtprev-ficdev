@@ -2,6 +2,7 @@
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -24,6 +25,20 @@ class ComplementacaoEnviada(BaseModel):
     arquivos_enviados: int
 
 
+class AnexoExtraidoEntrada(BaseModel):
+    """Conteúdo extraído de um anexo pela ingestão, já mascarado contra dados pessoais."""
+
+    arquivo_sha256: str
+    nome_original: str
+    tipo_mime: str
+    complementacao_id: int | None = None
+    sucesso: bool
+    metodo: str
+    conteudo_mascarado: str = ""
+    erro: str | None = None
+    inconsistencias: list[str] = Field(default_factory=list)
+
+
 class CorrecaoPedida(BaseModel):
     """O revisor devolveu a minuta anterior: o que ela dizia e o que ele pediu para corrigir."""
 
@@ -39,6 +54,7 @@ class Entrada(BaseModel):
     canal: Canal
     texto_do_solicitante: str
     complementacoes: list[ComplementacaoEnviada] = []
+    anexos_extraidos: list[AnexoExtraidoEntrada] = Field(default_factory=list)
     correcao: CorrecaoPedida | None = None
     ficha_do_servico: str | None
     servicos: list[ServicoListado]
@@ -89,11 +105,25 @@ class Metricas:
 
 
 @dataclass
+class ChamadaFerramenta:
+    """Uma chamada de ferramenta que o modelo escolheu fazer; vira um evento da auditoria."""
+
+    nome: str
+    argumentos: dict[str, str]
+    inicio: datetime
+    fim: datetime
+    # Os documentos do acervo que a devolução trouxe; nunca o texto.
+    fontes: list[str] = field(default_factory=list)
+    erro: str | None = None
+
+
+@dataclass
 class Proposicao:
     proposta: Proposta
     # O que as ferramentas devolveram durante a execução: a barreira só aceita o que está aqui.
     evidencias: list[Evidencia] = field(default_factory=list)
     metricas: Metricas | None = None
+    chamadas: list[ChamadaFerramenta] = field(default_factory=list)
 
 
 Proponente = Callable[[Entrada], Awaitable[Proposicao]]
