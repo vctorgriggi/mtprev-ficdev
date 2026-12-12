@@ -23,7 +23,7 @@ as frases entre aspas do catálogo, sem diferenciar acento, caixa e espaços. A 
 |---|---|
 | MTPREV-DOC-10 (LC 810/2024) | A AL-MT devolve uma página de verificação em vez do PDF |
 | MTPREV-DOC-26 (Portaria 473/2026) | Recadastramento de 2026 encerrado; fora da busca de propósito |
-| MTPREV-DOC-32, 39 e 42 | Aguardam o OCR da trilha B |
+| MTPREV-DOC-32, 39 e 42 | PDF só imagem; entram na próxima indexação, com o OCR do acervo (#157) |
 
 Nenhum deles é citado pelo catálogo.
 
