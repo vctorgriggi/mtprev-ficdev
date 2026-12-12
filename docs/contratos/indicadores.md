@@ -1,12 +1,19 @@
 # Contrato: indicadores do dashboard (RF07)
 
-Dono: trilha C. Código em `backend/src/plataforma/indicadores/`; views na migração `0014`.
+Dono: trilha C. Código em `backend/src/plataforma/indicadores/`; views nas migrações `0014`
+(atendimentos) e `0018` (solicitações).
 
 ## Rotas
 
-- `GET /indicadores` → lista de `{nome, titulo, descricao, usa_filtros}`.
-- `GET /indicadores/{nome}?de=AAAA-MM-DD&ate=AAAA-MM-DD&categoria=<assunto>&situacao=<s>` →
-  um `Quadro`. `situacao` aceita `resolvido`, `nao_resolvido` ou `nao_informado`.
+- `GET /indicadores` → lista de `{nome, titulo, descricao, usa_filtros, conjunto, forma}`.
+  `conjunto` é `atendimentos` ou `solicitacoes`; `forma` é `destaque` (uma linha só, para
+  cartões) ou `detalhe` (tabela e gráfico).
+- `GET /indicadores/{nome}?de=AAAA-MM-DD&ate=AAAA-MM-DD&categoria=<assunto>&situacao=<s>&servico=<MTPnn>&situacao_solicitacao=<s>`
+  → um `Quadro`. `situacao` aceita `resolvido`, `nao_resolvido` ou `nao_informado`;
+  `situacao_solicitacao`, uma `SituacaoSolicitacao`; `servico`, um `CodigoServico`.
+- Cada quadro usa o período e só o par de filtros do seu conjunto (`categoria` e `situacao` nos
+  de atendimento; `servico` e `situacao_solicitacao` nos de solicitação). O que não se aplica é
+  ignorado e não volta em `filtros`, para a mesma chamada servir à tela inteira.
 - Perfis: `gestor` e `analista_gestao`. Nome desconhecido: 404. `de` depois de `ate` ou categoria
   fora de `^[a-z0-9_]{1,60}$`: 422.
 
@@ -14,13 +21,13 @@ Dono: trilha C. Código em `backend/src/plataforma/indicadores/`; views na migra
 
 | Campo | Observação |
 | --- | --- |
-| `nome`, `titulo`, `descricao` | |
+| `nome`, `titulo`, `descricao`, `conjunto`, `forma` | Como no catálogo |
 | `colunas` | `{nome, titulo, tipo}`; tipo é `mes`, `texto`, `inteiro` ou `taxa` |
 | `linhas` | Um objeto por linha, com as chaves de `colunas`. Mês é o primeiro dia (`2026-07-01`); taxa vai de 0 a 1, com 4 casas, e é nula sem denominador |
 | `denominador` | A fórmula de cada taxa, em texto |
 | `tratamento` | Como duplicados e ausentes entraram na conta |
 | `filtros` | Os filtros aplicados (vazios em quadro que não usa filtros) |
-| `versao_dados` | Ex.: `atendimentos: 3 lote(s), último a1b2c3d4e5f6` |
+| `versao_dados` | Ex.: `solicitacoes: 1 lote(s), último a1b2c3d4e5f6`; o relatório junta os conjuntos com `; ` |
 | `calculado_em` | Data e hora com fuso |
 
 ## Os quadros
@@ -32,29 +39,20 @@ Dono: trilha C. Código em `backend/src/plataforma/indicadores/`; views na migra
 | `satisfacao_mensal` | Mês | `taxa_satisfacao = satisfeitos (ótimo ou bom) / avaliados`; `sem_avaliacao` em coluna |
 | `canal_digital` (do domínio) | Mês | `participacao_digital = digitais / atendimentos`; digitais = whatsapp + email |
 | `qualidade_dos_dados` | Medida | Recebidos, aceitos, recusados (duplicado, campo ausente, inválido) e aguardando refino sobre os recebidos; sem desfecho e sem avaliação sobre os aceitos. Não usa filtros |
+| `solicitacoes_por_situacao` | Serviço × situação de hoje | `participacao_no_servico = na situação / do serviço` |
+| `solicitacoes_mensais` | Mês de entrada | `pendentes` = recebidas no mês ainda sem resposta; `taxa_reprovacao = reprovações / (aprovações + reprovações)` do revisor sobre a resposta proposta |
+| `tempo_de_processamento` | Serviço | `mediana_dias` e `p90_dias` sobre as respondidas (em aberto contada à parte); `taxa_no_prazo = respondidas em até prazo_dias / respondidas`, nula sem prazo |
+| `resumo_solicitacoes` (destaque) | Uma | As contas acima sobre o recorte inteiro; `taxa_no_prazo` só sobre serviços com prazo |
+| `resumo_atendimentos` (destaque) | Uma, ou nenhuma sem atendimento | Resolução, satisfação e participação do digital sobre o recorte inteiro |
 
-### Sugestão para as telas (#62): 5 tabelas e 5 gráficos
+O prazo vem da Carta de Serviços (`dominio/mtprev/servicos/`): só o que ela escreve como
+"N dias corridos" vira número (`indicadores/prazos.py`), hoje MTP01 (120) e MTP03 (30). O
+resto fica nulo, nunca estimado: MTP04 diz "Até 30 dias." sem dizer se corridos, e MTP05 tem um
+prazo por caso. Aprovação aqui é do revisor sobre a resposta a uma solicitação, não do relatório.
 
-| Quadro | Tabela | Gráfico |
-| --- | --- | --- |
-| `atendimentos_por_canal` | ✔ | Linha: atendimentos por mês, uma série por canal |
-| `atendimentos_por_assunto` | ✔ | Barras: os 10 primeiros |
-| `satisfacao_mensal` | ✔ | Linha: `taxa_satisfacao`, com `avaliados` no tooltip |
-| `canal_digital` | ✔ | Barras empilhadas: whatsapp e email; linha: `participacao_digital` |
-| `qualidade_dos_dados` | ✔ | Barras: recusados por motivo |
+## Telas
 
-## Quando as solicitações chegarem à silver (trilha B, #67 e #69)
-
-Os quadros de pendências, aprovações, reprovações e tempo de processamento precisam de um
-conjunto `solicitacoes` na `silver`, com pelo menos:
-
-| Coluna | Tipo | Para quê |
-| --- | --- | --- |
-| `protocolo` | texto, chave do conjunto | Duplicidade |
-| `servico` | `CodigoServico` | Filtro de categoria |
-| `situacao` | `SituacaoSolicitacao` (a atual) | Filtro de situação; pendentes, aprovadas, reprovadas |
-| `recebida_em` | data e hora | Período |
-| `concluida_em` | data e hora, nula se em aberto | Tempo de processamento (mediana e p90; em aberto fica fora e é contado à parte) |
-
-Com isso entram `solicitacoes_por_situacao` (serviço × situação) e `tempo_de_processamento`
-(serviço × mês), com as mesmas regras de denominador e ausência.
+O dashboard (`dashboard/`) mostra os de `forma = destaque` como cartões na Visão geral e cada
+`detalhe` como gráfico, tabela e "Como se calcula", separados por `conjunto`. A tabela traz
+sempre todas as linhas; o gráfico pode recortar (por situação, mostra só as não respondidas,
+porque as respondidas passam de 85% em todo serviço) e diz isso na legenda.

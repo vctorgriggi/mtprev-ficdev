@@ -10,14 +10,21 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.contratos.atendimento import Atendimento, CanalAtendimento
-from plataforma.contratos.enums import Plano, SituacaoSegurado
+from plataforma.contratos.enums import CodigoServico, Plano, SituacaoSegurado, SituacaoSolicitacao
+from plataforma.contratos.registro_solicitacao import RegistroSolicitacao
 from plataforma.contratos.segurado import cpf_tem_digitos_validos
 from plataforma.geradores.atendimentos import gerar_atendimentos
 from plataforma.geradores.carga import semear
 from plataforma.geradores.casos import MODELOS, gerar_casos
 from plataforma.geradores.parametros import parametros
 from plataforma.geradores.segurados import cpf_ficticio, gerar_segurados, total
-from plataforma.persistencia.modelos import AtendimentoSilverModelo, RejeitadoModelo, SeguradoModelo
+from plataforma.geradores.solicitacoes import gerar_solicitacoes
+from plataforma.persistencia.modelos import (
+    AtendimentoSilverModelo,
+    RejeitadoModelo,
+    SeguradoModelo,
+    SolicitacaoSilverModelo,
+)
 
 P = parametros()
 
@@ -76,18 +83,60 @@ def test_parte_dos_atendimentos_vem_com_defeito_para_a_quarentena() -> None:
 async def test_semear_grava_e_rodar_de_novo_nao_duplica(sessao: AsyncSession) -> None:
     primeira = await semear(sessao, P, escala=0.01)
     assert primeira.segurados_novos == total(P, 0.01)
-    assert primeira.atendimentos_novo
-    assert primeira.aceitos > 0 and primeira.rejeitados > 0
+    for conjunto in primeira.conjuntos.values():
+        assert conjunto.novo
+        assert conjunto.aceitos > 0
 
     segunda = await semear(sessao, P, escala=0.01)
-    assert (segunda.segurados_novos, segunda.atendimentos_novo) == (0, False)
-    assert (segunda.aceitos, segunda.rejeitados) == (0, 0)
+    assert segunda.segurados_novos == 0
+    for conjunto in segunda.conjuntos.values():
+        assert (conjunto.novo, conjunto.aceitos, conjunto.rejeitados) == (False, 0, 0)
     assert await sessao.scalar(select(func.count()).select_from(SeguradoModelo)) == total(P, 0.01)
-    linhas = len(gerar_atendimentos(P, 0.01))
-    gravados = await sessao.scalar(select(func.count()).select_from(AtendimentoSilverModelo))
-    rejeitados = await sessao.scalar(select(func.count()).select_from(RejeitadoModelo))
-    assert gravados is not None and rejeitados is not None
+    linhas = len(gerar_atendimentos(P, 0.01)) + len(gerar_solicitacoes(P, 0.01))
+    gravados = sum(
+        [
+            await sessao.scalar(select(func.count()).select_from(modelo)) or 0
+            for modelo in (AtendimentoSilverModelo, SolicitacaoSilverModelo)
+        ]
+    )
+    rejeitados = await sessao.scalar(select(func.count()).select_from(RejeitadoModelo)) or 0
+    assert rejeitados > 0
     assert gravados + rejeitados == linhas
+
+
+def test_solicitacoes_seguem_o_volume_da_pesquisa_e_respondem_antes_do_corte() -> None:
+    validas = []
+    for linha in set(gerar_solicitacoes(P)):
+        try:
+            validas.append(RegistroSolicitacao.model_validate_json(linha))
+        except ValueError:
+            continue
+    por_servico = Counter(r.servico for r in validas)
+    # 2025 inteiro mais 2026 até 30/11: 1009 + 949 x 334/365 aposentadorias, com folga do defeito.
+    assert 1_850 < por_servico[CodigoServico.MTP01] < 1_880
+    assert set(por_servico) == {"MTP01", "MTP03", "MTP04", "MTP05", "MTP08"}
+    corte = P.solicitacoes.corte
+    for r in validas:
+        assert r.recebida_em <= corte
+        if r.concluida_em is not None:
+            assert r.concluida_em <= corte
+    situacoes = Counter(r.situacao for r in validas)
+    assert situacoes[SituacaoSolicitacao.RESPONDIDA] > 0.9 * len(validas)
+    assert situacoes[SituacaoSolicitacao.AGUARDANDO_COMPLEMENTACAO] > 0
+    assert sum(r.reprovacoes for r in validas) > 0
+
+
+def test_parte_das_solicitacoes_vem_com_defeito_para_a_quarentena() -> None:
+    linhas = gerar_solicitacoes(P)
+    repetidas = len(linhas) - len(set(linhas))
+    invalidas = 0
+    for linha in set(linhas):
+        try:
+            RegistroSolicitacao.model_validate_json(linha)
+        except ValueError:
+            invalidas += 1
+    assert 0 < repetidas < 0.01 * len(linhas)
+    assert 0 < invalidas < 0.01 * len(linhas)
 
 
 def test_casos_cobrem_os_modelos_com_o_formulario_de_cada_servico(tmp_path: Path) -> None:

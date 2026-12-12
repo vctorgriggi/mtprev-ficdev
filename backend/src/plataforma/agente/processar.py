@@ -27,7 +27,7 @@ from plataforma.agente.ferramentas import (
 from plataforma.aplicacao import extracoes, revisao
 from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.armazenamento import Armazenamento, ArmazenamentoLocal
-from plataforma.auditoria.registro import auditar
+from plataforma.auditoria.registro import auditar, registrar_chamadas
 from plataforma.config import configuracao
 from plataforma.contratos.dicionario import (
     CampoExtraido,
@@ -259,8 +259,11 @@ async def propor(
     metricas = [proposicao.metricas] if proposicao.metricas else []
     problemas = problemas_da_proposta(solicitacao, proposicao, extraidos)
     if problemas and proposicao.proposta.minuta is not None:
+        primeira = proposicao
         proposicao = await proponente(entrada.model_copy(update={"revisar": problemas}))
         metricas += [proposicao.metricas] if proposicao.metricas else []
+        # As chamadas da primeira rodada também aconteceram: a auditoria conta as duas.
+        proposicao.chamadas[:0] = primeira.chamadas
     return proposicao, metricas
 
 
@@ -351,6 +354,7 @@ async def processar(
             protocolo=solicitacao.protocolo,
             tentativa=tentativa,
         ) as execucao_ingestao:
+            execucao_ingestao.ferramenta = "extrair_anexo"
             execucao_ingestao.entrada = {
                 "arquivos": [
                     {"sha256": a.sha256, "nome": a.nome_original, "mime": a.tipo_mime}
@@ -398,9 +402,22 @@ async def processar(
             )
             execucao.tokens_entrada = sum(m.tokens_entrada for m in metricas)
             execucao.tokens_saida = sum(m.tokens_saida for m in metricas)
+    await registrar_chamadas(
+        proposicao.chamadas, protocolo=solicitacao.protocolo, tentativa=tentativa
+    )
     anexos = await sessao.scalar(
         select(func.count()).where(ArquivoModelo.solicitacao_id == solicitacao.id)
     )
-    dicionario = montar_dicionario(solicitacao, proposicao, anexos or 0, extraidos)
+    async with auditar(
+        "agente.verificar", protocolo=solicitacao.protocolo, tentativa=tentativa
+    ) as verificacao:
+        verificacao.ferramenta = "verificar_documentacao, barreira"
+        dicionario = montar_dicionario(solicitacao, proposicao, anexos or 0, extraidos)
+        verificacao.saida = [v.model_dump(mode="json") for v in dicionario.verificacoes]
     log.info("agente %s em %d tentativa(s): %s", solicitacao.protocolo, len(metricas), metricas)
-    return await revisao.propor_minuta(sessao, solicitacao, dicionario)
+    async with auditar(
+        "agente.encaminhar", protocolo=solicitacao.protocolo, tentativa=tentativa
+    ) as encaminhamento:
+        encaminhamento.ferramenta = "revisao.propor_minuta"
+        encaminhamento.entrada = dicionario.model_dump(mode="json")
+        return await revisao.propor_minuta(sessao, solicitacao, dicionario)

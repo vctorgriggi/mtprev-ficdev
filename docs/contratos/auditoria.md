@@ -37,7 +37,11 @@ evento, mesmo formato da rota.
 
 | Etapa | Lugar | Chave de idempotência |
 | --- | --- | --- |
+| `ingestao.extrair` (ligada) | `agente.processar`, leitura dos anexos; `ferramenta` = `extrair_anexo` | — |
 | `agente.propor` (ligada) | `agente.processar`, em volta da chamada ao modelo | — |
+| `agente.ferramenta` (ligada) | `agente.processar`, uma por chamada que o modelo fez, nas duas rodadas; `ferramenta` = o nome, `hash_entrada` = os argumentos, `fontes` = o que ela devolveu | — |
+| `agente.verificar` (ligada) | `agente.processar`, checklist e barreira sobre a proposta | — |
+| `agente.encaminhar` (ligada) | `agente.processar`, entrega do dicionário à fila de revisão | — |
 | `worker.entregar` (ligada) | `worker.entregar_resposta` | `entrega:<protocolo>:<rodada>` |
 | `relatorio.gerar` (ligada) | `relatorios.servico`, uma por tentativa de redação | — |
 | `whatsapp.enviar` | trilha C, #73 | `whatsapp:<protocolo>:<rodada>` |

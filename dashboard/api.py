@@ -25,6 +25,8 @@ class ResumoQuadro(TypedDict):
     titulo: str
     descricao: str
     usa_filtros: bool
+    conjunto: Literal["atendimentos", "solicitacoes"]
+    forma: Literal["destaque", "detalhe"]
 
 
 class Quadro(ResumoQuadro):
@@ -57,6 +59,8 @@ class Filtros:
     ate: date | None = None
     categoria: str | None = None
     situacao: str | None = None
+    servico: str | None = None
+    situacao_solicitacao: str | None = None
 
     def parametros(self) -> dict[str, str]:
         valores = {
@@ -64,6 +68,8 @@ class Filtros:
             "ate": self.ate.isoformat() if self.ate else None,
             "categoria": self.categoria,
             "situacao": self.situacao,
+            "servico": self.servico,
+            "situacao_solicitacao": self.situacao_solicitacao,
         }
         return {k: v for k, v in valores.items() if v}
 

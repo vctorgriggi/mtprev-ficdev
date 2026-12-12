@@ -9,7 +9,13 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from plataforma.config import configuracao
 from plataforma.contratos.atendimento import Avaliacao, CanalAtendimento, MeioDigital
-from plataforma.contratos.enums import Plano, SituacaoSegurado
+from plataforma.contratos.enums import (
+    Canal,
+    CodigoServico,
+    Plano,
+    SituacaoSegurado,
+    SituacaoSolicitacao,
+)
 
 
 class _Modelo(BaseModel):
@@ -71,6 +77,36 @@ class ParametrosAtendimentos(_Modelo):
     defeitos: Defeitos
 
 
+class Desvio(_Modelo):
+    chance: float = Field(ge=0, le=1)
+    dias: int = Field(ge=0)
+
+
+class ParametrosSolicitacoes(_Modelo):
+    inicio: date
+    corte: date
+    por_ano: dict[int, dict[CodigoServico, int]]
+    canal: dict[Canal, float]
+    mediana_dias: dict[CodigoServico, int]
+    espalhamento: float = Field(gt=0)
+    complementacao: Desvio
+    reprovacao: Desvio
+    em_aberto: dict[SituacaoSolicitacao, float]
+    defeitos: Defeitos
+
+    @model_validator(mode="after")
+    def _coerentes(self) -> Self:
+        if self.inicio >= self.corte:
+            raise ValueError("inicio precisa vir antes de corte")
+        servicos = {s for por_servico in self.por_ano.values() for s in por_servico}
+        if not servicos <= set(self.mediana_dias):
+            raise ValueError("todo serviço de por_ano precisa de mediana_dias")
+        terminais = {SituacaoSolicitacao.RESPONDIDA, SituacaoSolicitacao.AGUARDANDO_COMPLEMENTACAO}
+        if terminais & set(self.em_aberto):
+            raise ValueError("em_aberto é de quem não respondeu nem espera complementação")
+        return self
+
+
 class Parametros(_Modelo):
     semente: int
     prefixo_matricula: str = Field(pattern=r"^[A-Z]+-$")
@@ -86,6 +122,7 @@ class Parametros(_Modelo):
     cargos: dict[str, list[str]]
     cargo_membro: dict[str, str]
     atendimentos: ParametrosAtendimentos
+    solicitacoes: ParametrosSolicitacoes
     municipios: list[Municipio] = Field(min_length=1)
 
     @model_validator(mode="after")

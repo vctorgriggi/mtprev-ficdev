@@ -5,7 +5,7 @@ from collections.abc import Callable
 from typing import Any
 
 from api import Quadro, Valor
-from apresentacao import mes, texto
+from apresentacao import SITUACOES_SOLICITACAO, mes, texto
 
 Especificacao = dict[str, Any]
 Linhas = list[dict[str, Valor]]
@@ -25,6 +25,41 @@ _CANAIS = {
     "domain": ["Presencial", "Telefone", "Digital"],
     "range": ["#257de0", "#f47230", "#00b894"],
 }
+# A situação da solicitação em cinco grupos, nesta ordem fixa da paleta (validada para daltonismo
+# entre vizinhos da pilha); a situação exata fica no tooltip e na tabela.
+_GRUPO_DA_SITUACAO = {
+    "respondida": "Respondida",
+    "recebida": "Em análise",
+    "em_processamento": "Em análise",
+    "aguardando_revisao": "Em análise",
+    "em_correcao": "Em análise",
+    "reprovada": "Em análise",
+    "aguardando_complementacao": "Aguardando o solicitante",
+    "aprovada": "Aprovada, a entregar",
+    "erro_processamento": "Erro de processamento",
+}
+_GRUPOS = {
+    "domain": [
+        "Respondida",
+        "Em análise",
+        "Aguardando o solicitante",
+        "Aprovada, a entregar",
+        "Erro de processamento",
+    ],
+    "range": ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"],
+}
+_RESPOSTA_E_PENDENCIA = {"domain": ["Respondidas", "Pendentes"], "range": ["#257de0", "#f47230"]}
+# O nome do serviço é longo ("MTP05 · Certidão de Tempo de Contribuição (CTC)"): cabe inteiro.
+_EIXO_SERVICO = {
+    "field": "servico_rotulo",
+    "type": "nominal",
+    "title": None,
+    "sort": None,
+    "axis": {"labelLimit": 320},
+}
+_TINTA = "#1c2430"
+# Eixos e dicas em português: vírgula decimal e ponto no milhar (3.500; 93,4%).
+_PT_BR = {"number": {"decimal": ",", "thousands": ".", "grouping": [3], "currency": ["R$ ", ""]}}
 _LINHA = {"type": "line", "strokeWidth": 2, "point": {"size": 64, "filled": True}}
 _BARRA = {"type": "bar", "cornerRadiusEnd": 4}
 
@@ -39,6 +74,15 @@ def _com_rotulos(linhas: Linhas) -> Linhas:
         for chave in ("canal", "assunto", "medida"):
             if isinstance(linha.get(chave), str):
                 nova[f"{chave}_rotulo"] = texto(str(linha[chave]))
+        if isinstance(linha.get("servico"), str):
+            nome = linha.get("servico_nome") or linha["servico"]
+            nova["servico_rotulo"] = f"{linha['servico']} · {nome}"
+        if isinstance(linha.get("situacao"), str) and linha["situacao"] in _GRUPO_DA_SITUACAO:
+            situacao = str(linha["situacao"])
+            nova["situacao_rotulo"] = SITUACOES_SOLICITACAO[situacao]
+            grupo = _GRUPO_DA_SITUACAO[situacao]
+            nova["grupo"] = grupo
+            nova["grupo_ordem"] = _GRUPOS["domain"].index(grupo)
         saida.append(nova)
     return saida
 
@@ -144,6 +188,123 @@ def _qualidade(linhas: Linhas) -> Especificacao:
     }
 
 
+def _por_situacao(linhas: Linhas) -> Especificacao:
+    """Só as que não foram respondidas, por serviço: as respondidas passam de 85% em todo serviço e
+    achatariam o que ainda pede trabalho. Elas ficam na tabela, com a participação de cada uma."""
+    pendentes = [linha for linha in _com_rotulos(linhas) if linha.get("situacao") != "respondida"]
+    return {
+        "data": {"values": pendentes},
+        "height": {"step": 32},
+        "mark": {**_BARRA, "size": 20, "stroke": "#ffffff", "strokeWidth": 2},
+        "encoding": {
+            "y": _EIXO_SERVICO,
+            "x": {
+                "field": "solicitacoes",
+                "type": "quantitative",
+                "stack": "zero",
+                "title": "Solicitações não respondidas",
+                "axis": {"format": ",d", "tickMinStep": 1},
+            },
+            "color": {
+                "field": "grupo",
+                "type": "nominal",
+                "title": "Situação",
+                "scale": _GRUPOS,
+                # A escala guarda a respondida para as cores não mudarem; a legenda, não.
+                "legend": {"orient": "top", "values": _GRUPOS["domain"][1:]},
+            },
+            "order": {"field": "grupo_ordem", "type": "quantitative"},
+            "tooltip": [
+                {"field": "servico_rotulo", "title": "Serviço"},
+                {"field": "situacao_rotulo", "title": "Situação"},
+                {"field": "solicitacoes", "title": "Solicitações", "format": ",d"},
+                {"field": "participacao_no_servico", "title": "No serviço", "format": ".1%"},
+            ],
+        },
+    }
+
+
+def _mensais(linhas: Linhas) -> Especificacao:
+    """Respondidas e pendentes empilhadas pelo mês de entrada: a barra inteira é o que chegou no
+    mês, e a parte de cima, o que daquele mês ainda espera resposta."""
+    return {
+        "data": {"values": _com_rotulos(linhas)},
+        "transform": [
+            {"calculate": "datum.respondidas", "as": "Respondidas"},
+            {"calculate": "datum.pendentes", "as": "Pendentes"},
+            {"fold": ["Respondidas", "Pendentes"], "as": ["serie", "solicitacoes"]},
+            {"calculate": "datum.serie == 'Respondidas' ? 0 : 1", "as": "ordem"},
+        ],
+        "mark": {**_BARRA, "stroke": "#ffffff", "strokeWidth": 1},
+        "encoding": {
+            "x": _EIXO_MES,
+            "y": {
+                "field": "solicitacoes",
+                "type": "quantitative",
+                "stack": "zero",
+                "title": "Solicitações recebidas",
+            },
+            "color": {
+                "field": "serie",
+                "type": "nominal",
+                "title": None,
+                "scale": _RESPOSTA_E_PENDENCIA,
+                "legend": {"orient": "top"},
+            },
+            "order": {"field": "ordem", "type": "quantitative"},
+            "tooltip": [
+                {"field": "mes_rotulo", "title": "Mês"},
+                {"field": "recebidas", "title": "Recebidas", "format": ",d"},
+                {"field": "respondidas", "title": "Respondidas", "format": ",d"},
+                {"field": "pendentes", "title": "Pendentes", "format": ",d"},
+                {"field": "aprovacoes", "title": "Aprovações", "format": ",d"},
+                {"field": "reprovacoes", "title": "Reprovações", "format": ",d"},
+                {"field": "taxa_reprovacao", "title": "Taxa de reprovação", "format": ".1%"},
+            ],
+        },
+    }
+
+
+def _tempo(linhas: Linhas) -> Especificacao:
+    """A mediana em barra e o prazo da Carta como um traço sobre ela, no mesmo eixo de dias."""
+    dados = _com_rotulos(linhas)
+    eixo_y = _EIXO_SERVICO
+    dicas = [
+        {"field": "servico_rotulo", "title": "Serviço"},
+        {"field": "mediana_dias", "title": "Mediana (dias)"},
+        {"field": "p90_dias", "title": "90% em até (dias)"},
+        {"field": "prazo_dias", "title": "Prazo da Carta (dias)"},
+        {"field": "taxa_no_prazo", "title": "No prazo", "format": ".1%"},
+    ]
+    return {
+        "data": {"values": dados},
+        "height": {"step": 32},
+        "layer": [
+            {
+                "mark": {**_BARRA, "size": 20, "color": _COR_UNICA},
+                "encoding": {
+                    "y": eixo_y,
+                    "x": {
+                        "field": "mediana_dias",
+                        "type": "quantitative",
+                        "title": "Dias corridos até a resposta (mediana)",
+                    },
+                    "tooltip": dicas,
+                },
+            },
+            {
+                "transform": [{"filter": "datum.prazo_dias != null"}],
+                "mark": {"type": "tick", "color": _TINTA, "thickness": 3, "size": 28},
+                "encoding": {
+                    "y": eixo_y,
+                    "x": {"field": "prazo_dias", "type": "quantitative"},
+                    "tooltip": dicas,
+                },
+            },
+        ],
+    }
+
+
 # Nome do quadro → as colunas que o gráfico usa e como desenhá-lo.
 _GRAFICOS: dict[str, tuple[set[str], Callable[[Linhas], Especificacao]]] = {
     "atendimentos_por_canal": ({"mes", "canal", "atendimentos"}, _por_canal),
@@ -154,6 +315,12 @@ _GRAFICOS: dict[str, tuple[set[str], Callable[[Linhas], Especificacao]]] = {
         _canal_digital,
     ),
     "qualidade_dos_dados": ({"medida", "quantidade", "proporcao"}, _qualidade),
+    "solicitacoes_por_situacao": (
+        {"servico", "situacao", "solicitacoes", "participacao_no_servico"},
+        _por_situacao,
+    ),
+    "solicitacoes_mensais": ({"mes", "recebidas", "respondidas", "pendentes"}, _mensais),
+    "tempo_de_processamento": ({"servico", "mediana_dias", "prazo_dias"}, _tempo),
 }
 
 
@@ -164,4 +331,4 @@ def especificacao(quadro: Quadro) -> Especificacao | None:
     colunas, desenhar = grafico
     if not colunas <= {c["nome"] for c in quadro["colunas"]}:
         return None
-    return desenhar(quadro["linhas"])
+    return {**desenhar(quadro["linhas"]), "config": {"locale": _PT_BR}}

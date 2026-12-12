@@ -156,6 +156,39 @@ atendimentos:
   # Defeito de propósito, para a silver mostrar a quarentena: duplicado e canal digital sem meio.
   defeitos: {duplicado: 0.003, invalido: 0.002}
 
+solicitacoes:
+  # Processos de jan/2025 até a data de corte; quem passou dela ainda está aberto.
+  inicio: "2025-01-01"
+  corte: "2026-11-30"
+  # Por ano e serviço. Só há fonte para processos concluídos, não para protocolados (Lacunas):
+  # protocolados = concluídos (suposição). §5.2: MTP01 soma as aposentadorias e reservas, MTP03 as
+  # pensões civil e militar, MTP08 as revisões; 2026 anualiza jan-set (x 12/9). CTC (416) e
+  # averbação (286) só têm o 3T2026: o trimestre vezes 4 nos dois anos (suposição).
+  por_ano:
+    "2025": {MTP01: 1009, MTP03: 724, MTP04: 1144, MTP05: 1664, MTP08: 2536}
+    "2026": {MTP01: 949, MTP03: 301, MTP04: 1144, MTP05: 1664, MTP08: 2121}
+  # Sem fonte para canal: o Portal do Segurado concentra os pedidos desde 01/12/2026 (catálogo);
+  # antes, presencial e portal (suposição).
+  canal: {portal: 0.45, area_segurado: 0.30, presencial: 0.20, whatsapp: 0.05}
+  # Tempo do protocolo à resposta, em dias corridos: mediana por serviço e espalhamento (desvio do
+  # logaritmo). "Tempo médio de concessão" não localizado (Lacunas): suposição abaixo do prazo da
+  # Carta onde ele existe (MTP01 120 dias, MTP03, MTP04 e MTP05 30 dias).
+  mediana_dias: {MTP01: 80, MTP03: 22, MTP04: 24, MTP05: 21, MTP08: 55}
+  espalhamento: 0.45
+  # Pedido de complementação e devolução da minuta pelo revisor, com os dias que cada um soma.
+  complementacao: {chance: 0.22, dias: 15}
+  reprovacao: {chance: 0.07, dias: 6}
+  # Onde está quem ainda não foi respondido na data de corte, fora a complementação pendente.
+  em_aberto:
+    em_processamento: 0.25
+    aguardando_revisao: 0.40
+    em_correcao: 0.08
+    aprovada: 0.15
+    recebida: 0.07
+    erro_processamento: 0.05
+  # Defeito de propósito, para a silver mostrar a quarentena: duplicado e conclusão sem situação.
+  defeitos: {duplicado: 0.003, invalido: 0.002}
+
 # §6.4, IBGE 2026: peso = população do município (suposição: o segurado mora como a população).
 municipios:
   - {nome: "Cuiabá", ibge: 5103403, pop: 698917}
