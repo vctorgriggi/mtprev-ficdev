@@ -51,10 +51,10 @@ Os dez serviços do enunciado, com ficha em
 
 | Código | Serviço | Cobertura no acervo |
 |---|---|---|
-| MTP01 | Aposentadoria | completa; uma divergência entre fontes (média na incapacidade permanente) |
+| MTP01 | Aposentadoria | completa para o servidor civil (o militar pede a reserva remunerada); uma divergência entre fontes (média na incapacidade permanente) |
 | MTP02 | Simulação previdenciária | parcial: não há ficha na Carta; o simulador da aplicação cobre as regras |
 | MTP03 | Pensão por morte | completa para óbito na vigência do Decreto 1.201/2021; pensão de militar e por regra anterior são lacunas |
-| MTP04 | Averbação de tempo de contribuição | parcial: sem ficha na Carta e sem prazo publicado |
+| MTP04 | Averbação de tempo de contribuição | completa: ficha na Carta, com prazo de "Até 30 dias." |
 | MTP05 | Certidão de Tempo de Contribuição | completa |
 | MTP06 | Prova de vida | parcial: calendário e documento do presencial não publicados |
 | MTP07 | Censo previdenciário | completa; datas de 2027 não publicadas |
@@ -88,7 +88,7 @@ pessoa. Cada pedido aceita até 5 anexos de até 10 MB cada (`config.py`).
 A extração com origem (página, linha) é da trilha B.
 
 **Acervo (RF05).** O manifesto lista 53 documentos oficiais com os 12 campos do Final §6; o
-que o site bloqueia, o que espera OCR e o que já não vale ficam pendentes, com o motivo:
+que o site bloqueia e o que já não vale ficam pendentes, com o motivo; PDF só imagem passa pelo OCR na indexação:
 - manifesto em [`dominio/mtprev/acervo/manifesto.yaml`](../../dominio/mtprev/acervo/manifesto.yaml);
 - recortes de dados pessoais em [`dominio/mtprev/acervo/curadoria.yaml`](../../dominio/mtprev/acervo/curadoria.yaml).
 
@@ -129,12 +129,13 @@ têm dígito verificador inválido de propósito.
 | CTC de ex-servidor | até 30 dias corridos |
 | CTC de aposentado | 60 dias corridos |
 | Segunda via de CTC | 15 a 30 dias |
+| Averbação de tempo de contribuição | até 30 dias (a Carta não diz se corridos ou úteis) |
 | Reconsideração | pedido em até 15 dias úteis; decisão em até 90 dias |
 | Declaração de Dependentes Previdenciários | até 5 dias úteis |
 | Declaração de Tempo de Contribuição Intra-Regime | 15 a 30 dias |
 | Censo previdenciário (atendimento) | no máximo 30 minutos |
 
-Averbação, revisão, simulação, prova de vida e andamento não têm prazo publicado. A aplicação diz isso em vez de
+Revisão, simulação, prova de vida e andamento não têm prazo publicado. A aplicação diz isso em vez de
 estimar.
 
 ## Responsável humano
