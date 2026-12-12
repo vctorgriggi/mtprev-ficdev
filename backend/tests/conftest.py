@@ -72,6 +72,7 @@ async def sessao() -> AsyncIterator[AsyncSession]:
         yield s
         tabelas = (
             "historico_situacao, arquivos, complementacoes, dicionarios_resposta, solicitacoes, "
+            "extracoes_anexo, "
             "audios_resposta, avaliacoes_atendimento, "
             "sessoes_segurado, contas_segurado, segurados, sessoes, usuarios, tentativas_falhas, "
             "acervo_eventos, acervo_trechos, acervo_documentos, auditoria, "

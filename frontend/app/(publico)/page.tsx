@@ -6,10 +6,8 @@ import { TELEFONE } from '@/core/publico/contato';
 import { Icone, type NomeIcone } from '@/core/publico/icone';
 import { SUGESTOES_DA_HOME } from '@/features/orientacao/sugestoes';
 import { listarServicos } from '@/features/servicos/api';
-import { servicosDoPedido } from '@/features/servicos/tipos';
 
-import { AvatarAssistente } from './_componentes/avatar-assistente';
-import { Conversa } from './_componentes/conversa';
+import { AtalhoAssistente } from './_componentes/atalho-assistente';
 import {
   ErroCarga,
   GradeServicos,
@@ -47,22 +45,30 @@ const FAZ: {
 ];
 
 /** Os limites do assistente, que o código impõe: é o que torna seguro conversar com ele. */
-const LIMITES: { icone: NomeIcone; titulo: string; texto: string }[] = [
+const LIMITES: {
+  icone: NomeIcone;
+  titulo: string;
+  resumo: string;
+  texto: string;
+}[] = [
   {
     icone: 'conferido',
     titulo: 'Mostra a fonte',
+    resumo: 'A resposta traz o link do documento oficial de onde saiu.',
     texto:
       'Cada resposta sai das leis, portarias e orientações oficiais do MTPrev, com o link do documento.',
   },
   {
     icone: 'alerta',
     titulo: 'Diz quando não sabe',
+    resumo: 'Sem base nos documentos, ele não arrisca.',
     texto:
       'Sem base nos documentos, ou com fontes que se contradizem, ele não arrisca: diz que não sabe e indica o pedido.',
   },
   {
     icone: 'pessoas',
     titulo: 'Um servidor decide',
+    resumo: 'Ele não aprova nem nega pedido nenhum.',
     texto:
       'O assistente não aprova nem nega nada. Toda resposta a um pedido é conferida por um servidor do MTPrev.',
   },
@@ -79,16 +85,6 @@ async function Servicos() {
     <GradeServicos servicos={r.dados.filter((s) => s.codigo !== 'OUTROS')} />
   ) : (
     <ErroCarga falha={r.falha} />
-  );
-}
-
-async function ConversaDaHome() {
-  const r = await listarServicos();
-  return (
-    <Conversa
-      sugestoes={SUGESTOES_DA_HOME}
-      servicos={r.ok ? servicosDoPedido(r.dados) : []}
-    />
   );
 }
 
@@ -114,64 +110,53 @@ function Circulos({ lado }: { lado: keyof typeof POSICAO_CIRCULOS }) {
   );
 }
 
-/** A conversa é a porta de entrada; o chat flutuante some nesta página para não haver duas. */
-function Assistente() {
-  return (
-    <div className="rounded-card bg-surface p-5 text-text-strong shadow-card-hover sm:p-7">
-      <div className="mb-5 flex items-start gap-3 border-b border-border pb-4">
-        <AvatarAssistente tamanho="g" />
-        <div>
-          <h2 className="text-lg font-bold">Assistente virtual do MTPrev</h2>
-          <p className="mt-0.5 text-sm text-pretty text-text-muted">
-            Um programa de computador, não um servidor. Responde com os
-            documentos oficiais.
-          </p>
-        </div>
-      </div>
-      <Suspense fallback={<div className="min-h-72" aria-busy="true" />}>
-        <ConversaDaHome />
-      </Suspense>
-    </div>
-  );
-}
-
 /**
- * A home abre com a conversa: o assistente é o caminho principal, e as faixas seguintes dizem o
- * que ele faz, quais são os limites dele e como seguir sem ele.
+ * A home abre com a chamada do assistente, o caminho principal; as faixas seguintes dizem o que
+ * ele faz, quais são os limites dele e como seguir sem ele.
  */
 export default function Inicio() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-linear-to-br from-band-from to-band-to">
         <Circulos lado="direita" />
-        <div className="container-page grid items-start gap-8 py-10 lg:grid-cols-12 lg:gap-10 lg:py-20">
-          <div className="rise-in lg:col-span-5 lg:pt-6">
+        <div className="container-page grid items-center gap-8 py-10 lg:grid-cols-12 lg:gap-12 lg:py-14">
+          <div className="rise-in lg:col-span-7">
             <p className="text-sm font-semibold tracking-wider text-white/85 uppercase">
               Atendimento ao segurado
             </p>
             <h1 className="mt-3 text-display font-bold tracking-tight text-white">
               Como podemos ajudar?
             </h1>
-            <p className="mt-4 max-w-xl text-hero-lead text-white/90">
+            <p className="mt-4 max-w-2xl text-hero-lead text-white/90">
               Conte com as suas palavras. O assistente virtual tira dúvidas
               sobre aposentadoria, pensão e certidões, abre o seu pedido e
               consulta o andamento.
             </p>
-            {/* No celular a conversa vem antes; os limites seguem na faixa "Como o assistente trabalha". */}
-            <ul className="mt-8 hidden space-y-3 text-white/90 lg:block">
-              {LIMITES.map((l) => (
-                <li key={l.titulo} className="flex items-center gap-3">
-                  <Icone
-                    nome={l.icone}
-                    className="size-5 shrink-0 text-accent"
-                  />
-                  {l.titulo}
-                </li>
-              ))}
-            </ul>
+            <AtalhoAssistente sugestoes={SUGESTOES_DA_HOME} />
           </div>
-          <div className="rise-in [animation-delay:120ms] lg:col-span-7">
-            <Assistente />
+          {/* No celular fica de fora: a faixa "Como o assistente trabalha" vem logo abaixo. */}
+          <div className="rise-in hidden [animation-delay:120ms] lg:col-span-5 lg:block">
+            <div className="rounded-card border border-white/20 bg-white/10 p-6 text-white backdrop-blur-sm">
+              <p className="text-sm font-semibold tracking-wider text-white/85 uppercase">
+                Como ele trabalha
+              </p>
+              <ul className="mt-4 space-y-4">
+                {LIMITES.map((l) => (
+                  <li key={l.titulo} className="flex gap-3">
+                    <Icone
+                      nome={l.icone}
+                      className="mt-0.5 size-5 shrink-0 text-accent"
+                    />
+                    <div>
+                      <p className="font-semibold">{l.titulo}</p>
+                      <p className="mt-1 text-pretty text-white/85">
+                        {l.resumo}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
         <div

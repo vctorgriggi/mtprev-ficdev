@@ -5,22 +5,30 @@ servicos:
   - codigo: MTP01
     nome: Aposentadoria
     pergunta_exemplo: Quais são os requisitos para minha aposentadoria?
-    quem_pode: "Servidores públicos estaduais, civis ou militares. Nomeados efetivos ou declarados estáveis."
+    # Conferido contra a Carta em 2026-12-11 (issue #75): a ficha passou a ser só do servidor civil;
+    # o militar tem a ficha "Solicitar Reserva Remunerada a Pedido", com os mesmos documentos.
+    quem_pode: "Servidores públicos civis do Estado de Mato Grosso, nomeados efetivos ou declarados estáveis."
     documentos:
-      - Requerimento assinado digitalmente pelo interessado
-      - Fotocópia de RG, CPF, comprovante de endereço e certidão de casamento, se for o caso
-      - Declaração de não acúmulo ilegal de cargo
+      - Documento oficial de identificação com foto
+      - CPF, caso o número não conste no documento de identificação
+      - Comprovante de residência, emitido nos últimos 90 dias
+      - Requerimento (formulário online preenchido e assinado)
+      - Declaração pertinente a acúmulo de cargos e benefícios previdenciários (formulário online preenchido e assinado)
+      - Declaração de ciência de possível redução dos proventos, caso a regra para concessão do benefício não seja integral (última remuneração)
+      - Último holerite/contracheque do(s) vínculo(s) ativo(s) ou de benefício(s) de pensão por morte (PDF)
       - Na voluntária, o órgão de origem junta a Vida Funcional e a Declaração Negativa de Férias e Licença-Prêmio
     como_pedir:
-      - Portal do Servidor > Previdência > Sistema MT Prev > Agendamento Aposentadoria
-      - Desde 01/12/2026, a Vida Funcional para aposentadoria voluntária é pedida no Portal do Segurado
+      - Desde 01/12/2026, pelo Portal do Segurado, em Novo Pedido, Aposentadoria, "Solicitar vida funcional para concessão de aposentadoria (voluntária)"
+      - O militar pede pela ficha "Solicitar Reserva Remunerada a Pedido", também no Portal do Segurado
       - Compulsória (75 anos) é aberta de ofício pelo MTPrev
+      - Processo protocolado antes de 01/12/2026 se consulta no sistema anterior
     prazo: "120 dias corridos"
-    canais: [Portal do Servidor, Portal do Segurado, Telefone e WhatsApp (65) 3363-5300]
-    documentos_acervo: [MTPREV-DOC-02, MTPREV-DOC-15, MTPREV-DOC-49, MTPREV-DOC-52]
+    canais: [Portal do Segurado, Presencial, Telefone e WhatsApp (65) 3363-5300, E-mail atendimento@mtprev.mt.gov.br]
+    documentos_acervo: [MTPREV-DOC-02, MTPREV-DOC-01, MTPREV-DOC-15, MTPREV-DOC-49, MTPREV-DOC-52]
     urls:
       - https://www.mtprev.mt.gov.br/aposentadoria-voluntaria
       - https://portal.mt.gov.br/v1/catalog/solicitar-aposentadoria-voluntaria-do-servidor-civil/pdf
+      - https://portal.mt.gov.br/orgao/mato-grosso-previdencia
     cobertura: completa
     divergencias:
       - "Média na incapacidade permanente de quem se filiou até 21/08/2020: a EC 92/2020 manda usar as maiores remunerações de 80% do período contributivo; a cartilha usa 100% independentemente da data de filiação"
@@ -68,21 +76,27 @@ servicos:
   - codigo: MTP04
     nome: Averbação de tempo de contribuição
     pergunta_exemplo: Como solicitar a averbação do meu tempo de contribuição?
-    quem_pode: "Servidores efetivos"
+    # Conferido em 2026-12-11 (issue #75): a Carta ganhou a ficha "Solicitar Averbação do Tempo de
+    # Contribuição", com prazo; ela prevalece sobre a página antiga do site (DOC-48).
+    quem_pode: "Servidor(a) titular de cargo efetivo do Estado de Mato Grosso, em atividade, que possua tempo de contribuição em outro regime previdenciário não utilizado para nenhum benefício. O pedido também pode ser realizado por representante."
     documentos:
-      - 'Certidão de Tempo de Contribuição original, destinada ao MTPrev ou ao Estado de MT, com remunerações desde 07/1994'
-      - Requerimento de averbação
-      - Termo de ciência LGPD
+      - Requerimento padrão e Termo de ciência e consentimento de uso de dados pessoais - LGPD (somente no atendimento presencial; no pedido online, o formulário do Portal os substitui)
+      - Documento oficial de identificação com foto (frente e verso), e o CPF se não constar no documento
+      - Comprovante de residência, emitido nos últimos 90 dias, ou a Declaração de Residência
+      - Certidão de Tempo de Contribuição (CTC) original, destinada ao MTPrev ou ao Estado de Mato Grosso, com a relação das remunerações a partir da competência julho de 1994
+      - Se o pedido for feito por representante, os documentos dele e o que comprove a representação
     como_pedir:
-      - Desde 01/12/2026, pelo Portal do Segurado
-      - Ao final, a Portaria de Averbação é publicada no DOE
-    prazo: null
-    canais: [Portal do Segurado, E-mail gvf@mtprev.mt.gov.br, WhatsApp (65) 3363-5300]
-    documentos_acervo: [MTPREV-DOC-48, MTPREV-DOC-20, MTPREV-DOC-37, MTPREV-DOC-52]
+      - Desde 01/12/2026, pelo Portal do Segurado, em Novo Pedido, Outros Serviços, "Solicitar Averbação do Tempo de Contribuição"
+      - Presencial, na sede do MTPrev, no horário de atendimento
+      - O tempo da iniciativa privada só pode ser averbado após o prazo de 5 (cinco) anos previsto no art. 130, inciso IV, da Lei Complementar nº 04/1990
+      - Ao final, a averbação é formalizada por Portaria publicada no Diário Oficial do Estado
+    prazo: "Até 30 dias."
+    canais: [Portal do Segurado, Presencial, Telefone e WhatsApp (65) 3363-5300, E-mail atendimento@mtprev.mt.gov.br]
+    documentos_acervo: [MTPREV-DOC-01, MTPREV-DOC-48, MTPREV-DOC-20, MTPREV-DOC-37, MTPREV-DOC-52]
     urls:
+      - https://portal.mt.gov.br/orgao/mato-grosso-previdencia
       - https://www.mtprev.mt.gov.br/-/5939380-averbacao-de-tempo-de-contribuicao
-    cobertura: parcial
-    lacunas: [Prazo não localizado, Não há ficha de averbação na Carta, A página do serviço ainda descreve o Portal do Servidor; o Portal do Segurado vem da notícia do SISPREV]
+    cobertura: completa
 
   - codigo: MTP05
     nome: Certidão de Tempo de Contribuição (CTC)

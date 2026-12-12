@@ -5,11 +5,20 @@ export const SUGESTOES_GERAIS = [
   'Até que idade o filho recebe pensão?',
 ] as const;
 
-/** Na home, uma de cada coisa que o assistente faz: tirar dúvida, abrir o pedido, consultar. */
+/**
+ * Na home, uma de cada coisa que o assistente faz: abrir o pedido, tirar dúvida, consultar. O
+ * rótulo curto cabe no hero; o assistente recebe a pergunta inteira.
+ */
 export const SUGESTOES_DA_HOME = [
-  'Quero pedir a minha certidão de tempo de contribuição.',
-  'Quais documentos preciso para pedir pensão por morte?',
-  'Como está o meu pedido?',
+  {
+    rotulo: 'Pedir a certidão de tempo',
+    pergunta: 'Quero pedir a minha certidão de tempo de contribuição.',
+  },
+  {
+    rotulo: 'Documentos da pensão',
+    pergunta: 'Quais documentos preciso para pedir pensão por morte?',
+  },
+  { rotulo: 'Como está o meu pedido?', pergunta: 'Como está o meu pedido?' },
 ] as const;
 
 // Na página de um serviço, completam a pergunta dele sem repetir o assunto.

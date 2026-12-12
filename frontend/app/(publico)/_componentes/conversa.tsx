@@ -1,19 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { dataHora } from '@/core/lib/formatos';
 import { LinkExterno, Pill } from '@/core/publico/blocos';
 import { classeBotao, CONTROLE, DICA, ROTULO } from '@/core/publico/estilos';
-import { perguntar } from '@/features/orientacao/acoes';
-import {
-  MAXIMO_DE_TURNOS,
-  type Orientacao,
-  PERGUNTA_MAXIMO,
-  type Turno,
-} from '@/features/orientacao/tipos';
-import { erroNaPergunta } from '@/features/orientacao/validacao';
+import { type Orientacao, PERGUNTA_MAXIMO } from '@/features/orientacao/tipos';
 import { viraPedido } from '@/features/servicos/tipos';
 import {
   complementarPedidoNaConversa,
@@ -26,14 +19,11 @@ import {
   TOM_ETAPA,
 } from '@/features/solicitacoes/tipos';
 
+import { type Mensagem, useAssistente } from './assistente-do-site';
 import { AvatarAssistente } from './avatar-assistente';
 import { FormularioComplementacao } from './complementacao';
 import { ConsultaPedido } from './consulta-pedido';
 import { PedidoNaConversa, type ServicoDoPedido } from './pedido-na-conversa';
-
-type Mensagem =
-  | { id: number; papel: 'cidadao'; texto: string }
-  | { id: number; papel: 'assistente'; orientacao: Orientacao };
 
 /** As falas da pessoa antes da resposta `ate`, na ordem em que escreveu. */
 const palavrasAte = (mensagens: Mensagem[], ate: number) =>
@@ -41,11 +31,6 @@ const palavrasAte = (mensagens: Mensagem[], ate: number) =>
     .slice(0, ate)
     .flatMap((m) => (m.papel === 'cidadao' ? [m.texto] : []))
     .join('\n\n');
-
-const turno = (m: Mensagem): Turno =>
-  m.papel === 'cidadao'
-    ? { papel: 'cidadao', texto: m.texto }
-    : { papel: 'assistente', texto: m.orientacao.texto };
 
 function Fontes({ orientacao }: { orientacao: Orientacao }) {
   if (orientacao.fontes.length === 0) return null;
@@ -267,67 +252,48 @@ export function Conversa({
   sugestoes,
   servicos,
   compacta = false,
+  ativa = true,
 }: {
   sugestoes: readonly string[];
   /** Os serviços que viram pedido; vazio, o pedido segue pelo formulário do site. */
   servicos: readonly ServicoDoPedido[];
+  /** Altura de quem a contém: só a conversa rola, e a pergunta fica presa embaixo. */
   compacta?: boolean;
+  /** Falso enquanto está escondida (o chat flutuante fechado): não rola o que ninguém vê. */
+  ativa?: boolean;
 }) {
-  // As duas conversas podem estar no HTML ao mesmo tempo: os ids não se repetem.
+  // A conversa pode estar no HTML em dois lugares ao mesmo tempo: os ids não se repetem.
   const id = useId();
-  const [mensagens, setMensagens] = useState<Mensagem[]>([]);
-  const [pergunta, setPergunta] = useState('');
-  const [erro, setErro] = useState<string | null>(null);
-  const [pensando, iniciar] = useTransition();
-  const proximoId = useRef(0);
+  const { mensagens, pensando, erro, pergunta, setPergunta, enviar } =
+    useAssistente();
+  const rolagem = useRef<HTMLDivElement>(null);
   const fim = useRef<HTMLDivElement>(null);
   const respostaNova = useRef<HTMLDivElement>(null);
   const ultima = mensagens.at(-1);
 
-  // Resposta nova: a página vai ao começo dela, não ao fim; numa resposta longa, quem lê
-  // cairia nas fontes e teria de subir para achar onde começa. Enquanto espera, mostra o aviso.
+  // Resposta nova: vai ao começo dela, não ao fim; numa resposta longa, quem lê cairia nas
+  // fontes e teria de subir para achar onde começa. Enquanto espera, mostra o aviso. Compacta,
+  // rola só a caixa da conversa: a página fica onde está.
   useEffect(() => {
-    if (pensando)
-      fim.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    else if (ultima?.papel === 'assistente')
-      respostaNova.current?.scrollIntoView({
-        block: 'start',
+    if (!ativa) return;
+    const alvo = pensando
+      ? fim.current
+      : ultima?.papel === 'assistente'
+        ? respostaNova.current
+        : null;
+    if (!alvo) return;
+    const caixa = rolagem.current;
+    if (caixa)
+      caixa.scrollTo({
+        top: pensando ? caixa.scrollHeight : alvo.offsetTop - 16,
         behavior: 'smooth',
       });
-  }, [ultima, pensando]);
-
-  function enviar(texto: string) {
-    const limpo = texto.trim();
-    const invalida = erroNaPergunta(limpo);
-    if (invalida) return setErro(invalida);
-    if (pensando) return;
-
-    const historico = mensagens.slice(-MAXIMO_DE_TURNOS).map(turno);
-    setErro(null);
-    setPergunta('');
-    setMensagens((atual) => [
-      ...atual,
-      { id: proximoId.current++, papel: 'cidadao', texto: limpo },
-    ]);
-    iniciar(async () => {
-      const r = await perguntar(limpo, historico);
-      if (!r.ok) {
-        setErro(r.erro);
-        setPergunta(limpo);
-        // A pergunta volta para a caixa; some da conversa para não ir no histórico sem resposta.
-        setMensagens((atual) => atual.slice(0, -1));
-        return;
-      }
-      setMensagens((atual) => [
-        ...atual,
-        {
-          id: proximoId.current++,
-          papel: 'assistente',
-          orientacao: r.orientacao,
-        },
-      ]);
-    });
-  }
+    else
+      alvo.scrollIntoView({
+        block: pensando ? 'nearest' : 'start',
+        behavior: 'smooth',
+      });
+  }, [ultima, pensando, ativa]);
 
   const registro = (
     <div
@@ -447,7 +413,10 @@ export function Conversa({
   if (compacta)
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4">
+        <div
+          ref={rolagem}
+          className="relative min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4"
+        >
           {inicio}
           {registro}
           <div ref={fim} />

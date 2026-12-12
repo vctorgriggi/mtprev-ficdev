@@ -84,7 +84,7 @@ async def test_curador_ve_o_manifesto_com_o_estado_do_indice(
         "coletado_em": None,
         "indexado_em": None,
     }
-    assert docs["MTPREV-DOC-32"]["pendente_na_curadoria"].startswith("PDF sem camada de texto")
+    assert docs["MTPREV-DOC-26"]["pendente_na_curadoria"].startswith("o recadastramento")
     assert docs["MTPREV-DOC-16"]["recorte"] is True
     assert docs["MTPREV-DOC-01"]["recebe_arquivo"] is False
 
@@ -145,7 +145,7 @@ async def test_arquivo_enviado_passa_pela_conferencia_e_vai_para_a_fila(
     bloqueio = b"<html><body>Verificando acesso... captcha</body></html>"
     assert await enviar("MTPREV-DOC-02", bloqueio) == 422
     assert await enviar("MTPREV-DOC-01", b"%PDF-1.4") == 409  # montado pela API do portal
-    assert await enviar("MTPREV-DOC-32", b"%PDF-1.4") == 409  # pendente na curadoria
+    assert await enviar("MTPREV-DOC-26", b"%PDF-1.4") == 409  # pendente na curadoria
     assert await enviar("MTPREV-DOC-99", b"%PDF-1.4") == 404
     assert fila.acervo == []
     assert not list(coleta.pasta().glob("MTPREV-DOC-02.*"))

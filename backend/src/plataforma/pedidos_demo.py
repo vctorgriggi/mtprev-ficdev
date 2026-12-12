@@ -271,25 +271,25 @@ CASOS = [
                     ("tempo_de_contribuicao", "31 anos", "31 anos de contribuição"),
                 ],
                 conclusao=(
-                    "Orientar o agendamento da aposentadoria voluntária; a elegibilidade é "
-                    "conferida na análise do processo."
+                    "Orientar o pedido da aposentadoria voluntária no Portal do Segurado; a "
+                    "elegibilidade é conferida na análise do processo."
                 ),
                 fontes=[
                     (
                         "MTPREV-DOC-02",
-                        "Portal do Servidor > Previdência > Sistema MT Prev > Agendamento "
-                        "Aposentadoria",
+                        "Desde 01/12/2026, pelo Portal do Segurado, em Novo Pedido, Aposentadoria, "
+                        '"Solicitar vida funcional para concessão de aposentadoria (voluntária)"',
                     ),
                     ("MTPREV-DOC-02", "Prazo: 120 dias corridos"),
                 ],
                 minuta=(
-                    "Olá. O pedido de aposentadoria voluntária começa pelo agendamento, no "
-                    "Portal do Servidor > Previdência > Sistema MT Prev > Agendamento "
-                    "Aposentadoria.\n\n"
-                    "Tenha em mãos o requerimento assinado digitalmente, cópia de RG, CPF e "
-                    "comprovante de endereço, e a declaração de não acúmulo ilegal de cargo. A "
-                    "Vida Funcional é pedida no Portal do Segurado, e o seu órgão de origem a "
-                    "junta ao processo.\n\n"
+                    "Olá. O pedido de aposentadoria voluntária é feito no Portal do Segurado, em "
+                    'Novo Pedido, Aposentadoria, "Solicitar vida funcional para concessão de '
+                    'aposentadoria (voluntária)".\n\n'
+                    "Tenha em mãos o documento oficial de identificação com foto, o comprovante "
+                    "de residência e o último holerite. O requerimento e a declaração de acúmulo "
+                    "de cargos são preenchidos no formulário online. O seu órgão de origem junta "
+                    "a Vida Funcional ao processo.\n\n"
                     "O prazo de análise é de 120 dias corridos. Os requisitos de idade e tempo de "
                     "contribuição são conferidos nessa análise."
                 ),

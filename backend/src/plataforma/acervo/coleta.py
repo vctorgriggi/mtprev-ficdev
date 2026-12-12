@@ -60,11 +60,15 @@ def localizar(doc: DocumentoAcervo, ajuste: Ajuste) -> Path | None:
 def _tipo(conteudo: bytes) -> str:
     if conteudo.startswith(b"%PDF"):
         return "pdf"
+    if conteudo.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    if conteudo.startswith(b"\x89PNG"):
+        return "png"
     return "json" if conteudo.lstrip()[:1] in (b"[", b"{") else "html"
 
 
 def conferir(conteudo: bytes, formato: FormatoDocumento) -> str:
-    """O tipo do arquivo (pdf, html, json); `Bloqueio` se veio outra coisa no lugar."""
+    """O tipo do arquivo (pdf, jpg, png, html, json); `Bloqueio` se veio outra coisa no lugar."""
     tipo = _tipo(conteudo)
     if formato is FormatoDocumento.PDF and tipo != "pdf":
         raise Bloqueio("esperava PDF e veio uma página (verificação de acesso?)")
