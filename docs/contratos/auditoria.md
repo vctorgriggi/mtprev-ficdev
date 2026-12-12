@@ -39,5 +39,5 @@ evento, mesmo formato da rota.
 | --- | --- | --- |
 | `agente.propor` (ligada) | `agente.processar`, em volta da chamada ao modelo | — |
 | `worker.entregar` (ligada) | `worker.entregar_resposta` | `entrega:<protocolo>:<rodada>` |
-| `relatorio.gerar` | trilha C, #71 | `relatorio:<id>` |
+| `relatorio.gerar` (ligada) | `relatorios.servico`, uma por tentativa de redação | — |
 | `whatsapp.enviar` | trilha C, #73 | `whatsapp:<protocolo>:<rodada>` |

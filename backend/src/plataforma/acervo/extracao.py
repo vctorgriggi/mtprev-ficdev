@@ -3,17 +3,23 @@ têm página, e a seção (ficha da Carta, pergunta do FAQ) faz o papel dela na 
 
 import json
 import re
+import shutil
 import unicodedata
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from io import BytesIO
 from pathlib import Path
 
 from bs4 import BeautifulSoup
+from PIL import Image
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from plataforma.acervo.curadoria import Ajuste, FonteEspecial, Recorte
+from plataforma.config import configuracao
+from plataforma.ingestao.ocr import OCRTesseract
+from plataforma.ingestao.pdf import converter_paginas_para_imagens
 
 _FORA_DO_TEXTO = ("script", "style", "noscript", "nav", "header", "footer", "button")
 _BLOCOS = ("p", "div", "li", "tr", "table", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6")
@@ -30,6 +36,9 @@ _LIGADURAS = {c: unicodedata.normalize("NFKC", chr(c)) for c in range(0xFB00, 0x
 _LINHA_CURTA = 120
 _BORDA = 2
 _FRACAO_REPETIDA = 0.6
+
+# Lê o texto de uma imagem (página digitalizada ou o próprio arquivo).
+Leitor = Callable[[Image.Image], str]
 
 
 @dataclass(frozen=True)
@@ -62,14 +71,37 @@ def texto_de_html(html: str | bytes) -> str:
     return sopa.get_text().strip()
 
 
-def de_pdf(conteudo: bytes) -> list[Pagina]:
+def leitor_local() -> Leitor | None:
+    """O Tesseract do contêiner. Documento oficial é público, mas o OCR local não custa chamada;
+    fora do contêiner, sem o binário, o documento digitalizado fica sem texto."""
+    if shutil.which("tesseract") is None:
+        return None
+    motor = OCRTesseract(idioma=configuracao().ocr_idioma)
+    return lambda imagem: motor.ler(imagem).texto
+
+
+def de_pdf(conteudo: bytes, ler: Leitor | None = None) -> list[Pagina]:
+    """Com `ler`, a página sem camada de texto passa pelo OCR."""
     try:
         leitor = PdfReader(BytesIO(conteudo))
-        return [
+        paginas = [
             Pagina(i, None, p.extract_text() or "") for i, p in enumerate(leitor.pages, start=1)
         ]
     except PyPdfError as e:
         raise Ilegivel(str(e)) from None
+    minimo = configuracao().ocr_min_caracteres_pagina
+    digitalizadas = [p.numero for p in paginas if p.numero and len(p.texto.strip()) < minimo]
+    if ler is None or not digitalizadas:
+        return paginas
+    imagens = converter_paginas_para_imagens(conteudo, digitalizadas)
+    return [replace(p, texto=ler(imagens[p.numero])) if p.numero in imagens else p for p in paginas]
+
+
+def de_imagem(conteudo: bytes, ler: Leitor | None = None) -> list[Pagina]:
+    if ler is None:
+        return []
+    with Image.open(BytesIO(conteudo)) as imagem:
+        return [Pagina(1, None, ler(imagem.convert("RGB")))]
 
 
 def de_html(conteudo: bytes) -> list[Pagina]:
@@ -192,18 +224,23 @@ def por_artigo(pagina: Pagina) -> list[Pagina]:
     return secoes
 
 
-def extrair(caminho: Path, ajuste: Ajuste) -> list[Pagina]:
-    return extrair_conteudo(caminho.read_bytes(), caminho.suffix.lstrip("."), ajuste)
+def extrair(caminho: Path, ajuste: Ajuste, ler: Leitor | None = None) -> list[Pagina]:
+    return extrair_conteudo(caminho.read_bytes(), caminho.suffix.lstrip("."), ajuste, ler)
 
 
-def extrair_conteudo(conteudo: bytes, tipo: str, ajuste: Ajuste) -> list[Pagina]:
-    """`tipo` é o que `coleta.conferir` devolve: pdf, html ou json."""
+def extrair_conteudo(
+    conteudo: bytes, tipo: str, ajuste: Ajuste, ler: Leitor | None = None
+) -> list[Pagina]:
+    """`tipo` é o que `coleta.conferir` devolve: pdf, jpg, png, html ou json. Sem `ler`, página
+    digitalizada e imagem ficam sem texto."""
     if ajuste.fonte is FonteEspecial.PORTAL_CARTA:
         paginas = de_carta(conteudo)
     elif ajuste.fonte is FonteEspecial.PORTAL_FAQ:
         paginas = de_faq(conteudo)
     elif tipo == "pdf":
-        paginas = de_pdf(conteudo)
+        paginas = de_pdf(conteudo, ler)
+    elif tipo in ("jpg", "png"):
+        paginas = de_imagem(conteudo, ler)
     else:
         paginas = de_html(conteudo)
     if ajuste.recorte:

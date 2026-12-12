@@ -189,7 +189,9 @@ async def receber_arquivo(
     # busca os trechos do arquivo bom.
     try:
         tipo = coleta.conferir(conteudo, item.documento.formato)
-        paginas = await asyncio.to_thread(extracao.extrair_conteudo, conteudo, tipo, item.ajuste)
+        paginas = await asyncio.to_thread(
+            extracao.extrair_conteudo, conteudo, tipo, item.ajuste, extracao.leitor_local()
+        )
     except coleta.Bloqueio as e:
         raise ArquivoRecusado(str(e)) from None
     except extracao.Ilegivel as e:
@@ -197,7 +199,7 @@ async def receber_arquivo(
     except extracao.RecorteFalhou as e:
         raise ArquivoRecusado(f"o recorte da curadoria não se aplica: {e}") from None
     if not paginas:
-        raise ArquivoRecusado("o arquivo não tem texto extraível (PDF digitalizado?)")
+        raise ArquivoRecusado("o arquivo não tem texto extraível, nem pelo OCR")
     registro = await _travado(sessao, identificador)
     if na_fila(registro):
         raise Recusada("já há um pedido deste documento na fila")

@@ -81,7 +81,7 @@ No chatbot a barreira é mais estrita: o que o cidadão escreveu não é fonte, 
 
 ### 5.1 Acervo do RAG: real
 
-Há 40 documentos oficiais catalogados com os 12 campos ([acervo](../pesquisa/mtprev-servicos-e-acervo.md#acervo-candidato)): Carta de Serviços (34 serviços), FAQ (85 perguntas), LC 560/2014, EC 92/2020, cartilha de regras (fev/2026), instruções normativas, portarias, manuais e formulários. Antes de indexar:
+Há 53 documentos oficiais no manifesto (`dominio/mtprev/acervo/manifesto.yaml`), catalogados com os 12 campos da pesquisa ([acervo](../pesquisa/mtprev-servicos-e-acervo.md#acervo-candidato)): Carta de Serviços (34 serviços), FAQ (85 perguntas), LC 560/2014, EC 92/2020, cartilha de regras (fev/2026), instruções normativas, portarias, manuais e formulários. Antes de indexar:
 
 - passar OCR na Portaria 1068/2026 e no calendário de salários;
 - tirar o anexo nominal da Portaria 473/2026;
@@ -154,7 +154,7 @@ das camadas: o RF11 exige que a mudança de situação seja transação da aplic
 | Agno | Sim | Agente com ferramentas, saída estruturada e filtro de dados pessoais (Agentes 1) |
 | Pydantic / JSON Schema | Sim | Dicionário de resposta e contratos das ferramentas |
 | API OpenAI (LLM, embeddings, STT, TTS) | Sim | Chave do usuário; `gpt-6-luna` no agente (escolha medida com `python -m plataforma.agente.comparar`); `text-embedding-3-large` reduzido a 1536 dimensões, com trechos de 1200 caracteres e 200 de sobreposição (escolha medida com `python -m plataforma.acervo.avaliar`) |
-| Streamlit | Sim | Exigência da disciplina para o dashboard (RF07), sobre as mesmas views `gold`. Em aberto: se a revisão da minuta (RF09), que pede dados e gráficos na mesma tela, fica no painel ou vai para o Streamlit, e como o Streamlit respeita os perfis |
+| Streamlit | Sim | Exigência da disciplina para o dashboard (RF07), sobre as mesmas views `gold`, só leitura: lê `/indicadores` da API com o token do painel, e o perfil é decidido pela API. A revisão da minuta (RF09) fica no painel |
 | Superset | Não | O dashboard é em Streamlit, exigência da disciplina |
 | n8n | Não | A Evolution liga direto no FastAPI; o nó da comunidade não tem trigger no n8n 2.x |
 | MongoDB, Hop, Beam, OpenMetadata | Não | JSONB no Postgres cobre o semiestruturado; as camadas de dados são schemas do Postgres e um comando Python, sem orquestrador |

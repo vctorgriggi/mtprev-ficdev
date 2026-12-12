@@ -45,6 +45,9 @@ function noRelatorio(r: Resultado<RelatorioCru>): Resultado<Relatorio> {
 }
 
 const fora = () => falha(falhaPorStatus(404));
+// O id chega de uma server action: o tipo `number` não vale em tempo de execução, e um texto
+// no lugar mudaria o caminho na API.
+const idValido = (id: unknown) => ID_RELATORIO.test(String(id));
 
 export async function listarRelatorios(): Promise<
   Resultado<ResumoRelatorio[]>
@@ -89,6 +92,7 @@ export async function gerarRelatorio(
 export async function regerarRelatorio(
   id: number,
 ): Promise<Resultado<Relatorio>> {
+  if (!idValido(id)) return fora();
   return naGeracao(
     await chamarApiDoPainel<RelatorioCru>(`/relatorios/${id}/regerar`, {
       method: 'POST',
@@ -100,6 +104,7 @@ export async function editarTexto(
   id: number,
   texto: string,
 ): Promise<Resultado<Relatorio>> {
+  if (!idValido(id)) return fora();
   const corpo: EdicaoCru = { texto };
   return noRelatorio(
     await chamarApiDoPainel<RelatorioCru>(`/relatorios/${id}/texto`, {
@@ -114,6 +119,7 @@ export async function decidirRelatorio(
   decisao: Decisao,
   justificativa: string | null,
 ): Promise<Resultado<Relatorio>> {
+  if (!idValido(id)) return fora();
   const corpo: DecisaoCru = { decisao, justificativa };
   return noRelatorio(
     await chamarApiDoPainel<RelatorioCru>(`/relatorios/${id}/decisao`, {

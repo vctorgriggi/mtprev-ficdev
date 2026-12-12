@@ -34,7 +34,7 @@ Os estados e as voltas (complementação, correção, erro) estão no plano §3.
 
 ```bash
 cp .env.example .env    # preencha OPENAI_API_KEY e troque POSTGRES_PASSWORD e SENHA_DEMO
-docker compose up -d --wait
+docker compose up -d --wait   # a API migra e grava 88.371 segurados e 24 meses de atendimentos sintéticos
 docker compose exec api python -m plataforma.usuarios_demo    # um usuário por perfil do painel
 docker compose exec api python -m plataforma.segurados_demo   # três segurados para a área
 docker compose exec api python -m plataforma.pedidos_demo     # nove pedidos, um por situação
@@ -90,8 +90,10 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
 
 9. **Dashboard.** Entre como `gestor` (ou troque para Gestão no menu da conta) e abra
    "Dashboard", na seção Gestão do menu: volume por canal e por assunto, satisfação, canal digital e qualidade dos dados,
-   com filtros de período, categoria e situação. Ele lê só a `gold`; sem atendimentos carregados,
-   os quadros vêm vazios. Para carregar um arquivo JSONL no formato de `backend/src/plataforma/contratos/atendimento.py`:
+   com filtros de período, categoria e situação. Ele lê só a `gold`. A subida do compose já
+   carrega 24 meses de atendimentos sintéticos (`python -m plataforma.geradores semear`), com
+   uma fração defeituosa de propósito para o quadro de qualidade. Outro arquivo JSONL no formato
+   de `backend/src/plataforma/contratos/atendimento.py` entra por
    `python -m plataforma.camadas carregar atendimentos <arquivo>` e depois `refinar atendimentos`.
 10. **Auditoria.** Troque para Controle interno e abra a ficha de um pedido que o agente já
     processou: a "Trilha de auditoria" mostra cada execução (tentativa, tempo, modelo, versão do
@@ -116,6 +118,7 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
 | Serviços, documentos exigidos e regras de aposentadoria | `dominio/mtprev/servicos/` e `dominio/mtprev/regras/` |
 | Documentos do acervo | `dominio/mtprev/acervo/manifesto.yaml` e `curadoria.yaml` |
 | Dados do dashboard | `backend/src/plataforma/camadas/` (bronze e silver) e `indicadores/` (gold) |
+| Dados sintéticos (segurados, atendimentos e casos com arquivos) | `dados/geradores/parametros.yaml` (números, com a fonte) e `backend/src/plataforma/geradores/`; `python -m plataforma.geradores casos` grava requerimentos preenchidos no volume de arquivos |
 | A tela do dashboard | `dashboard/` (Streamlit; lê só a API) |
 | O relatório gerencial | `backend/src/plataforma/relatorios/`; a tela, em `frontend/app/(painel)/painel/(area)/relatorios/` |
 | O conjunto de avaliação com gabarito | `dados/avaliacao/`; formato em `agente/gabarito.py`, placar em `agente/placar.py` |

@@ -347,7 +347,7 @@ async function Ficha({
                 borderColor: 'primary.main',
               }}
             >
-              {s.texto || '—'}
+              {s.texto || 'Pedido enviado por áudio, sem texto digitado.'}
             </Typography>
             {s.complementacoes.length > 0 && (
               <>

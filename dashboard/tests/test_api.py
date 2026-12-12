@@ -40,6 +40,7 @@ def test_sem_cookie_nem_chama_a_api() -> None:
     [
         (401, Falha.SEM_SESSAO),
         (403, Falha.SEM_PERMISSAO),
+        (428, Falha.TROCA_DE_SENHA),
         (422, Falha.INDISPONIVEL),
         (500, Falha.INDISPONIVEL),
     ],

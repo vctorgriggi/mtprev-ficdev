@@ -9,6 +9,15 @@ _RAIZ_REPO = Path(__file__).resolve().parents[3]
 
 
 Esforco = Literal["none", "low", "medium", "high"]
+ProvedorOCR = Literal[
+    "tesseract",
+    "easyocr",
+    "mistral",
+    "openai",
+    "gemini",
+    "groq",
+    "huggingface",
+]
 
 
 class Configuracao(BaseSettings):
@@ -20,6 +29,7 @@ class Configuracao(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     dominio_dir: Path = _RAIZ_REPO / "dominio" / "mtprev"
     avaliacao_dir: Path = _RAIZ_REPO / "dados" / "avaliacao"
+    geradores_dir: Path = _RAIZ_REPO / "dados" / "geradores"
     arquivos_dir: Path = Path("/var/lib/mtprev/arquivos")
     openai_api_key: SecretStr | None = None
     modelo_agente: str = "gpt-6-luna"
@@ -31,6 +41,27 @@ class Configuracao(BaseSettings):
     # e em `aplicacao/voz.py`, o resto não muda.
     modelo_voz: str = "gpt-4o-mini-tts"
     voz: str = "marin"
+    # Transcrição de áudio (STT) e geração de imagens institucionais.
+    modelo_stt: str = "gpt-4o-mini-transcribe"
+    modelo_stt_legendas: str = "whisper-1"
+    modelo_stt_diarizacao: str = "gpt-4o-transcribe-diarize"
+    modelo_imagem: str = "gpt-image-2"
+    # Ingestão e OCR: Tesseract local é o padrão por privacidade (plano-do-produto §6).
+    ocr_provedor: ProvedorOCR = "tesseract"
+    ocr_idioma: str = "por"
+    ocr_min_caracteres_pagina: int = 40
+    ocr_dpi: int = 200
+    # Por documento: o job do worker tem 300 s, e cada página digitalizada leva segundos.
+    ocr_max_paginas: int = 20
+    ocr_modelo_openai: str = "gpt-5.6-luna"
+    ocr_modelo_mistral: str = "mistral-ocr-latest"
+    ocr_modelo_gemini: str = "gemini-3.7-flash"
+    ocr_modelo_groq: str = "qwen/qwen3.8-27b"
+    ocr_modelo_huggingface: str = "Qwen/Qwen3-VL-30B-A3B-Instruct"
+    mistral_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
+    huggingface_api_key: SecretStr | None = None
     # Chatbot público: perguntas por cliente na janela e no dia, somados todos os clientes.
     orientacao_por_cliente: int = 20
     orientacao_janela_s: int = 600
