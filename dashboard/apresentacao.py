@@ -13,6 +13,26 @@ SITUACOES = {
     "nao_informado": "Sem desfecho informado",
 }
 
+# As medidas da qualidade dos dados, com acento: o código da base não tem.
+MEDIDAS = {
+    "recusados_invalidos": "Recusados inválidos",
+    "invalidos": "Inválidos",
+    "sem_resolucao_informada": "Sem desfecho informado",
+    "sem_avaliacao": "Sem avaliação",
+}
+
+SITUACOES_SOLICITACAO = {
+    "recebida": "Recebida",
+    "em_processamento": "Em processamento",
+    "aguardando_complementacao": "Aguardando complementação",
+    "aguardando_revisao": "Aguardando revisão",
+    "em_correcao": "Em correção",
+    "reprovada": "Reprovada",
+    "aprovada": "Aprovada",
+    "respondida": "Respondida",
+    "erro_processamento": "Erro de processamento",
+}
+
 
 def mes(iso: str) -> str:
     """2026-07-01 → 07/2026."""
@@ -23,12 +43,37 @@ def percentual(taxa: float) -> str:
     return f"{taxa * 100:.1f}%".replace(".", ",")
 
 
+def numero(valor: int) -> str:
+    """12774 → 12.774."""
+    return f"{valor:,}".replace(",", ".")
+
+
+def destaque(valor: Valor, coluna: Coluna) -> str:
+    """O número de um cartão do topo: milhar com ponto, taxa em percentual, dias por extenso."""
+    if valor is None:
+        return SEM_VALOR
+    match coluna["tipo"]:
+        case "taxa":
+            return percentual(float(valor))
+        case "inteiro" if coluna["nome"].endswith("_dias"):
+            return f"{numero(int(valor))} dias"
+        case "inteiro":
+            return numero(int(valor))
+        case _:
+            return str(valor)
+
+
 def texto(valor: str) -> str:
     """Os códigos da base (`nao_resolvido`, `chat_whatsapp`) em texto: sublinhado vira espaço e
     código de até três letras é sigla (`ctc` → CTC)."""
     if len(valor) <= 3:
         return valor.upper()
-    legivel = SITUACOES.get(valor, valor.replace("_", " "))
+    legivel = (
+        SITUACOES.get(valor)
+        or SITUACOES_SOLICITACAO.get(valor)
+        or MEDIDAS.get(valor)
+        or valor.replace("_", " ")
+    )
     return legivel[:1].upper() + legivel[1:]
 
 
@@ -46,12 +91,31 @@ def celula(valor: Valor, coluna: Coluna) -> str | int:
             return texto(str(valor))
 
 
+def colunas_numericas(quadro: Quadro) -> list[str]:
+    """Títulos das colunas de contagem sem vazio: ficam número, para a tabela ordenar e escrever
+    o milhar no formato do navegador. Com vazio, a coluna inteira vira texto ("—" não é número, e
+    misturar os dois quebra a tabela)."""
+    return [
+        c["titulo"]
+        for c in quadro["colunas"]
+        if c["tipo"] == "inteiro"
+        and all(linha.get(c["nome"]) is not None for linha in quadro["linhas"])
+    ]
+
+
 def tabela(quadro: Quadro) -> list[dict[str, str | int]]:
     """Uma linha por linha do quadro, com o título de cada coluna como cabeçalho."""
-    return [
-        {c["titulo"]: celula(linha.get(c["nome"]), c) for c in quadro["colunas"]}
-        for linha in quadro["linhas"]
-    ]
+    numericas = set(colunas_numericas(quadro))
+    linhas: list[dict[str, str | int]] = []
+    for linha in quadro["linhas"]:
+        saida: dict[str, str | int] = {}
+        for c in quadro["colunas"]:
+            valor = celula(linha.get(c["nome"]), c)
+            if isinstance(valor, int) and c["titulo"] not in numericas:
+                valor = numero(valor)
+            saida[c["titulo"]] = valor
+        linhas.append(saida)
+    return linhas
 
 
 _ESTILO_LINK = (

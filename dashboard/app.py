@@ -1,5 +1,6 @@
-"""Dashboard de indicadores (RF07): as 5 tabelas e os 5 gráficos de `/indicadores`, com filtros de
-período, categoria e situação. Só leitura; quem pode ver decide a API."""
+"""Dashboard de indicadores (RF07): os quadros de `/indicadores`, cada um com gráfico e tabela, e
+os números de destaque no topo, com filtros de período, categoria e situação. Só leitura; quem
+pode ver e toda conta ficam com a API."""
 
 import os
 from datetime import date, datetime
@@ -7,8 +8,16 @@ from typing import NoReturn
 
 import streamlit as st
 
-from api import COOKIE_SESSAO, Cliente, Falha, FalhaDaApi, Filtros, Quadro
-from apresentacao import SITUACOES, link_na_mesma_aba, tabela, texto
+from api import COOKIE_SESSAO, Cliente, Falha, FalhaDaApi, Filtros, Quadro, ResumoQuadro
+from apresentacao import (
+    SITUACOES,
+    SITUACOES_SOLICITACAO,
+    colunas_numericas,
+    destaque,
+    link_na_mesma_aba,
+    tabela,
+    texto,
+)
 from graficos import especificacao
 
 API_URL = os.environ.get("API_URL", "http://api:8000")
@@ -49,23 +58,37 @@ def parar(falha: Falha) -> NoReturn:
     st.stop()
 
 
-def filtros(assuntos: list[str]) -> Filtros:
+def filtros(assuntos: list[str], servicos: dict[str, str]) -> Filtros:
     with st.sidebar:
         st.header("Filtros")
         st.caption("O período conta meses inteiros: o mês de cada data entra todo.")
         de = st.date_input("De", value=None, format="DD/MM/YYYY")
         ate = st.date_input("Até", value=None, format="DD/MM/YYYY")
+        st.subheader("Solicitações")
+        servico = st.selectbox(
+            "Serviço",
+            [None, *servicos],
+            format_func=lambda s: f"{s} · {servicos[s]}" if s else "Todos",
+        )
+        situacao_solicitacao = st.selectbox(
+            "Situação da solicitação",
+            [None, *SITUACOES_SOLICITACAO],
+            format_func=lambda s: SITUACOES_SOLICITACAO[s] if s else "Todas",
+        )
+        st.subheader("Atendimentos")
         categoria = st.selectbox(
-            "Categoria (assunto)",
+            "Assunto",
             [None, *assuntos],
-            format_func=lambda a: texto(a) if a else "Todas",
+            format_func=lambda a: texto(a) if a else "Todos",
         )
         situacao = st.selectbox(
-            "Situação",
+            "Desfecho",
             [None, *SITUACOES],
-            format_func=lambda s: SITUACOES[s] if s else "Todas",
+            format_func=lambda s: SITUACOES[s] if s else "Todos",
         )
-        st.caption("O quadro de qualidade dos dados não usa filtros.")
+        st.caption(
+            "Cada filtro recorta só os quadros do seu tema. A qualidade dos dados não usa filtros."
+        )
     if isinstance(de, date) and isinstance(ate, date) and de > ate:
         st.sidebar.error("A data inicial vem depois da final.")
         st.stop()
@@ -74,7 +97,35 @@ def filtros(assuntos: list[str]) -> Filtros:
         ate=ate if isinstance(ate, date) else None,
         categoria=categoria,
         situacao=situacao,
+        servico=servico,
+        situacao_solicitacao=situacao_solicitacao,
     )
+
+
+def como_se_calcula(quadro: Quadro) -> None:
+    with st.expander("Como se calcula"):
+        st.markdown(f"**Denominador.** {quadro['denominador']}")
+        st.markdown(f"**Duplicados e ausentes.** {quadro['tratamento']}")
+
+
+def mostrar_destaque(quadro: Quadro) -> None:
+    """Uma linha de cartões, um por coluna do quadro; o número já vem calculado da API."""
+    st.subheader(quadro["titulo"])
+    st.caption(quadro["descricao"])
+    if not quadro["linhas"]:
+        st.info("Sem dados para este recorte.")
+        return
+    [linha] = quadro["linhas"]
+    rotulos = _CARTOES.get(quadro["nome"], {})
+    colunas = [c for c in quadro["colunas"] if c["nome"] in rotulos]
+    for coluna, lugar in zip(colunas, st.columns(len(colunas)), strict=True):
+        lugar.metric(
+            rotulos[coluna["nome"]],
+            destaque(linha.get(coluna["nome"]), coluna),
+            help=coluna["titulo"],
+            border=True,
+        )
+    como_se_calcula(quadro)
 
 
 def mostrar(quadro: Quadro) -> None:
@@ -86,10 +137,51 @@ def mostrar(quadro: Quadro) -> None:
     grafico = especificacao(quadro)
     if grafico is not None:
         st.vega_lite_chart(grafico, width="stretch")
-    st.dataframe(tabela(quadro), hide_index=True, width="stretch")
-    with st.expander("Como se calcula"):
-        st.markdown(f"**Denominador.** {quadro['denominador']}")
-        st.markdown(f"**Duplicados e ausentes.** {quadro['tratamento']}")
+    if quadro["nome"] in _LEGENDAS:
+        st.caption(_LEGENDAS[quadro["nome"]])
+    st.dataframe(
+        tabela(quadro),
+        hide_index=True,
+        width="stretch",
+        column_config={
+            titulo: st.column_config.NumberColumn(format="localized")
+            for titulo in colunas_numericas(quadro)
+        },
+    )
+    como_se_calcula(quadro)
+
+
+# O que o gráfico mostra quando não é a tabela inteira.
+_LEGENDAS = {
+    "solicitacoes_por_situacao": "O gráfico mostra só as não respondidas; a tabela traz todas.",
+    "tempo_de_processamento": "Barra: mediana de dias. Traço: prazo da Carta, quando há.",
+}
+
+# Os cartões do topo, com rótulo curto: o título inteiro da coluna vai na dica do cartão. As
+# outras colunas (os denominadores) ficam no "Como se calcula" e na API.
+_CARTOES = {
+    "resumo_solicitacoes": {
+        "recebidas": "Recebidas",
+        "pendentes": "Pendentes",
+        "taxa_reprovacao": "Reprovação",
+        "mediana_dias": "Tempo mediano",
+        "taxa_no_prazo": "No prazo da Carta",
+    },
+    "resumo_atendimentos": {
+        "atendimentos": "Atendimentos",
+        "taxa_resolucao": "Resolução",
+        "taxa_satisfacao": "Satisfação",
+        "participacao_digital": "Digital",
+    },
+}
+
+
+def aba(resumo: ResumoQuadro) -> str:
+    if resumo["forma"] == "destaque":
+        return "Visão geral"
+    if resumo["nome"] == "qualidade_dos_dados":
+        return "Qualidade dos dados"
+    return "Solicitações" if resumo["conjunto"] == "solicitacoes" else "Atendimentos"
 
 
 cliente = Cliente(API_URL, st.context.cookies.get(COOKIE_SESSAO))
@@ -99,23 +191,36 @@ try:
         str(linha["assunto"])
         for linha in cliente.quadro("atendimentos_por_assunto", Filtros())["linhas"]
     ]
+    servicos = {
+        str(linha["servico"]): str(linha["servico_nome"])
+        for linha in cliente.quadro("tempo_de_processamento", Filtros())["linhas"]
+    }
 except FalhaDaApi as e:
     parar(e.falha)
 
-st.title("Indicadores de atendimento")
+st.title("Indicadores de atendimento e solicitações")
 st.html(link_na_mesma_aba("← Voltar ao painel", URL_PAINEL))
-escolhidos = filtros(assuntos)
+escolhidos = filtros(assuntos, servicos)
 
-ultimo: Quadro | None = None
+nomes_das_abas = ["Visão geral", "Solicitações", "Atendimentos", "Qualidade dos dados"]
+abas = dict(zip(nomes_das_abas, st.tabs(nomes_das_abas), strict=True))
+versoes: dict[str, str] = {}
+calculado: str | None = None
 for resumo in catalogo:
     try:
-        ultimo = cliente.quadro(resumo["nome"], escolhidos if resumo["usa_filtros"] else Filtros())
+        quadro = cliente.quadro(resumo["nome"], escolhidos if resumo["usa_filtros"] else Filtros())
     except FalhaDaApi as e:
         parar(e.falha)
-    st.divider()
-    mostrar(ultimo)
+    versoes[resumo["conjunto"]] = quadro["versao_dados"]
+    calculado = quadro["calculado_em"]
+    with abas[aba(resumo)]:
+        if resumo["forma"] == "destaque":
+            mostrar_destaque(quadro)
+        else:
+            mostrar(quadro)
+            st.divider()
 
-if ultimo is not None:
-    calculado = datetime.fromisoformat(ultimo["calculado_em"]).strftime("%d/%m/%Y %H:%M")
+if calculado is not None:
+    quando = datetime.fromisoformat(calculado).strftime("%d/%m/%Y %H:%M")
     st.divider()
-    st.caption(f"Dados: {ultimo['versao_dados']}. Calculado em {calculado} (UTC).")
+    st.caption(f"Dados: {'; '.join(versoes.values())}. Calculado em {quando} (UTC).")
