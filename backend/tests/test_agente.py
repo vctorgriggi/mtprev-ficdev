@@ -1,5 +1,6 @@
 """O agente sem modelo: um proponente falso no lugar do Agno, e o resto de verdade."""
 
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -9,16 +10,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.agente.contratos import (
     CampoInformado,
+    ChamadaFerramenta,
     Entrada,
     Proposicao,
     Proposta,
     TrechoCitado,
 )
 from plataforma.agente.ferramentas import consultar_servico
+from plataforma.agente.modelo import ferramentas
 from plataforma.aplicacao import revisao, solicitacoes
 from plataforma.auditoria import consultas
 from plataforma.contratos.enums import CodigoServico
-from plataforma.nucleo.barreira import REGRA
+from plataforma.nucleo.barreira import REGRA, Evidencia
 from plataforma.worker import iniciar_processamento
 
 PEDIDO = {"servico": "MTP03", "texto": "Meu marido faleceu. Quais documentos levo para a pensão?"}
@@ -54,7 +57,14 @@ class Falso:
         self.entradas.append(entrada)
         if self.erro:
             raise RuntimeError("modelo fora do ar")
-        return Proposicao(proposta=self.depois if len(self.entradas) > 1 else self.proposta)
+        agora = datetime.now(UTC)
+        # Toda rodada consulta a ficha, como o modelo costuma fazer.
+        chamada = ChamadaFerramenta(
+            "consultar_servico", {"codigo": "MTP03"}, agora, agora, ["MTPREV-DOC-03"]
+        )
+        return Proposicao(
+            proposta=self.depois if len(self.entradas) > 1 else self.proposta, chamadas=[chamada]
+        )
 
 
 async def _rodar(
@@ -88,10 +98,28 @@ async def test_minuta_com_fonte_vai_para_revisao(
     barreira = next(v for v in d.verificacoes if v.regra == REGRA)
     assert barreira.resultado == "ok"
 
-    [evento] = await consultas.trilha(sessao, protocolo=s.protocolo)
-    assert (evento.etapa, evento.ator, evento.status) == ("agente.propor", "agente", "ok")
-    assert evento.fontes == ["MTPREV-DOC-03"]
-    assert evento.hash_entrada and evento.hash_saida
+    propor, ferramenta, verificar, encaminhar = await consultas.trilha(
+        sessao, protocolo=s.protocolo
+    )
+    assert (propor.etapa, propor.ator, propor.status) == ("agente.propor", "agente", "ok")
+    assert propor.fontes == ["MTPREV-DOC-03"]
+    assert propor.hash_entrada and propor.hash_saida
+    assert (ferramenta.etapa, ferramenta.ferramenta, ferramenta.ator) == (
+        "agente.ferramenta",
+        "consultar_servico",
+        "agente",
+    )
+    assert ferramenta.fontes == ["MTPREV-DOC-03"] and ferramenta.hash_entrada
+    assert (verificar.etapa, verificar.ferramenta, verificar.ator) == (
+        "agente.verificar",
+        "verificar_documentacao, barreira",
+        "sistema",
+    )
+    assert (encaminhar.etapa, encaminhar.ferramenta, encaminhar.status) == (
+        "agente.encaminhar",
+        "revisao.propor_minuta",
+        "ok",
+    )
 
 
 async def test_entrada_do_modelo_e_minimizada(cliente: AsyncClient, sessao: AsyncSession) -> None:
@@ -136,6 +164,8 @@ async def test_minuta_barrada_tem_uma_segunda_chance_com_o_que_a_barreira_achou(
     d = await revisao.ultimo_dicionario(sessao, s)
     assert d is not None and d.minuta_resposta == MINUTA
     assert next(v for v in d.verificacoes if v.regra == REGRA).resultado == "ok"
+    eventos = await consultas.trilha(sessao, protocolo=s.protocolo)
+    assert [e.etapa for e in eventos].count("agente.ferramenta") == 2  # uma por rodada
 
 
 async def test_abstencao_nao_tem_segunda_chance(cliente: AsyncClient, sessao: AsyncSession) -> None:
@@ -200,3 +230,33 @@ def test_conferencia_de_anexos_concorda_em_numero() -> None:
     [dois] = verificar_documentacao(CodigoServico.MTP03, 2)
     assert um.detalhe.startswith("1 anexo recebido;")
     assert dois.detalhe.startswith("2 anexos recebidos;")
+
+
+def test_ferramenta_do_modelo_anota_a_chamada_com_as_fontes() -> None:
+    evidencias: list[Evidencia] = []
+    chamadas: list[ChamadaFerramenta] = []
+    [consultar] = ferramentas(evidencias, None, chamadas)
+    consultar("mtp03")
+    consultar("MTP99")
+
+    achou, nao_achou = chamadas
+    assert (achou.nome, achou.argumentos, achou.erro) == (
+        "consultar_servico",
+        {"codigo": "mtp03"},
+        None,
+    )
+    assert "MTPREV-DOC-03" in achou.fontes
+    assert achou.inicio <= achou.fim
+    assert (nao_achou.argumentos, nao_achou.fontes) == ({"codigo": "MTP99"}, [])
+
+
+async def test_ferramenta_que_falha_fica_anotada_com_o_erro() -> None:
+    async def buscador_fora_do_ar(pergunta: str) -> Any:
+        raise ConnectionError("banco fora do ar")
+
+    chamadas: list[ChamadaFerramenta] = []
+    _, buscar = ferramentas([], buscador_fora_do_ar, chamadas)
+    with pytest.raises(ConnectionError):
+        await buscar("prazo da pensão")
+    [chamada] = chamadas
+    assert (chamada.nome, chamada.erro) == ("buscar_acervo", "ConnectionError: banco fora do ar")

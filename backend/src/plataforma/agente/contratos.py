@@ -2,6 +2,7 @@
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -104,11 +105,25 @@ class Metricas:
 
 
 @dataclass
+class ChamadaFerramenta:
+    """Uma chamada de ferramenta que o modelo escolheu fazer; vira um evento da auditoria."""
+
+    nome: str
+    argumentos: dict[str, str]
+    inicio: datetime
+    fim: datetime
+    # Os documentos do acervo que a devolução trouxe; nunca o texto.
+    fontes: list[str] = field(default_factory=list)
+    erro: str | None = None
+
+
+@dataclass
 class Proposicao:
     proposta: Proposta
     # O que as ferramentas devolveram durante a execução: a barreira só aceita o que está aqui.
     evidencias: list[Evidencia] = field(default_factory=list)
     metricas: Metricas | None = None
+    chamadas: list[ChamadaFerramenta] = field(default_factory=list)
 
 
 Proponente = Callable[[Entrada], Awaitable[Proposicao]]
