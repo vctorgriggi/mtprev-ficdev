@@ -3,13 +3,12 @@
 import { createContext, use } from 'react';
 
 /**
- * O assistente de consulta abre pelo item no pé do menu, mas o painel dele mora fora das gavetas
- * do menu: dentro da gaveta do celular, fecharia junto com ela e perderia a conversa. A moldura
- * guarda o estado; o item e o painel o leem daqui.
+ * O assistente de consulta abre pelo botão da barra e mora no layout, fora da página: trocar de
+ * tela não perde a conversa. A moldura guarda o estado; o botão e o painel o leem daqui.
  */
 export interface Ajuda {
   aberto: boolean;
-  /** O item que abre: há um no menu do celular e outro no do computador. */
+  /** O botão que abre: um com nome e, no celular, um só com o ícone. */
   abrir: (gatilho: HTMLElement) => void;
   /** Fecha e devolve o foco ao item que abriu. */
   fechar: () => void;

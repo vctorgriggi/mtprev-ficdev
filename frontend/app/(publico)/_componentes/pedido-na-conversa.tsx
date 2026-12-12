@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useActionState, useEffect, useId, useRef, useState } from 'react';
 
+import { AREA_DO_SEGURADO } from '@/core/auth/cookie';
 import { Aviso } from '@/core/publico/blocos';
 import {
   classeBotao,
@@ -11,6 +13,8 @@ import {
   DICA,
   ROTULO,
 } from '@/core/publico/estilos';
+import { registrarMeuPedidoNaConversa } from '@/features/segurado/acoes';
+import { caminhoDoPedido } from '@/features/segurado/tipos';
 import { ACOMPANHAR } from '@/features/servicos/tipos';
 import {
   type EstadoPedidoNaConversa,
@@ -70,6 +74,35 @@ function Registrado({ pedido }: { pedido: PedidoRegistrado }) {
   );
 }
 
+function RegistradoNaConta({ protocolo }: { protocolo: string }) {
+  const titulo = useRef<HTMLParagraphElement>(null);
+  useEffect(() => titulo.current?.focus(), []);
+  return (
+    <div className="space-y-3">
+      <p
+        ref={titulo}
+        tabIndex={-1}
+        className="font-bold text-text-strong outline-none"
+      >
+        Pedido registrado na sua conta.
+      </p>
+      <div>
+        <p className="text-sm font-semibold text-text-muted">Protocolo</p>
+        <p className="font-mono text-lg font-bold text-text-strong">
+          {protocolo}
+        </p>
+      </div>
+      <p className="text-pretty text-text-strong">
+        Ele está em Meus pedidos, sem código de acompanhamento. Um servidor do
+        MTPrev analisa e responde por escrito.
+      </p>
+      <Link href={caminhoDoPedido(protocolo)} className={classeBotao('ghost')}>
+        Ver o pedido
+      </Link>
+    </div>
+  );
+}
+
 /**
  * O pedido feito na conversa. O assistente só sugere o serviço; o texto parte das palavras da
  * própria pessoa, e quem registra é o clique dela, pela mesma ação do formulário do site.
@@ -93,10 +126,14 @@ export function PedidoNaConversa({
   }, [focar]);
   // Por cartão: reenviar o mesmo cartão não cria um segundo pedido.
   const [chave] = useState(() => crypto.randomUUID());
+  // O cookie da área só vai a `/minha-area`: lá dentro, o pedido sai pela conta. Fixado ao abrir,
+  // para o cartão não trocar de destino se a pessoa mudar de página com ele aberto.
+  const caminho = usePathname();
+  const [naArea] = useState(() => caminho.startsWith(AREA_DO_SEGURADO));
   const [estado, enviar, enviando] = useActionState<
     EstadoPedidoNaConversa,
     FormData
-  >(registrarPedidoNaConversa, {});
+  >(naArea ? registrarMeuPedidoNaConversa : registrarPedidoNaConversa, {});
   // Controlados: o React limpa o formulário depois de cada envio, e um erro de validação não
   // pode apagar o que a pessoa escreveu.
   const [servico, setServico] = useState(servicoInicial);
@@ -104,6 +141,8 @@ export function PedidoNaConversa({
   const [cpf, setCpf] = useState('');
 
   if (estado.registrado) return <Registrado pedido={estado.registrado} />;
+  if (estado.meuPedido)
+    return <RegistradoNaConta protocolo={estado.meuPedido} />;
 
   const erros = estado.erros ?? {};
   const borda = (campo: keyof typeof erros) =>
@@ -184,29 +223,31 @@ export function PedidoNaConversa({
         <Erro id={`${id}-texto-erro`} texto={erros.texto} />
       </div>
 
-      <div>
-        <label htmlFor={`${id}-cpf`} className={ROTULO}>
-          CPF <span className="font-normal text-text-muted">(opcional)</span>
-        </label>
-        <p id={`${id}-cpf-dica`} className={DICA}>
-          Vai só para o pedido, não para o assistente. Ajuda o MTPrev a
-          localizar o seu cadastro.
-        </p>
-        <input
-          id={`${id}-cpf`}
-          name="cpf"
-          inputMode="numeric"
-          autoComplete="off"
-          value={cpf}
-          onChange={(e) => setCpf(e.target.value)}
-          aria-invalid={Boolean(erros.cpf)}
-          aria-describedby={
-            erros.cpf ? `${id}-cpf-dica ${id}-cpf-erro` : `${id}-cpf-dica`
-          }
-          className={`mt-1.5 max-w-xs ${CONTROLE} ${borda('cpf')}`}
-        />
-        <Erro id={`${id}-cpf-erro`} texto={erros.cpf} />
-      </div>
+      {!naArea && (
+        <div>
+          <label htmlFor={`${id}-cpf`} className={ROTULO}>
+            CPF <span className="font-normal text-text-muted">(opcional)</span>
+          </label>
+          <p id={`${id}-cpf-dica`} className={DICA}>
+            Vai só para o pedido, não para o assistente. Ajuda o servidor a
+            achar o seu cadastro; não liga o pedido a uma conta.
+          </p>
+          <input
+            id={`${id}-cpf`}
+            name="cpf"
+            inputMode="numeric"
+            autoComplete="off"
+            value={cpf}
+            onChange={(e) => setCpf(e.target.value)}
+            aria-invalid={Boolean(erros.cpf)}
+            aria-describedby={
+              erros.cpf ? `${id}-cpf-dica ${id}-cpf-erro` : `${id}-cpf-dica`
+            }
+            className={`mt-1.5 max-w-xs ${CONTROLE} ${borda('cpf')}`}
+          />
+          <Erro id={`${id}-cpf-erro`} texto={erros.cpf} />
+        </div>
+      )}
 
       <CampoArquivos rotulo="Documentos" recusasDoServidor={estado.recusas} />
 

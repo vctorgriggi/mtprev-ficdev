@@ -2,6 +2,7 @@
 
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
+import QuestionAnswerRoundedIcon from '@mui/icons-material/QuestionAnswerRounded';
 import MuiAppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -14,6 +15,7 @@ import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import {
+  type MouseEvent,
   type ReactNode,
   useId,
   useMemo,
@@ -22,7 +24,7 @@ import {
   ViewTransition,
 } from 'react';
 
-import { ContextoAjuda } from './ajuda';
+import { type Ajuda, ContextoAjuda } from './ajuda';
 import { LARGURA_MENU, Menu, type Selos } from './menu';
 import { RodapeDaPagina } from './rodape-da-pagina';
 import { SeletorTema } from './seletor-tema';
@@ -100,6 +102,45 @@ function VerOSite() {
   );
 }
 
+const ROTULO_AJUDA = 'Assistente de consulta';
+
+/** Na barra, ao lado do site, com nome: abre a coluna do assistente à direita, perto dele. */
+function BotaoAjuda({ ajuda }: { ajuda: Ajuda }) {
+  const comum = {
+    'aria-expanded': ajuda.aberto,
+    'aria-controls': ajuda.idPainel,
+    onClick: (e: MouseEvent<HTMLElement>) =>
+      ajuda.aberto ? ajuda.fechar() : ajuda.abrir(e.currentTarget),
+  };
+  return (
+    <>
+      <Button
+        {...comum}
+        size="small"
+        startIcon={<QuestionAnswerRoundedIcon fontSize="small" />}
+        sx={{
+          display: { xs: 'none', sm: 'inline-flex' },
+          textTransform: 'none',
+          fontWeight: 500,
+          ...(ajuda.aberto && { bgcolor: alpha('#fff', 0.16) }),
+        }}
+      >
+        {ROTULO_AJUDA}
+      </Button>
+      <Tooltip title={ROTULO_AJUDA}>
+        <IconButton
+          {...comum}
+          aria-label={ROTULO_AJUDA}
+          size="small"
+          sx={{ display: { xs: 'inline-flex', sm: 'none' } }}
+        >
+          <QuestionAnswerRoundedIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
+    </>
+  );
+}
+
 export function MolduraPainel({
   children,
   usuario,
@@ -113,8 +154,8 @@ export function MolduraPainel({
   /** Quem está logado; vem do servidor, que é quem lê a sessão. */
   usuario?: ReactNode;
   /**
-   * O painel do assistente de consulta. Abre pelo item fixo no pé do menu: no canto da tela,
-   * cobriria as ações do rodapé; na barra, se perdia entre o tema e a conta.
+   * O assistente de consulta. Abre pelo botão com nome na barra e fica numa coluna à direita do
+   * conteúdo, que se estreita: solto por cima, cobriria a tabela e as ações do rodapé.
    */
   ajuda?: ReactNode;
   /** As rotas do menu para o perfil de quem está logado. */
@@ -202,7 +243,9 @@ export function MolduraPainel({
               </Box>
             </Typography>
             <Box sx={{ flexGrow: 1 }} />
-            {/* À direita: o link para fora (o site) e, depois do divisor, o tema e a conta. */}
+            {/* À direita: o assistente, o link para fora (o site) e, depois do divisor, o tema e
+              a conta. */}
+            {ajuda && <BotaoAjuda ajuda={contextoAjuda} />}
             <VerOSite />
             <Divider
               orientation="vertical"
@@ -223,7 +266,6 @@ export function MolduraPainel({
           selos={selos}
           fonteDosSelos={fonteDosSelos}
         />
-        {ajuda}
         <Box
           component="main"
           sx={{
@@ -257,6 +299,7 @@ export function MolduraPainel({
             }}
           />
         </Box>
+        {ajuda}
       </Box>
     </ContextoAjuda>
   );

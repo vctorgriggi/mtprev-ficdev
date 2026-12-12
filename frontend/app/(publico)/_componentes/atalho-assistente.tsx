@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
+
 import { Icone } from '@/core/publico/icone';
 
 import { useAssistente } from './assistente-do-site';
@@ -13,10 +15,24 @@ export function AtalhoAssistente({
 }: {
   sugestoes: readonly { rotulo: string; pergunta: string }[];
 }) {
-  const { abrir, enviar } = useAssistente();
+  const { abrir, enviar, setChamadaVisivel } = useAssistente();
+  const chamada = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const alvo = chamada.current;
+    if (!alvo) return;
+    const observador = new IntersectionObserver(([e]) =>
+      setChamadaVisivel(e?.isIntersecting ?? false),
+    );
+    observador.observe(alvo);
+    return () => {
+      observador.disconnect();
+      setChamadaVisivel(false);
+    };
+  }, [setChamadaVisivel]);
   return (
     <div className="mt-7">
       <button
+        ref={chamada}
         type="button"
         onClick={abrir}
         className="inline-flex min-h-12 items-center gap-2.5 rounded-btn bg-white py-2 pr-5 pl-2 font-semibold text-band-to shadow-card transition-colors hover:bg-white/90 focus-visible:outline-white"
@@ -27,7 +43,7 @@ export function AtalhoAssistente({
         >
           <Icone nome="conversa" className="size-4" />
         </span>
-        Conversar com o assistente
+        Fale com o assistente
       </button>
       <p className="mt-5 text-sm font-semibold text-white/85">
         Ou comece por uma destas:

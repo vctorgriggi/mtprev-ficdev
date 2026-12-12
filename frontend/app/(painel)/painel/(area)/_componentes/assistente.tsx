@@ -68,7 +68,7 @@ function Resposta({ orientacao }: { orientacao: Orientacao }) {
 }
 
 /**
- * O painel do assistente de consulta, aberto pelo item no pé do menu: dúvidas de regra e
+ * O painel do assistente de consulta, aberto pelo botão da barra: dúvidas de regra e
  * procedimento, respondidas com os documentos do acervo. Não vê pedidos e não decide nada. Mora
  * no layout: a conversa continua de uma tela para outra.
  */
@@ -132,43 +132,30 @@ export function Assistente() {
         id={ajuda?.idPainel}
         role="dialog"
         aria-labelledby={`${id}-titulo`}
-        // Fechado, fica invisível e inerte em vez de sair da página: a transição roda e a
-        // conversa não se perde.
+        // Fechado, some sem sair da página: a conversa não se perde de uma tela para outra.
         inert={!aberto}
         elevation={8}
         onKeyDown={(e) => {
           if (e.key === 'Escape') fechar();
         }}
         sx={{
-          position: 'fixed',
-          // Fora da barra do topo, não herda a camada dela: fica acima do conteúdo e do rodapé.
-          zIndex: (t) => t.zIndex.modal,
-          display: 'flex',
+          display: aberto ? 'flex' : 'none',
           flexDirection: 'column',
-          // Abre à direita, logo abaixo da barra.
-          inset: { xs: 0, sm: 'auto' },
-          top: { sm: 72 },
-          right: { sm: 16 },
-          width: { sm: 420 },
-          height: { sm: 'min(640px, calc(100dvh - 88px))' },
-          borderRadius: { xs: 0, sm: 2 },
-          transformOrigin: 'top right',
-          visibility: aberto ? 'visible' : 'hidden',
-          opacity: aberto ? 1 : 0,
-          transform: aberto ? 'none' : 'translateY(-8px) scale(0.98)',
-          transition: (t) =>
-            t.transitions.create(
-              // A visibilidade só transiciona ao fechar: ao abrir, um painel ainda invisível
-              // recusaria o foco.
-              aberto
-                ? ['opacity', 'transform']
-                : ['opacity', 'transform', 'visibility'],
-              {
-                duration: 200,
-                easing: t.transitions.easing.easeOut,
-              },
-            ),
-          '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+          zIndex: (t) => t.zIndex.modal,
+          borderRadius: 0,
+          // No celular cobre a tela; no computador é uma coluna ao lado do conteúdo, que se
+          // estreita, presa abaixo da barra enquanto a página rola.
+          position: { xs: 'fixed', md: 'sticky' },
+          inset: { xs: 0, md: 'auto' },
+          top: { md: 64 },
+          alignSelf: { md: 'flex-start' },
+          flexShrink: 0,
+          width: { md: 400 },
+          height: { md: 'calc(100dvh - 64px)' },
+          mt: { md: '64px' },
+          borderLeft: { md: 1 },
+          borderColor: { md: 'divider' },
+          boxShadow: { md: 'none' },
           '@media print': { display: 'none' },
         }}
       >

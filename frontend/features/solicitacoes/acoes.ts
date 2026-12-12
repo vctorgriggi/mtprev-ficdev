@@ -101,6 +101,8 @@ export async function registrarPedido(
 
 export interface EstadoPedidoNaConversa extends EstadoPedido {
   registrado?: PedidoRegistrado;
+  /** Feito dentro da Área do segurado: só o protocolo, porque o pedido já está na conta. */
+  meuPedido?: string;
 }
 
 /** O mesmo pedido do formulário, feito na conversa: a confirmação fica nela, sem sair da página. */

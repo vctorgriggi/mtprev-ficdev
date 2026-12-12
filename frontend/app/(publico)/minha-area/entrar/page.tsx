@@ -33,6 +33,16 @@ export default function PaginaEntrarNaArea() {
                 não aceita a sua senha de nenhum outro serviço.
               </p>
             </Aviso>
+            <div className="space-y-2 text-pretty text-text">
+              <h2 className="font-semibold text-text-strong">
+                Como se consegue acesso
+              </h2>
+              <p>
+                Não há cadastro pelo site: a conta parte do cadastro de
+                segurados do MTPrev. Nesta demonstração, as contas fictícias são
+                entregues pela equipe do projeto a quem avalia.
+              </p>
+            </div>
             <p className="text-pretty text-text">
               Sem acesso? Você pode{' '}
               <Link href="/solicitar" className="link-texto">
