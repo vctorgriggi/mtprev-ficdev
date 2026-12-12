@@ -70,8 +70,10 @@ Os dez serviços do enunciado, com ficha em
   direito".
 - **Abstém-se.** Pergunta fora da previdência estadual, ou cuja resposta não está no acervo,
   recebe abstenção, e não uma resposta inventada.
-- **Fora do RPPS.** Policiais militares estão no Sistema de Proteção Social dos Militares; as
-  regras dele não estão no simulador, e a pensão de militar é lacuna no catálogo.
+- **Fora do RPPS.** Os militares estaduais (Polícia Militar e Corpo de Bombeiros Militar) estão
+  no Sistema de Proteção Social dos Militares, que o MTPrev gere até a lei estadual própria
+  (LC 560, art. 2º, § 9º); as regras dele não estão no simulador, e a pensão de militar é lacuna
+  no catálogo.
 - **Outro assunto.** O pedido que não é de um dos dez serviços entra como `OUTROS` e vai direto
   ao servidor.
 
@@ -93,7 +95,8 @@ que o site bloqueia e o que já não vale ficam pendentes, com o motivo; PDF só
 - recortes de dados pessoais em [`dominio/mtprev/acervo/curadoria.yaml`](../../dominio/mtprev/acervo/curadoria.yaml).
 
 **Fontes autorizadas:** o site do MTPrev, a Carta de Serviços e o FAQ do Portal de Serviços de
-MT, a base de legislação da SEFAZ-MT e extratos do Diário Oficial hospedados no MTPrev.
+MT, a base de legislação da SEFAZ-MT, a da AL-MT (LC 810/2024) e extratos do Diário Oficial
+hospedados no MTPrev.
 
 **Fontes excluídas de propósito:**
 - o Edital 01/2024, porque traz nome e CPF de pessoas reais;
@@ -151,17 +154,19 @@ A aprovação do relatório não aprova pedido individual: são perfis e tabelas
 ## Indicadores específicos
 
 Além dos mínimos do RF07 (quantidade, categoria, situação, pendências, aprovações, reprovações,
-tempo de processamento), o domínio pede estes indicadores. As views `gold` ficam com a trilha C.
+tempo de processamento), o domínio pede estes indicadores. A coluna "No dashboard" diz qual
+quadro de `docs/contratos/indicadores.md` já o mostra.
 
-| Indicador | Fórmula | Denominador e tratamento |
-|---|---|---|
-| Pedidos fora do prazo da Carta | pedidos abertos há mais dias que o prazo do serviço ÷ pedidos abertos do serviço | Só serviços com prazo publicado (MTP01, MTP03, MTP05); os demais ficam de fora, e não como zero |
-| Taxa de complementação | pedidos que passaram por `aguardando_complementacao` ÷ pedidos com primeira análise concluída | Conta o pedido uma vez, mesmo com várias rodadas |
-| Aprovação sem edição | respostas aprovadas com a minuta do agente intacta ÷ respostas aprovadas | Mede a qualidade da minuta; a edição do revisor fica no histórico |
-| Minutas barradas | minutas recusadas pela barreira ÷ minutas geradas | Por rodada do agente |
-| Abstenção do chatbot | respostas `sem_base` ÷ perguntas em escopo | Exclui `fora_do_escopo` do denominador |
-| Tempo até a resposta | mediana de (respondida − recebida), por serviço | Mediana, porque o tempo de espera por complementação distorce a média |
-| Canal de entrada | pedidos por canal ÷ total de pedidos | Base para comparar com os 46,9% digitais de 2025 |
+| Indicador | Fórmula | Denominador e tratamento | No dashboard |
+|---|---|---|---|
+| Respostas no prazo da Carta | respondidas em até o prazo do serviço ÷ respondidas do serviço | Só serviços com prazo publicado em dias corridos (MTP01, MTP03); os demais ficam nulos, e não como zero | `tempo_de_processamento`, `resumo_solicitacoes` |
+| Pedidos fora do prazo da Carta | pedidos abertos há mais dias que o prazo do serviço ÷ pedidos abertos do serviço | Mesmo recorte de serviços | Não: o quadro conta os em aberto, sem a idade de cada um |
+| Taxa de complementação | pedidos que passaram por `aguardando_complementacao` ÷ pedidos com primeira análise concluída | Conta o pedido uma vez, mesmo com várias rodadas | Não: a gold soma as rodadas; os aguardando hoje estão em `solicitacoes_mensais` |
+| Aprovação sem edição | respostas aprovadas com a minuta do agente intacta ÷ respostas aprovadas | Mede a qualidade da minuta; a edição do revisor fica no histórico | Não: depende do histórico de revisão, fora das camadas |
+| Minutas barradas | minutas recusadas pela barreira ÷ minutas geradas | Por rodada do agente | Não: está na trilha de auditoria, fora das camadas |
+| Abstenção do chatbot | respostas `sem_base` ÷ perguntas em escopo | Exclui `fora_do_escopo` do denominador | Não: está na trilha de auditoria, fora das camadas |
+| Tempo até a resposta | mediana de (respondida − recebida), por serviço | Mediana, porque o tempo de espera por complementação distorce a média; p90 ao lado | `tempo_de_processamento`, `resumo_solicitacoes` |
+| Canal de entrada | pedidos por canal ÷ total de pedidos | Base para comparar com os 46,9% digitais de 2025 | Dos atendimentos: `canal_digital`, `resumo_atendimentos` |
 
 ## Resposta esperada
 
