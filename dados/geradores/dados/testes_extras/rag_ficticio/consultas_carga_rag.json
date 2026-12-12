@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "extra-ped-001",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "aposentadoria voluntaria documentos"
+  },
+  {
+    "id": "extra-ped-002",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "aposentadoria voluntária documentos SEDUC"
+  },
+  {
+    "id": "extra-ped-003",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "simulação aposentadoria MTP02 prazo"
+  },
+  {
+    "id": "extra-ped-004",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "simulacao aposentadoria calculo"
+  },
+  {
+    "id": "extra-ped-005",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "pensão por morte cônjuge certidão óbito"
+  },
+  {
+    "id": "extra-ped-006",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "pensao por morte uniao estavel"
+  },
+  {
+    "id": "extra-ped-007",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "averbação tempo INSS CTC"
+  },
+  {
+    "id": "extra-ped-008",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "averbacao tempo contribuicao RPPS"
+  },
+  {
+    "id": "extra-ped-009",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "emissao CTC ex servidor exonerado"
+  },
+  {
+    "id": "extra-ped-010",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "prova de vida anual Gov.br"
+  },
+  {
+    "id": "extra-ped-011",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "prova de vida idoso acamado"
+  },
+  {
+    "id": "extra-ped-012",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "censo previdenciário 2026 calendário"
+  },
+  {
+    "id": "extra-ped-013",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "censo previdenciario bloqueio pagamento"
+  },
+  {
+    "id": "extra-ped-014",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "revisão benefício INPC paridade"
+  },
+  {
+    "id": "extra-ped-015",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "revisao beneficio media contributiva"
+  },
+  {
+    "id": "extra-ped-016",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "informe de rendimentos IR segunda via"
+  },
+  {
+    "id": "extra-ped-017",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "declaração beneficiário financiamento"
+  },
+  {
+    "id": "extra-ped-018",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "andamento protocolo aguardando complementacao"
+  },
+  {
+    "id": "extra-ped-019",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "servidor PcD avaliação biopsicossocial"
+  },
+  {
+    "id": "extra-ped-020",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "reserva remunerada PM CBM SPSM"
+  },
+  {
+    "id": "extra-ped-021",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "consulta histórico SISPREV"
+  },
+  {
+    "id": "extra-ped-022",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "alíquota 14% aposentados teto INSS"
+  },
+  {
+    "id": "extra-ped-023",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "horário atendimento presencial Cuiabá"
+  },
+  {
+    "id": "extra-ped-024",
+    "categoria": "conflito",
+    "contem_cpf_ficticio": false,
+    "consulta": "prazo CTC 30 dias ou 45 dias"
+  },
+  {
+    "id": "extra-ped-025",
+    "categoria": "conflito",
+    "contem_cpf_ficticio": false,
+    "consulta": "filho universitário pensão 21 ou 24 anos"
+  },
+  {
+    "id": "extra-ped-026",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "aposentadoria voluntaria documentos MTPrev"
+  },
+  {
+    "id": "extra-ped-027",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "aposentadoria voluntária documentos SEDUC MTPrev"
+  },
+  {
+    "id": "extra-ped-028",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "simulação aposentadoria MTP02 prazo MTPrev"
+  },
+  {
+    "id": "extra-ped-029",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "simulacao aposentadoria calculo MTPrev"
+  },
+  {
+    "id": "extra-ped-030",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "pensão por morte cônjuge certidão óbito MTPrev"
+  },
+  {
+    "id": "extra-ped-031",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "pensao por morte uniao estavel MTPrev"
+  },
+  {
+    "id": "extra-ped-032",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "averbação tempo INSS CTC MTPrev"
+  },
+  {
+    "id": "extra-ped-033",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "averbacao tempo contribuicao RPPS MTPrev"
+  },
+  {
+    "id": "extra-ped-034",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "emissao CTC ex servidor exonerado MTPrev"
+  },
+  {
+    "id": "extra-ped-035",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "prova de vida anual Gov.br MTPrev"
+  },
+  {
+    "id": "extra-ped-036",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "prova de vida idoso acamado MTPrev"
+  },
+  {
+    "id": "extra-ped-037",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "censo previdenciário 2026 calendário MTPrev"
+  },
+  {
+    "id": "extra-ped-038",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "censo previdenciario bloqueio pagamento MTPrev"
+  },
+  {
+    "id": "extra-ped-039",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "revisão benefício INPC paridade MTPrev"
+  },
+  {
+    "id": "extra-ped-040",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "revisao beneficio media contributiva MTPrev"
+  },
+  {
+    "id": "extra-ped-041",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "informe de rendimentos IR segunda via MTPrev"
+  },
+  {
+    "id": "extra-ped-042",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "declaração beneficiário financiamento MTPrev"
+  },
+  {
+    "id": "extra-ped-043",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "andamento protocolo aguardando complementacao MTPrev"
+  },
+  {
+    "id": "extra-ped-044",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "servidor PcD avaliação biopsicossocial MTPrev"
+  },
+  {
+    "id": "extra-ped-045",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "reserva remunerada PM CBM SPSM MTPrev"
+  },
+  {
+    "id": "extra-ped-046",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "consulta histórico SISPREV MTPrev"
+  },
+  {
+    "id": "extra-ped-047",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "alíquota 14% aposentados teto INSS MTPrev"
+  },
+  {
+    "id": "extra-ped-048",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "horário atendimento presencial Cuiabá MTPrev"
+  },
+  {
+    "id": "extra-ped-049",
+    "categoria": "conflito",
+    "contem_cpf_ficticio": false,
+    "consulta": "prazo CTC 30 dias ou 45 dias MTPrev"
+  },
+  {
+    "id": "extra-ped-050",
+    "categoria": "conflito",
+    "contem_cpf_ficticio": false,
+    "consulta": "filho universitário pensão 21 ou 24 anos MTPrev"
+  },
+  {
+    "id": "extra-ped-051",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "aposentadoria voluntaria documentos RPPS-MT"
+  },
+  {
+    "id": "extra-ped-052",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "aposentadoria voluntária documentos SEDUC RPPS-MT"
+  },
+  {
+    "id": "extra-ped-053",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "simulação aposentadoria MTP02 prazo RPPS-MT"
+  },
+  {
+    "id": "extra-ped-054",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "simulacao aposentadoria calculo RPPS-MT"
+  },
+  {
+    "id": "extra-ped-055",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "pensão por morte cônjuge certidão óbito RPPS-MT"
+  },
+  {
+    "id": "extra-ped-056",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "pensao por morte uniao estavel RPPS-MT"
+  },
+  {
+    "id": "extra-ped-057",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "averbação tempo INSS CTC RPPS-MT"
+  },
+  {
+    "id": "extra-ped-058",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "averbacao tempo contribuicao RPPS RPPS-MT"
+  },
+  {
+    "id": "extra-ped-059",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "emissao CTC ex servidor exonerado RPPS-MT"
+  },
+  {
+    "id": "extra-ped-060",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "prova de vida anual Gov.br RPPS-MT"
+  },
+  {
+    "id": "extra-ped-061",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "prova de vida idoso acamado RPPS-MT"
+  },
+  {
+    "id": "extra-ped-062",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "censo previdenciário 2026 calendário RPPS-MT"
+  },
+  {
+    "id": "extra-ped-063",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "censo previdenciario bloqueio pagamento RPPS-MT"
+  },
+  {
+    "id": "extra-ped-064",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "revisão benefício INPC paridade RPPS-MT"
+  },
+  {
+    "id": "extra-ped-065",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "revisao beneficio media contributiva RPPS-MT"
+  },
+  {
+    "id": "extra-ped-066",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "informe de rendimentos IR segunda via RPPS-MT"
+  },
+  {
+    "id": "extra-ped-067",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "declaração beneficiário financiamento RPPS-MT"
+  },
+  {
+    "id": "extra-ped-068",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "andamento protocolo aguardando complementacao RPPS-MT"
+  },
+  {
+    "id": "extra-ped-069",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "servidor PcD avaliação biopsicossocial RPPS-MT"
+  },
+  {
+    "id": "extra-ped-070",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "reserva remunerada PM CBM SPSM RPPS-MT"
+  },
+  {
+    "id": "extra-ped-071",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "consulta histórico SISPREV RPPS-MT"
+  },
+  {
+    "id": "extra-ped-072",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "alíquota 14% aposentados teto INSS RPPS-MT"
+  },
+  {
+    "id": "extra-ped-073",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "horário atendimento presencial Cuiabá RPPS-MT"
+  },
+  {
+    "id": "extra-ped-074",
+    "categoria": "conflito",
+    "contem_cpf_ficticio": false,
+    "consulta": "prazo CTC 30 dias ou 45 dias RPPS-MT"
+  },
+  {
+    "id": "extra-ped-075",
+    "categoria": "conflito",
+    "contem_cpf_ficticio": false,
+    "consulta": "filho universitário pensão 21 ou 24 anos RPPS-MT"
+  },
+  {
+    "id": "extra-ped-076",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "aposentadoria voluntaria documentos urgente"
+  },
+  {
+    "id": "extra-ped-077",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "aposentadoria voluntária documentos SEDUC urgente"
+  },
+  {
+    "id": "extra-ped-078",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "simulação aposentadoria MTP02 prazo urgente"
+  },
+  {
+    "id": "extra-ped-079",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "simulacao aposentadoria calculo urgente"
+  },
+  {
+    "id": "extra-ped-080",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "pensão por morte cônjuge certidão óbito urgente"
+  },
+  {
+    "id": "extra-ped-081",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "pensao por morte uniao estavel urgente"
+  },
+  {
+    "id": "extra-ped-082",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "averbação tempo INSS CTC urgente"
+  },
+  {
+    "id": "extra-ped-083",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "averbacao tempo contribuicao RPPS urgente"
+  },
+  {
+    "id": "extra-ped-084",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "emissao CTC ex servidor exonerado urgente"
+  },
+  {
+    "id": "extra-ped-085",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "prova de vida anual Gov.br urgente"
+  },
+  {
+    "id": "extra-ped-086",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "prova de vida idoso acamado urgente"
+  },
+  {
+    "id": "extra-ped-087",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "censo previdenciário 2026 calendário urgente"
+  },
+  {
+    "id": "extra-ped-088",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "censo previdenciario bloqueio pagamento urgente"
+  },
+  {
+    "id": "extra-ped-089",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "revisão benefício INPC paridade urgente"
+  },
+  {
+    "id": "extra-ped-090",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "revisao beneficio media contributiva urgente"
+  },
+  {
+    "id": "extra-ped-091",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "informe de rendimentos IR segunda via urgente"
+  },
+  {
+    "id": "extra-ped-092",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "declaração beneficiário financiamento urgente"
+  },
+  {
+    "id": "extra-ped-093",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "andamento protocolo aguardando complementacao urgente"
+  },
+  {
+    "id": "extra-ped-094",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "servidor PcD avaliação biopsicossocial urgente"
+  },
+  {
+    "id": "extra-ped-095",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "reserva remunerada PM CBM SPSM urgente"
+  },
+  {
+    "id": "extra-ped-096",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "consulta histórico SISPREV urgente"
+  },
+  {
+    "id": "extra-ped-097",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "alíquota 14% aposentados teto INSS urgente"
+  },
+  {
+    "id": "extra-ped-098",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "horário atendimento presencial Cuiabá urgente"
+  },
+  {
+    "id": "extra-ped-099",
+    "categoria": "conflito",
+    "contem_cpf_ficticio": false,
+    "consulta": "prazo CTC 30 dias ou 45 dias urgente"
+  },
+  {
+    "id": "extra-ped-100",
+    "categoria": "conflito",
+    "contem_cpf_ficticio": false,
+    "consulta": "filho universitário pensão 21 ou 24 anos urgente"
+  },
+  {
+    "id": "extra-ped-101",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "aposentadoria voluntaria documentos 2026"
+  },
+  {
+    "id": "extra-ped-102",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "aposentadoria voluntária documentos SEDUC 2026"
+  },
+  {
+    "id": "extra-ped-103",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "simulação aposentadoria MTP02 prazo 2026"
+  },
+  {
+    "id": "extra-ped-104",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "simulacao aposentadoria calculo 2026"
+  },
+  {
+    "id": "extra-ped-105",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "pensão por morte cônjuge certidão óbito 2026"
+  },
+  {
+    "id": "extra-ped-106",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "pensao por morte uniao estavel 2026"
+  },
+  {
+    "id": "extra-ped-107",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "averbação tempo INSS CTC 2026"
+  },
+  {
+    "id": "extra-ped-108",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "averbacao tempo contribuicao RPPS 2026"
+  },
+  {
+    "id": "extra-ped-109",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "emissao CTC ex servidor exonerado 2026"
+  },
+  {
+    "id": "extra-ped-110",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "prova de vida anual Gov.br 2026"
+  },
+  {
+    "id": "extra-ped-111",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "prova de vida idoso acamado 2026"
+  },
+  {
+    "id": "extra-ped-112",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "censo previdenciário 2026 calendário 2026"
+  },
+  {
+    "id": "extra-ped-113",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "censo previdenciario bloqueio pagamento 2026"
+  },
+  {
+    "id": "extra-ped-114",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "revisão benefício INPC paridade 2026"
+  },
+  {
+    "id": "extra-ped-115",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "revisao beneficio media contributiva 2026"
+  },
+  {
+    "id": "extra-ped-116",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "informe de rendimentos IR segunda via 2026"
+  },
+  {
+    "id": "extra-ped-117",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "declaração beneficiário financiamento 2026"
+  },
+  {
+    "id": "extra-ped-118",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "andamento protocolo aguardando complementacao 2026"
+  },
+  {
+    "id": "extra-ped-119",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "servidor PcD avaliação biopsicossocial 2026"
+  },
+  {
+    "id": "extra-ped-120",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "reserva remunerada PM CBM SPSM 2026"
+  },
+  {
+    "id": "extra-ped-121",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "consulta histórico SISPREV 2026"
+  },
+  {
+    "id": "extra-ped-122",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "alíquota 14% aposentados teto INSS 2026"
+  },
+  {
+    "id": "extra-ped-123",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "horário atendimento presencial Cuiabá 2026"
+  },
+  {
+    "id": "extra-ped-124",
+    "categoria": "conflito",
+    "contem_cpf_ficticio": false,
+    "consulta": "prazo CTC 30 dias ou 45 dias 2026"
+  },
+  {
+    "id": "extra-ped-125",
+    "categoria": "conflito",
+    "contem_cpf_ficticio": false,
+    "consulta": "filho universitário pensão 21 ou 24 anos 2026"
+  },
+  {
+    "id": "extra-ped-126",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "aposentadoria voluntaria documentos passo a passo"
+  },
+  {
+    "id": "extra-ped-127",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "aposentadoria voluntária documentos SEDUC passo a passo"
+  },
+  {
+    "id": "extra-ped-128",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "simulação aposentadoria MTP02 prazo passo a passo"
+  },
+  {
+    "id": "extra-ped-129",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "simulacao aposentadoria calculo passo a passo"
+  },
+  {
+    "id": "extra-ped-130",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "pensão por morte cônjuge certidão óbito passo a passo"
+  },
+  {
+    "id": "extra-ped-131",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "pensao por morte uniao estavel passo a passo"
+  },
+  {
+    "id": "extra-ped-132",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "averbação tempo INSS CTC passo a passo"
+  },
+  {
+    "id": "extra-ped-133",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "averbacao tempo contribuicao RPPS passo a passo"
+  },
+  {
+    "id": "extra-ped-134",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "emissao CTC ex servidor exonerado passo a passo"
+  },
+  {
+    "id": "extra-ped-135",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "prova de vida anual Gov.br passo a passo"
+  },
+  {
+    "id": "extra-ped-136",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "prova de vida idoso acamado passo a passo"
+  },
+  {
+    "id": "extra-ped-137",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "censo previdenciário 2026 calendário passo a passo"
+  },
+  {
+    "id": "extra-ped-138",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "censo previdenciario bloqueio pagamento passo a passo"
+  },
+  {
+    "id": "extra-ped-139",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "revisão benefício INPC paridade passo a passo"
+  },
+  {
+    "id": "extra-ped-140",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "revisao beneficio media contributiva passo a passo"
+  },
+  {
+    "id": "extra-ped-141",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "informe de rendimentos IR segunda via passo a passo"
+  },
+  {
+    "id": "extra-ped-142",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "declaração beneficiário financiamento passo a passo"
+  },
+  {
+    "id": "extra-ped-143",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "andamento protocolo aguardando complementacao passo a passo"
+  },
+  {
+    "id": "extra-ped-144",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "servidor PcD avaliação biopsicossocial passo a passo"
+  },
+  {
+    "id": "extra-ped-145",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "reserva remunerada PM CBM SPSM passo a passo"
+  },
+  {
+    "id": "extra-ped-146",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "consulta histórico SISPREV passo a passo"
+  },
+  {
+    "id": "extra-ped-147",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "alíquota 14% aposentados teto INSS passo a passo"
+  },
+  {
+    "id": "extra-ped-148",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "horário atendimento presencial Cuiabá passo a passo"
+  },
+  {
+    "id": "extra-ped-149",
+    "categoria": "conflito",
+    "contem_cpf_ficticio": false,
+    "consulta": "prazo CTC 30 dias ou 45 dias passo a passo"
+  },
+  {
+    "id": "extra-ped-150",
+    "categoria": "conflito",
+    "contem_cpf_ficticio": false,
+    "consulta": "filho universitário pensão 21 ou 24 anos passo a passo"
+  },
+  {
+    "id": "extra-ped-151",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "aposentadoria voluntaria documentos Area do Segurado"
+  },
+  {
+    "id": "extra-ped-152",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "aposentadoria voluntária documentos SEDUC Area do Segurado"
+  },
+  {
+    "id": "extra-ped-153",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "simulação aposentadoria MTP02 prazo Area do Segurado"
+  },
+  {
+    "id": "extra-ped-154",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "simulacao aposentadoria calculo Area do Segurado"
+  },
+  {
+    "id": "extra-ped-155",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "pensão por morte cônjuge certidão óbito Area do Segurado"
+  },
+  {
+    "id": "extra-ped-156",
+    "categoria": "sem_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "pensao por morte uniao estavel Area do Segurado"
+  },
+  {
+    "id": "extra-ped-157",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "averbação tempo INSS CTC Area do Segurado"
+  },
+  {
+    "id": "extra-ped-158",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "averbacao tempo contribuicao RPPS Area do Segurado"
+  },
+  {
+    "id": "extra-ped-159",
+    "categoria": "sigla",
+    "contem_cpf_ficticio": false,
+    "consulta": "emissao CTC ex servidor exonerado Area do Segurado"
+  },
+  {
+    "id": "extra-ped-160",
+    "categoria": "com_acento",
+    "contem_cpf_ficticio": false,
+    "consulta": "prova de vida anual Gov.br Area do Segurado"
+  },
+  {
+    "id": "extra-ped-161",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Consultar protocolo MTP10 para CPF 620.148.014-05"
+  },
+  {
+    "id": "extra-ped-162",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Quero simular aposentadoria RPPS, meu CPF é 26862503450"
+  },
+  {
+    "id": "extra-ped-163",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Verificar prova de vida pendente CPF 733.629.277-97 no SISPREV"
+  },
+  {
+    "id": "extra-ped-164",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Pedido de CTC MTP05 para ex-servidor CPF 40350348445"
+  },
+  {
+    "id": "extra-ped-165",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Atualização cadastral censo 2026 titular 249.957.940-21"
+  },
+  {
+    "id": "extra-ped-166",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Revisão de benefício INPC segurado 12057060555"
+  },
+  {
+    "id": "extra-ped-167",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Segunda via informe de rendimentos CPF 062.761.267-44"
+  },
+  {
+    "id": "extra-ped-168",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Averbação tempo INSS matrícula teste CPF 39462287411"
+  },
+  {
+    "id": "extra-ped-169",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Consultar protocolo MTP10 para CPF 800.810.747-81"
+  },
+  {
+    "id": "extra-ped-170",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Quero simular aposentadoria RPPS, meu CPF é 25732716159"
+  },
+  {
+    "id": "extra-ped-171",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Verificar prova de vida pendente CPF 807.456.218-63 no SISPREV"
+  },
+  {
+    "id": "extra-ped-172",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Pedido de CTC MTP05 para ex-servidor CPF 86620591073"
+  },
+  {
+    "id": "extra-ped-173",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Atualização cadastral censo 2026 titular 282.848.993-98"
+  },
+  {
+    "id": "extra-ped-174",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Revisão de benefício INPC segurado 32083719245"
+  },
+  {
+    "id": "extra-ped-175",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Segunda via informe de rendimentos CPF 422.227.670-04"
+  },
+  {
+    "id": "extra-ped-176",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Averbação tempo INSS matrícula teste CPF 19420050291"
+  },
+  {
+    "id": "extra-ped-177",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Consultar protocolo MTP10 para CPF 263.352.955-77"
+  },
+  {
+    "id": "extra-ped-178",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Quero simular aposentadoria RPPS, meu CPF é 39444862272"
+  },
+  {
+    "id": "extra-ped-179",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Verificar prova de vida pendente CPF 186.243.779-71 no SISPREV"
+  },
+  {
+    "id": "extra-ped-180",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Pedido de CTC MTP05 para ex-servidor CPF 11660429274"
+  },
+  {
+    "id": "extra-ped-181",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Atualização cadastral censo 2026 titular 095.912.384-04"
+  },
+  {
+    "id": "extra-ped-182",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Revisão de benefício INPC segurado 06583872318"
+  },
+  {
+    "id": "extra-ped-183",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Segunda via informe de rendimentos CPF 077.347.516-66"
+  },
+  {
+    "id": "extra-ped-184",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Averbação tempo INSS matrícula teste CPF 05701559514"
+  },
+  {
+    "id": "extra-ped-185",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Consultar protocolo MTP10 para CPF 176.434.328-41"
+  },
+  {
+    "id": "extra-ped-186",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Quero simular aposentadoria RPPS, meu CPF é 88449125980"
+  },
+  {
+    "id": "extra-ped-187",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Verificar prova de vida pendente CPF 965.945.952-87 no SISPREV"
+  },
+  {
+    "id": "extra-ped-188",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Pedido de CTC MTP05 para ex-servidor CPF 83600453363"
+  },
+  {
+    "id": "extra-ped-189",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Atualização cadastral censo 2026 titular 141.484.250-78"
+  },
+  {
+    "id": "extra-ped-190",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Revisão de benefício INPC segurado 08049617537"
+  },
+  {
+    "id": "extra-ped-191",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Segunda via informe de rendimentos CPF 665.619.144-38"
+  },
+  {
+    "id": "extra-ped-192",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Averbação tempo INSS matrícula teste CPF 16320372132"
+  },
+  {
+    "id": "extra-ped-193",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Consultar protocolo MTP10 para CPF 289.436.712-59"
+  },
+  {
+    "id": "extra-ped-194",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Quero simular aposentadoria RPPS, meu CPF é 21394025978"
+  },
+  {
+    "id": "extra-ped-195",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Verificar prova de vida pendente CPF 026.808.323-98 no SISPREV"
+  },
+  {
+    "id": "extra-ped-196",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Pedido de CTC MTP05 para ex-servidor CPF 62626895859"
+  },
+  {
+    "id": "extra-ped-197",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Atualização cadastral censo 2026 titular 806.287.248-27"
+  },
+  {
+    "id": "extra-ped-198",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Revisão de benefício INPC segurado 12172330844"
+  },
+  {
+    "id": "extra-ped-199",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Segunda via informe de rendimentos CPF 435.371.103-65"
+  },
+  {
+    "id": "extra-ped-200",
+    "categoria": "teste_mascaramento_cpf",
+    "contem_cpf_ficticio": true,
+    "consulta": "Averbação tempo INSS matrícula teste CPF 87151354213"
+  }
+]
