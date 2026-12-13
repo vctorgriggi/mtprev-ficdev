@@ -349,7 +349,7 @@ export function MolduraPainel({
                   opacity: 0.8,
                 }}
               >
-                {' · Painel de atendimento'}
+                {' · Painel'}
               </Box>
             </Typography>
             {ajuda && <CampoPergunta ajuda={contextoAjuda} />}
