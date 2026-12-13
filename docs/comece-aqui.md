@@ -38,6 +38,7 @@ docker compose up -d --wait   # a API migra e grava 88.371 segurados e 24 meses 
 docker compose exec api python -m plataforma.usuarios_demo    # um usuário por perfil do painel
 docker compose exec api python -m plataforma.segurados_demo   # três segurados para a área
 docker compose exec api python -m plataforma.pedidos_demo     # nove pedidos, um por situação
+docker compose exec api python -m plataforma.fila_demo        # 43 pedidos pelo agente de verdade
 ```
 
 O acervo mora num volume fora do git. Num volume novo, colete e indexe uma vez:
@@ -61,6 +62,11 @@ Os passos 1, 6 e 7, e a devolução para correção no 4, chamam a OpenAI: custa
 Para ver o painel sem gastar, a vitrine (`pedidos_demo`) deixa um pedido em cada situação: em
 revisão, corrigido, à espera de complementação, respondido, com erro e um com o prazo inventado que a
 barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
+
+A fila (`fila_demo`) é o contrário: 43 pedidos que passam pelo worker e pelo agente de verdade, 30
+com formulários preenchidos e digitalizados, que o OCR lê, 12 perguntas sem anexo e um recado de
+voz. Custa uma chamada ao agente por pedido e para tudo em aguardando revisão: quem aprova é você,
+no painel. Rode depois do `pedidos_demo`, para os protocolos da vitrine continuarem de 1 a 9.
 
 1. **Pedido no portal.** Em http://localhost:3000, abra Serviços, escolha um serviço e clique em
    "Fazer um pedido". Escreva com as suas palavras e anote o protocolo e o código que aparecem
