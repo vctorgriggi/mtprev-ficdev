@@ -30,18 +30,22 @@ Faça tudo isto na véspera, na máquina da apresentação ou no servidor de dem
    docker compose exec api python -m plataforma.segurados_demo
    docker compose exec api python -m plataforma.pedidos_demo
    docker compose exec api python -m plataforma.fila_demo
+   docker compose exec api python -m plataforma.relatorios_demo
    ```
 
    A `fila_demo` deixa 49 pedidos processados pelo agente de verdade, parte já decidida pela
    equipe (respondidos, devolvidos, reprovado, complementação pedida e respondida). Os que estão em
    aguardando revisão são a fila de trabalho do painel, e qualquer um serve para mostrar a aprovação.
+   O `relatorios_demo` deixa 16 relatórios gerenciais em todas as situações: o `gestor` já abre
+   com 9 aprovados, e os que estão em revisão servem para mostrar a decisão no passo 13.
 
    Anote o código de acompanhamento que o `pedidos_demo` imprime para os pedidos de portal: ele
    só aparece na primeira vez.
 4. **Acervo indexado.** `python -m plataforma.acervo situacao` deve mostrar os documentos com
    trechos. Num volume novo, `coletar` e `indexar` (os embeddings são pagos).
-5. **Relatório de reserva.** Gere um relatório na véspera (passo 12): a geração leva até dois
-   minutos e depende do modelo. Na hora, gere outro, mas apresente o de reserva se demorar.
+5. **Relatório de reserva.** Os relatórios do `relatorios_demo` são a reserva do passo 12: a
+   geração leva até dois minutos e depende do modelo. Na hora, gere outro, mas apresente um deles
+   se demorar.
 6. **Ensaiar o passo 7 numa base local.** Aprovar o `MTP-2026-000001` o deixa respondido, e o
    `pedidos_demo` não o recria: a chave de idempotência marca cada pedido. Um ensaio no servidor
    gasta o único pedido do passo 7.
