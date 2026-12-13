@@ -9,6 +9,7 @@ import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
+import InputBase from '@mui/material/InputBase';
 import Stack from '@mui/material/Stack';
 import { alpha, styled } from '@mui/material/styles';
 import Toolbar from '@mui/material/Toolbar';
@@ -24,11 +25,11 @@ import {
   ViewTransition,
 } from 'react';
 
-import { type Ajuda, ContextoAjuda } from './ajuda';
+import { type Ajuda, ContextoAjuda, type Receptor } from './ajuda';
 import { LARGURA_MENU, Menu, type Selos } from './menu';
 import { RodapeDaPagina } from './rodape-da-pagina';
 import { SeletorTema } from './seletor-tema';
-import { FOCO_NA_MARCA } from './tema';
+import { ANEL_NA_MARCA, FOCO_NA_MARCA } from './tema';
 
 // A barra é o petróleo da marca, o mesmo do cabeçalho das tabelas, nos dois temas; a logo colorida
 // fica no menu, sobre a superfície. `enableColorOnDark` impede o MUI de trocá-la pelo cinza do escuro.
@@ -104,40 +105,77 @@ function VerOSite() {
 
 const ROTULO_AJUDA = 'Assistente de consulta';
 
-/** Na barra, ao lado do site, com nome: abre a coluna do assistente à direita, perto dele. */
-function BotaoAjuda({ ajuda }: { ajuda: Ajuda }) {
-  const comum = {
-    'aria-expanded': ajuda.aberto,
-    'aria-controls': ajuda.idPainel,
-    onClick: (e: MouseEvent<HTMLElement>) =>
-      ajuda.aberto ? ajuda.fechar() : ajuda.abrir(e.currentTarget),
-  };
+/**
+ * A pergunta ao assistente direto da barra, com cara de busca: é o que se espera ali, e a
+ * pergunta já sai escrita. Enter vazio só abre a conversa.
+ */
+function CampoPergunta({ ajuda }: { ajuda: Ajuda }) {
+  const [texto, setTexto] = useState('');
+  const campo = useRef<HTMLInputElement>(null);
   return (
-    <>
-      <Button
-        {...comum}
-        size="small"
-        startIcon={<QuestionAnswerRoundedIcon fontSize="small" />}
-        sx={{
-          display: { xs: 'none', sm: 'inline-flex' },
-          textTransform: 'none',
-          fontWeight: 500,
-          ...(ajuda.aberto && { bgcolor: alpha('#fff', 0.16) }),
+    <Box
+      component="form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!campo.current) return;
+        const limpo = texto.trim();
+        if (limpo) ajuda.perguntar(campo.current, limpo);
+        else ajuda.abrir(campo.current);
+        setTexto('');
+      }}
+      sx={{
+        display: { xs: 'none', lg: 'flex' },
+        alignItems: 'center',
+        gap: 1,
+        flex: '0 1 460px',
+        minWidth: 0,
+        height: 40,
+        px: 1.5,
+        borderRadius: 1,
+        bgcolor: alpha('#fff', 0.12),
+        transition: 'background-color 120ms',
+        '&:hover': { bgcolor: alpha('#fff', 0.18) },
+        '&:focus-within': { bgcolor: alpha('#fff', 0.2), ...ANEL_NA_MARCA },
+      }}
+    >
+      <QuestionAnswerRoundedIcon fontSize="small" sx={{ opacity: 0.8 }} />
+      <InputBase
+        inputRef={campo}
+        value={texto}
+        onChange={(e) => setTexto(e.target.value)}
+        placeholder="Pergunte ao assistente sobre regras e procedimentos"
+        inputProps={{
+          'aria-label': `Pergunta ao ${ROTULO_AJUDA.toLowerCase()}`,
+          'aria-controls': ajuda.idPainel,
         }}
+        sx={{
+          flex: 1,
+          color: 'inherit',
+          fontSize: '0.9375rem',
+          '& input::placeholder': { color: 'inherit', opacity: 0.75 },
+        }}
+      />
+    </Box>
+  );
+}
+
+/** Onde a barra não tem largura para o campo: abre a conversa pelo ícone. */
+function BotaoAjuda({ ajuda }: { ajuda: Ajuda }) {
+  return (
+    <Tooltip title={ROTULO_AJUDA}>
+      <IconButton
+        aria-label={ROTULO_AJUDA}
+        aria-expanded={ajuda.aberto}
+        aria-controls={ajuda.idPainel}
+        onClick={(e: MouseEvent<HTMLElement>) =>
+          ajuda.aberto ? ajuda.fechar() : ajuda.abrir(e.currentTarget)
+        }
+        size="small"
+        sx={{ display: { lg: 'none' } }}
       >
-        {ROTULO_AJUDA}
-      </Button>
-      <Tooltip title={ROTULO_AJUDA}>
-        <IconButton
-          {...comum}
-          aria-label={ROTULO_AJUDA}
-          size="small"
-          sx={{ display: { xs: 'inline-flex', sm: 'none' } }}
-        >
-          <QuestionAnswerRoundedIcon fontSize="small" />
-        </IconButton>
-      </Tooltip>
-    </>
+        <QuestionAnswerRoundedIcon fontSize="small" />
+      </IconButton>
+    </Tooltip>
   );
 }
 
@@ -154,8 +192,8 @@ export function MolduraPainel({
   /** Quem está logado; vem do servidor, que é quem lê a sessão. */
   usuario?: ReactNode;
   /**
-   * O assistente de consulta. Abre pelo botão com nome na barra e fica numa coluna à direita do
-   * conteúdo, que se estreita: solto por cima, cobriria a tabela e as ações do rodapé.
+   * O assistente de consulta, numa coluna à direita do conteúdo, que se estreita: solto por cima,
+   * cobriria a tabela e as ações do rodapé.
    */
   ajuda?: ReactNode;
   /** As rotas do menu para o perfil de quem está logado. */
@@ -173,12 +211,22 @@ export function MolduraPainel({
   const [ajudaAberta, setAjudaAberta] = useState(false);
   const idPainel = useId();
   const gatilho = useRef<HTMLElement | null>(null);
+  const receptor = useRef<Receptor | null>(null);
   const contextoAjuda = useMemo(
     () => ({
       aberto: ajudaAberta,
-      abrir: (quem: HTMLElement) => {
+      abrir: (quem: HTMLElement, rascunho?: string) => {
         gatilho.current = quem;
         setAjudaAberta(true);
+        if (rascunho) receptor.current?.rascunhar(rascunho);
+      },
+      perguntar: (quem: HTMLElement, texto: string) => {
+        gatilho.current = quem;
+        setAjudaAberta(true);
+        receptor.current?.perguntar(texto);
+      },
+      registrar: (r: Receptor | null) => {
+        receptor.current = r;
       },
       fechar: () => {
         setAjudaAberta(false);
@@ -243,8 +291,9 @@ export function MolduraPainel({
               </Box>
             </Typography>
             <Box sx={{ flexGrow: 1 }} />
-            {/* À direita: o assistente, o link para fora (o site) e, depois do divisor, o tema e
-              a conta. */}
+            {ajuda && <CampoPergunta ajuda={contextoAjuda} />}
+            <Box sx={{ flexGrow: 1 }} />
+            {/* À direita: o link para fora (o site) e, depois do divisor, o tema e a conta. */}
             {ajuda && <BotaoAjuda ajuda={contextoAjuda} />}
             <VerOSite />
             <Divider

@@ -68,9 +68,9 @@ function Resposta({ orientacao }: { orientacao: Orientacao }) {
 }
 
 /**
- * O painel do assistente de consulta, aberto pelo botão da barra: dúvidas de regra e
- * procedimento, respondidas com os documentos do acervo. Não vê pedidos e não decide nada. Mora
- * no layout: a conversa continua de uma tela para outra.
+ * O painel do assistente de consulta, aberto pelo campo da barra ou pela tela do pedido: dúvidas
+ * de regra e procedimento, respondidas com os documentos do acervo. Não vê pedidos e não decide
+ * nada. Mora no layout: a conversa continua de uma tela para outra.
  */
 export function Assistente() {
   const id = useId();
@@ -84,8 +84,15 @@ export function Assistente() {
   const campo = useRef<HTMLTextAreaElement>(null);
   const fim = useRef<HTMLDivElement>(null);
 
+  // O cursor vai para o fim: o rascunho vindo da tela do pedido é para completar.
+  const focarNoFim = () => {
+    const c = campo.current;
+    c?.focus();
+    c?.setSelectionRange(c.value.length, c.value.length);
+  };
+
   useEffect(() => {
-    if (aberto) campo.current?.focus();
+    if (aberto) focarNoFim();
   }, [aberto]);
 
   useEffect(() => {
@@ -125,6 +132,18 @@ export function Assistente() {
       ]);
     });
   }
+
+  const registrar = ajuda?.registrar;
+  useEffect(() => {
+    registrar?.({
+      perguntar: enviar,
+      rascunhar: (texto) => {
+        setPergunta((atual) => (atual.trim() ? atual : texto));
+        requestAnimationFrame(focarNoFim);
+      },
+    });
+    return () => registrar?.(null);
+  });
 
   return (
     <>
