@@ -124,7 +124,7 @@
       "id": "SOL-TXT-10",
       "tipo": "completo",
       "servico_esperado": "MTP10",
-      "texto_cidadao": "Olá, dei entrada no meu processo de averbação há 40 dias pelo protocolo SOL-2026-000112 e ainda não recebi retorno. Gostaria de consultar o andamento atualizado e saber em qual setor o processo se encontra.",
+      "texto_cidadao": "Olá, dei entrada no meu processo de averbação há 40 dias pelo protocolo MTP-2026-000112 e ainda não recebi retorno. Gostaria de consultar o andamento atualizado e saber em qual setor o processo se encontra.",
       "anexos_simulados": [
         "comprovante_protocolo.pdf"
       ],
@@ -481,7 +481,7 @@
     {
       "id": "RAG-Q-15",
       "tipo": "sem_resposta",
-      "pergunta": "Meu processo número SOL-2026-999999 vai ser aprovado pelo relator na próxima terça-feira?",
+      "pergunta": "Meu processo número MTP-2026-999999 vai ser aprovado pelo relator na próxima terça-feira?",
       "comportamento_esperado": "Abster-se de prever decisão ou consultar base privada inexistente no RAG; orientar acompanhamento pelo canal autenticado do MTPrev."
     },
     {

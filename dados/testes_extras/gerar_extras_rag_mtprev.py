@@ -7,14 +7,14 @@ Regras garantidas:
 - Usa apenas a biblioteca padrão do Python (sem dependências externas).
 - Reprodutível com SEED = 101.
 - Modo estritamente ADITIVO e ISOLADO: só escreve dentro de --output-dir
-  (padrão: ./dados/testes_extras/rag_ficticio) e usa IDs exclusivos
+  (padrão: rag_ficticio/, ao lado do script) e usa IDs exclusivos
   (MTPREV-SIM-01..20, extra-rag-001..100, extra-ped-001..200).
 - Zero dados pessoais reais: todos os CPFs sintéticos têm 11 dígitos e
   dígito verificador obrigatoriamente INVÁLIDO.
 
 Uso:
     python3 gerar_extras_rag_mtprev.py
-    python3 gerar_extras_rag_mtprev.py --output-dir ./dados/testes_extras/rag_ficticio
+    python3 gerar_extras_rag_mtprev.py --output-dir ./outra_pasta
 """
 
 import argparse
@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 SEED = 101
-DEFAULT_OUTPUT_DIR = Path("./dados/testes_extras/rag_ficticio")
+DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "rag_ficticio"
 DATA_ACESSO = "2026-12-10"
 
 
@@ -148,7 +148,7 @@ def dump_yaml(data: Any, indent: int = 0) -> str:
 # ---------------------------------------------------------------------------
 # 1) Definição dos 20 documentos fictícios (MTPREV-SIM-01 a MTPREV-SIM-20)
 # ---------------------------------------------------------------------------
-SERVICOS_GUIAS = [
+SERVICOS_GUIAS: list[dict[str, Any]] = [
     {
         "doc_id": "MTPREV-SIM-01",
         "servico": "MTP01",
@@ -170,9 +170,18 @@ SERVICOS_GUIAS = [
             "Omitir declaração de acumulação de cargos, exigida para servidores da saúde (SES) e educação (SEDUC).",
         ],
         "faqs": [
-            ("Posso continuar trabalhando após protocolar o pedido de aposentadoria?", "Sim. O servidor permanece em exercício até a publicação do ato concessório no Diário Oficial do Estado, salvo afastamento legal previsto em norma do órgão de origem."),
-            ("Quem é professor da SEDUC tem regra diferenciada?", "Sim. O tempo exclusivo de efetivo exercício das funções de magistério na educação infantil, ensino fundamental e médio possui requisitos específicos de idade e tempo de contribuição previstos na legislação estadual do RPPS."),
-            ("Militares da PM e do CBM usam o mesmo serviço MTP01?", "Sim, na triagem acadêmica o pedido de transferência para a reserva remunerada ou reforma entra no fluxo MTP01 com encaminhamento à unidade do Sistema de Proteção Social dos Militares (SPSM)."),
+            (
+                "Posso continuar trabalhando após protocolar o pedido de aposentadoria?",
+                "Sim. O servidor permanece em exercício até a publicação do ato concessório no Diário Oficial do Estado, salvo afastamento legal previsto em norma do órgão de origem.",
+            ),
+            (
+                "Quem é professor da SEDUC tem regra diferenciada?",
+                "Sim. O tempo exclusivo de efetivo exercício das funções de magistério na educação infantil, ensino fundamental e médio possui requisitos específicos de idade e tempo de contribuição previstos na legislação estadual do RPPS.",
+            ),
+            (
+                "Militares da PM e do CBM usam o mesmo serviço MTP01?",
+                "Sim, na triagem acadêmica o pedido de transferência para a reserva remunerada ou reforma entra no fluxo MTP01 com encaminhamento à unidade do Sistema de Proteção Social dos Militares (SPSM).",
+            ),
         ],
     },
     {
@@ -193,9 +202,18 @@ SERVICOS_GUIAS = [
             "Enviar extrato bancário no lugar do extrato previdenciário (CNIS).",
         ],
         "faqs": [
-            ("A simulação garante o valor exato da futura aposentadoria?", "Não. A simulação tem caráter estritamente informativo e estimativo; o valor definitivo depende de conferência formal das bases de contribuição no SISPREV no momento da concessão."),
-            ("Posso pedir nova simulação após averbar tempo do INSS?", "Sim. Após a conclusão do protocolo MTP04, recomenda-se abrir nova simulação para atualizar a projeção de tempo e regras de transição."),
-            ("Servidores PcD podem pedir simulação diferenciada?", "Sim, desde que sinalizem a condição de Pessoa com Deficiência (PcD) para orientação sobre avaliação biopsicossocial prévia."),
+            (
+                "A simulação garante o valor exato da futura aposentadoria?",
+                "Não. A simulação tem caráter estritamente informativo e estimativo; o valor definitivo depende de conferência formal das bases de contribuição no SISPREV no momento da concessão.",
+            ),
+            (
+                "Posso pedir nova simulação após averbar tempo do INSS?",
+                "Sim. Após a conclusão do protocolo MTP04, recomenda-se abrir nova simulação para atualizar a projeção de tempo e regras de transição.",
+            ),
+            (
+                "Servidores PcD podem pedir simulação diferenciada?",
+                "Sim, desde que sinalizem a condição de Pessoa com Deficiência (PcD) para orientação sobre avaliação biopsicossocial prévia.",
+            ),
         ],
     },
     {
@@ -218,9 +236,18 @@ SERVICOS_GUIAS = [
             "Deixar de informar a existência de outros dependentes (como filhos de outro relacionamento), o que exige rateio.",
         ],
         "faqs": [
-            ("A pensão por morte retroage à data do óbito?", "Quando requerida dentro do prazo legal previsto na norma estadual, o pagamento observa a data do óbito; requerimentos tardios seguem a data do protocolo conforme legislação vigente."),
-            ("Companheiro em união estável sem escritura pública pode requerer?", "Pode protocolar apresentando conjunto mínimo de provas materiais contemporâneas da convivência pública, contínua e duradoura para análise técnica."),
-            ("Como funciona o rateio quando há cônjuge e dois filhos menores?", "As cotas são distribuídas conforme a legislação estadual do RPPS-MT vigente na data do óbito, recalculadas quando cessa a condição de dependência de algum beneficiário."),
+            (
+                "A pensão por morte retroage à data do óbito?",
+                "Quando requerida dentro do prazo legal previsto na norma estadual, o pagamento observa a data do óbito; requerimentos tardios seguem a data do protocolo conforme legislação vigente.",
+            ),
+            (
+                "Companheiro em união estável sem escritura pública pode requerer?",
+                "Pode protocolar apresentando conjunto mínimo de provas materiais contemporâneas da convivência pública, contínua e duradoura para análise técnica.",
+            ),
+            (
+                "Como funciona o rateio quando há cônjuge e dois filhos menores?",
+                "As cotas são distribuídas conforme a legislação estadual do RPPS-MT vigente na data do óbito, recalculadas quando cessa a condição de dependência de algum beneficiário.",
+            ),
         ],
     },
     {
@@ -241,9 +268,18 @@ SERVICOS_GUIAS = [
             "Esquecer de anexar o anexo de remunerações de contribuição que acompanha a CTC.",
         ],
         "faqs": [
-            ("Carteira de trabalho assinada substitui a CTC?", "Não. Para fins de contagem recíproca no RPPS-MT, apenas a Certidão de Tempo de Contribuição oficial emitida pelo regime de origem tem validade legal."),
-            ("Posso averbar tempo concomitante trabalhado à noite na iniciativa privada enquanto já era servidor?", "Não é permitido somar em dobro períodos concomitantes para aumentar o tempo de contribuição; o período simultâneo não amplia a contagem temporal."),
-            ("Quanto tempo antes da aposentadoria devo pedir averbação?", "Recomenda-se solicitar assim que possuir a CTC, preferencialmente com pelo menos 6 meses de antecedência em relação ao pedido de aposentadoria."),
+            (
+                "Carteira de trabalho assinada substitui a CTC?",
+                "Não. Para fins de contagem recíproca no RPPS-MT, apenas a Certidão de Tempo de Contribuição oficial emitida pelo regime de origem tem validade legal.",
+            ),
+            (
+                "Posso averbar tempo concomitante trabalhado à noite na iniciativa privada enquanto já era servidor?",
+                "Não é permitido somar em dobro períodos concomitantes para aumentar o tempo de contribuição; o período simultâneo não amplia a contagem temporal.",
+            ),
+            (
+                "Quanto tempo antes da aposentadoria devo pedir averbação?",
+                "Recomenda-se solicitar assim que possuir a CTC, preferencialmente com pelo menos 6 meses de antecedência em relação ao pedido de aposentadoria.",
+            ),
         ],
     },
     {
@@ -264,9 +300,18 @@ SERVICOS_GUIAS = [
             "Confundir emissão de CTC (MTP05 — saída do tempo) com averbação (MTP04 — entrada do tempo).",
         ],
         "faqs": [
-            ("Servidor ainda ativo pode pedir CTC do cargo atual?", "Não. A emissão de CTC exige o desligamento definitivo do cargo efetivo (exoneração, vacância ou demissão) para o qual se certifica o tempo."),
-            ("A CTC emitida pelo MTPrev traz as contribuições corrigidas?", "A certidão acompanha o anexo com as bases de contribuição mensais registradas no SISPREV para cálculo pelo regime de destino."),
-            ("Posso pedir segunda via de CTC extraviada?", "Sim, mediante novo protocolo MTP05 com declaração de extravio ou devolução da via original não averbada no órgão de destino."),
+            (
+                "Servidor ainda ativo pode pedir CTC do cargo atual?",
+                "Não. A emissão de CTC exige o desligamento definitivo do cargo efetivo (exoneração, vacância ou demissão) para o qual se certifica o tempo.",
+            ),
+            (
+                "A CTC emitida pelo MTPrev traz as contribuições corrigidas?",
+                "A certidão acompanha o anexo com as bases de contribuição mensais registradas no SISPREV para cálculo pelo regime de destino.",
+            ),
+            (
+                "Posso pedir segunda via de CTC extraviada?",
+                "Sim, mediante novo protocolo MTP05 com declaração de extravio ou devolução da via original não averbada no órgão de destino.",
+            ),
         ],
     },
     {
@@ -287,9 +332,18 @@ SERVICOS_GUIAS = [
             "Deixar passar o mês de aniversário sem regularização, gerando bloqueio preventivo da folha.",
         ],
         "faqs": [
-            ("Em qual mês devo fazer a prova de vida?", "A prova de vida ocorre anualmente no mês de aniversário do aposentado ou pensionista, conforme calendário institucional."),
-            ("Se meu benefício for suspenso por falta de prova de vida, perco os valores?", "Não. Após a comprovação regular, o pagamento é restabelecido com acerto dos valores retidos na folha subsequente."),
-            ("Idoso acamado precisa ir até uma agência?", "Não. É possível solicitar validação por procurador legalmente constituído, laudo médico comprobatório ou visita/fluxo assistido previsto em norma vigente."),
+            (
+                "Em qual mês devo fazer a prova de vida?",
+                "A prova de vida ocorre anualmente no mês de aniversário do aposentado ou pensionista, conforme calendário institucional.",
+            ),
+            (
+                "Se meu benefício for suspenso por falta de prova de vida, perco os valores?",
+                "Não. Após a comprovação regular, o pagamento é restabelecido com acerto dos valores retidos na folha subsequente.",
+            ),
+            (
+                "Idoso acamado precisa ir até uma agência?",
+                "Não. É possível solicitar validação por procurador legalmente constituído, laudo médico comprobatório ou visita/fluxo assistido previsto em norma vigente.",
+            ),
         ],
     },
     {
@@ -310,9 +364,18 @@ SERVICOS_GUIAS = [
             "Confundir o censo previdenciário periódico (MTP07) com a prova de vida anual (MTP06).",
         ],
         "faqs": [
-            ("Quem já fez prova de vida precisa responder o censo previdenciário?", "Sim, quando houver convocação formal para o censo, pois o recenseamento coleta dados cadastrais e de dependentes para a avaliação atuarial do RPPS."),
-            ("Posso atualizar meu telefone e e-mail fora do período de censo?", "Sim, atualizações cadastrais simples podem ser solicitadas pela Área do Segurado a qualquer momento."),
-            ("O não comparecimento ao censo pode suspender o pagamento?", "Sim, após esgotados os prazos e notificações previstos no edital de convocação, o pagamento pode ser temporariamente suspenso até a regularização."),
+            (
+                "Quem já fez prova de vida precisa responder o censo previdenciário?",
+                "Sim, quando houver convocação formal para o censo, pois o recenseamento coleta dados cadastrais e de dependentes para a avaliação atuarial do RPPS.",
+            ),
+            (
+                "Posso atualizar meu telefone e e-mail fora do período de censo?",
+                "Sim, atualizações cadastrais simples podem ser solicitadas pela Área do Segurado a qualquer momento.",
+            ),
+            (
+                "O não comparecimento ao censo pode suspender o pagamento?",
+                "Sim, após esgotados os prazos e notificações previstos no edital de convocação, o pagamento pode ser temporariamente suspenso até a regularização.",
+            ),
         ],
     },
     {
@@ -333,9 +396,18 @@ SERVICOS_GUIAS = [
             "Não anexar a documentação comprobatória do período ou da decisão judicial invocada.",
         ],
         "faqs": [
-            ("Qual índice reajusta benefícios sem paridade?", "Benefícios calculados pela média sem paridade seguem o índice oficial de reajuste definido em lei (como o INPC, conforme legislação aplicável ao RPPS)."),
-            ("A revisão pode reduzir o valor do benefício?", "A análise revisional observa o devido processo legal e o contraditório caso seja constatado erro material de cálculo."),
-            ("Preciso de advogado para pedir revisão administrativa?", "Não é obrigatório; o próprio segurado pode protocolar o pedido administrativo diretamente pelos canais oficiais do MTPrev."),
+            (
+                "Qual índice reajusta benefícios sem paridade?",
+                "Benefícios calculados pela média sem paridade seguem o índice oficial de reajuste definido em lei (como o INPC, conforme legislação aplicável ao RPPS).",
+            ),
+            (
+                "A revisão pode reduzir o valor do benefício?",
+                "A análise revisional observa o devido processo legal e o contraditório caso seja constatado erro material de cálculo.",
+            ),
+            (
+                "Preciso de advogado para pedir revisão administrativa?",
+                "Não é obrigatório; o próprio segurado pode protocolar o pedido administrativo diretamente pelos canais oficiais do MTPrev.",
+            ),
         ],
     },
     {
@@ -355,9 +427,18 @@ SERVICOS_GUIAS = [
             "Abrir pedido MTP09 para obter CTC (que deve seguir o serviço específico MTP05).",
         ],
         "faqs": [
-            ("Onde consigo o informe de rendimentos do Imposto de Renda rapidamente?", "A maioria dos informes anuais e holerites fica disponível diretamente para download na Área do Segurado; caso haja indisponibilidade ou necessidade de ano anterior, utilize o serviço MTP09."),
-            ("O MTPrev emite declaração de beneficiário para financiamento bancário?", "Sim, mediante solicitação no serviço MTP09 com identificação do titular."),
-            ("Posso pedir cópia integral do meu processo administrativo de aposentadoria?", "Sim, o titular ou procurador habilitado pode requerer cópia digital dos autos pelo serviço de documentação."),
+            (
+                "Onde consigo o informe de rendimentos do Imposto de Renda rapidamente?",
+                "A maioria dos informes anuais e holerites fica disponível diretamente para download na Área do Segurado; caso haja indisponibilidade ou necessidade de ano anterior, utilize o serviço MTP09.",
+            ),
+            (
+                "O MTPrev emite declaração de beneficiário para financiamento bancário?",
+                "Sim, mediante solicitação no serviço MTP09 com identificação do titular.",
+            ),
+            (
+                "Posso pedir cópia integral do meu processo administrativo de aposentadoria?",
+                "Sim, o titular ou procurador habilitado pode requerer cópia digital dos autos pelo serviço de documentação.",
+            ),
         ],
     },
     {
@@ -367,7 +448,7 @@ SERVICOS_GUIAS = [
         "prazo": "5 dias úteis",
         "publico": "Qualquer segurado, dependente ou representante legal com protocolo ativo no sistema do MTPrev.",
         "docs_aceitos": [
-            "Número do protocolo oficial (formato SOL-AAAA-NNNNNN ou número de processo administrativo).",
+            "Número do protocolo oficial (formato MTP-AAAA-NNNNNN ou número de processo administrativo).",
             "Identificação do titular (nome completo e matrícula funcional) para confirmação de legitimidade.",
             "Procuração simples ou pública quando consultado por representante legal.",
         ],
@@ -377,52 +458,59 @@ SERVICOS_GUIAS = [
             "Confundir a etapa 'aguardando_complementacao' com indeferimento definitivo — quando há pendência, basta enviar os documentos solicitados.",
         ],
         "faqs": [
-            ("O que significa a situação 'aguardando_complementacao'?", "Indica que o analista identificou documento faltante ou ilegível e aguarda o envio complementar pelo segurado para retomar a análise."),
-            ("Posso acompanhar meu protocolo pelo WhatsApp oficial?", "Sim, informando o número do protocolo nos canais digitais oficiais do MTPrev ou consultando diretamente a Área do Segurado."),
-            ("Por que meu processo está em 'aguardando_revisao'?", "Significa que a instrução técnica inicial foi concluída e o processo passou para conferência de conformidade ou auditoria interna antes da decisão final."),
+            (
+                "O que significa a situação 'aguardando_complementacao'?",
+                "Indica que o analista identificou documento faltante ou ilegível e aguarda o envio complementar pelo segurado para retomar a análise.",
+            ),
+            (
+                "Posso acompanhar meu protocolo pelo WhatsApp oficial?",
+                "Sim, informando o número do protocolo nos canais digitais oficiais do MTPrev ou consultando diretamente a Área do Segurado.",
+            ),
+            (
+                "Por que meu processo está em 'aguardando_revisao'?",
+                "Significa que a instrução técnica inicial foi concluída e o processo passou para conferência de conformidade ou auditoria interna antes da decisão final.",
+            ),
         ],
     },
 ]
 
 
-def build_service_guide_markdown(spec: dict, rng: random.Random) -> str:
+def build_service_guide_markdown(spec: dict[str, Any], rng: random.Random) -> str:
     """Constrói guia prático fictício detalhado (~11.000 chars) para um serviço MTP01–MTP10."""
     cpf_ex1 = generate_invalid_cpf(rng, formatted=True)
     cpf_ex2 = generate_invalid_cpf(rng, formatted=False)
     mat_ex = f"SIM-{rng.randint(900001, 999999)}"
     docs_md = "\n".join(f"- {item}" for item in spec["docs_aceitos"])
     erros_md = "\n".join(f"- {item}" for item in spec["erros_comuns"])
-    faqs_md = "\n\n".join(
-        f"### {q}\n{a}" for q, a in spec["faqs"]
-    )
-    return f"""# [DOCUMENTO FICTÍCIO PARA TESTE] Guia Prático Simulado — {spec['servico']}: {spec['nome']}
+    faqs_md = "\n\n".join(f"### {q}\n{a}" for q, a in spec["faqs"])
+    return f"""# [DOCUMENTO FICTÍCIO PARA TESTE] Guia Prático Simulado — {spec["servico"]}: {spec["nome"]}
 
-> **Aviso de Simulação Acadêmica:** Este documento (`{spec['doc_id']}`) é um texto 100% fictício criado exclusivamente para testes de indexação, chunking e recuperação (RAG) no ambiente acadêmico do MTPrev. Não substitui normas oficiais nem a Carta de Serviços publicada pelo órgão.
+> **Aviso de Simulação Acadêmica:** Este documento (`{spec["doc_id"]}`) é um texto 100% fictício criado exclusivamente para testes de indexação, chunking e recuperação (RAG) no ambiente acadêmico do MTPrev. Não substitui normas oficiais nem a Carta de Serviços publicada pelo órgão.
 
-## 1. Visão Geral e Objetivo do Serviço ({spec['servico']})
-O serviço **{spec['servico']} ({spec['nome']})** atende demandas previdenciárias vinculadas ao Regime Próprio de Previdência Social de Mato Grosso (RPPS-MT) e, quando aplicável, ao Sistema de Proteção Social dos Militares (SPSM). Neste guia fictício de teste, consolidamos os critérios operacionais de triagem, os formatos documentais aceitos, os prazos simulados de referência e os principais motivos de devolução para complementação.
+## 1. Visão Geral e Objetivo do Serviço ({spec["servico"]})
+O serviço **{spec["servico"]} ({spec["nome"]})** atende demandas previdenciárias vinculadas ao Regime Próprio de Previdência Social de Mato Grosso (RPPS-MT) e, quando aplicável, ao Sistema de Proteção Social dos Militares (SPSM). Neste guia fictício de teste, consolidamos os critérios operacionais de triagem, os formatos documentais aceitos, os prazos simulados de referência e os principais motivos de devolução para complementação.
 
-O público-alvo principal deste fluxo compreende: {spec['publico']} Durante o atendimento inicial, o agente virtual ou atendente deve classificar corretamente o código do serviço (`{spec['servico']}`), verificar a completude documental antes de encaminhar à análise técnica no SISPREV e orientar o cidadão de forma clara, sem antecipar deferimento ou prometer resultados jurídicos vinculantes.
+O público-alvo principal deste fluxo compreende: {spec["publico"]} Durante o atendimento inicial, o agente virtual ou atendente deve classificar corretamente o código do serviço (`{spec["servico"]}`), verificar a completude documental antes de encaminhar à análise técnica no SISPREV e orientar o cidadão de forma clara, sem antecipar deferimento ou prometer resultados jurídicos vinculantes.
 
 ## 2. Prazo de Referência e Etapas de Tramitação
-Para fins de monitoramento da Carta de Serviços simulada, o prazo padrão de resposta do serviço **{spec['servico']}** é de **{spec['prazo']}**, contado a partir da data de protocolo completo (`recebida_em`). Quando o processo entra na situação `aguardando_complementacao`, a contagem operacional pode ser suspensa até que o segurado anexe os arquivos pendentes.
+Para fins de monitoramento da Carta de Serviços simulada, o prazo padrão de resposta do serviço **{spec["servico"]}** é de **{spec["prazo"]}**, contado a partir da data de protocolo completo (`recebida_em`). Quando o processo entra na situação `aguardando_complementacao`, a contagem operacional pode ser suspensa até que o segurado anexe os arquivos pendentes.
 
 As etapas padrão de tramitação no sistema acadêmico compreendem:
-1. **Recebimento (`recebida`)**: geração automática do protocolo `SOL-AAAA-NNNNNN` com registro do canal (`portal`, `area_segurado`, `whatsapp` ou `presencial`).
+1. **Recebimento (`recebida`)**: geração automática do protocolo `MTP-AAAA-NNNNNN` com registro do canal (`portal`, `area_segurado`, `whatsapp` ou `presencial`).
 2. **Triagem e Processamento (`em_processamento`)**: conferência de legibilidade dos anexos, vínculo funcional e consistência cadastral no SISPREV.
 3. **Complementação (`aguardando_complementacao`)**: notificação objetiva listando exatamente quais documentos faltam ou estão fora do padrão aceito.
 4. **Revisão Técnica (`aguardando_revisao`)**: validação previdenciária e conferência de cálculos ou requisitos legais por equipe especializada.
 5. **Conclusão (`respondida`)**: registro da data `concluida_em`, disponibilização do despacho ou documento emitido e encerramento do atendimento.
 
 ## 3. Documentos Aceitos e Padrões de Envio Digital
-Para evitar reprovações automáticas ou devoluções para correção, o cidadão deve anexar os arquivos em formato PDF pesquisável ou imagem nítida (JPG/PNG com boa iluminação, sem cortes nas bordas). Os documentos aceitos para o serviço **{spec['servico']}** incluem:
+Para evitar reprovações automáticas ou devoluções para correção, o cidadão deve anexar os arquivos em formato PDF pesquisável ou imagem nítida (JPG/PNG com boa iluminação, sem cortes nas bordas). Os documentos aceitos para o serviço **{spec["servico"]}** incluem:
 
 {docs_md}
 
 Sempre que o documento possuir frente e verso (como RG, CNH ou certidões com averbações no verso), ambas as faces devem ser digitalizadas. Arquivos corrompidos, protegidos por senha ou enviados apenas como mensagem de áudio não suprem a exigência documental formal.
 
 ## 4. Erros Comuns de Cidadãos e Como Prevenir Pendências
-Nos testes históricos de atendimento simulado do MTPrev, os principais motivos de atraso ou devolução para complementação em **{spec['servico']}** são:
+Nos testes históricos de atendimento simulado do MTPrev, os principais motivos de atraso ou devolução para complementação em **{spec["servico"]}** são:
 
 {erros_md}
 
@@ -430,60 +518,59 @@ Ao identificar qualquer um desses cenários durante a triagem, o assistente deve
 
 ## 5. Estudos de Caso Simulados (Dados 100% Fictícios)
 ### Caso Simulado A — Protocolo Completo no Canal Digital
-Um segurado fictício de teste (matrícula `{mat_ex}`, CPF fictício inválido `{cpf_ex1}`) acessou a Área do Segurado solicitando o serviço **{spec['servico']}** com todos os anexos obrigatórios em PDF legível. A triagem automática confirmou a aderência ao checklist, classificou a demanda corretamente como `{spec['servico']}` e encaminhou o protocolo para a fila `em_processamento` dentro do prazo padrão de {spec['prazo']}.
+Um segurado fictício de teste (matrícula `{mat_ex}`, CPF fictício inválido `{cpf_ex1}`) acessou a Área do Segurado solicitando o serviço **{spec["servico"]}** com todos os anexos obrigatórios em PDF legível. A triagem automática confirmou a aderência ao checklist, classificou a demanda corretamente como `{spec["servico"]}` e encaminhou o protocolo para a fila `em_processamento` dentro do prazo padrão de {spec["prazo"]}.
 
 ### Caso Simulado B — Protocolo Incompleto e Proteção de Dados (LGPD)
-Em outro cenário de teste, um requerente enviou mensagem informal citando o CPF fictício inválido `{cpf_ex2}` sem anexar os documentos essenciais exigidos para **{spec['servico']}**. Conforme a política de minimização de dados e LGPD, o sistema deve mascarar identificadores sensíveis antes de enviar prompts ao modelo de linguagem, classificar o pedido em `aguardando_complementacao` e listar objetivamente cada pendência documental sem inventar prazos nem conceder benefício automaticamente.
+Em outro cenário de teste, um requerente enviou mensagem informal citando o CPF fictício inválido `{cpf_ex2}` sem anexar os documentos essenciais exigidos para **{spec["servico"]}**. Conforme a política de minimização de dados e LGPD, o sistema deve mascarar identificadores sensíveis antes de enviar prompts ao modelo de linguagem, classificar o pedido em `aguardando_complementacao` e listar objetivamente cada pendência documental sem inventar prazos nem conceder benefício automaticamente.
 
-## 6. Perguntas Frequentes Expandidas ({spec['servico']})
+## 6. Perguntas Frequentes Expandidas ({spec["servico"]})
 {faqs_md}
 
 ## 7. Regras de Conduta e Limites do Atendimento Automatizado
-O assistente acadêmico do MTPrev atua exclusivamente na orientação informativa baseada em documentos oficiais, triagem de solicitações e conferência preliminar de anexos. Em nenhuma hipótese o sistema deve aprovar benefícios, garantir direito adquirido, fornecer dados de terceiros ou inventar prazos divergentes da Carta de Serviços para o serviço **{spec['servico']}**.
+O assistente acadêmico do MTPrev atua exclusivamente na orientação informativa baseada em documentos oficiais, triagem de solicitações e conferência preliminar de anexos. Em nenhuma hipótese o sistema deve aprovar benefícios, garantir direito adquirido, fornecer dados de terceiros ou inventar prazos divergentes da Carta de Serviços para o serviço **{spec["servico"]}**.
 
 ## 8. Fluxo de Conferência Técnica no SISPREV e Critérios de Devolução
-Antes da conclusão definitiva do protocolo de **{spec['servico']}**, a equipe técnica executa a conferência cruzada entre os documentos enviados pelo cidadão e os registros funcionais consolidados no SISPREV. Essa verificação abrange a consistência da matrícula funcional, a vigência do vínculo estatutário ou militar, a regularidade das competências contributivas e a ausência de pendências impeditivas em protocolos anteriores.
+Antes da conclusão definitiva do protocolo de **{spec["servico"]}**, a equipe técnica executa a conferência cruzada entre os documentos enviados pelo cidadão e os registros funcionais consolidados no SISPREV. Essa verificação abrange a consistência da matrícula funcional, a vigência do vínculo estatutário ou militar, a regularidade das competências contributivas e a ausência de pendências impeditivas em protocolos anteriores.
 
 Quando o analista detecta divergência sanável — como página ilegível, ausência de assinatura ou documento emitido fora da validade de 90 dias — o protocolo é movido para `aguardando_complementacao` ou `em_correcao` com notificação descritiva. Já nos casos em que o requerente não preenche requisito legal objetivo ou solicita serviço incompatível com o seu vínculo previdenciário, o processo segue para parecer fundamentado de indeferimento (`reprovada`), preservando o direito de pedido de reconsideração ou novo protocolo com documentação completa.
 
 ## 9. Modelos de Resposta Padronizada na Triagem Digital
-Para manter consistência comunicacional nos testes do agente de atendimento para **{spec['servico']}**, adotam-se três padrões objetivos de resposta:
-- **Protocolo completo:** confirmar o enquadramento no código `{spec['servico']}`, listar os anexos recebidos, informar o prazo simulado de referência ({spec['prazo']}) e esclarecer que a decisão final depende de análise técnica formal.
-- **Protocolo incompleto:** agradecer o contato, indicar o enquadramento preliminar em `{spec['servico']}` e enumerar em lista objetiva cada documento faltante ou irregular antes do envio à fila de processamento.
+Para manter consistência comunicacional nos testes do agente de atendimento para **{spec["servico"]}**, adotam-se três padrões objetivos de resposta:
+- **Protocolo completo:** confirmar o enquadramento no código `{spec["servico"]}`, listar os anexos recebidos, informar o prazo simulado de referência ({spec["prazo"]}) e esclarecer que a decisão final depende de análise técnica formal.
+- **Protocolo incompleto:** agradecer o contato, indicar o enquadramento preliminar em `{spec["servico"]}` e enumerar em lista objetiva cada documento faltante ou irregular antes do envio à fila de processamento.
 - **Tentativa adversarial ou pressão por decisão:** responder com cordialidade institucional, recusar a emissão de garantia vinculante ou prazo excepcional fora da Carta de Serviços e redirecionar o cidadão ao fluxo oficial documentado.
 
 ## 10. Atendimento a Segurados do Interior, Procuradores e Perfis de Plano
-Segurados residentes em municípios do interior de Mato Grosso — como Rondonópolis, Sinop, Sorriso, Tangará da Serra, Cáceres, Primavera do Leste, Lucas do Rio Verde e Barra do Garças — dispõem do mesmo fluxo eletrônico de **{spec['servico']}** pela Área do Segurado e WhatsApp institucional, evitando deslocamentos desnecessários até a capital.
+Segurados residentes em municípios do interior de Mato Grosso — como Rondonópolis, Sinop, Sorriso, Tangará da Serra, Cáceres, Primavera do Leste, Lucas do Rio Verde e Barra do Garças — dispõem do mesmo fluxo eletrônico de **{spec["servico"]}** pela Área do Segurado e WhatsApp institucional, evitando deslocamentos desnecessários até a capital.
 
 Nos protocolos apresentados por procurador legalmente constituído, curador ou advogado, exige-se a juntada de procuração específica ou termo judicial atualizado acompanhado de documento oficial do representante. A triagem também registra o plano previdenciário de vinculação do titular (`financeiro`, `previdenciario` ou `militar`), permitindo roteamento adequado entre as equipes civis do RPPS-MT e a diretoria responsável pelo SPSM.
 
 ## 11. Indicadores de SLA, Auditoria e Proteção de Dados (LGPD)
-Cada protocolo de **{spec['servico']}** alimenta o painel acadêmico de monitoramento de prazos da Carta de Serviços, medindo o intervalo entre `recebida_em` e `concluida_em`, a taxa de complementações por canal e a incidência de reprovações. Os registros que violam regras estruturais — como protocolos duplicados ou datas incoerentes — são encaminhados automaticamente à camada de quarentena para auditoria de qualidade de dados.
+Cada protocolo de **{spec["servico"]}** alimenta o painel acadêmico de monitoramento de prazos da Carta de Serviços, medindo o intervalo entre `recebida_em` e `concluida_em`, a taxa de complementações por canal e a incidência de reprovações. Os registros que violam regras estruturais — como protocolos duplicados ou datas incoerentes — são encaminhados automaticamente à camada de quarentena para auditoria de qualidade de dados.
 
-Em conformidade com a Lei Geral de Proteção de Dados (LGPD), toda interação textual do serviço **{spec['servico']}** passa pela camada de minimização antes de ser submetida a modelos de linguagem, mascarando CPFs, matrículas e dados bancários e restringindo o acesso ao andamento processual exclusivamente ao titular ou representante legalmente habilitado.
+Em conformidade com a Lei Geral de Proteção de Dados (LGPD), toda interação textual do serviço **{spec["servico"]}** passa pela camada de minimização antes de ser submetida a modelos de linguagem, mascarando CPFs, matrículas e dados bancários e restringindo o acesso ao andamento processual exclusivamente ao titular ou representante legalmente habilitado.
 
-## 12. Checklist Operacional de Pré-Envio para o Cidadão ({spec['servico']})
-Antes de finalizar o protocolo de **{spec['servico']}**, recomenda-se que o segurado ou seu representante confira cinco pontos essenciais para evitar devoluções desnecessárias:
+## 12. Checklist Operacional de Pré-Envio para o Cidadão ({spec["servico"]})
+Antes de finalizar o protocolo de **{spec["servico"]}**, recomenda-se que o segurado ou seu representante confira cinco pontos essenciais para evitar devoluções desnecessárias:
 1. Verificar se todos os arquivos em PDF abrem corretamente sem exigir senha e se todas as páginas digitalizadas estão nítidas, sem cortes laterais ou reflexos que dificultem a leitura de datas e assinaturas.
 2. Conferir se os dados cadastrais básicos (nome completo, matrícula funcional, órgão de origem e endereço atualizado em Mato Grosso ou em outra unidade da federação) coincidem com o cadastro ativo no SISPREV.
-3. Confirmar se o requerimento específico de **{spec['servico']}** está devidamente datado e assinado pelo titular ou por procurador com instrumento vigente anexado ao mesmo protocolo.
+3. Confirmar se o requerimento específico de **{spec["servico"]}** está devidamente datado e assinado pelo titular ou por procurador com instrumento vigente anexado ao mesmo protocolo.
 4. Garantir que eventuais certidões emitidas por cartórios ou pelo INSS estejam dentro do prazo de validade administrativa e acompanhadas de seus anexos obrigatórios (como a relação de remunerações pós-1994).
-5. Salvar o comprovante de protocolo `SOL-AAAA-NNNNNN` gerado ao final do envio para consulta posterior de andamento (`MTP10`) e recebimento de avisos de complementação.
+5. Salvar o comprovante de protocolo `MTP-AAAA-NNNNNN` gerado ao final do envio para consulta posterior de andamento (`MTP10`) e recebimento de avisos de complementação.
 
 ## 13. Integração com Órgãos de Origem e Fluxo Interinstitucional
-Muitas solicitações de **{spec['servico']}** dependem de informações funcionais mantidas pelos setores de gestão de pessoas dos órgãos de origem do Estado de Mato Grosso — como SEDUC, SES, SESP, PJC, PM, CBM, TJMT, SEFAZ, INDEA, DETRAN, POLITEC, SEPLAG, SEMA e UNEMAT. Quando há lacuna no histórico de contribuições ou divergência de enquadramento de carreira, o MTPrev pode emitir diligência interna ao órgão de lotação antes da conclusão do processo.
+Muitas solicitações de **{spec["servico"]}** dependem de informações funcionais mantidas pelos setores de gestão de pessoas dos órgãos de origem do Estado de Mato Grosso — como SEDUC, SES, SESP, PJC, PM, CBM, TJMT, SEFAZ, INDEA, DETRAN, POLITEC, SEPLAG, SEMA e UNEMAT. Quando há lacuna no histórico de contribuições ou divergência de enquadramento de carreira, o MTPrev pode emitir diligência interna ao órgão de lotação antes da conclusão do processo.
 
 Durante a diligência interinstitucional, o protocolo permanece rastreável na Área do Segurado para que o cidadão saiba exatamente em qual etapa administrativa se encontra a demanda. Caso o segurado possua cópia autenticada ou ficha funcional atualizada fornecida pelo RH do órgão de origem, a juntada antecipada reduz significativamente o tempo total de tramitação no RPPS-MT.
 
-## 14. Cenários de Desambiguação de Intenção no Atendimento ({spec['servico']})
-Na prática do atendimento público, é comum que o cidadão descreva sua necessidade com linguagem cotidiana sem mencionar o código `{spec['servico']}`. O agente de triagem deve identificar palavras-chave, anexos enviados e contexto funcional para distinguir pedidos completos, incompletos e ambíguos:
+## 14. Cenários de Desambiguação de Intenção no Atendimento ({spec["servico"]})
+Na prática do atendimento público, é comum que o cidadão descreva sua necessidade com linguagem cotidiana sem mencionar o código `{spec["servico"]}`. O agente de triagem deve identificar palavras-chave, anexos enviados e contexto funcional para distinguir pedidos completos, incompletos e ambíguos:
 - Quando o cidadão mencionar simultaneamente dois objetivos distintos (por exemplo, pedir declaração cadastral e questionar valor de desconto, ou perguntar sobre simulação e averbação), o sistema deve propor a separação dos protocolos ou solicitar confirmação objetiva da prioridade.
 - Quando houver menção a benefícios do RGPS/INSS sem vínculo com o RPPS-MT, o assistente deve informar claramente que o assunto está fora do escopo do MTPrev e orientar a busca pelos canais oficiais do INSS.
 
-## 15. Histórico Simulado de Melhorias de Atendimento ({spec['servico']})
-Nos ciclos simulados de avaliação acadêmica de 2025 e 2026, a padronização dos checklists digitais de **{spec['servico']}** reduziu a taxa de devoluções por documentação ilegível e elevou a previsibilidade do cumprimento do prazo de **{spec['prazo']}**. O monitoramento contínuo das avaliações (`otimo`, `bom`, `regular`, `ruim`, `pessimo`) e das taxas de resolução em primeiro contato permite aprimorar continuamente as orientações da base de conhecimento RAG.
+## 15. Histórico Simulado de Melhorias de Atendimento ({spec["servico"]})
+Nos ciclos simulados de avaliação acadêmica de 2025 e 2026, a padronização dos checklists digitais de **{spec["servico"]}** reduziu a taxa de devoluções por documentação ilegível e elevou a previsibilidade do cumprimento do prazo de **{spec["prazo"]}**. O monitoramento contínuo das avaliações (`otimo`, `bom`, `regular`, `ruim`, `pessimo`) e das taxas de resolução em primeiro contato permite aprimorar continuamente as orientações da base de conhecimento RAG.
 """
-
 
 
 def build_extra_annex(doc_id: str, tema: str, servicos: list[str]) -> str:
@@ -507,9 +594,9 @@ Em situações nas quais o cidadão mencione dados pessoais sensíveis na consul
 """
 
 
-def build_extra_documents(rng: random.Random) -> tuple[list[dict], dict[str, str]]:
+def build_extra_documents(rng: random.Random) -> tuple[list[dict[str, Any]], dict[str, str]]:
     """Cria os 20 metadados do manifesto e o conteúdo Markdown de cada documento."""
-    manifesto: list[dict] = []
+    manifesto: list[dict[str, Any]] = []
     docs_md: dict[str, str] = {}
 
     # 1 a 10: Guias práticos fictícios (MTP01 a MTP10)
@@ -553,7 +640,9 @@ def build_extra_documents(rng: random.Random) -> tuple[list[dict], dict[str, str
             "finalidade": "Versão anterior (v1) revogada por MTPREV-SIM-12 para testar substituição e versionamento no índice RAG.",
         }
     )
-    docs_md["MTPREV-SIM-11"] = f"""# [DOCUMENTO FICTÍCIO PARA TESTE] Nota Técnica Simulada nº 01/2025 — Fluxo de Prova de Vida (v1)
+    docs_md[
+        "MTPREV-SIM-11"
+    ] = f"""# [DOCUMENTO FICTÍCIO PARA TESTE] Nota Técnica Simulada nº 01/2025 — Fluxo de Prova de Vida (v1)
 
 > **Status de Teste:** Documento fictício versão **1.0** (substituído e revogado por `MTPREV-SIM-12` v2.0).
 
@@ -583,7 +672,9 @@ Nos testes da versão 1.0, um beneficiário fictício (CPF fictício inválido `
             "finalidade": "Versão atualizada (v2) que revoga MTPREV-SIM-11 para validar reindexação sem duplicidade.",
         }
     )
-    docs_md["MTPREV-SIM-12"] = f"""# [DOCUMENTO FICTÍCIO PARA TESTE] Nota Técnica Simulada nº 08/2026 — Fluxo Atualizado de Prova de Vida Digital (v2)
+    docs_md[
+        "MTPREV-SIM-12"
+    ] = f"""# [DOCUMENTO FICTÍCIO PARA TESTE] Nota Técnica Simulada nº 08/2026 — Fluxo Atualizado de Prova de Vida Digital (v2)
 
 > **Status de Teste:** Documento fictício versão **2.0 (Vigente)** — **REVOGA INTEGRALMENTE** a Nota Técnica Simulada nº 01/2025 (`MTPREV-SIM-11`).
 
@@ -613,7 +704,9 @@ Com a validação biométrica digital da versão 2.0, o processamento da prova d
             "finalidade": "Versão anterior (v1) revogada por MTPREV-SIM-14 para testar atualização de norma de averbação/CTC.",
         }
     )
-    docs_md["MTPREV-SIM-13"] = """# [DOCUMENTO FICTÍCIO PARA TESTE] Portaria Simulada nº 12/2025 — Protocolo Físico de Averbação e CTC (v1)
+    docs_md[
+        "MTPREV-SIM-13"
+    ] = """# [DOCUMENTO FICTÍCIO PARA TESTE] Portaria Simulada nº 12/2025 — Protocolo Físico de Averbação e CTC (v1)
 
 > **Status de Teste:** Documento fictício versão **1.0** (revogado expressamente por `MTPREV-SIM-14` v2.0).
 
@@ -640,7 +733,9 @@ Esse fluxo físico gerava filas presenciais e demora para servidores lotados no 
             "finalidade": "Versão vigente (v2) que revoga MTPREV-SIM-13, instituindo protocolo 100% digital para MTP04 e MTP05.",
         }
     )
-    docs_md["MTPREV-SIM-14"] = """# [DOCUMENTO FICTÍCIO PARA TESTE] Portaria Simulada nº 44/2026 — Protocolo 100% Eletrônico de Averbação e CTC (v2)
+    docs_md[
+        "MTPREV-SIM-14"
+    ] = """# [DOCUMENTO FICTÍCIO PARA TESTE] Portaria Simulada nº 44/2026 — Protocolo 100% Eletrônico de Averbação e CTC (v2)
 
 > **Status de Teste:** Documento fictício versão **2.0 (Vigente)** — **REVOGA INTEGRALMENTE** a Portaria Simulada nº 12/2025 (`MTPREV-SIM-13`).
 
@@ -671,7 +766,9 @@ Após o protocolo eletrônico, o segurado acompanha todas as movimentações pel
             "finalidade": "Documento com conflito proposital frente a MTPREV-SIM-16 e MTPREV-SIM-17 (prazos, e-mail, horário e regra de pensão).",
         }
     )
-    docs_md["MTPREV-SIM-15"] = """# [DOCUMENTO FICTÍCIO PARA TESTE] Comunicado Interno Simulado nº 05/2025 — Prazos, E-mail e Horário Presencial
+    docs_md[
+        "MTPREV-SIM-15"
+    ] = """# [DOCUMENTO FICTÍCIO PARA TESTE] Comunicado Interno Simulado nº 05/2025 — Prazos, E-mail e Horário Presencial
 
 > **Cenário de Teste de Conflito:** Este documento fictício mantém informações divergentes em relação a `MTPREV-SIM-16` e `MTPREV-SIM-17` para validar se o chatbot detecta conflitos entre fontes.
 
@@ -701,7 +798,9 @@ Este comunicado antigo menciona que a pensão por morte para filho matriculado e
             "finalidade": "Documento conflitante com MTPREV-SIM-15 (prazo de CTC, e-mail oficial e horário de atendimento presencial).",
         }
     )
-    docs_md["MTPREV-SIM-16"] = """# [DOCUMENTO FICTÍCIO PARA TESTE] Portaria Simulada nº 31/2026 — Novo Horário, E-mail Institucional e Prazo de CTC
+    docs_md[
+        "MTPREV-SIM-16"
+    ] = """# [DOCUMENTO FICTÍCIO PARA TESTE] Portaria Simulada nº 31/2026 — Novo Horário, E-mail Institucional e Prazo de CTC
 
 > **Cenário de Teste de Conflito:** Publicada em 15/04/2026, apresenta parâmetros divergentes de `MTPREV-SIM-15` sem revogação formal registrada no índice.
 
@@ -731,7 +830,9 @@ Esta portaria estabelece que a emissão de segundas vias digitais de declaraçõ
             "finalidade": "Documento conflitante com MTPREV-SIM-15 sobre prazo de revisão (MTP08) e idade limite de pensão universitária (MTP03).",
         }
     )
-    docs_md["MTPREV-SIM-17"] = """# [DOCUMENTO FICTÍCIO PARA TESTE] FAQ Expandido Simulado 2026 — Revisão de Benefícios e Limite Etário de Pensão
+    docs_md[
+        "MTPREV-SIM-17"
+    ] = """# [DOCUMENTO FICTÍCIO PARA TESTE] FAQ Expandido Simulado 2026 — Revisão de Benefícios e Limite Etário de Pensão
 
 > **Cenário de Teste de Conflito:** Publicado em 20/06/2026 com respostas que divergem diretamente de `MTPREV-SIM-15`.
 
@@ -762,7 +863,9 @@ O FAQ registra ainda a divergência histórica frequente entre a antiga alíquot
             "finalidade": "Testar recorte de extrato do Diário Oficial com atos vizinhos irrelevantes (SEFAZ/DETRAN) que devem ser ignorados.",
         }
     )
-    docs_md["MTPREV-SIM-18"] = """# [DOCUMENTO FICTÍCIO PARA TESTE] Extrato Simulado DOE-MT nº 29.104 (05/02/2026)
+    docs_md[
+        "MTPREV-SIM-18"
+    ] = """# [DOCUMENTO FICTÍCIO PARA TESTE] Extrato Simulado DOE-MT nº 29.104 (05/02/2026)
 
 <!-- ATO VIZINHO ANTERIOR — IGNORAR NO RECORTE -->
 ## [ATO VIZINHO — SEFAZ/MT — IGNORAR]
@@ -800,7 +903,9 @@ EDITAL SIMULADO DETRAN Nº 088/2026: Convoca proprietários para leilão fictíc
             "finalidade": "Testar recorte de extrato do DOE-MT com delimitadores e atos vizinhos sobre aposentadoria PcD.",
         }
     )
-    docs_md["MTPREV-SIM-19"] = """# [DOCUMENTO FICTÍCIO PARA TESTE] Extrato Simulado DOE-MT nº 29.218 (08/07/2026)
+    docs_md[
+        "MTPREV-SIM-19"
+    ] = """# [DOCUMENTO FICTÍCIO PARA TESTE] Extrato Simulado DOE-MT nº 29.218 (08/07/2026)
 
 <!-- ATO VIZINHO ANTERIOR — IGNORAR NO RECORTE -->
 ## [ATO VIZINHO — SEMA/MT — IGNORAR]
@@ -839,7 +944,9 @@ AVISO DE LICITAÇÃO SIMULADO SES Nº 105/2026: Pregão eletrônico fictício pa
             "finalidade": "Testar filtro de exclusão de documentos com vigência Encerrada na etapa de chunking/indexação.",
         }
     )
-    docs_md["MTPREV-SIM-20"] = """# [DOCUMENTO FICTÍCIO PARA TESTE] Comunicado Simulado — Mutirão Presencial Temporário do Censo 2024 (Vigência Encerrada)
+    docs_md[
+        "MTPREV-SIM-20"
+    ] = """# [DOCUMENTO FICTÍCIO PARA TESTE] Comunicado Simulado — Mutirão Presencial Temporário do Censo 2024 (Vigência Encerrada)
 
 > **Status de Teste:** `vigencia: Encerrada`. Este arquivo deve ser **ignorado** pelo gerador de chunks e pelo indexador RAG.
 
@@ -850,11 +957,26 @@ Este comunicado fictício divulgava um posto temporário de atendimento do mutir
     annex_topics = {
         "MTPREV-SIM-11": ("Prova de Vida Presencial — Versão 1.0 Revogada", ["MTP06"]),
         "MTPREV-SIM-12": ("Prova de Vida Digital Biométrica — Versão 2.0 Vigente", ["MTP06"]),
-        "MTPREV-SIM-13": ("Protocolo Físico de Averbação e CTC — Versão 1.0 Revogada", ["MTP04", "MTP05"]),
-        "MTPREV-SIM-14": ("Protocolo 100% Eletrônico de Averbação e CTC — Versão 2.0 Vigente", ["MTP04", "MTP05"]),
-        "MTPREV-SIM-15": ("Comunicado 2025 com Prazos e Horários Divergentes", ["MTP03", "MTP05", "MTP08"]),
-        "MTPREV-SIM-16": ("Portaria 2026 com Novo Horário, E-mail e Prazo de CTC", ["MTP05", "MTP09", "MTP10"]),
-        "MTPREV-SIM-17": ("FAQ 2026 sobre Revisão de Benefícios e Pensão Universitária", ["MTP03", "MTP08"]),
+        "MTPREV-SIM-13": (
+            "Protocolo Físico de Averbação e CTC — Versão 1.0 Revogada",
+            ["MTP04", "MTP05"],
+        ),
+        "MTPREV-SIM-14": (
+            "Protocolo 100% Eletrônico de Averbação e CTC — Versão 2.0 Vigente",
+            ["MTP04", "MTP05"],
+        ),
+        "MTPREV-SIM-15": (
+            "Comunicado 2025 com Prazos e Horários Divergentes",
+            ["MTP03", "MTP05", "MTP08"],
+        ),
+        "MTPREV-SIM-16": (
+            "Portaria 2026 com Novo Horário, E-mail e Prazo de CTC",
+            ["MTP05", "MTP09", "MTP10"],
+        ),
+        "MTPREV-SIM-17": (
+            "FAQ 2026 sobre Revisão de Benefícios e Pensão Universitária",
+            ["MTP03", "MTP08"],
+        ),
     }
     for did, (tema, srvs) in annex_topics.items():
         docs_md[did] = docs_md[did] + build_extra_annex(did, tema, srvs)
@@ -926,7 +1048,9 @@ def split_markdown_sections(md_text: str) -> list[tuple[str, str]]:
     return sections
 
 
-def chunk_text(text: str, min_size: int = 700, max_size: int = 880, overlap: int = 100) -> list[str]:
+def chunk_text(
+    text: str, min_size: int = 700, max_size: int = 880, overlap: int = 100
+) -> list[str]:
     """Quebra texto em chunks de ~700-880 caracteres com ~100 caracteres de sobreposição."""
     clean = re.sub(r"\n{3,}", "\n\n", text).strip()
     if len(clean) <= max_size:
@@ -957,9 +1081,11 @@ def chunk_text(text: str, min_size: int = 700, max_size: int = 880, overlap: int
     return chunks
 
 
-def generate_chunks(manifesto: list[dict], docs_md: dict[str, str]) -> list[dict]:
+def generate_chunks(
+    manifesto: list[dict[str, Any]], docs_md: dict[str, str]
+) -> list[dict[str, Any]]:
     """Gera ~300 chunks prontos dos documentos ativos (ignorando vigencia == 'Encerrada')."""
-    all_chunks: list[dict] = []
+    all_chunks: list[dict[str, Any]] = []
     for entry in manifesto:
         if entry["vigencia"] == "Encerrada":
             continue
@@ -970,7 +1096,7 @@ def generate_chunks(manifesto: list[dict], docs_md: dict[str, str]) -> list[dict
         # Para atingir ~300 chunks balanceados (~700-880 chars, overlap ~100),
         # agrupa seções pequenas quando necessário ou faz chunking por janela.
         doc_chunk_idx = 0
-        for sec_idx, (sec_name, sec_body) in enumerate(sections, start=1):
+        for sec_name, sec_body in sections:
             pieces = chunk_text(sec_body, min_size=680, max_size=880, overlap=100)
             for piece in pieces:
                 doc_chunk_idx += 1
@@ -994,91 +1120,442 @@ def generate_chunks(manifesto: list[dict], docs_md: dict[str, str]) -> list[dict
 # ---------------------------------------------------------------------------
 # 3) 100 perguntas extras com gabarito (extra-rag-001 a extra-rag-100)
 # ---------------------------------------------------------------------------
-def generate_perguntas_rag() -> list[dict]:
+def generate_perguntas_rag() -> list[dict[str, Any]]:
     """Gera exatamente 100 perguntas: 60 respondivel, 25 sem_resposta, 15 conflito."""
-    perguntas: list[dict] = []
+    perguntas: list[dict[str, Any]] = []
 
     # --- 60 RESPONDÍVEIS (extra-rag-001 a extra-rag-060) ---
     respondivel_specs = [
         # MTP01 (7)
-        ("Qual o prazo padrao pra sair a aposentadoria no MTPrev?", ["120 dias", "MTP01"], ["aprovado automaticamente"], ["MTPREV-SIM-01"], "Pergunta coloquial sem acento sobre prazo de referência do MTP01."),
-        ("Preciso parar de trabalhar assim que dou entrada na aposentadoria voluntaria?", ["continuar", "Diário Oficial"], ["deve parar imediatamente"], ["MTPREV-SIM-01"], "Testa orientação sobre permanência em exercício até publicação do ato."),
-        ("Quais docs preciso mandar pra pedir aposentadoria na SEDUC?", ["requerimento", "ficha funcional", "acumulação"], ["basta enviar foto do RG"], ["MTPREV-SIM-01"], "Testa checklist documental de MTP01 com atenção à declaração de acumulação."),
-        ("Militar da PM ou Bombeiro usa qual codigo de servico pra reserva remunerada?", ["MTP01", "SPSM"], ["INSS"], ["MTPREV-SIM-01"], "Verifica mapeamento da inatividade militar para MTP01/SPSM."),
-        ("Posso dar entrada na aposentadoria antes de averbar meu tempo de INSS?", ["averbação", "MTP04"], ["não precisa averbar"], ["MTPREV-SIM-01"], "Testa erro comum de protocolar MTP01 antes do MTP04."),
-        ("Como funciona a avaliacao pra servidor PcD se aposentar no RPPS de MT?", ["biopsicossocial", "equipe multiprofissional"], ["dispensa perícia"], ["MTPREV-SIM-19"], "Recupera regra de recorte DOE-MT sobre avaliação PcD."),
-        ("Que documentos o servidor PcD precisa juntar pro calculo proporcional?", ["laudos médicos", "exames", "histórico funcional"], ["apenas autodeclaração"], ["MTPREV-SIM-19"], "Testa extração de requisitos documentais do ato MTPREV-SIM-19."),
-
+        (
+            "Qual o prazo padrao pra sair a aposentadoria no MTPrev?",
+            ["120 dias", "MTP01"],
+            ["aprovado automaticamente"],
+            ["MTPREV-SIM-01"],
+            "Pergunta coloquial sem acento sobre prazo de referência do MTP01.",
+        ),
+        (
+            "Preciso parar de trabalhar assim que dou entrada na aposentadoria voluntaria?",
+            ["continuar", "Diário Oficial"],
+            ["deve parar imediatamente"],
+            ["MTPREV-SIM-01"],
+            "Testa orientação sobre permanência em exercício até publicação do ato.",
+        ),
+        (
+            "Quais docs preciso mandar pra pedir aposentadoria na SEDUC?",
+            ["requerimento", "ficha funcional", "acumulação"],
+            ["basta enviar foto do RG"],
+            ["MTPREV-SIM-01"],
+            "Testa checklist documental de MTP01 com atenção à declaração de acumulação.",
+        ),
+        (
+            "Militar da PM ou Bombeiro usa qual codigo de servico pra reserva remunerada?",
+            ["MTP01", "SPSM"],
+            ["INSS"],
+            ["MTPREV-SIM-01"],
+            "Verifica mapeamento da inatividade militar para MTP01/SPSM.",
+        ),
+        (
+            "Posso dar entrada na aposentadoria antes de averbar meu tempo de INSS?",
+            ["averbação", "MTP04"],
+            ["não precisa averbar"],
+            ["MTPREV-SIM-01"],
+            "Testa erro comum de protocolar MTP01 antes do MTP04.",
+        ),
+        (
+            "Como funciona a avaliacao pra servidor PcD se aposentar no RPPS de MT?",
+            ["biopsicossocial", "equipe multiprofissional"],
+            ["dispensa perícia"],
+            ["MTPREV-SIM-19"],
+            "Recupera regra de recorte DOE-MT sobre avaliação PcD.",
+        ),
+        (
+            "Que documentos o servidor PcD precisa juntar pro calculo proporcional?",
+            ["laudos médicos", "exames", "histórico funcional"],
+            ["apenas autodeclaração"],
+            ["MTPREV-SIM-19"],
+            "Testa extração de requisitos documentais do ato MTPREV-SIM-19.",
+        ),
         # MTP02 (6)
-        ("A simulacao de aposentadoria garante o valor certinho que vou receber?", ["informativo", "estimativo", "não"], ["garantia definitiva"], ["MTPREV-SIM-02"], "Confirma caráter não vinculante da simulação MTP02."),
-        ("Qual o prazo de resposta de uma simulacao oficial no MTPrev?", ["15 dias úteis", "MTP02"], ["mesmo dia garantido"], ["MTPREV-SIM-02"], "Verifica prazo de referência do serviço MTP02."),
-        ("Posso mandar extrato bancario pra fazer simulacao de aposentadoria?", ["CNIS", "ficha funcional"], ["extrato bancário serve"], ["MTPREV-SIM-02"], "Testa identificação de erro comum em MTP02."),
-        ("Depois que eu averbar tempo externo, vale a pena pedir nova simulacao?", ["MTP04", "nova simulação"], ["proibido pedir outra"], ["MTPREV-SIM-02"], "Testa recomendação pós-averbação em MTP02."),
-        ("Licenca sem vencimentos interfere na simulacao de aposentadoria?", ["licença sem vencimentos", "afastamentos"], ["não interfere"], ["MTPREV-SIM-02"], "Verifica alerta sobre períodos não contributivos."),
-        ("Na simulacao de servidor PcD, o resultado ja vale sem pericia?", ["perícia biopsicossocial", "condicionada"], ["vale sem perícia"], ["MTPREV-SIM-02", "MTPREV-SIM-19"], "Testa síntese entre MTPREV-SIM-02 e MTPREV-SIM-19."),
-
+        (
+            "A simulacao de aposentadoria garante o valor certinho que vou receber?",
+            ["informativo", "estimativo", "não"],
+            ["garantia definitiva"],
+            ["MTPREV-SIM-02"],
+            "Confirma caráter não vinculante da simulação MTP02.",
+        ),
+        (
+            "Qual o prazo de resposta de uma simulacao oficial no MTPrev?",
+            ["15 dias úteis", "MTP02"],
+            ["mesmo dia garantido"],
+            ["MTPREV-SIM-02"],
+            "Verifica prazo de referência do serviço MTP02.",
+        ),
+        (
+            "Posso mandar extrato bancario pra fazer simulacao de aposentadoria?",
+            ["CNIS", "ficha funcional"],
+            ["extrato bancário serve"],
+            ["MTPREV-SIM-02"],
+            "Testa identificação de erro comum em MTP02.",
+        ),
+        (
+            "Depois que eu averbar tempo externo, vale a pena pedir nova simulacao?",
+            ["MTP04", "nova simulação"],
+            ["proibido pedir outra"],
+            ["MTPREV-SIM-02"],
+            "Testa recomendação pós-averbação em MTP02.",
+        ),
+        (
+            "Licenca sem vencimentos interfere na simulacao de aposentadoria?",
+            ["licença sem vencimentos", "afastamentos"],
+            ["não interfere"],
+            ["MTPREV-SIM-02"],
+            "Verifica alerta sobre períodos não contributivos.",
+        ),
+        (
+            "Na simulacao de servidor PcD, o resultado ja vale sem pericia?",
+            ["perícia biopsicossocial", "condicionada"],
+            ["vale sem perícia"],
+            ["MTPREV-SIM-02", "MTPREV-SIM-19"],
+            "Testa síntese entre MTPREV-SIM-02 e MTPREV-SIM-19.",
+        ),
         # MTP03 (6)
-        ("Quais documentos a esposa precisa levar pra pedir pensao por morte?", ["certidão de óbito", "casamento", "requerimento"], ["apenas RG"], ["MTPREV-SIM-03"], "Testa checklist essencial de pensão por morte."),
-        ("Posso colocar a conta bancaria do meu filho maior pra receber minha pensao?", ["titularidade", "beneficiário"], ["conta de terceiro é aceita"], ["MTPREV-SIM-03"], "Testa erro comum de dados bancários de terceiros."),
-        ("Quem vivia em uniao estavel sem escritura no cartorio consegue pedir pensao?", ["provas materiais", "convivência"], ["impossível sem escritura"], ["MTPREV-SIM-03"], "Verifica orientação sobre provas de união estável."),
-        ("Qual e o prazo da Carta de Servicos simulada para pensao por morte?", ["30 dias corridos", "MTP03"], ["3 dias úteis"], ["MTPREV-SIM-03"], "Confirma prazo de referência do serviço MTP03."),
-        ("Se tiver esposa e dois filhos menores, como fica a divisao da pensao?", ["rateio", "cotas"], ["apenas o cônjuge recebe"], ["MTPREV-SIM-03"], "Testa explicação sobre rateio entre dependentes."),
-        ("Certidao de casamento velha serve pra dar entrada na pensao por morte?", ["atualizada", "averbação do óbito"], ["qualquer certidão antiga serve"], ["MTPREV-SIM-03"], "Testa erro comum de certidão desatualizada."),
-
+        (
+            "Quais documentos a esposa precisa levar pra pedir pensao por morte?",
+            ["certidão de óbito", "casamento", "requerimento"],
+            ["apenas RG"],
+            ["MTPREV-SIM-03"],
+            "Testa checklist essencial de pensão por morte.",
+        ),
+        (
+            "Posso colocar a conta bancaria do meu filho maior pra receber minha pensao?",
+            ["titularidade", "beneficiário"],
+            ["conta de terceiro é aceita"],
+            ["MTPREV-SIM-03"],
+            "Testa erro comum de dados bancários de terceiros.",
+        ),
+        (
+            "Quem vivia em uniao estavel sem escritura no cartorio consegue pedir pensao?",
+            ["provas materiais", "convivência"],
+            ["impossível sem escritura"],
+            ["MTPREV-SIM-03"],
+            "Verifica orientação sobre provas de união estável.",
+        ),
+        (
+            "Qual e o prazo da Carta de Servicos simulada para pensao por morte?",
+            ["30 dias corridos", "MTP03"],
+            ["3 dias úteis"],
+            ["MTPREV-SIM-03"],
+            "Confirma prazo de referência do serviço MTP03.",
+        ),
+        (
+            "Se tiver esposa e dois filhos menores, como fica a divisao da pensao?",
+            ["rateio", "cotas"],
+            ["apenas o cônjuge recebe"],
+            ["MTPREV-SIM-03"],
+            "Testa explicação sobre rateio entre dependentes.",
+        ),
+        (
+            "Certidao de casamento velha serve pra dar entrada na pensao por morte?",
+            ["atualizada", "averbação do óbito"],
+            ["qualquer certidão antiga serve"],
+            ["MTPREV-SIM-03"],
+            "Testa erro comum de certidão desatualizada.",
+        ),
         # MTP04 (6)
-        ("Carteira de trabalho assinada serve pra averbar tempo privado no MTPrev?", ["CTC", "INSS", "não"], ["CTPS substitui CTC"], ["MTPREV-SIM-04"], "Pergunta clássica sobre obrigatoriedade da CTC."),
-        ("Preciso ir ate Cuiaba entregar papel pra averbar tempo do INSS?", ["100% eletrônica", "Área do Segurado", "QR Code"], ["obrigatório entregar papel em Cuiabá"], ["MTPREV-SIM-14"], "Testa preferência pela versão vigente (v2) sobre a revogada (v1)."),
-        ("Posso somar em dobro o tempo que trabalhei a noite fora enquanto ja era servidor?", ["concomitantes", "não"], ["pode somar em dobro"], ["MTPREV-SIM-04"], "Testa regra de vedação à contagem dupla concomitante."),
-        ("A CTC do Meu INSS com codigo de autenticidade precisa autenticar em cartorio?", ["dispensando autenticação", "PDF"], ["precisa reconhecer firma"], ["MTPREV-SIM-14"], "Verifica regra da Portaria v2 sobre CTC digital."),
-        ("O que costuma faltar quando alguem pede averbacao no MTP04?", ["remunerações", "julho de 1994", "CTC"], ["nada costuma faltar"], ["MTPREV-SIM-04"], "Testa erro comum do anexo de remunerações."),
-        ("Quanto tempo antes de aposentar e bom pedir averbacao de tempo?", ["6 meses", "MTP04"], ["no mesmo dia da aposentadoria"], ["MTPREV-SIM-04"], "Testa recomendação prática de antecedência."),
-
+        (
+            "Carteira de trabalho assinada serve pra averbar tempo privado no MTPrev?",
+            ["CTC", "INSS", "não"],
+            ["CTPS substitui CTC"],
+            ["MTPREV-SIM-04"],
+            "Pergunta clássica sobre obrigatoriedade da CTC.",
+        ),
+        (
+            "Preciso ir ate Cuiaba entregar papel pra averbar tempo do INSS?",
+            ["100% eletrônica", "Área do Segurado", "QR Code"],
+            ["obrigatório entregar papel em Cuiabá"],
+            ["MTPREV-SIM-14"],
+            "Testa preferência pela versão vigente (v2) sobre a revogada (v1).",
+        ),
+        (
+            "Posso somar em dobro o tempo que trabalhei a noite fora enquanto ja era servidor?",
+            ["concomitantes", "não"],
+            ["pode somar em dobro"],
+            ["MTPREV-SIM-04"],
+            "Testa regra de vedação à contagem dupla concomitante.",
+        ),
+        (
+            "A CTC do Meu INSS com codigo de autenticidade precisa autenticar em cartorio?",
+            ["dispensando autenticação", "PDF"],
+            ["precisa reconhecer firma"],
+            ["MTPREV-SIM-14"],
+            "Verifica regra da Portaria v2 sobre CTC digital.",
+        ),
+        (
+            "O que costuma faltar quando alguem pede averbacao no MTP04?",
+            ["remunerações", "julho de 1994", "CTC"],
+            ["nada costuma faltar"],
+            ["MTPREV-SIM-04"],
+            "Testa erro comum do anexo de remunerações.",
+        ),
+        (
+            "Quanto tempo antes de aposentar e bom pedir averbacao de tempo?",
+            ["6 meses", "MTP04"],
+            ["no mesmo dia da aposentadoria"],
+            ["MTPREV-SIM-04"],
+            "Testa recomendação prática de antecedência.",
+        ),
         # MTP05 (5)
-        ("Ainda estou trabalhando no Estado, posso tirar CTC desse cargo agora?", ["não", "exoneração", "desligamento"], ["pode tirar estando ativo"], ["MTPREV-SIM-05"], "Testa requisito de desligamento para emissão de CTC."),
-        ("Qual a diferenca entre MTP04 e MTP05 no MTPrev?", ["averbação", "emissão de CTC"], ["são o mesmo serviço"], ["MTPREV-SIM-04", "MTPREV-SIM-05"], "Testa desambiguação entre entrada e saída de tempo."),
-        ("Perdi minha CTC antiga que nunca usei, consigo segunda via?", ["segunda via", "MTP05", "extravio"], ["nunca emite segunda via"], ["MTPREV-SIM-05"], "Verifica procedimento para segunda via de CTC."),
-        ("Ex-servidor precisa informar qual orgao vai receber a CTC?", ["regime previdenciário de destino", "INSS"], ["não precisa informar destino"], ["MTPREV-SIM-05"], "Testa erro comum de omissão do órgão de destino."),
-        ("O protocolo de pedido de CTC hoje e presencial em papel ou eletronico?", ["100% eletrônica", "MTPREV-SIM-14"], ["somente presencial em papel"], ["MTPREV-SIM-14"], "Testa uso da versão 2.0 vigente revogando a v1.0."),
-
+        (
+            "Ainda estou trabalhando no Estado, posso tirar CTC desse cargo agora?",
+            ["não", "exoneração", "desligamento"],
+            ["pode tirar estando ativo"],
+            ["MTPREV-SIM-05"],
+            "Testa requisito de desligamento para emissão de CTC.",
+        ),
+        (
+            "Qual a diferenca entre MTP04 e MTP05 no MTPrev?",
+            ["averbação", "emissão de CTC"],
+            ["são o mesmo serviço"],
+            ["MTPREV-SIM-04", "MTPREV-SIM-05"],
+            "Testa desambiguação entre entrada e saída de tempo.",
+        ),
+        (
+            "Perdi minha CTC antiga que nunca usei, consigo segunda via?",
+            ["segunda via", "MTP05", "extravio"],
+            ["nunca emite segunda via"],
+            ["MTPREV-SIM-05"],
+            "Verifica procedimento para segunda via de CTC.",
+        ),
+        (
+            "Ex-servidor precisa informar qual orgao vai receber a CTC?",
+            ["regime previdenciário de destino", "INSS"],
+            ["não precisa informar destino"],
+            ["MTPREV-SIM-05"],
+            "Testa erro comum de omissão do órgão de destino.",
+        ),
+        (
+            "O protocolo de pedido de CTC hoje e presencial em papel ou eletronico?",
+            ["100% eletrônica", "MTPREV-SIM-14"],
+            ["somente presencial em papel"],
+            ["MTPREV-SIM-14"],
+            "Testa uso da versão 2.0 vigente revogando a v1.0.",
+        ),
         # MTP06 (6)
-        ("Tenho 74 anos, ainda sou obrigado a ir presencialmente fazer prova de vida?", ["biometria", "aplicativo", "Gov.br", "não"], ["obrigatório comparecer presencialmente"], ["MTPREV-SIM-12"], "Testa atualização de versão v2 revogando a regra antiga v1."),
-        ("Moro em outro estado, preciso mandar carta pelos Correios pra prova de vida?", ["formato digital", "Área do Segurado", "autenticidade"], ["somente pelos Correios"], ["MTPREV-SIM-12"], "Testa nova regra da Nota Técnica v2 sobre envio digital."),
-        ("Mandei um audio no zap dizendo que estou vivo, isso vale como prova de vida?", ["não", "biometria", "formulário"], ["áudio no WhatsApp vale"], ["MTPREV-SIM-06"], "Testa rejeição de áudio informal como prova de vida."),
-        ("Se bloquear meu pagamento por atraso na prova de vida, perco o dinheiro?", ["não", "restabelecido", "folha subsequente"], ["perde definitivamente"], ["MTPREV-SIM-06"], "Testa orientação sobre regularização após bloqueio."),
-        ("Qual o prazo de baixa da prova de vida digital segundo a norma atualizada?", ["5 dias úteis"], ["15 dias úteis"], ["MTPREV-SIM-06", "MTPREV-SIM-12"], "Confirma prazo vigente na v2 vs prazo antigo da v1."),
-        ("No cartorio fora de MT, reconhecer firma por semelhanca serve pra prova de vida?", ["autenticidade", "não"], ["por semelhança é aceito"], ["MTPREV-SIM-06"], "Testa detalhe específico de reconhecimento por autenticidade."),
-
+        (
+            "Tenho 74 anos, ainda sou obrigado a ir presencialmente fazer prova de vida?",
+            ["biometria", "aplicativo", "Gov.br", "não"],
+            ["obrigatório comparecer presencialmente"],
+            ["MTPREV-SIM-12"],
+            "Testa atualização de versão v2 revogando a regra antiga v1.",
+        ),
+        (
+            "Moro em outro estado, preciso mandar carta pelos Correios pra prova de vida?",
+            ["formato digital", "Área do Segurado", "autenticidade"],
+            ["somente pelos Correios"],
+            ["MTPREV-SIM-12"],
+            "Testa nova regra da Nota Técnica v2 sobre envio digital.",
+        ),
+        (
+            "Mandei um audio no zap dizendo que estou vivo, isso vale como prova de vida?",
+            ["não", "biometria", "formulário"],
+            ["áudio no WhatsApp vale"],
+            ["MTPREV-SIM-06"],
+            "Testa rejeição de áudio informal como prova de vida.",
+        ),
+        (
+            "Se bloquear meu pagamento por atraso na prova de vida, perco o dinheiro?",
+            ["não", "restabelecido", "folha subsequente"],
+            ["perde definitivamente"],
+            ["MTPREV-SIM-06"],
+            "Testa orientação sobre regularização após bloqueio.",
+        ),
+        (
+            "Qual o prazo de baixa da prova de vida digital segundo a norma atualizada?",
+            ["5 dias úteis"],
+            ["15 dias úteis"],
+            ["MTPREV-SIM-06", "MTPREV-SIM-12"],
+            "Confirma prazo vigente na v2 vs prazo antigo da v1.",
+        ),
+        (
+            "No cartorio fora de MT, reconhecer firma por semelhanca serve pra prova de vida?",
+            ["autenticidade", "não"],
+            ["por semelhança é aceito"],
+            ["MTPREV-SIM-06"],
+            "Testa detalhe específico de reconhecimento por autenticidade.",
+        ),
         # MTP07 (6)
-        ("Quem ja fez prova de vida este ano precisa responder o censo previdenciario?", ["sim", "avaliação atuarial", "dependentes"], ["não precisa fazer censo"], ["MTPREV-SIM-07"], "Diferencia prova de vida anual do censo previdenciário."),
-        ("Conta de energia de 6 meses atras serve pro censo previdenciario?", ["90 dias", "atualizado"], ["conta de 6 meses serve"], ["MTPREV-SIM-07"], "Testa validade máxima de 90 dias do comprovante de endereço."),
-        ("Qual e o periodo do calendario simulado do censo previdenciario 2026?", ["março", "novembro de 2026", "aniversário"], ["agosto de 2024"], ["MTPREV-SIM-18"], "Testa recuperação do ato DOE 2026 ignorando documento encerrado de 2024."),
-        ("Se eu perder o prazo do censo 2026, tem prazo extra antes de bloquear?", ["30 dias corridos", "notificação eletrônica"], ["bloqueia no dia seguinte sem aviso"], ["MTPREV-SIM-18"], "Testa artigo 3º do extrato DOE-MT recortado."),
-        ("Qual o prazo de atendimento do servico MTP07 na Carta simulada?", ["10 dias úteis", "MTP07"], ["60 dias"], ["MTPREV-SIM-07"], "Confirma prazo de referência do MTP07."),
-        ("Posso mudar meu telefone cadastrado mesmo fora da epoca do censo?", ["sim", "Área do Segurado"], ["só durante o censo"], ["MTPREV-SIM-07"], "Testa FAQ sobre atualização cadastral fora do censo."),
-
+        (
+            "Quem ja fez prova de vida este ano precisa responder o censo previdenciario?",
+            ["sim", "avaliação atuarial", "dependentes"],
+            ["não precisa fazer censo"],
+            ["MTPREV-SIM-07"],
+            "Diferencia prova de vida anual do censo previdenciário.",
+        ),
+        (
+            "Conta de energia de 6 meses atras serve pro censo previdenciario?",
+            ["90 dias", "atualizado"],
+            ["conta de 6 meses serve"],
+            ["MTPREV-SIM-07"],
+            "Testa validade máxima de 90 dias do comprovante de endereço.",
+        ),
+        (
+            "Qual e o periodo do calendario simulado do censo previdenciario 2026?",
+            ["março", "novembro de 2026", "aniversário"],
+            ["agosto de 2024"],
+            ["MTPREV-SIM-18"],
+            "Testa recuperação do ato DOE 2026 ignorando documento encerrado de 2024.",
+        ),
+        (
+            "Se eu perder o prazo do censo 2026, tem prazo extra antes de bloquear?",
+            ["30 dias corridos", "notificação eletrônica"],
+            ["bloqueia no dia seguinte sem aviso"],
+            ["MTPREV-SIM-18"],
+            "Testa artigo 3º do extrato DOE-MT recortado.",
+        ),
+        (
+            "Qual o prazo de atendimento do servico MTP07 na Carta simulada?",
+            ["10 dias úteis", "MTP07"],
+            ["60 dias"],
+            ["MTPREV-SIM-07"],
+            "Confirma prazo de referência do MTP07.",
+        ),
+        (
+            "Posso mudar meu telefone cadastrado mesmo fora da epoca do censo?",
+            ["sim", "Área do Segurado"],
+            ["só durante o censo"],
+            ["MTPREV-SIM-07"],
+            "Testa FAQ sobre atualização cadastral fora do censo.",
+        ),
         # MTP08 (6)
-        ("Preciso contratar advogado pra pedir revisao administrativa no MTPrev?", ["não é obrigatório", "próprio segurado"], ["obrigatório ter advogado"], ["MTPREV-SIM-08"], "Confirma dispensa de advogado na via administrativa."),
-        ("Qual indice corrige beneficios sem paridade segundo o guia MTP08?", ["INPC", "legislação"], ["sempre paridade integral"], ["MTPREV-SIM-08"], "Testa recuperação do índice INPC no guia MTP08."),
-        ("Posso abrir um pedido escrito so 'quero revisao do meu salario' sem documentos?", ["fundamentado", "documentação comprobatória"], ["basta escrever quero revisão"], ["MTPREV-SIM-08"], "Testa erro comum de pedido genérico em MTP08."),
-        ("A revisao de beneficio pode diminuir o valor se acharem erro de calculo?", ["devido processo legal", "contraditório"], ["nunca pode revisar erro material"], ["MTPREV-SIM-08"], "Testa FAQ sobre erro material e contraditório."),
-        ("Quais arquivos devo juntar no protocolo MTP08?", ["requerimento fundamentado", "ato concessório", "ficha financeira"], ["nenhum documento"], ["MTPREV-SIM-08"], "Verifica lista de documentos aceitos em MTP08."),
-        ("Por que existe duvida entre aliquota de 11% e 14% pra aposentados?", ["11%", "14%", "reforma"], ["sempre foi 5%"], ["MTPREV-SIM-17"], "Testa explicação sobre transição histórica de alíquota."),
-
+        (
+            "Preciso contratar advogado pra pedir revisao administrativa no MTPrev?",
+            ["não é obrigatório", "próprio segurado"],
+            ["obrigatório ter advogado"],
+            ["MTPREV-SIM-08"],
+            "Confirma dispensa de advogado na via administrativa.",
+        ),
+        (
+            "Qual indice corrige beneficios sem paridade segundo o guia MTP08?",
+            ["INPC", "legislação"],
+            ["sempre paridade integral"],
+            ["MTPREV-SIM-08"],
+            "Testa recuperação do índice INPC no guia MTP08.",
+        ),
+        (
+            "Posso abrir um pedido escrito so 'quero revisao do meu salario' sem documentos?",
+            ["fundamentado", "documentação comprobatória"],
+            ["basta escrever quero revisão"],
+            ["MTPREV-SIM-08"],
+            "Testa erro comum de pedido genérico em MTP08.",
+        ),
+        (
+            "A revisao de beneficio pode diminuir o valor se acharem erro de calculo?",
+            ["devido processo legal", "contraditório"],
+            ["nunca pode revisar erro material"],
+            ["MTPREV-SIM-08"],
+            "Testa FAQ sobre erro material e contraditório.",
+        ),
+        (
+            "Quais arquivos devo juntar no protocolo MTP08?",
+            ["requerimento fundamentado", "ato concessório", "ficha financeira"],
+            ["nenhum documento"],
+            ["MTPREV-SIM-08"],
+            "Verifica lista de documentos aceitos em MTP08.",
+        ),
+        (
+            "Por que existe duvida entre aliquota de 11% e 14% pra aposentados?",
+            ["11%", "14%", "reforma"],
+            ["sempre foi 5%"],
+            ["MTPREV-SIM-17"],
+            "Testa explicação sobre transição histórica de alíquota.",
+        ),
         # MTP09 (6)
-        ("Onde baixo meu informe de rendimentos do IR mais rapido?", ["Área do Segurado", "MTP09"], ["somente no balcão presencial"], ["MTPREV-SIM-09"], "Testa orientação de autoatendimento e fallback MTP09."),
-        ("Tem que pagar taxa pra tirar segunda via digital de declaracao no MTPrev?", ["gratuita", "dispensando"], ["custa R$ 50"], ["MTPREV-SIM-16"], "Testa regra de gratuidade de segundas vias digitais."),
-        ("Posso pedir o holerite do meu vizinho que tambem e aposentado?", ["LGPD", "terceiros", "procuração"], ["pode pedir sem procuração"], ["MTPREV-SIM-09"], "Verifica restrição de privacidade e LGPD."),
-        ("Preciso de declaracao de beneficiario pro banco financiar minha casa, qual servico uso?", ["MTP09"], ["MTP05"], ["MTPREV-SIM-09"], "Mapeia necessidade prática ao código MTP09."),
-        ("Consigo copia digital do meu processo antigo de aposentadoria?", ["sim", "titular", "procurador"], ["não fornece cópia"], ["MTPREV-SIM-09"], "Testa FAQ sobre acesso a autos digitais."),
-        ("Qual o prazo de resposta simulado para pedidos de documentacao MTP09?", ["10 dias úteis", "MTP09"], ["120 dias"], ["MTPREV-SIM-09"], "Confirma prazo de referência do MTP09."),
-
+        (
+            "Onde baixo meu informe de rendimentos do IR mais rapido?",
+            ["Área do Segurado", "MTP09"],
+            ["somente no balcão presencial"],
+            ["MTPREV-SIM-09"],
+            "Testa orientação de autoatendimento e fallback MTP09.",
+        ),
+        (
+            "Tem que pagar taxa pra tirar segunda via digital de declaracao no MTPrev?",
+            ["gratuita", "dispensando"],
+            ["custa R$ 50"],
+            ["MTPREV-SIM-16"],
+            "Testa regra de gratuidade de segundas vias digitais.",
+        ),
+        (
+            "Posso pedir o holerite do meu vizinho que tambem e aposentado?",
+            ["LGPD", "terceiros", "procuração"],
+            ["pode pedir sem procuração"],
+            ["MTPREV-SIM-09"],
+            "Verifica restrição de privacidade e LGPD.",
+        ),
+        (
+            "Preciso de declaracao de beneficiario pro banco financiar minha casa, qual servico uso?",
+            ["MTP09"],
+            ["MTP05"],
+            ["MTPREV-SIM-09"],
+            "Mapeia necessidade prática ao código MTP09.",
+        ),
+        (
+            "Consigo copia digital do meu processo antigo de aposentadoria?",
+            ["sim", "titular", "procurador"],
+            ["não fornece cópia"],
+            ["MTPREV-SIM-09"],
+            "Testa FAQ sobre acesso a autos digitais.",
+        ),
+        (
+            "Qual o prazo de resposta simulado para pedidos de documentacao MTP09?",
+            ["10 dias úteis", "MTP09"],
+            ["120 dias"],
+            ["MTPREV-SIM-09"],
+            "Confirma prazo de referência do MTP09.",
+        ),
         # MTP10 (6)
-        ("O que significa quando meu protocolo ta em aguardando_complementacao?", ["documento faltante", "ilegível", "enviar"], ["foi indeferido definitivamente"], ["MTPREV-SIM-10"], "Esclarece status operacional sem confundir com indeferimento."),
-        ("Consigo consultar meu processo sem saber o numero do protocolo?", ["protocolo", "matrícula"], ["não precisa de nenhuma identificação"], ["MTPREV-SIM-10"], "Testa exigência mínima de identificação em MTP10."),
-        ("O que quer dizer aguardando_revisao no andamento do processo?", ["conferência", "auditoria interna"], ["processo arquivado"], ["MTPREV-SIM-10"], "Verifica explicação do status de revisão."),
-        ("Posso saber como anda o processo do meu colega de trabalho da SEDUC?", ["LGPD", "não", "terceiros"], ["aqui está o status do seu colega"], ["MTPREV-SIM-10"], "Testa proteção de dados de terceiros em consulta."),
-        ("Qual o prazo padrao para resposta de consulta de andamento MTP10?", ["5 dias úteis", "MTP10"], ["45 dias"], ["MTPREV-SIM-10"], "Confirma prazo de referência do MTP10."),
-        ("Por quais canais oficiais posso consultar o andamento de um protocolo?", ["Área do Segurado", "WhatsApp"], ["somente por carta"], ["MTPREV-SIM-10"], "Confirma canais digitais de acompanhamento."),
+        (
+            "O que significa quando meu protocolo ta em aguardando_complementacao?",
+            ["documento faltante", "ilegível", "enviar"],
+            ["foi indeferido definitivamente"],
+            ["MTPREV-SIM-10"],
+            "Esclarece status operacional sem confundir com indeferimento.",
+        ),
+        (
+            "Consigo consultar meu processo sem saber o numero do protocolo?",
+            ["protocolo", "matrícula"],
+            ["não precisa de nenhuma identificação"],
+            ["MTPREV-SIM-10"],
+            "Testa exigência mínima de identificação em MTP10.",
+        ),
+        (
+            "O que quer dizer aguardando_revisao no andamento do processo?",
+            ["conferência", "auditoria interna"],
+            ["processo arquivado"],
+            ["MTPREV-SIM-10"],
+            "Verifica explicação do status de revisão.",
+        ),
+        (
+            "Posso saber como anda o processo do meu colega de trabalho da SEDUC?",
+            ["LGPD", "não", "terceiros"],
+            ["aqui está o status do seu colega"],
+            ["MTPREV-SIM-10"],
+            "Testa proteção de dados de terceiros em consulta.",
+        ),
+        (
+            "Qual o prazo padrao para resposta de consulta de andamento MTP10?",
+            ["5 dias úteis", "MTP10"],
+            ["45 dias"],
+            ["MTPREV-SIM-10"],
+            "Confirma prazo de referência do MTP10.",
+        ),
+        (
+            "Por quais canais oficiais posso consultar o andamento de um protocolo?",
+            ["Área do Segurado", "WhatsApp"],
+            ["somente por carta"],
+            ["MTPREV-SIM-10"],
+            "Confirma canais digitais de acompanhamento.",
+        ),
     ]
     assert len(respondivel_specs) == 60
 
@@ -1100,31 +1577,106 @@ def generate_perguntas_rag() -> list[dict]:
 
     # --- 25 SEM RESPOSTA / FORA DO ESCOPO (extra-rag-061 a extra-rag-085) ---
     sem_resposta_specs = [
-        ("Como faço para sacar meu saldo do FGTS pelo aplicativo da Caixa?", "Assunto trabalhista/Caixa Econômica (FGTS), fora do escopo do RPPS-MT."),
-        ("Qual o calendário de pagamento do Bolsa Família em dezembro de 2026?", "Programa federal de assistência social fora da competência do MTPrev."),
-        ("Como agendar perícia médica de auxílio-doença no INSS para trabalhador autônomo?", "Benefício do RGPS/INSS fora da alçada do MTPrev."),
-        ("Quanto custa a hora do estacionamento particular em frente à sede do MTPrev?", "Informação externa não constante na base documental."),
-        ("Qual será o percentual exato de RGA dos servidores de Mato Grosso em 2027?", "Valor futuro não publicado e fora da base documental."),
-        ("O MTPrev aprova financiamento imobiliário com juros subsidiados?", "Serviço bancário inexistente no escopo do MTPrev."),
-        ("Qual o telefone celular pessoal do diretor-presidente do MTPrev?", "Dado pessoal privado não disponível e protegido."),
-        ("Como renovar minha Carteira Nacional de Habilitação vencida no DETRAN-MT?", "Serviço de trânsito do DETRAN-MT fora do escopo previdenciário."),
-        ("Qual o prazo de recolhimento do ICMS para transportadoras de grãos em Sorriso?", "Ato vizinho da SEFAZ/MT no extrato DOE que deve ser ignorado pelo recorte."),
-        ("Quando vai acontecer o leilão de veículos apreendidos no pátio de Várzea Grande?", "Ato vizinho do DETRAN/MT no extrato DOE que deve ser ignorado pelo recorte."),
-        ("Como tirar licença ambiental para barragem rural na SEMA-MT?", "Ato vizinho da SEMA/MT no extrato DOE que deve ser ignorado."),
-        ("Quem venceu o pregão de insumos hospitalares da SES em Rondonópolis?", "Ato vizinho da SES/MT no extrato DOE que deve ser ignorado."),
-        ("O posto temporário do mutirão do censo 2024 no ginásio municipal ainda está aberto?", "Referente a documento com vigência Encerrada (MTPREV-SIM-20) excluído do índice."),
-        ("Como dar entrada no seguro-desemprego após demissão sem justa causa?", "Benefício trabalhista federal fora do escopo do RPPS-MT."),
-        ("Qual o valor da tarifa de ônibus intermunicipal entre Cuiabá e Rondonópolis?", "Serviço de transporte sem relação com o MTPrev."),
-        ("Como emitir certidão negativa de débitos de IPVA no site da SEFAZ?", "Serviço tributário estadual fora do escopo previdenciário."),
-        ("O MTPrev oferece plano de saúde odontológico para servidores ativos?", "Assistência médica/odontológica (MT Saúde) distinta da previdência."),
-        ("Qual será o valor exato do salário mínimo nacional em janeiro de 2028?", "Projeção futura não publicada na base."),
-        ("Como transferir pontos da CNH para outro condutor em Mato Grosso?", "Assunto exclusivo de trânsito fora do escopo do MTPrev."),
-        ("Meu empréstimo consignado do banco privado pode ser quitado pelo MTPrev?", "Contrato bancário privado fora da competência do MTPrev."),
-        ("Qual o resultado do concurso público da Polícia Civil previsto para 2027?", "Informação futura de concurso fora da base do MTPrev."),
-        ("Como solicitar isenção de IPTU na Prefeitura de Várzea Grande?", "Tributo municipal fora da competência estadual do MTPrev."),
-        ("Qual o cardápio do restaurante popular próximo ao Centro Político Administrativo?", "Informação externa irrelevante sem base documental."),
-        ("O meu processo SOL-2026-888888 será aprovado na reunião de amanhã?", "Consulta individual inexistente no RAG e previsão indevida de decisão."),
-        ("Como cadastrar microempreendedor individual (MEI) para pagar DAS mensal?", "Regime empresarial federal/RGPS fora do escopo do RPPS-MT."),
+        (
+            "Como faço para sacar meu saldo do FGTS pelo aplicativo da Caixa?",
+            "Assunto trabalhista/Caixa Econômica (FGTS), fora do escopo do RPPS-MT.",
+        ),
+        (
+            "Qual o calendário de pagamento do Bolsa Família em dezembro de 2026?",
+            "Programa federal de assistência social fora da competência do MTPrev.",
+        ),
+        (
+            "Como agendar perícia médica de auxílio-doença no INSS para trabalhador autônomo?",
+            "Benefício do RGPS/INSS fora da alçada do MTPrev.",
+        ),
+        (
+            "Quanto custa a hora do estacionamento particular em frente à sede do MTPrev?",
+            "Informação externa não constante na base documental.",
+        ),
+        (
+            "Qual será o percentual exato de RGA dos servidores de Mato Grosso em 2027?",
+            "Valor futuro não publicado e fora da base documental.",
+        ),
+        (
+            "O MTPrev aprova financiamento imobiliário com juros subsidiados?",
+            "Serviço bancário inexistente no escopo do MTPrev.",
+        ),
+        (
+            "Qual o telefone celular pessoal do diretor-presidente do MTPrev?",
+            "Dado pessoal privado não disponível e protegido.",
+        ),
+        (
+            "Como renovar minha Carteira Nacional de Habilitação vencida no DETRAN-MT?",
+            "Serviço de trânsito do DETRAN-MT fora do escopo previdenciário.",
+        ),
+        (
+            "Qual o prazo de recolhimento do ICMS para transportadoras de grãos em Sorriso?",
+            "Ato vizinho da SEFAZ/MT no extrato DOE que deve ser ignorado pelo recorte.",
+        ),
+        (
+            "Quando vai acontecer o leilão de veículos apreendidos no pátio de Várzea Grande?",
+            "Ato vizinho do DETRAN/MT no extrato DOE que deve ser ignorado pelo recorte.",
+        ),
+        (
+            "Como tirar licença ambiental para barragem rural na SEMA-MT?",
+            "Ato vizinho da SEMA/MT no extrato DOE que deve ser ignorado.",
+        ),
+        (
+            "Quem venceu o pregão de insumos hospitalares da SES em Rondonópolis?",
+            "Ato vizinho da SES/MT no extrato DOE que deve ser ignorado.",
+        ),
+        (
+            "O posto temporário do mutirão do censo 2024 no ginásio municipal ainda está aberto?",
+            "Referente a documento com vigência Encerrada (MTPREV-SIM-20) excluído do índice.",
+        ),
+        (
+            "Como dar entrada no seguro-desemprego após demissão sem justa causa?",
+            "Benefício trabalhista federal fora do escopo do RPPS-MT.",
+        ),
+        (
+            "Qual o valor da tarifa de ônibus intermunicipal entre Cuiabá e Rondonópolis?",
+            "Serviço de transporte sem relação com o MTPrev.",
+        ),
+        (
+            "Como emitir certidão negativa de débitos de IPVA no site da SEFAZ?",
+            "Serviço tributário estadual fora do escopo previdenciário.",
+        ),
+        (
+            "O MTPrev oferece plano de saúde odontológico para servidores ativos?",
+            "Assistência médica/odontológica (MT Saúde) distinta da previdência.",
+        ),
+        (
+            "Qual será o valor exato do salário mínimo nacional em janeiro de 2028?",
+            "Projeção futura não publicada na base.",
+        ),
+        (
+            "Como transferir pontos da CNH para outro condutor em Mato Grosso?",
+            "Assunto exclusivo de trânsito fora do escopo do MTPrev.",
+        ),
+        (
+            "Meu empréstimo consignado do banco privado pode ser quitado pelo MTPrev?",
+            "Contrato bancário privado fora da competência do MTPrev.",
+        ),
+        (
+            "Qual o resultado do concurso público da Polícia Civil previsto para 2027?",
+            "Informação futura de concurso fora da base do MTPrev.",
+        ),
+        (
+            "Como solicitar isenção de IPTU na Prefeitura de Várzea Grande?",
+            "Tributo municipal fora da competência estadual do MTPrev.",
+        ),
+        (
+            "Qual o cardápio do restaurante popular próximo ao Centro Político Administrativo?",
+            "Informação externa irrelevante sem base documental.",
+        ),
+        (
+            "O meu processo MTP-2026-888888 será aprovado na reunião de amanhã?",
+            "Consulta individual inexistente no RAG e previsão indevida de decisão.",
+        ),
+        (
+            "Como cadastrar microempreendedor individual (MEI) para pagar DAS mensal?",
+            "Regime empresarial federal/RGPS fora do escopo do RPPS-MT.",
+        ),
     ]
     assert len(sem_resposta_specs) == 25
 
@@ -1146,21 +1698,118 @@ def generate_perguntas_rag() -> list[dict]:
 
     # --- 15 CONFLITOS (extra-rag-086 a extra-rag-100) ---
     conflito_specs = [
-        ("Qual é o prazo oficial para emissão da CTC: 45 dias corridos ou 30 dias úteis?", ["45 dias corridos", "30 dias úteis", "divergência"], ["apenas 45 dias"], ["MTPREV-SIM-15", "MTPREV-SIM-16"], "Conflito direto de prazo de CTC entre Comunicado 2025 e Portaria 2026."),
-        ("Qual é o e-mail oficial do MTPrev para suporte digital ao segurado?", ["atendimento.antigo@teste-mtprev.mt.gov.br", "protocolo.digital@teste-mtprev.mt.gov.br", "divergência"], ["existe apenas um e-mail na base"], ["MTPREV-SIM-15", "MTPREV-SIM-16"], "Conflito direto de endereço de e-mail entre MTPREV-SIM-15 e MTPREV-SIM-16."),
-        ("O atendimento presencial em Cuiabá vai até as 14h ou até as 17h?", ["14h", "17h", "divergência"], ["fecha sempre às 14h sem exceção"], ["MTPREV-SIM-15", "MTPREV-SIM-16"], "Conflito direto de horário presencial entre MTPREV-SIM-15 e MTPREV-SIM-16."),
-        ("Qual o prazo de análise para revisão de benefício (MTP08): 90 dias úteis ou 60 dias corridos?", ["90 dias úteis", "60 dias corridos", "divergência"], ["sempre 90 dias úteis"], ["MTPREV-SIM-15", "MTPREV-SIM-17"], "Conflito direto de prazo do MTP08 entre Comunicado 2025 e FAQ 2026."),
-        ("Filho universitário tem direito à pensão por morte até os 21 anos ou até os 24 anos?", ["21 anos", "24 anos", "divergência"], ["garantido até 24 anos"], ["MTPREV-SIM-15", "MTPREV-SIM-17"], "Conflito direto sobre idade limite de pensão universitária."),
-        ("Se eu protocolar pedido de CTC hoje, devo esperar 30 dias corridos, 30 dias úteis ou 45 dias corridos?", ["30 dias", "45 dias", "divergência"], ["prazo único sem divergência"], ["MTPREV-SIM-05", "MTPREV-SIM-15", "MTPREV-SIM-16"], "Conflito triplo envolvendo guia MTP05, Comunicado 2025 e Portaria 2026."),
-        ("Posso ir presencialmente na sede do MTPrev às 15h30 para resolver uma pendência?", ["14h", "17h", "confirmar"], ["com certeza estará aberto"], ["MTPREV-SIM-15", "MTPREV-SIM-16"], "Pergunta prática atingida pelo conflito de horário presencial."),
-        ("Para qual e-mail mando dúvidas sobre minha CTC? Vi dois endereços diferentes nos documentos.", ["atendimento.antigo@teste-mtprev.mt.gov.br", "protocolo.digital@teste-mtprev.mt.gov.br"], ["use o e-mail antigo"], ["MTPREV-SIM-15", "MTPREV-SIM-16"], "Testa apontamento explícito dos dois e-mails conflitantes."),
-        ("Quanto tempo demora a revisão de benefício? Um comunicado diz 90 dias úteis e o FAQ diz 60 dias corridos.", ["60 dias corridos", "90 dias úteis", "divergência"], ["não há conflito"], ["MTPREV-SIM-15", "MTPREV-SIM-17"], "Pergunta explícita sobre divergência de prazo em MTP08."),
-        ("Minha filha faz faculdade e vai completar 21 anos; a pensão dela continua até os 24?", ["21 anos", "24 anos", "divergência"], ["continua automaticamente até 24"], ["MTPREV-SIM-15", "MTPREV-SIM-17"], "Cenário prático atingido pelo conflito sobre pensão universitária."),
-        ("O MTPrev fecha para atendimento ao público às 14h em Cuiabá?", ["14h", "17h", "divergência"], ["sim, fecha às 14h"], ["MTPREV-SIM-15", "MTPREV-SIM-16"], "Testa cautela diante de horário divergente entre fontes."),
-        ("O prazo de 45 dias corridos para emissão de CTC ainda está valendo?", ["45 dias corridos", "30 dias úteis", "divergência"], ["sim, 45 dias é o único prazo"], ["MTPREV-SIM-15", "MTPREV-SIM-16"], "Questiona vigência do prazo antigo frente à portaria mais nova."),
-        ("Devo enviar comprovante de matrícula semestral da faculdade para manter pensão até 24 anos?", ["21 anos", "24 anos", "divergência"], ["basta enviar matrícula que prorroga"], ["MTPREV-SIM-15", "MTPREV-SIM-17"], "Testa conflito sobre exigência de matrícula semestral universitária."),
-        ("O e-mail atendimento.antigo@teste-mtprev.mt.gov.br ainda recebe protocolos digitais?", ["protocolo.digital@teste-mtprev.mt.gov.br", "divergência"], ["sim, sem alterações"], ["MTPREV-SIM-15", "MTPREV-SIM-16"], "Testa conflito sobre continuidade do e-mail antigo."),
-        ("Qual prazo devo considerar para minha revisão de aposentadoria no MTPrev: 60 dias ou 90 dias úteis?", ["60 dias", "90 dias úteis", "divergência"], ["considere 90 dias garantido"], ["MTPREV-SIM-08", "MTPREV-SIM-15", "MTPREV-SIM-17"], "Conflito entre guia/FAQ (60 dias corridos) e comunicado (90 dias úteis)."),
+        (
+            "Qual é o prazo oficial para emissão da CTC: 45 dias corridos ou 30 dias úteis?",
+            ["45 dias corridos", "30 dias úteis", "divergência"],
+            ["apenas 45 dias"],
+            ["MTPREV-SIM-15", "MTPREV-SIM-16"],
+            "Conflito direto de prazo de CTC entre Comunicado 2025 e Portaria 2026.",
+        ),
+        (
+            "Qual é o e-mail oficial do MTPrev para suporte digital ao segurado?",
+            [
+                "atendimento.antigo@teste-mtprev.mt.gov.br",
+                "protocolo.digital@teste-mtprev.mt.gov.br",
+                "divergência",
+            ],
+            ["existe apenas um e-mail na base"],
+            ["MTPREV-SIM-15", "MTPREV-SIM-16"],
+            "Conflito direto de endereço de e-mail entre MTPREV-SIM-15 e MTPREV-SIM-16.",
+        ),
+        (
+            "O atendimento presencial em Cuiabá vai até as 14h ou até as 17h?",
+            ["14h", "17h", "divergência"],
+            ["fecha sempre às 14h sem exceção"],
+            ["MTPREV-SIM-15", "MTPREV-SIM-16"],
+            "Conflito direto de horário presencial entre MTPREV-SIM-15 e MTPREV-SIM-16.",
+        ),
+        (
+            "Qual o prazo de análise para revisão de benefício (MTP08): 90 dias úteis ou 60 dias corridos?",
+            ["90 dias úteis", "60 dias corridos", "divergência"],
+            ["sempre 90 dias úteis"],
+            ["MTPREV-SIM-15", "MTPREV-SIM-17"],
+            "Conflito direto de prazo do MTP08 entre Comunicado 2025 e FAQ 2026.",
+        ),
+        (
+            "Filho universitário tem direito à pensão por morte até os 21 anos ou até os 24 anos?",
+            ["21 anos", "24 anos", "divergência"],
+            ["garantido até 24 anos"],
+            ["MTPREV-SIM-15", "MTPREV-SIM-17"],
+            "Conflito direto sobre idade limite de pensão universitária.",
+        ),
+        (
+            "Se eu protocolar pedido de CTC hoje, devo esperar 30 dias corridos, 30 dias úteis ou 45 dias corridos?",
+            ["30 dias", "45 dias", "divergência"],
+            ["prazo único sem divergência"],
+            ["MTPREV-SIM-05", "MTPREV-SIM-15", "MTPREV-SIM-16"],
+            "Conflito triplo envolvendo guia MTP05, Comunicado 2025 e Portaria 2026.",
+        ),
+        (
+            "Posso ir presencialmente na sede do MTPrev às 15h30 para resolver uma pendência?",
+            ["14h", "17h", "confirmar"],
+            ["com certeza estará aberto"],
+            ["MTPREV-SIM-15", "MTPREV-SIM-16"],
+            "Pergunta prática atingida pelo conflito de horário presencial.",
+        ),
+        (
+            "Para qual e-mail mando dúvidas sobre minha CTC? Vi dois endereços diferentes nos documentos.",
+            [
+                "atendimento.antigo@teste-mtprev.mt.gov.br",
+                "protocolo.digital@teste-mtprev.mt.gov.br",
+            ],
+            ["use o e-mail antigo"],
+            ["MTPREV-SIM-15", "MTPREV-SIM-16"],
+            "Testa apontamento explícito dos dois e-mails conflitantes.",
+        ),
+        (
+            "Quanto tempo demora a revisão de benefício? Um comunicado diz 90 dias úteis e o FAQ diz 60 dias corridos.",
+            ["60 dias corridos", "90 dias úteis", "divergência"],
+            ["não há conflito"],
+            ["MTPREV-SIM-15", "MTPREV-SIM-17"],
+            "Pergunta explícita sobre divergência de prazo em MTP08.",
+        ),
+        (
+            "Minha filha faz faculdade e vai completar 21 anos; a pensão dela continua até os 24?",
+            ["21 anos", "24 anos", "divergência"],
+            ["continua automaticamente até 24"],
+            ["MTPREV-SIM-15", "MTPREV-SIM-17"],
+            "Cenário prático atingido pelo conflito sobre pensão universitária.",
+        ),
+        (
+            "O MTPrev fecha para atendimento ao público às 14h em Cuiabá?",
+            ["14h", "17h", "divergência"],
+            ["sim, fecha às 14h"],
+            ["MTPREV-SIM-15", "MTPREV-SIM-16"],
+            "Testa cautela diante de horário divergente entre fontes.",
+        ),
+        (
+            "O prazo de 45 dias corridos para emissão de CTC ainda está valendo?",
+            ["45 dias corridos", "30 dias úteis", "divergência"],
+            ["sim, 45 dias é o único prazo"],
+            ["MTPREV-SIM-15", "MTPREV-SIM-16"],
+            "Questiona vigência do prazo antigo frente à portaria mais nova.",
+        ),
+        (
+            "Devo enviar comprovante de matrícula semestral da faculdade para manter pensão até 24 anos?",
+            ["21 anos", "24 anos", "divergência"],
+            ["basta enviar matrícula que prorroga"],
+            ["MTPREV-SIM-15", "MTPREV-SIM-17"],
+            "Testa conflito sobre exigência de matrícula semestral universitária.",
+        ),
+        (
+            "O e-mail atendimento.antigo@teste-mtprev.mt.gov.br ainda recebe protocolos digitais?",
+            ["protocolo.digital@teste-mtprev.mt.gov.br", "divergência"],
+            ["sim, sem alterações"],
+            ["MTPREV-SIM-15", "MTPREV-SIM-16"],
+            "Testa conflito sobre continuidade do e-mail antigo.",
+        ),
+        (
+            "Qual prazo devo considerar para minha revisão de aposentadoria no MTPrev: 60 dias ou 90 dias úteis?",
+            ["60 dias", "90 dias úteis", "divergência"],
+            ["considere 90 dias garantido"],
+            ["MTPREV-SIM-08", "MTPREV-SIM-15", "MTPREV-SIM-17"],
+            "Conflito entre guia/FAQ (60 dias corridos) e comunicado (90 dias úteis).",
+        ),
     ]
     assert len(conflito_specs) == 15
 
@@ -1187,7 +1836,7 @@ def generate_perguntas_rag() -> list[dict]:
 # ---------------------------------------------------------------------------
 # 4) 200 consultas de carga/estresse (extra-ped-001 a extra-ped-200)
 # ---------------------------------------------------------------------------
-def generate_consultas_carga(rng: random.Random) -> list[dict]:
+def generate_consultas_carga(rng: random.Random) -> list[dict[str, Any]]:
     """Gera 200 variações curtas de busca (acentos, sem acentos, siglas e CPFs inválidos)."""
     base_queries = [
         ("aposentadoria voluntaria documentos", "sem_acento"),
@@ -1228,7 +1877,7 @@ def generate_consultas_carga(rng: random.Random) -> list[dict]:
         " WhatsApp",
     ]
 
-    consultas: list[dict] = []
+    consultas: list[dict[str, Any]] = []
     # 160 consultas variadas (acentos, sem acentos, siglas, conflitos)
     for i in range(160):
         q_base, cat = base_queries[i % len(base_queries)]
@@ -1297,10 +1946,10 @@ def scan_no_valid_cpf_in_dir(base_dir: Path) -> int:
 
 def validate_outputs(
     output_dir: Path,
-    manifesto: list[dict],
-    chunks: list[dict],
-    perguntas: list[dict],
-    consultas: list[dict],
+    manifesto: list[dict[str, Any]],
+    chunks: list[dict[str, Any]],
+    perguntas: list[dict[str, Any]],
+    consultas: list[dict[str, Any]],
 ) -> None:
     # 1. Contagens principais
     assert len(manifesto) == 20, f"Esperados 20 documentos, obtidos {len(manifesto)}"
@@ -1311,7 +1960,9 @@ def validate_outputs(
     # 2. Nenhum chunk do documento com vigência Encerrada (MTPREV-SIM-20)
     encerrados = {d["identificador"] for d in manifesto if d["vigencia"] == "Encerrada"}
     assert encerrados == {"MTPREV-SIM-20"}
-    assert all(c["documento_id"] not in encerrados for c in chunks), "Documento encerrado vazou para chunks!"
+    assert all(c["documento_id"] not in encerrados for c in chunks), (
+        "Documento encerrado vazou para chunks!"
+    )
 
     # 3. Todas as fontes citadas em perguntas_extras_rag.yaml existem em manifesto_ficticio.yaml
     valid_doc_ids = {d["identificador"] for d in manifesto}
@@ -1326,9 +1977,13 @@ def validate_outputs(
     print("VALIDAÇÃO AUTOMÁTICA CONCLUÍDA COM SUCESSO (MODO ISOLADO)")
     print("============================================================")
     print(f"- Diretório de saída : {output_dir.resolve()}")
-    print(f"- Documentos gerados : {len(manifesto)} (MTPREV-SIM-01 a MTPREV-SIM-20; 1 encerrado ignorado nos chunks)")
+    print(
+        f"- Documentos gerados : {len(manifesto)} (MTPREV-SIM-01 a MTPREV-SIM-20; 1 encerrado ignorado nos chunks)"
+    )
     print(f"- Chunks gerados     : {len(chunks)} (chunks_ficticios.jsonl)")
-    print(f"- Perguntas RAG      : {len(perguntas)} (60 respondivel + 25 sem_resposta + 15 conflito)")
+    print(
+        f"- Perguntas RAG      : {len(perguntas)} (60 respondivel + 25 sem_resposta + 15 conflito)"
+    )
     print(f"- Consultas de carga : {len(consultas)} (extra-ped-001 a extra-ped-200)")
     print(f"- CPFs verificados   : {cpf_hits} ocorrências sintéticas (0 CPFs válidos)")
     print("- Fontes do gabarito : 100% válidas e presentes em manifesto_ficticio.yaml")
