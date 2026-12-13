@@ -16,6 +16,7 @@ docker compose exec api python -m plataforma.usuarios_demo   # um usuário por p
 docker compose exec api python -m plataforma.segurados_demo  # três segurados para a área
 docker compose exec api python -m plataforma.pedidos_demo    # nove pedidos, um por situação
 docker compose exec api python -m plataforma.fila_demo       # 49 pedidos pelo agente de verdade (pago)
+docker compose exec api python -m plataforma.relatorios_demo # 16 relatórios gerenciais (pago)
 ```
 
 - Site público: http://localhost:3000 · painel interno: http://localhost:3000/painel

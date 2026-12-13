@@ -39,6 +39,7 @@ docker compose exec api python -m plataforma.usuarios_demo    # um usuário por 
 docker compose exec api python -m plataforma.segurados_demo   # três segurados para a área
 docker compose exec api python -m plataforma.pedidos_demo     # nove pedidos, um por situação
 docker compose exec api python -m plataforma.fila_demo        # 49 pedidos pelo agente de verdade
+docker compose exec api python -m plataforma.relatorios_demo  # 16 relatórios gerenciais
 ```
 
 O acervo mora num volume fora do git. Num volume novo, colete e indexe uma vez:
@@ -72,6 +73,13 @@ para você decidir no painel. Em cada conta de demonstração, um pedido espera 
 pendências e outro está respondido sem avaliação: o cidadão faz as duas na hora.
 Custa uma chamada ao agente por pedido, e outra a cada devolução ou complementação. Rode depois do
 `pedidos_demo`, para os protocolos da vitrine continuarem de 1 a 9.
+
+Os relatórios (`relatorios_demo`) dão o que ver às contas de gestão: 16 relatórios gerenciais
+redigidos pelo modelo a partir dos indicadores, com recortes de período, serviço, assunto e
+desfecho, e decididos pela gestão estratégica. São 9 aprovados (os únicos que o `gestor` vê), 1
+reprovado, 1 em correção e os outros em revisão, alguns editados ou refeitos. Custa uma chamada por
+relatório, e outra a cada correção ou reprovação refeita. Uma minuta que a barreira recusa duas
+vezes fica de fora; rodar de novo tenta só as que faltam.
 
 1. **Pedido no portal.** Em http://localhost:3000, abra Serviços, escolha um serviço e clique em
    "Fazer um pedido". Escreva com as suas palavras e anote o protocolo e o código que aparecem
