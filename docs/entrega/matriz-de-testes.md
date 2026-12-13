@@ -1,7 +1,7 @@
 # Matriz de testes e evidências
 
 Cada requisito do enunciado ([`projeto-final-requisitos.md`](../requisitos/projeto-final-requisitos.md))
-com o teste automático ou a demonstração que o prova. Fecha a issue #77.
+com o teste automático ou a demonstração que o prova. Fecha a issue #27.
 
 Os testes citam o arquivo e o nome da função, que diz o que se prova. Arquivo sem pasta é de
 `backend/tests/`; os do front ficam ao lado do código (`*.test.ts`), e os do dashboard em
@@ -22,13 +22,13 @@ modelo é substituído por um falso que devolve a proposta do teste.
 
 ## Evidência da rodada
 
-Rodada de 2026-12-12, na `develop` em `ba01bb0`:
+Rodada de 2026-12-13, na `develop` em `6926589`:
 
 | Parte | Comando | Resultado |
 |---|---|---|
-| API e worker | `ruff check . && mypy src tests && pytest -q` | ruff e mypy sem problemas; 452 testes passaram (107 s) |
+| API e worker | `ruff check . && mypy src tests && pytest -q` | ruff e mypy sem problemas; 452 testes passaram |
 | Dashboard | `ruff check . && mypy . && pytest -q` | ruff e mypy sem problemas; 19 testes passaram |
-| Site e painel | `pnpm check` | tipos gerados; 29 arquivos e 145 testes passaram |
+| Site e painel | `pnpm check` | tipos gerados; 30 arquivos e 147 testes passaram |
 | Gabarito | `python -m plataforma.agente.gabarito` | conjunto de avaliação sem problemas |
 
 No Windows, com `core.autocrlf=true`, o `pnpm check` acusa formatação em arquivo convertido para
@@ -85,17 +85,17 @@ testes automáticos, com modelo falso, não medem.
 
 | Conjunto | Última medição registrada | Fonte |
 |---|---|---|
-| Pedidos (agente) | 20 de 20 certos, 5 rodadas, sem variação de serviço | Comentário da issue #76, `placar --so pedidos --vezes 5` |
-| Perguntas (chatbot) | 17 de 23 certos, uma rodada | PR 135 |
+| Pedidos (agente) | 20 de 20 certos, 5 rodadas, sem variação de serviço | Comentário da issue #26, `placar --so pedidos --vezes 5` |
+| Perguntas (chatbot) | 17 de 23 certos, uma rodada | `placar --so perguntas` |
 
-As 6 falhas do chatbot no PR 135 levaram a correções: a Portaria 473/2026 saiu da busca (PR 136),
-as divergências entre fontes entraram na ficha (PR 137) e o filho estudante deixou de ser conflito
-(PR 139). Depois disso, o conjunto mudou (25 perguntas e 22 pedidos, e a averbação ganhou prazo
-na #75), e o placar não foi rodado de novo: a chave da OpenAI disponível nesta máquina é inválida.
+As 6 falhas do chatbot nessa rodada levaram a correções: a Portaria 473/2026 saiu da busca, as
+divergências entre fontes entraram na ficha e o filho estudante deixou de ser conflito. Depois
+disso, o conjunto mudou (25 perguntas e 22 pedidos, e a averbação ganhou prazo na #25), e o placar
+não foi rodado de novo.
 
 ## Lacunas
 
-- **Placar desatualizado.** A última medição é anterior às correções dos PRs 136 a 139 e à #75.
+- **Placar desatualizado.** A última medição é anterior a essas correções e à #25.
   Rodar `python -m plataforma.agente.placar` com uma chave válida antes da entrega e atualizar a
   tabela acima.
 - **Acessibilidade.** Não há teste automático; fica na demonstração.
