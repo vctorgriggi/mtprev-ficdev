@@ -79,7 +79,7 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
 5. **Resposta.** Depois de aprovar, volte ao acompanhamento do passo 2: a resposta aparece com as
    fontes.
 6. **Área do segurado.** Em "Área do segurado", entre com um CPF impresso pelo `segurados_demo` e a
-   `SENHA_DEMO`. Faça um pedido. Ele aparece em "Minhas solicitações" sem precisar do código.
+   `SENHA_DEMO`. Faça um pedido. Ele aparece em "Meus pedidos" sem precisar do código.
    Quando houver resposta, ouça e avalie o atendimento.
 7. **Dúvidas e simulador.** Em "Dúvidas", ou no botão "Tire suas dúvidas" do canto de qualquer
    página, pergunte o que quiser ao chatbot; as sugestões mudam com a página, e uma pergunta sobre

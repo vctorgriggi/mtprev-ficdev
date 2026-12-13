@@ -158,8 +158,9 @@ export function FormularioPedido({
             CPF <span className="font-normal text-text-muted">(opcional)</span>
           </label>
           <p id="cpf-dica" className={DICA}>
-            Ajuda o MTPrev a localizar o seu cadastro. Para ver o pedido em
-            Minhas solicitações, faça-o pela Área do segurado.
+            Ajuda o servidor a achar o seu cadastro. Não liga o pedido a uma
+            conta: para ele ficar em Meus pedidos, entre na Área do segurado
+            antes de pedir.
           </p>
           <input
             id="cpf"

@@ -87,7 +87,7 @@ async function Pedido({ params, searchParams }: Props) {
         </p>
         <p>
           <Link href="/minha-area" className="link-texto">
-            Voltar para Minhas solicitações
+            Voltar para Meus pedidos
           </Link>
         </p>
       </Aviso>

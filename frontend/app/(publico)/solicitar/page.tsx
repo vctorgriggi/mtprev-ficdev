@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { io } from 'next/cache';
+import Link from 'next/link';
 import { Suspense } from 'react';
 
+import { NOVO_PEDIDO_NA_AREA } from '@/core/auth/cookie';
 import { CabecalhoSecao, Trilha } from '@/core/publico/blocos';
 import { listarServicos } from '@/features/servicos/api';
 import { viraPedido } from '@/features/servicos/tipos';
@@ -46,6 +48,14 @@ export default function PaginaSolicitar(props: PageProps<'/solicitar'>) {
           titulo="Fazer um pedido"
           lead="Você recebe um protocolo e um código para acompanhar. Toda resposta é conferida por um servidor do MTPrev antes de chegar a você."
         />
+        <p className="mt-4 max-w-prose text-pretty text-text">
+          Tem acesso à Área do segurado?{' '}
+          <Link href={NOVO_PEDIDO_NA_AREA} className="link-texto">
+            Entre antes de pedir
+          </Link>
+          : o pedido fica na sua conta, em Meus pedidos, sem código de
+          acompanhamento.
+        </p>
         <div className="mt-subsection">
           <Suspense fallback={<div className="min-h-96" aria-busy="true" />}>
             <Formulario searchParams={props.searchParams} />

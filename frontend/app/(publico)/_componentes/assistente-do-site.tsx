@@ -29,6 +29,9 @@ const turno = (m: Mensagem): Turno =>
 type Assistente = {
   /** O chat flutuante. */
   aberto: boolean;
+  /** A chamada do hero está na tela: o botão flutuante, igual a ela, sai de cena. */
+  chamadaVisivel: boolean;
+  setChamadaVisivel: (visivel: boolean) => void;
   abrir: () => void;
   fechar: () => void;
   mensagens: Mensagem[];
@@ -49,6 +52,7 @@ const ContextoAssistente = createContext<Assistente | null>(null);
  */
 export function ProvedorAssistente({ children }: { children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
+  const [chamadaVisivel, setChamadaVisivel] = useState(false);
   const [mensagens, setMensagens] = useState<Mensagem[]>([]);
   const [pergunta, setPergunta] = useState('');
   const [erro, setErro] = useState<string | null>(null);
@@ -92,6 +96,8 @@ export function ProvedorAssistente({ children }: { children: ReactNode }) {
     <ContextoAssistente
       value={{
         aberto,
+        chamadaVisivel,
+        setChamadaVisivel,
         abrir: () => setAberto(true),
         fechar: () => setAberto(false),
         mensagens,

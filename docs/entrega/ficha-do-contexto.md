@@ -183,7 +183,7 @@ histórico de revisão. O cidadão recebe só o texto aprovado e as fontes.
 
 **Canais:**
 - acompanhamento por protocolo e código no portal, também pela conversa do assistente;
-- "Minhas solicitações" na área do segurado.
+- "Meus pedidos" na área do segurado.
 
 O WhatsApp (trilha C) é só para a demonstração.
 

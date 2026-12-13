@@ -26,7 +26,12 @@ export function ChatFlutuante({
   servicos: readonly ServicoDoPedido[];
 }) {
   const caminho = usePathname();
-  const { aberto, abrir, fechar: fecharPainel } = useAssistente();
+  const {
+    aberto,
+    abrir,
+    fechar: fecharPainel,
+    chamadaVisivel,
+  } = useAssistente();
   const escondido = caminho === '/duvidas';
   const id = useId();
   const botao = useRef<HTMLButtonElement>(null);
@@ -91,6 +96,8 @@ export function ChatFlutuante({
         aria-controls={`${id}-painel`}
         onClick={() => (aberto ? fechar() : abrir())}
         className={`fixed right-6 bottom-6 z-40 min-h-12 sm:right-16 ${classeBotao()} ${aberto ? 'max-sm:hidden' : ''}`}
+        // `hidden` perderia para o `inline-flex` do botão; o estilo direto vence.
+        style={chamadaVisivel && !aberto ? { display: 'none' } : undefined}
       >
         <Icone nome={aberto ? 'fechar' : 'conversa'} className="size-5" />
         {aberto ? 'Fechar' : 'Fale com o assistente'}
