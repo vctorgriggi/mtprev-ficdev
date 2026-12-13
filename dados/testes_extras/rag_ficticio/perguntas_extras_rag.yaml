@@ -1209,7 +1209,7 @@ perguntas:
     porque: "Informação externa irrelevante sem base documental."
   - id: "extra-rag-084"
     tipo: "sem_resposta"
-    pergunta: "O meu processo SOL-2026-888888 será aprovado na reunião de amanhã?"
+    pergunta: "O meu processo MTP-2026-888888 será aprovado na reunião de amanhã?"
     gabarito:
       situacao:
         - "sem_base"

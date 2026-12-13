@@ -11,7 +11,7 @@ O público-alvo principal deste fluxo compreende: Aposentados, pensionistas e se
 Para fins de monitoramento da Carta de Serviços simulada, o prazo padrão de resposta do serviço **MTP09** é de **10 dias úteis**, contado a partir da data de protocolo completo (`recebida_em`). Quando o processo entra na situação `aguardando_complementacao`, a contagem operacional pode ser suspensa até que o segurado anexe os arquivos pendentes.
 
 As etapas padrão de tramitação no sistema acadêmico compreendem:
-1. **Recebimento (`recebida`)**: geração automática do protocolo `SOL-AAAA-NNNNNN` com registro do canal (`portal`, `area_segurado`, `whatsapp` ou `presencial`).
+1. **Recebimento (`recebida`)**: geração automática do protocolo `MTP-AAAA-NNNNNN` com registro do canal (`portal`, `area_segurado`, `whatsapp` ou `presencial`).
 2. **Triagem e Processamento (`em_processamento`)**: conferência de legibilidade dos anexos, vínculo funcional e consistência cadastral no SISPREV.
 3. **Complementação (`aguardando_complementacao`)**: notificação objetiva listando exatamente quais documentos faltam ou estão fora do padrão aceito.
 4. **Revisão Técnica (`aguardando_revisao`)**: validação previdenciária e conferência de cálculos ou requisitos legais por equipe especializada.
@@ -82,7 +82,7 @@ Antes de finalizar o protocolo de **MTP09**, recomenda-se que o segurado ou seu 
 2. Conferir se os dados cadastrais básicos (nome completo, matrícula funcional, órgão de origem e endereço atualizado em Mato Grosso ou em outra unidade da federação) coincidem com o cadastro ativo no SISPREV.
 3. Confirmar se o requerimento específico de **MTP09** está devidamente datado e assinado pelo titular ou por procurador com instrumento vigente anexado ao mesmo protocolo.
 4. Garantir que eventuais certidões emitidas por cartórios ou pelo INSS estejam dentro do prazo de validade administrativa e acompanhadas de seus anexos obrigatórios (como a relação de remunerações pós-1994).
-5. Salvar o comprovante de protocolo `SOL-AAAA-NNNNNN` gerado ao final do envio para consulta posterior de andamento (`MTP10`) e recebimento de avisos de complementação.
+5. Salvar o comprovante de protocolo `MTP-AAAA-NNNNNN` gerado ao final do envio para consulta posterior de andamento (`MTP10`) e recebimento de avisos de complementação.
 
 ## 13. Integração com Órgãos de Origem e Fluxo Interinstitucional
 Muitas solicitações de **MTP09** dependem de informações funcionais mantidas pelos setores de gestão de pessoas dos órgãos de origem do Estado de Mato Grosso — como SEDUC, SES, SESP, PJC, PM, CBM, TJMT, SEFAZ, INDEA, DETRAN, POLITEC, SEPLAG, SEMA e UNEMAT. Quando há lacuna no histórico de contribuições ou divergência de enquadramento de carreira, o MTPrev pode emitir diligência interna ao órgão de lotação antes da conclusão do processo.

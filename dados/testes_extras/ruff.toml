@@ -1,0 +1,5 @@
+# Mesmas regras do backend; as linhas longas são os textos dos documentos e perguntas fictícios.
+extend = "../../backend/pyproject.toml"
+
+[lint]
+extend-ignore = ["E501"]
