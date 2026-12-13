@@ -18,6 +18,7 @@ import Typography from '@mui/material/Typography';
 import {
   type MouseEvent,
   type ReactNode,
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -83,6 +84,8 @@ function VerOSite() {
         endIcon={<OpenInNewRoundedIcon fontSize="small" />}
         sx={{
           display: { xs: 'none', sm: 'inline-flex' },
+          flexShrink: 0,
+          whiteSpace: 'nowrap',
           textTransform: 'none',
           fontWeight: 500,
         }}
@@ -105,15 +108,50 @@ function VerOSite() {
 
 const ROTULO_AJUDA = 'Assistente de consulta';
 
+const TEXTO_DO_CAMPO = 'Pergunte ao assistente sobre regras e procedimentos';
+const TEXTO_CURTO = 'Pergunte ao assistente';
+// Abaixo desta largura, o texto longo seria cortado no meio de uma palavra.
+const LARGURA_DO_TEXTO = 460;
+
+const digitando = (alvo: EventTarget | null) =>
+  alvo instanceof HTMLElement &&
+  (alvo.isContentEditable ||
+    ['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo.tagName));
+
 /**
  * A pergunta ao assistente direto da barra, com cara de busca: é o que se espera ali, e a
- * pergunta já sai escrita. Enter vazio só abre a conversa.
+ * pergunta já sai escrita. Enter vazio só abre a conversa; "/" em qualquer tela traz o foco.
  */
 function CampoPergunta({ ajuda }: { ajuda: Ajuda }) {
   const [texto, setTexto] = useState('');
+  const [curto, setCurto] = useState(false);
   const campo = useRef<HTMLInputElement>(null);
+  const caixa = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (digitando(e.target) || !campo.current?.offsetParent) return;
+      e.preventDefault();
+      campo.current.focus();
+    };
+    document.addEventListener('keydown', aoTeclar);
+    return () => document.removeEventListener('keydown', aoTeclar);
+  }, []);
+
+  useEffect(() => {
+    const el = caixa.current;
+    if (!el) return;
+    const observador = new ResizeObserver(([e]) =>
+      setCurto(e.contentRect.width < LARGURA_DO_TEXTO),
+    );
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, []);
+
   return (
     <Box
+      ref={caixa}
       component="form"
       onSubmit={(e) => {
         e.preventDefault();
@@ -127,8 +165,9 @@ function CampoPergunta({ ajuda }: { ajuda: Ajuda }) {
         display: { xs: 'none', lg: 'flex' },
         alignItems: 'center',
         gap: 1,
-        flex: '0 1 460px',
+        flex: '0 1 520px',
         minWidth: 0,
+        ml: 4,
         height: 40,
         px: 1.5,
         borderRadius: 1,
@@ -136,6 +175,7 @@ function CampoPergunta({ ajuda }: { ajuda: Ajuda }) {
         transition: 'background-color 120ms',
         '&:hover': { bgcolor: alpha('#fff', 0.18) },
         '&:focus-within': { bgcolor: alpha('#fff', 0.2), ...ANEL_NA_MARCA },
+        '&:focus-within kbd': { display: 'none' },
       }}
     >
       <QuestionAnswerRoundedIcon fontSize="small" sx={{ opacity: 0.8 }} />
@@ -143,18 +183,37 @@ function CampoPergunta({ ajuda }: { ajuda: Ajuda }) {
         inputRef={campo}
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
-        placeholder="Pergunte ao assistente sobre regras e procedimentos"
+        placeholder={curto ? TEXTO_CURTO : TEXTO_DO_CAMPO}
         inputProps={{
           'aria-label': `Pergunta ao ${ROTULO_AJUDA.toLowerCase()}`,
           'aria-controls': ajuda.idPainel,
+          'aria-keyshortcuts': '/',
         }}
         sx={{
           flex: 1,
+          minWidth: 0,
           color: 'inherit',
           fontSize: '0.9375rem',
           '& input::placeholder': { color: 'inherit', opacity: 0.75 },
         }}
       />
+      <Box
+        component="kbd"
+        aria-hidden
+        sx={{
+          px: 0.75,
+          minWidth: 22,
+          textAlign: 'center',
+          fontFamily: 'inherit',
+          fontSize: '0.75rem',
+          lineHeight: '20px',
+          borderRadius: 0.5,
+          border: `1px solid ${alpha('#fff', 0.3)}`,
+          opacity: 0.8,
+        }}
+      >
+        /
+      </Box>
     </Box>
   );
 }
@@ -274,6 +333,9 @@ export function MolduraPainel({
                 fontWeight: 600,
                 ml: 0.5,
                 minWidth: 0,
+                // Com o campo ao lado, quem encolhe é ele: o nome não quebra em duas linhas.
+                flexShrink: { lg: 0 },
+                whiteSpace: { lg: 'nowrap' },
                 fontSize: { xs: '1.0625rem', sm: '1.25rem' },
                 lineHeight: 1.25,
               }}
@@ -290,7 +352,6 @@ export function MolduraPainel({
                 {' · Painel de atendimento'}
               </Box>
             </Typography>
-            <Box sx={{ flexGrow: 1 }} />
             {ajuda && <CampoPergunta ajuda={contextoAjuda} />}
             <Box sx={{ flexGrow: 1 }} />
             {/* À direita: o link para fora (o site) e, depois do divisor, o tema e a conta. */}
