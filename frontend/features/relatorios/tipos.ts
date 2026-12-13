@@ -1,5 +1,7 @@
 import type { Tom } from '@/core/lib/tipos';
 import type { Perfil } from '@/features/autenticacao/tipos';
+import type { CodigoServico } from '@/features/servicos/tipos';
+import type { Situacao } from '@/features/solicitacoes/tipos';
 
 /** Quem gera, edita e decide o relatório; o gestor só lê os aprovados. A API decide. */
 export const REVISA_RELATORIO: Perfil = 'analista_gestao';
@@ -59,12 +61,17 @@ export const ROTULO_ATENDIMENTO: Record<SituacaoAtendimento, string> = {
   nao_informado: 'Sem desfecho informado',
 };
 
-/** O recorte dos indicadores: meses inteiros (AAAA-MM-DD), assunto e situação. */
+/**
+ * O recorte dos indicadores: meses inteiros (AAAA-MM-DD), o par do atendimento (assunto e
+ * situação) e o par da solicitação (serviço e situação do pedido).
+ */
 export interface Filtros {
   de: string | null;
   ate: string | null;
   categoria: string | null;
   situacao: SituacaoAtendimento | null;
+  servico: CodigoServico | null;
+  situacaoSolicitacao: Situacao | null;
 }
 
 export type TipoColuna = 'mes' | 'texto' | 'inteiro' | 'taxa';

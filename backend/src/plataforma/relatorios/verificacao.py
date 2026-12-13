@@ -50,12 +50,15 @@ class Permitidos:
             self.percentuais.add(_arredondado(valor * 100, casas).normalize())
 
     def data(self, texto: str) -> None:
-        # 2026-07-01 vira "julho de 2026", "07/2026" ou "01/07/2026".
+        # 2026-07-01 vira "julho de 2026", "07/2026" ou "01/07/2026"; citada como veio, a data
+        # ISO chega aqui como 20260701.
         achada = _DATA_ISO.match(texto)
         if achada is None:
             return
         ano, mes, dia = achada.groups()
-        self.digitos.update({ano, mes, str(int(mes)), f"{mes}{ano}", f"{dia}{mes}{ano}"})
+        self.digitos.update(
+            {ano, mes, str(int(mes)), f"{mes}{ano}", f"{dia}{mes}{ano}", f"{ano}{mes}{dia}"}
+        )
 
 
 def permitidos(quadros: Sequence[Quadro], filtros: Filtros, versao_dados: str) -> Permitidos:

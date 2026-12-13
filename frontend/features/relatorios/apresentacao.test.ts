@@ -36,6 +36,15 @@ describe('apresentação dos quadros', () => {
   });
 });
 
+const SEM_FILTRO = {
+  de: null,
+  ate: null,
+  categoria: null,
+  situacao: null,
+  servico: null,
+  situacaoSolicitacao: null,
+};
+
 describe('recorte do relatório', () => {
   it('diz o período em uma linha', () => {
     expect(periodo({ de: '2026-07-01', ate: '2026-08-01' })).toBe(
@@ -53,11 +62,27 @@ describe('recorte do relatório', () => {
         ate: '2026-08-01',
         categoria: 'ctc',
         situacao: 'nao_resolvido',
+        servico: null,
+        situacaoSolicitacao: null,
       }),
     ).toBe('Jul/2026 a ago/2026 · CTC · não resolvido');
-    expect(
-      recorte({ de: null, ate: null, categoria: null, situacao: null }),
-    ).toBe('Todo o período · todos os assuntos · todas as situações');
+    expect(recorte({ ...SEM_FILTRO })).toBe(
+      'Todo o período · todos os assuntos · todas as situações',
+    );
+  });
+
+  it('acrescenta serviço e situação do pedido quando o relatório os filtrou', () => {
+    const filtros = {
+      ...SEM_FILTRO,
+      servico: 'MTP08' as const,
+      situacaoSolicitacao: 'respondida' as const,
+    };
+    expect(recorte(filtros, { MTP08: 'Revisão de benefício' })).toBe(
+      'Todo o período · todos os assuntos · todas as situações · Revisão de benefício · pedidos: respondida',
+    );
+    expect(recorte({ ...SEM_FILTRO, servico: 'MTP08' })).toBe(
+      'Todo o período · todos os assuntos · todas as situações · MTP08',
+    );
   });
 });
 

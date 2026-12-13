@@ -50,6 +50,8 @@ export async function gerar(campos: {
     ate: periodo.ate,
     categoria: campos.categoria.trim() || null,
     situacao: situacaoDoFormulario(campos.situacao),
+    servico: null,
+    situacaoSolicitacao: null,
   });
   if (!r.ok) return { ok: false, erro: r.falha.mensagem };
   redirect(`/painel/relatorios/${r.dados.id}`);

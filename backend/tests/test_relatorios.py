@@ -91,8 +91,14 @@ async def test_verificacao_aceita_os_numeros_dos_quadros_em_qualquer_forma(
     filtros = Filtros(de=date(2026, 7, 1), ate=date(2026, 8, 31))
     assert verificar(BOM, quadros, filtros, versao).alertas == []
     # 0,6667 também como 67%, 66,67% e 0,67; 0,625 (aceitos de 8 recebidos... 5/8) como 62,5%.
-    variantes = "67%, 66,67%, 0,67, 62,5% e 0,625. Período de 01/07/2026 a 31/08/2026."
+    variantes = (
+        "67%, 66,67%, 0,67, 62,5% e 0,625. Período de 01/07/2026 a 31/08/2026, "
+        "ou de 2026-07-01 a 2026-08-31, como nos filtros."
+    )
     assert verificar(variantes, quadros, filtros, versao).numeros_sem_origem == []
+    # Só as datas do recorte: outra data ISO continua sem origem.
+    fora = verificar("Desde 2025-03-15.", quadros, filtros, versao)
+    assert fora.numeros_sem_origem == ["20250315"]
 
 
 @pytest.mark.usefixtures("carregados")

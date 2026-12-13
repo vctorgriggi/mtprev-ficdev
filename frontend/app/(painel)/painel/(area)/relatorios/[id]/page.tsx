@@ -23,7 +23,11 @@ import {
 import { EstadoErro, TituloSecao, ValorRotulado } from '@/core/painel/textos';
 import { usuarioAtual } from '@/features/autenticacao/api';
 import { obterRelatorio } from '@/features/relatorios/api';
-import { legivel, periodo } from '@/features/relatorios/apresentacao';
+import {
+  legivel,
+  periodo,
+  servicoDoRecorte,
+} from '@/features/relatorios/apresentacao';
 import {
   type Relatorio,
   REVISA_RELATORIO,
@@ -32,6 +36,8 @@ import {
   ROTULO_SITUACAO,
   TOM_SITUACAO,
 } from '@/features/relatorios/tipos';
+import { nomesDosServicos } from '@/features/servicos/api';
+import { ROTULO_SITUACAO as ROTULO_PEDIDO } from '@/features/solicitacoes/tipos';
 
 import { QuadroDoRelatorio } from './_componentes/quadro-do-relatorio';
 import { RevisaoRelatorio } from './_componentes/revisao-relatorio';
@@ -99,7 +105,11 @@ async function Ficha({
   params: PageProps<'/painel/relatorios/[id]'>['params'];
 }) {
   const { id } = await params;
-  const [r, eu] = await Promise.all([obterRelatorio(id), usuarioAtual()]);
+  const [r, eu, nomes] = await Promise.all([
+    obterRelatorio(id),
+    usuarioAtual(),
+    nomesDosServicos(),
+  ]);
   if (!r.ok) {
     if (r.falha.tipo === 'nao_encontrado') notFound();
     return <EstadoErro falha={r.falha} />;
@@ -189,6 +199,18 @@ async function Ficha({
                     : 'Todas as situações'
                 }
               />
+              {rel.filtros.servico && (
+                <ValorRotulado
+                  rotulo="Serviço dos pedidos"
+                  valor={servicoDoRecorte(rel.filtros.servico, nomes)}
+                />
+              )}
+              {rel.filtros.situacaoSolicitacao && (
+                <ValorRotulado
+                  rotulo="Situação dos pedidos"
+                  valor={ROTULO_PEDIDO[rel.filtros.situacaoSolicitacao]}
+                />
+              )}
               <ValorRotulado
                 rotulo="Versão dos dados"
                 valor={rel.versaoDados}

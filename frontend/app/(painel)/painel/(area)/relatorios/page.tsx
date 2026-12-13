@@ -19,6 +19,7 @@ import {
   urlDaLista,
 } from '@/features/relatorios/lista';
 import { REVISA_RELATORIO } from '@/features/relatorios/tipos';
+import { nomesDosServicos } from '@/features/servicos/api';
 
 import { GerarRelatorio } from './_componentes/gerar-relatorio';
 import { TabelaRelatorios } from './_componentes/tabela-relatorios';
@@ -41,7 +42,10 @@ async function Lista({
   revisa: boolean;
 }) {
   const filtro = filtroDaUrl(await searchParams);
-  const r = await listarRelatorios();
+  const [r, nomes] = await Promise.all([
+    listarRelatorios(),
+    nomesDosServicos(),
+  ]);
   if (!r.ok) return <EstadoErro falha={r.falha} />;
   const filtrados = filtrar(r.dados, filtro);
   const ultima = Math.max(1, Math.ceil(filtrados.length / filtro.porPagina));
@@ -63,6 +67,7 @@ async function Lista({
         itens={filtrados.slice(inicio, inicio + filtro.porPagina)}
         total={filtrados.length}
         comFiltro={revisa}
+        nomesServico={nomes}
       />
     </Stack>
   );
