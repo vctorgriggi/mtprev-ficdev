@@ -32,7 +32,7 @@ Faça tudo isto na véspera, na máquina da apresentação ou no servidor de dem
    docker compose exec api python -m plataforma.fila_demo
    ```
 
-   A `fila_demo` deixa 43 pedidos processados pelo agente de verdade, parte já decidida pela
+   A `fila_demo` deixa 49 pedidos processados pelo agente de verdade, parte já decidida pela
    equipe (respondidos, devolvidos, reprovado, complementação pedida e respondida). Os que estão em
    aguardando revisão são a fila de trabalho do painel, e qualquer um serve para mostrar a aprovação.
 
