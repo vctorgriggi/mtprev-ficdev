@@ -1,4 +1,6 @@
 import { TRACO } from '@/core/lib/formatos';
+import type { NomesServico } from '@/features/servicos/tipos';
+import { ROTULO_SITUACAO as ROTULO_PEDIDO } from '@/features/solicitacoes/tipos';
 
 import {
   type Filtros,
@@ -66,8 +68,17 @@ export function periodo({ de, ate }: Pick<Filtros, 'de' | 'ate'>): string {
   return 'Todo o período';
 }
 
-/** O recorte inteiro, para a lista: período, assunto e situação. */
-export function recorte(filtros: Filtros): string {
+/** O serviço do recorte pelo nome do catálogo; sem o catálogo, o código. */
+export const servicoDoRecorte = (
+  codigo: NonNullable<Filtros['servico']>,
+  nomes: NomesServico,
+): string => nomes[codigo] ?? codigo;
+
+/**
+ * O recorte inteiro, para a lista: período, assunto e situação do atendimento e, quando o
+ * relatório os filtrou, serviço e situação do pedido.
+ */
+export function recorte(filtros: Filtros, nomes: NomesServico = {}): string {
   const p = periodo(filtros);
   return [
     p.charAt(0).toUpperCase() + p.slice(1),
@@ -75,7 +86,12 @@ export function recorte(filtros: Filtros): string {
     filtros.situacao
       ? ROTULO_ATENDIMENTO[filtros.situacao].toLowerCase()
       : 'todas as situações',
-  ].join(' · ');
+    filtros.servico && servicoDoRecorte(filtros.servico, nomes),
+    filtros.situacaoSolicitacao &&
+      `pedidos: ${ROTULO_PEDIDO[filtros.situacaoSolicitacao].toLowerCase()}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 export type Bloco =

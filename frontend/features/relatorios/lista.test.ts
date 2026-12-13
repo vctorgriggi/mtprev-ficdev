@@ -6,7 +6,14 @@ import type { ResumoRelatorio, SituacaoRelatorio } from './tipos';
 const resumo = (id: number, situacao: SituacaoRelatorio): ResumoRelatorio => ({
   id,
   situacao,
-  filtros: { de: null, ate: null, categoria: null, situacao: null },
+  filtros: {
+    de: null,
+    ate: null,
+    categoria: null,
+    situacao: null,
+    servico: null,
+    situacaoSolicitacao: null,
+  },
   versaoDados: 'atendimentos: 1 lote(s)',
   versaoAtual: 1,
   criadoPor: 'Ana',

@@ -4,7 +4,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import type { GridColDef } from '@mui/x-data-grid';
 import { useRouter } from 'next/navigation';
-import { useTransition } from 'react';
+import { useMemo, useTransition } from 'react';
 
 import { dataHora } from '@/core/lib/formatos';
 import { avisarNavegacao } from '@/core/navegacao/barra-progresso';
@@ -30,6 +30,7 @@ import {
   SITUACOES_DO_RELATORIO,
   TOM_SITUACAO,
 } from '@/features/relatorios/tipos';
+import type { NomesServico } from '@/features/servicos/tipos';
 
 const TODAS = '';
 
@@ -40,7 +41,7 @@ const situacao = (r: ResumoRelatorio) => ({
   tom: TOM_SITUACAO[r.situacao],
 });
 
-const COLUNAS_RELATORIOS: GridColDef<ResumoRelatorio>[] = [
+const colunasDos = (nomes: NomesServico): GridColDef<ResumoRelatorio>[] => [
   {
     field: 'recorte',
     headerName: 'Relatório',
@@ -48,7 +49,7 @@ const COLUNAS_RELATORIOS: GridColDef<ResumoRelatorio>[] = [
     renderCell: ({ row }) => (
       <CelulaEmpilhada
         principal={`Relatório nº ${row.id}`}
-        apoio={recorte(row.filtros)}
+        apoio={recorte(row.filtros, nomes)}
       />
     ),
   },
@@ -80,6 +81,7 @@ export function TabelaRelatorios({
   itens,
   total,
   comFiltro,
+  nomesServico,
 }: {
   filtro: FiltroRelatorios;
   /** Só a página pedida, já filtrada no servidor. */
@@ -87,8 +89,10 @@ export function TabelaRelatorios({
   total: number;
   /** O gestor vê só os aprovados: filtrar por situação não lhe diz nada. */
   comFiltro: boolean;
+  nomesServico: NomesServico;
 }) {
   const router = useRouter();
+  const colunas = useMemo(() => colunasDos(nomesServico), [nomesServico]);
   const [atualizando, iniciar] = useTransition();
   const ir = (destino: FiltroRelatorios) => {
     avisarNavegacao();
@@ -132,7 +136,7 @@ export function TabelaRelatorios({
         linhas={itens}
         idDaLinha={(r) => String(r.id)}
         href={href}
-        colunas={COLUNAS_RELATORIOS}
+        colunas={colunas}
         vazio={
           filtro.situacao
             ? 'Nenhum relatório nesta situação.'
@@ -142,7 +146,7 @@ export function TabelaRelatorios({
         }
         movel={{
           titulo: (r) => `Relatório nº ${r.id}`,
-          apoio: (r) => recorte(r.filtros),
+          apoio: (r) => recorte(r.filtros, nomesServico),
           situacao,
         }}
         paginacao={{
