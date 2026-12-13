@@ -38,7 +38,7 @@ docker compose up -d --wait   # a API migra e grava 88.371 segurados e 24 meses 
 docker compose exec api python -m plataforma.usuarios_demo    # um usuário por perfil do painel
 docker compose exec api python -m plataforma.segurados_demo   # três segurados para a área
 docker compose exec api python -m plataforma.pedidos_demo     # nove pedidos, um por situação
-docker compose exec api python -m plataforma.fila_demo        # 43 pedidos pelo agente de verdade
+docker compose exec api python -m plataforma.fila_demo        # 49 pedidos pelo agente de verdade
 ```
 
 O acervo mora num volume fora do git. Num volume novo, colete e indexe uma vez:
@@ -63,11 +63,13 @@ Para ver o painel sem gastar, a vitrine (`pedidos_demo`) deixa um pedido em cada
 revisão, corrigido, à espera de complementação, respondido, com erro e um com o prazo inventado que a
 barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
 
-A fila (`fila_demo`) é o contrário: 43 pedidos que passam pelo worker e pelo agente de verdade, 30
-com formulários preenchidos e digitalizados, que o OCR lê, 12 perguntas sem anexo e um recado de
-voz. Depois do agente, 19 recebem a decisão da equipe, pelas mesmas funções do painel: 8 aprovados e
-entregues (6 avaliados), 3 devolvidos para correção, 1 reprovado, 4 com complementação pedida e 3
-complementados pelo cidadão. Os outros ficam em aguardando revisão, para você decidir no painel.
+A fila (`fila_demo`) é o contrário: 49 pedidos que passam pelo worker e pelo agente de verdade, 30
+com formulários preenchidos e digitalizados, que o OCR lê, 12 perguntas sem anexo, um recado de voz
+e 2 para cada conta de demonstração. Depois do agente, 25 recebem a decisão da equipe, pelas mesmas
+funções do painel: 11 aprovados e entregues (6 avaliados), 3 devolvidos para correção, 1 reprovado,
+7 com complementação pedida e 3 complementados pelo cidadão. Os outros ficam em aguardando revisão,
+para você decidir no painel. Em cada conta de demonstração, um pedido espera a resposta às
+pendências e outro está respondido sem avaliação: o cidadão faz as duas na hora.
 Custa uma chamada ao agente por pedido, e outra a cada devolução ou complementação. Rode depois do
 `pedidos_demo`, para os protocolos da vitrine continuarem de 1 a 9.
 

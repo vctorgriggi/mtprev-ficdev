@@ -136,6 +136,50 @@ FALA = (
     "eu consigo averbar o tempo em que trabalhei como contratada antes do concurso. Era contrato "
     "temporário, uns quatro anos. Obrigada.",
 )
+# Dos três segurados com login (`segurados_demo`): em cada conta, um pedido fica esperando a
+# resposta às pendências e outro sai respondido sem avaliação, para o cidadão fazer as duas na hora.
+PEDIDOS_DAS_CONTAS = [
+    Pedido(
+        "fila-conta-01-pendencia",
+        S.MTP05,
+        "Vou pedir exoneração para assumir outro concurso, no INSS, e preciso da certidão de "
+        "tempo de contribuição do período em que dei aula no Estado.",
+        matricula="DEMO-0001",
+    ),
+    Pedido(
+        "fila-conta-01-resposta",
+        S.MTP04,
+        "Trabalhei 4 anos de carteira assinada numa escola particular antes do concurso. Esse "
+        "tempo conta para a minha aposentadoria?",
+        matricula="DEMO-0001",
+    ),
+    Pedido(
+        "fila-conta-02-pendencia",
+        S.MTP08,
+        "Quero pedir a revisão da minha aposentadoria: o tempo de serviço militar obrigatório não "
+        "entrou no cálculo.",
+        matricula="DEMO-0002",
+    ),
+    Pedido(
+        "fila-conta-02-resposta",
+        S.MTP06,
+        "Como faço a prova de vida este ano? Moro no interior e não consigo ir até Cuiabá.",
+        matricula="DEMO-0002",
+    ),
+    Pedido(
+        "fila-conta-03-pendencia",
+        S.MTP03,
+        "Quero incluir a minha filha de 17 anos como dependente na pensão que recebo.",
+        matricula="DEMO-0003",
+    ),
+    Pedido(
+        "fila-conta-03-resposta",
+        S.MTP07,
+        "Recebi o aviso do censo previdenciário. Como pensionista, eu também preciso fazer?",
+        matricula="DEMO-0003",
+    ),
+]
+
 _VOZ_DO_RECADO = (
     "Fale como uma pessoa comum deixando um recado de voz pelo celular: natural, sem formalidade."
 )
@@ -201,6 +245,12 @@ ROTEIROS: dict[str, Roteiro] = {
         "reprovar",
         "A minuta não responde ao que a pessoa pediu; a resposta será escrita pelo analista.",
     ),
+    "fila-conta-01-pendencia": Roteiro("pedir", _FALTAM),
+    "fila-conta-02-pendencia": Roteiro("pedir", _FALTAM),
+    "fila-conta-03-pendencia": Roteiro("pedir", _FALTAM),
+    "fila-conta-01-resposta": Roteiro("aprovar"),
+    "fila-conta-02-resposta": Roteiro("aprovar"),
+    "fila-conta-03-resposta": Roteiro("aprovar"),
     "fila-caso-002": Roteiro("pedir", _FALTAM),
     "fila-caso-011": Roteiro("pedir", _FALTAM),
     "fila-caso-016": Roteiro("pedir", _FALTAM),
@@ -251,7 +301,8 @@ def _em_pdf(caminho: Path) -> tuple[str, bytes]:
 
 
 def montar(pasta: Path, quantos: int = 30) -> list[Pedido]:
-    """Os casos com formulário do gerador e as perguntas sem anexo, intercalados como numa fila."""
+    """Os casos com formulário do gerador e as perguntas sem anexo, intercalados como numa fila;
+    os pedidos das contas de demonstração no fim."""
     maximo = configuracao().anexo_max_bytes
     com_anexo = []
     for numero, caso in enumerate(gerar_casos(parametros(), pasta, quantos), start=1):
@@ -277,7 +328,7 @@ def montar(pasta: Path, quantos: int = 30) -> list[Pedido]:
     posicao = {id(p): i for i, p in enumerate(com_anexo)} | {
         id(p): (i + 0.5) * passo for i, p in enumerate(sem_anexo)
     }
-    return sorted(com_anexo + sem_anexo, key=lambda p: posicao[id(p)])
+    return sorted(com_anexo + sem_anexo, key=lambda p: posicao[id(p)]) + PEDIDOS_DAS_CONTAS
 
 
 async def _falar(texto: str) -> tuple[str, bytes]:
@@ -305,7 +356,10 @@ async def abrir(
                     select(SeguradoModelo.id).where(SeguradoModelo.matricula == pedido.matricula)
                 )
                 if segurado_id is None:
-                    sys.exit(f"falta o segurado {pedido.matricula}: rode antes o semear")
+                    sys.exit(
+                        f"falta o segurado {pedido.matricula}: rode antes o semear e o "
+                        "segurados_demo"
+                    )
             arquivos = list(pedido.arquivos)
             if pedido.fala is not None:
                 arquivos.append(anexos.validar(*await falar(pedido.fala), maximo))
