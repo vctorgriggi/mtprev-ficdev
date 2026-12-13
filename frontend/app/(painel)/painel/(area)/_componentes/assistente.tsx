@@ -166,12 +166,14 @@ export function Assistente() {
           // estreita, presa abaixo da barra enquanto a página rola.
           position: { xs: 'fixed', md: 'sticky' },
           inset: { xs: 0, md: 'auto' },
-          top: { md: 64 },
+          // 65: os 64 da barra mais a borda de baixo dela; com 64, a borda translúcida cobre o
+          // topo da coluna e desenha um degrau.
+          top: { md: 65 },
           alignSelf: { md: 'flex-start' },
           flexShrink: 0,
           width: { md: 400 },
-          height: { md: 'calc(100dvh - 64px)' },
-          mt: { md: '64px' },
+          height: { md: 'calc(100dvh - 65px)' },
+          mt: { md: '65px' },
           borderLeft: { md: 1 },
           borderColor: { md: 'divider' },
           boxShadow: { md: 'none' },
