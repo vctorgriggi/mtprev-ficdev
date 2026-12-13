@@ -29,7 +29,11 @@ Faça tudo isto na véspera, na máquina da apresentação ou no servidor de dem
    docker compose exec api python -m plataforma.usuarios_demo
    docker compose exec api python -m plataforma.segurados_demo
    docker compose exec api python -m plataforma.pedidos_demo
+   docker compose exec api python -m plataforma.fila_demo
    ```
+
+   A `fila_demo` deixa 43 pedidos processados pelo agente de verdade em aguardando revisão: é a
+   fila de trabalho do painel, e qualquer um deles serve para mostrar a aprovação.
 
    Anote o código de acompanhamento que o `pedidos_demo` imprime para os pedidos de portal: ele
    só aparece na primeira vez.
