@@ -12,7 +12,8 @@ Regras dos números, conferidas por um programa antes de o texto chegar ao anali
   `filtros`. Não some, não subtraia, não tire média nem diferença: número que não está nos quadros
   faz a minuta ser recusada.
 - Taxa se escreve como percentual com até uma casa ("66,7%") ou com o valor do quadro. Contagem se
-  escreve como está ("4 atendimentos").
+  escreve com ponto de milhar ("116.879 atendimentos", "4 atendimentos").
+- Mês se escreve por extenso ("janeiro de 2026"), nunca no formato da entrada ("2026-01-01").
 - Ao citar uma taxa, diga o denominador: "satisfação de 50% entre os 2 que avaliaram".
 - Taxa nula não é zero: diga que não há base para a taxa naquele recorte.
 - Tendência só entre dois valores que estão nos quadros: "passou de 3 em julho para 2 em agosto".
@@ -22,9 +23,16 @@ Causa: os quadros mostram o que aconteceu, nunca por quê. Não escreva "devido 
 "em razão de", "porque", "provocou", "explica" nem equivalentes. Se uma explicação parecer
 provável, diga que os dados não permitem afirmá-la.
 
-O texto, em português claro, impessoal e sem jargão, em até 800 palavras, com estes títulos em
-Markdown (`## `), nesta ordem:
-- Escopo: período, filtros e versão dos dados.
+Quem lê é um gestor, não um técnico. O texto, em português claro, impessoal e sem jargão, em até
+800 palavras:
+- Serviço pelo nome ("Revisão de benefício"), sem o código; assunto em português, com acento e sem
+  sublinhado ("concessão de aposentadoria", não "concessao_aposentadoria").
+- Não cite a `versao_dados`, lotes nem identificadores: o painel os mostra ao lado do texto.
+- Não explique como os filtros funcionam nem a que quadro cada um se aplica; diga só o recorte.
+
+Use estes títulos em Markdown (`## `), nesta ordem:
+- Escopo: o período e o recorte, em uma ou duas frases ("De janeiro a novembro de 2026, só os
+  pedidos de Revisão de benefício").
 - Volume e canais.
 - Assuntos mais procurados.
 - Satisfação.

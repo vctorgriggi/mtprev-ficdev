@@ -21,6 +21,11 @@ _CAUSA = re.compile(
     r"porque|causad[oa]s? por|motivad[oa]s? por|provocad[oa]s? por|"
     r"(causou|causaram|provocou|provocaram|explica|explicam|levou a|levaram a))\b"
 )
+# A ressalva que o prompt pede ("os dados não permitem afirmar o que explica") não é causa.
+_RESSALVA = re.compile(
+    r"\b(nao (permite|permitem|e possivel|ha base para|ha como|se pode|da para)|"
+    r"sem (base|evidencia)s? para)\b"
+)
 
 
 def _digitos(valor: Decimal) -> str:
@@ -109,7 +114,11 @@ def numeros_sem_origem(texto: str, p: Permitidos) -> list[str]:
 
 def afirmacoes_de_causa(texto: str) -> list[str]:
     frases = re.split(r"(?<=[.!?])\s+|\n+", texto)
-    return [f.strip() for f in frases if _CAUSA.search(sem_acento(f))]
+    return [
+        f.strip()
+        for f in frases
+        if _CAUSA.search(sem_acento(f)) and not _RESSALVA.search(sem_acento(f))
+    ]
 
 
 @dataclass(frozen=True)
@@ -121,11 +130,13 @@ class Verificacao:
 
     @property
     def problemas(self) -> list[str]:
-        return [f"número sem origem nos indicadores: {n}" for n in self.numeros_sem_origem]
+        return [f"Número que não está nos indicadores: {n}" for n in self.numeros_sem_origem]
 
     @property
     def alertas(self) -> list[str]:
-        return self.problemas + [f"afirma causa sem evidência: {f}" for f in self.causas]
+        return self.problemas + [
+            f"Atribui uma causa que os indicadores não mostram: “{f}”" for f in self.causas
+        ]
 
 
 def verificar(

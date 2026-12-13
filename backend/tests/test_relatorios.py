@@ -114,6 +114,13 @@ async def test_verificacao_pega_numero_inventado_e_causa(sessao: AsyncSession) -
         "A satisfação caiu devido à fila.",
         "Houve 2 atendimentos porque o sistema parou.",
     ]
+
+    # A ressalva que o prompt pede não é afirmação de causa.
+    ressalvas = (
+        "Os dados não permitem afirmar o que explica essa variação. "
+        "Não há base para dizer o que provocou a queda."
+    )
+    assert verificar(ressalvas, quadros, Filtros(), versao).causas == []
     assert len(v.alertas) == 2 and v.problemas == []
 
 
@@ -163,8 +170,8 @@ async def test_numero_inventado_ganha_uma_segunda_chance(
 
     assert r.versoes[0].texto == BOM
     assert redator.entradas[1].revisar == [
-        "número sem origem nos indicadores: 42",
-        "número sem origem nos indicadores: 83%",
+        "Número que não está nos indicadores: 42",
+        "Número que não está nos indicadores: 83%",
     ]
     eventos = await auditoria.trilha(sessao, relatorio_id=r.id)
     assert [(e.tentativa, e.status) for e in eventos] == [
@@ -233,8 +240,9 @@ async def test_correcao_editada_a_mao_volta_a_revisao_com_alertas(
     v = r.versoes[-1]
     assert (v.numero, v.autor, v.usuario and v.usuario.nome) == (2, TipoAtor.HUMANO, "Ana Gestão")
     assert v.alertas == [
-        "número sem origem nos indicadores: 83%",
-        "afirma causa sem evidência: A queda de 83% aconteceu devido às férias.",
+        "Número que não está nos indicadores: 83%",
+        "Atribui uma causa que os indicadores não mostram: “A queda de 83% aconteceu devido às "
+        "férias.”",
     ]
 
 

@@ -1,5 +1,6 @@
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
+import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -24,9 +25,11 @@ import { EstadoErro, TituloSecao, ValorRotulado } from '@/core/painel/textos';
 import { usuarioAtual } from '@/features/autenticacao/api';
 import { obterRelatorio } from '@/features/relatorios/api';
 import {
+  alertaLegivel,
   legivel,
   periodo,
   servicoDoRecorte,
+  versaoDosDados,
 } from '@/features/relatorios/apresentacao';
 import {
   type Relatorio,
@@ -92,6 +95,11 @@ function Historico({ relatorio }: { relatorio: Relatorio }) {
   );
 }
 
+const AGUARDAM_DECISAO: readonly Relatorio['situacao'][] = [
+  'em_revisao',
+  'em_correcao',
+];
+
 const AVISO_DA_SITUACAO: Partial<Record<Relatorio['situacao'], string>> = {
   em_correcao:
     'Correção pedida. Regere a minuta, para o modelo refazer com o que foi pedido, ou edite o texto.',
@@ -117,6 +125,8 @@ async function Ficha({
   const rel = r.dados;
   const revisa = eu.ok && eu.dados.perfil === REVISA_RELATORIO;
   const aviso = revisa ? AVISO_DA_SITUACAO[rel.situacao] : undefined;
+  // Aprovado e reprovado já foram decididos: o alerta fica como registro, não como pendência.
+  const decidir = AGUARDAM_DECISAO.includes(rel.situacao);
 
   return (
     <Stack>
@@ -147,13 +157,15 @@ async function Ficha({
               </Alert>
             )}
             {revisa && rel.alertas.length > 0 && (
-              <Alert severity="warning" sx={{ mb: 3 }}>
+              <Alert severity={decidir ? 'warning' : 'info'} sx={{ mb: 3 }}>
                 <AlertTitle>
-                  Confira antes de decidir: a conferência automática apontou
+                  {decidir
+                    ? 'Confira antes de decidir: a conferência automática apontou'
+                    : 'A conferência automática apontou nesta versão'}
                 </AlertTitle>
                 <Stack component="ul" spacing={0.5} sx={{ m: 0, pl: 2 }}>
                   {rel.alertas.map((a) => (
-                    <li key={a}>{a}</li>
+                    <li key={a}>{alertaLegivel(a)}</li>
                   ))}
                 </Stack>
               </Alert>
@@ -213,8 +225,22 @@ async function Ficha({
               )}
               <ValorRotulado
                 rotulo="Versão dos dados"
-                valor={rel.versaoDados}
+                valor={versaoDosDados(rel.versaoDados)}
               />
+              <Box
+                component="details"
+                sx={{ typography: 'body2', color: 'text.secondary' }}
+              >
+                <Box component="summary" sx={{ cursor: 'pointer' }}>
+                  Identificador dos lotes
+                </Box>
+                <Typography
+                  variant="body2"
+                  sx={{ mt: 0.5, overflowWrap: 'anywhere' }}
+                >
+                  {rel.versaoDados}
+                </Typography>
+              </Box>
             </Stack>
           </Cartao>
           <Cartao>
