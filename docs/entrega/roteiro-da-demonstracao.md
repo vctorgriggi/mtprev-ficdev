@@ -1,7 +1,7 @@
 # Roteiro da demonstração
 
 A apresentação do MTPrev em cerca de 20 minutos, em duas metades: do pedido do cidadão à
-resposta aprovada, e do dashboard ao relatório aprovado. Fecha a issue #78.
+resposta aprovada, e do dashboard ao relatório aprovado. Fecha a issue #28.
 
 Cada passo diz o perfil, a tela, o que fazer, o que mostrar e o requisito que ele prova. A
 [matriz de testes](matriz-de-testes.md) liga os mesmos requisitos aos testes automáticos. Para
@@ -37,9 +37,12 @@ Faça tudo isto na véspera, na máquina da apresentação ou no servidor de dem
    trechos. Num volume novo, `coletar` e `indexar` (os embeddings são pagos).
 5. **Relatório de reserva.** Gere um relatório na véspera (passo 12): a geração leva até dois
    minutos e depende do modelo. Na hora, gere outro, mas apresente o de reserva se demorar.
-6. **Aquecer as telas.** Em desenvolvimento, o Next compila cada página na primeira visita, e o
+6. **Ensaiar o passo 7 numa base local.** Aprovar o `MTP-2026-000001` o deixa respondido, e o
+   `pedidos_demo` não o recria: a chave de idempotência marca cada pedido. Um ensaio no servidor
+   gasta o único pedido do passo 7.
+7. **Aquecer as telas.** Em desenvolvimento, o Next compila cada página na primeira visita, e o
    painel pode ficar em "Entrando…" por vários segundos. Abra uma vez cada tela do roteiro.
-7. **Abas prontas.** Site (`http://localhost:3000`), painel (`/painel`) e dashboard. Em
+8. **Abas prontas.** Site (`http://localhost:3000`), painel (`/painel`) e dashboard. Em
    desenvolvimento, o dashboard fica em `http://localhost:8501/painel/dashboard`; no servidor, em
    `/painel/dashboard`, atrás do Caddy.
 
