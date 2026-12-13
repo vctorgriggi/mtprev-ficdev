@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
+import { NOVO_PEDIDO_NA_AREA } from '@/core/auth/cookie';
 import { dataHora } from '@/core/lib/formatos';
 import {
   Aviso,
@@ -18,9 +19,7 @@ import { ROTULO_ETAPA, TOM_ETAPA } from '@/features/solicitacoes/tipos';
 
 import { BarraDaSessao } from './_componentes/sessao';
 
-export const metadata: Metadata = { title: 'Minhas solicitações' };
-
-const NOVO_PEDIDO = '/minha-area/novo-pedido';
+export const metadata: Metadata = { title: 'Meus pedidos' };
 
 async function MeusPedidos() {
   const [r, nomes] = await Promise.all([
@@ -43,7 +42,7 @@ async function MeusPedidos() {
           Os pedidos que você fizer depois de entrar aparecem nesta lista. Os
           feitos sem entrar seguem com o protocolo e o código.
         </p>
-        <Link href={NOVO_PEDIDO} className={`mt-5 ${classeBotao()}`}>
+        <Link href={NOVO_PEDIDO_NA_AREA} className={`mt-5 ${classeBotao()}`}>
           Fazer um pedido
         </Link>
       </div>
@@ -81,10 +80,10 @@ export default function PaginaMinhaArea() {
       <div className="container-page py-section">
         <CabecalhoSecao
           as="h1"
-          titulo="Minhas solicitações"
+          titulo="Meus pedidos"
           lead="Os pedidos ligados ao seu cadastro, do mais recente ao mais antigo. Toda resposta é conferida por um servidor do MTPrev antes de chegar a você."
           acao={
-            <Link href={NOVO_PEDIDO} className={classeBotao()}>
+            <Link href={NOVO_PEDIDO_NA_AREA} className={classeBotao()}>
               Fazer um pedido
             </Link>
           }

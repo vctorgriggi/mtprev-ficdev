@@ -48,27 +48,23 @@ const FAZ: {
 const LIMITES: {
   icone: NomeIcone;
   titulo: string;
-  resumo: string;
   texto: string;
 }[] = [
   {
     icone: 'conferido',
     titulo: 'Mostra a fonte',
-    resumo: 'A resposta traz o link do documento oficial de onde saiu.',
     texto:
       'Cada resposta sai das leis, portarias e orientações oficiais do MTPrev, com o link do documento.',
   },
   {
     icone: 'alerta',
     titulo: 'Diz quando não sabe',
-    resumo: 'Sem base nos documentos, ele não arrisca.',
     texto:
       'Sem base nos documentos, ou com fontes que se contradizem, ele não arrisca: diz que não sabe e indica o pedido.',
   },
   {
     icone: 'pessoas',
     titulo: 'Um servidor decide',
-    resumo: 'Ele não aprova nem nega pedido nenhum.',
     texto:
       'O assistente não aprova nem nega nada. Toda resposta a um pedido é conferida por um servidor do MTPrev.',
   },
@@ -112,7 +108,7 @@ function Circulos({ lado }: { lado: keyof typeof POSICAO_CIRCULOS }) {
 
 /**
  * A home abre com a chamada do assistente, o caminho principal; as faixas seguintes dizem o que
- * ele faz, quais são os limites dele e como seguir sem ele.
+ * ele faz, quais são os limites dele (uma vez só, na faixa própria) e como seguir sem ele.
  */
 export default function Inicio() {
   return (
@@ -120,7 +116,7 @@ export default function Inicio() {
       <section className="relative isolate overflow-hidden bg-linear-to-br from-band-from to-band-to">
         <Circulos lado="direita" />
         <div className="container-page grid items-center gap-8 py-10 lg:grid-cols-12 lg:gap-12 lg:py-14">
-          <div className="rise-in lg:col-span-7">
+          <div className="rise-in lg:col-span-8">
             <p className="text-sm font-semibold tracking-wider text-white/85 uppercase">
               Atendimento ao segurado
             </p>
@@ -133,30 +129,6 @@ export default function Inicio() {
               consulta o andamento.
             </p>
             <AtalhoAssistente sugestoes={SUGESTOES_DA_HOME} />
-          </div>
-          {/* No celular fica de fora: a faixa "Como o assistente trabalha" vem logo abaixo. */}
-          <div className="rise-in hidden [animation-delay:120ms] lg:col-span-5 lg:block">
-            <div className="rounded-card border border-white/20 bg-white/10 p-6 text-white backdrop-blur-sm">
-              <p className="text-sm font-semibold tracking-wider text-white/85 uppercase">
-                Como ele trabalha
-              </p>
-              <ul className="mt-4 space-y-4">
-                {LIMITES.map((l) => (
-                  <li key={l.titulo} className="flex gap-3">
-                    <Icone
-                      nome={l.icone}
-                      className="mt-0.5 size-5 shrink-0 text-accent"
-                    />
-                    <div>
-                      <p className="font-semibold">{l.titulo}</p>
-                      <p className="mt-1 text-pretty text-white/85">
-                        {l.resumo}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
         </div>
         <div
@@ -210,8 +182,8 @@ export default function Inicio() {
             ))}
           </ol>
           <p className="mt-6 max-w-prose text-pretty text-text">
-            Na conversa, não informe CPF nem telefone. Se você fizer um pedido,
-            o CPF vai num campo próprio, que o assistente não vê.
+            Na conversa, não informe CPF nem telefone. No pedido, o CPF é
+            opcional e tem campo próprio, que o assistente não vê.
           </p>
         </div>
       </section>

@@ -13,7 +13,7 @@ import { TELEFONE } from './contato';
 import { classeBotao } from './estilos';
 import { Icone } from './icone';
 import { LINK_AREA_DO_SEGURADO, LINKS_PRINCIPAIS } from './links';
-import { MenuCompacto, NavegacaoPrincipal } from './navegacao';
+import { BotaoDoPedido, MenuCompacto, NavegacaoPrincipal } from './navegacao';
 
 /**
  * Roda no <head>, antes da 1ª pintura: aplica tema e tamanho de texto salvos, sem piscar.
@@ -114,9 +114,7 @@ function BarraTopo() {
               {LINK_AREA_DO_SEGURADO.rotulo}
             </Link>
           </span>
-          <Link href="/solicitar" className={classeBotao()}>
-            Fazer um pedido
-          </Link>
+          <BotaoDoPedido className={classeBotao()} />
           <div className="contents xl:hidden">
             <MenuCompacto />
           </div>

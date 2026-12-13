@@ -46,6 +46,8 @@ import {
   TOM_SITUACAO,
 } from '@/features/solicitacoes/tipos';
 
+import { TirarDuvida } from '../../_componentes/tirar-duvida';
+
 import { Anexos } from './_componentes/anexos';
 import { Reprocessar } from './_componentes/reprocessar';
 import { RevisaoMinuta } from './_componentes/revisao-minuta';
@@ -337,7 +339,10 @@ async function Ficha({
       />
       <GradeFicha>
         <ColunaPrincipal>
-          <Cartao titulo="Pergunta do solicitante">
+          <Cartao
+            titulo="Pergunta do solicitante"
+            acoes={<TirarDuvida servico={nomes[s.servico] ?? s.servico} />}
+          >
             <Typography
               sx={{
                 whiteSpace: 'pre-line',

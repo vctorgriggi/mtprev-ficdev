@@ -11,6 +11,7 @@ import {
 import type {
   EstadoComplementacao,
   EstadoPedido,
+  EstadoPedidoNaConversa,
 } from '@/features/solicitacoes/acoes';
 import {
   arquivosEscolhidos,
@@ -64,10 +65,9 @@ export async function sairDaArea(): Promise<void> {
   redirect(ENTRAR_NA_AREA);
 }
 
-export async function registrarMeuPedido(
-  _anterior: EstadoPedido,
+async function enviarMeuPedidoDoFormulario(
   form: FormData,
-): Promise<EstadoPedido> {
+): Promise<{ estado: EstadoPedido } | { protocolo: string }> {
   const campos = {
     servico: texto(form, 'servico'),
     texto: texto(form, 'texto'),
@@ -78,9 +78,12 @@ export async function registrarMeuPedido(
   const recusados = recusasNaEscolha(escolhidos);
   if (!validado.ok || recusados.length > 0)
     return {
-      erros: validado.ok ? undefined : validado.erros,
-      recusas: recusados.length > 0 ? recusados.map(fraseDaRecusa) : undefined,
-      campos,
+      estado: {
+        erros: validado.ok ? undefined : validado.erros,
+        recusas:
+          recusados.length > 0 ? recusados.map(fraseDaRecusa) : undefined,
+        campos,
+      },
     };
 
   // A chave nasce com o formulário: reenviar o mesmo formulário não cria um segundo pedido.
@@ -94,10 +97,31 @@ export async function registrarMeuPedido(
     chave || crypto.randomUUID(),
   );
   if (!r.ok)
-    return r.falha.tipo === 'anexos'
-      ? { recusas: r.falha.recusas.map(fraseDaRecusa), campos }
-      : { erro: r.falha.mensagem, campos };
-  redirect(`${caminhoDoPedido(r.dados)}?novo=1`);
+    return {
+      estado:
+        r.falha.tipo === 'anexos'
+          ? { recusas: r.falha.recusas.map(fraseDaRecusa), campos }
+          : { erro: r.falha.mensagem, campos },
+    };
+  return { protocolo: r.dados };
+}
+
+export async function registrarMeuPedido(
+  _anterior: EstadoPedido,
+  form: FormData,
+): Promise<EstadoPedido> {
+  const r = await enviarMeuPedidoDoFormulario(form);
+  if ('estado' in r) return r.estado;
+  redirect(`${caminhoDoPedido(r.protocolo)}?novo=1`);
+}
+
+/** O pedido da conversa aberta dentro da área: vai pela conta, como o formulário da área. */
+export async function registrarMeuPedidoNaConversa(
+  _anterior: EstadoPedidoNaConversa,
+  form: FormData,
+): Promise<EstadoPedidoNaConversa> {
+  const r = await enviarMeuPedidoDoFormulario(form);
+  return 'estado' in r ? r.estado : { meuPedido: r.protocolo };
 }
 
 /** O protocolo vem amarrado pela página (`bind`); a API confere que o pedido é desta pessoa. */

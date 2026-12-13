@@ -21,5 +21,7 @@ export const AREA_DO_SEGURADO = '/minha-area';
 
 export const ENTRAR_NA_AREA = `${AREA_DO_SEGURADO}/entrar`;
 
+export const NOVO_PEDIDO_NA_AREA = `${AREA_DO_SEGURADO}/novo-pedido`;
+
 export const entradaNaAreaVoltandoPara = (caminho: string): string =>
   `${ENTRAR_NA_AREA}?${new URLSearchParams({ [PARAM_VOLTA]: caminho })}`;

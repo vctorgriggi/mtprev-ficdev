@@ -5,7 +5,11 @@ import { usePathname } from 'next/navigation';
 import { Suspense, useState } from 'react';
 
 import { Icone } from './icone';
-import { LINK_AREA_DO_SEGURADO, LINKS_PRINCIPAIS as LINKS } from './links';
+import {
+  destinoDoPedido,
+  LINK_AREA_DO_SEGURADO,
+  LINKS_PRINCIPAIS as LINKS,
+} from './links';
 
 const ehAtual = (atual: string | null, href: string) =>
   atual !== null && (atual === href || atual.startsWith(`${href}/`));
@@ -40,6 +44,32 @@ export function NavegacaoPrincipal() {
   return (
     <Suspense fallback={<Links atual={null} />}>
       <LinksComRota />
+    </Suspense>
+  );
+}
+
+function LinkDoPedido({
+  atual,
+  className,
+}: {
+  atual: string | null;
+  className: string;
+}) {
+  return (
+    <Link href={destinoDoPedido(atual)} className={className}>
+      Fazer um pedido
+    </Link>
+  );
+}
+
+function LinkDoPedidoComRota({ className }: { className: string }) {
+  return <LinkDoPedido atual={usePathname()} className={className} />;
+}
+
+export function BotaoDoPedido({ className }: { className: string }) {
+  return (
+    <Suspense fallback={<LinkDoPedido atual={null} className={className} />}>
+      <LinkDoPedidoComRota className={className} />
     </Suspense>
   );
 }

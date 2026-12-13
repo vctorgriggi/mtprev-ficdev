@@ -1,11 +1,13 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { dataHora } from '@/core/lib/formatos';
 import { LinkExterno, Pill } from '@/core/publico/blocos';
 import { classeBotao, CONTROLE, DICA, ROTULO } from '@/core/publico/estilos';
+import { destinoDoPedido } from '@/core/publico/links';
 import { type Orientacao, PERGUNTA_MAXIMO } from '@/features/orientacao/tipos';
 import { viraPedido } from '@/features/servicos/tipos';
 import {
@@ -24,6 +26,12 @@ import { AvatarAssistente } from './avatar-assistente';
 import { FormularioComplementacao } from './complementacao';
 import { ConsultaPedido } from './consulta-pedido';
 import { PedidoNaConversa, type ServicoDoPedido } from './pedido-na-conversa';
+
+/** O formulário do pedido para onde a conversa manda: o da conta, se ela corre dentro da área. */
+function useFormularioDoPedido(): (codigo?: string) => string {
+  const destino = destinoDoPedido(usePathname());
+  return (codigo) => (codigo ? `${destino}?servico=${codigo}` : destino);
+}
 
 /** As falas da pessoa antes da resposta `ate`, na ordem em que escreveu. */
 const palavrasAte = (mensagens: Mensagem[], ate: number) =>
@@ -63,6 +71,7 @@ function Caminhos({
   aoConsultar: () => void;
 }) {
   const { situacao, servico } = orientacao;
+  const formulario = useFormularioDoPedido();
   if (situacao !== 'respondida' && situacao !== 'sem_base') return null;
   if (aoPedir && (!servico || viraPedido(servico.codigo)))
     return (
@@ -74,7 +83,7 @@ function Caminhos({
     <>
       {servico && viraPedido(servico.codigo) && (
         <Link
-          href={`/solicitar?servico=${servico.codigo}`}
+          href={formulario(servico.codigo)}
           className={classeBotao('ghost')}
         >
           Pedir: {servico.nome}
@@ -90,7 +99,7 @@ function Caminhos({
         </button>
       )}
       {!servico && situacao === 'sem_base' && (
-        <Link href="/solicitar" className={classeBotao('ghost')}>
+        <Link href={formulario()} className={classeBotao('ghost')}>
           Fazer um pedido
         </Link>
       )}
@@ -176,6 +185,7 @@ function Resposta({
   const [peloBotao, setPeloBotao] = useState(false);
   const comCatalogo = servicos.length > 0;
   const { servico } = orientacao;
+  const formulario = useFormularioDoPedido();
   return (
     <div className="max-w-prose rounded-card border border-border bg-surface p-5 shadow-card">
       <p className="mb-3 flex items-center gap-2.5 text-sm font-semibold text-text-muted">
@@ -211,12 +221,7 @@ function Resposta({
         <div className="mt-4 flex flex-wrap gap-3 empty:hidden">
           {orientacao.situacao === 'pedido' ? (
             // Sem o catálogo, o cartão não sabe os serviços: o pedido segue pelo formulário.
-            <Link
-              href={
-                servico ? `/solicitar?servico=${servico.codigo}` : '/solicitar'
-              }
-              className={classeBotao()}
-            >
+            <Link href={formulario(servico?.codigo)} className={classeBotao()}>
               Abrir o formulário do pedido
             </Link>
           ) : (

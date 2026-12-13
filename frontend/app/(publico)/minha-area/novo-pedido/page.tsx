@@ -52,7 +52,7 @@ export default function PaginaNovoPedido(
         <CabecalhoSecao
           as="h1"
           titulo="Fazer um pedido"
-          lead="O pedido fica ligado ao seu cadastro e aparece em Minhas solicitações, sem código de acompanhamento. Toda resposta é conferida por um servidor do MTPrev antes de chegar a você."
+          lead="O pedido fica ligado ao seu cadastro e aparece em Meus pedidos, sem código de acompanhamento. Toda resposta é conferida por um servidor do MTPrev antes de chegar a você."
         />
         <div className="mt-subsection max-w-2xl space-y-6">
           <Suspense fallback={<div className="min-h-96" aria-busy="true" />}>
