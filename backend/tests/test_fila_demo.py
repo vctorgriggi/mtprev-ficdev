@@ -8,11 +8,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from plataforma import fila_demo, segurados_demo
-from plataforma.aplicacao import anexos
+from plataforma.aplicacao import anexos, revisao, solicitacoes
+from plataforma.aplicacao.autenticacao import gravar_usuario
 from plataforma.armazenamento import ArmazenamentoLocal
-from plataforma.contratos.enums import Canal, CodigoServico
-from plataforma.persistencia.modelos import SolicitacaoModelo
+from plataforma.contratos.atendimento import Avaliacao
+from plataforma.contratos.enums import Canal, CodigoServico, Perfil, SituacaoSolicitacao
+from plataforma.persistencia.modelos import AvaliacaoAtendimentoModelo, SolicitacaoModelo
+from plataforma.worker import entregar_resposta
 from tests.conftest import FilaFalsa
+from tests.test_revisao import MINUTA, propor_revisao
 
 S = CodigoServico
 
@@ -81,3 +85,66 @@ async def test_abre_pelo_caminho_da_api_e_nao_duplica(
 
     assert await fila_demo.abrir(pedidos, fila, armazenamento, falar=_falar) == []
     assert len(fila.protocolos) == 3
+
+
+async def test_roteiros_decidem_uma_vez_pelas_funcoes_do_painel(
+    sessao: AsyncSession, fila: FilaFalsa, armazenamento: ArmazenamentoLocal
+) -> None:
+    for perfil in (Perfil.ATENDENTE, Perfil.ANALISTA_BENEFICIOS):
+        await gravar_usuario(
+            sessao, login=perfil.value, nome="Teste", perfil=perfil, senha="x" * 20
+        )
+    roteiros = {
+        "t-aprovar": fila_demo.Roteiro(
+            "aprovar", acrescimo="Responda por aqui.", nota=Avaliacao.BOM
+        ),
+        "t-sem-minuta": fila_demo.Roteiro("aprovar"),
+        "t-corrigir": fila_demo.Roteiro("corrigir", "Inclua o prazo."),
+        "t-reprovar": fila_demo.Roteiro("reprovar", "Não responde ao pedido."),
+        "t-pedir": fila_demo.Roteiro("pedir", "Faltam documentos."),
+        "t-complementar": fila_demo.Roteiro(
+            "complementar", "Faltam documentos.", resposta="Segue."
+        ),
+    }
+    pedidos = [fila_demo.Pedido(c, S.MTP03, "Quero a pensão por morte.") for c in roteiros]
+    protocolos = dict(
+        zip(roteiros, await fila_demo.abrir(pedidos, fila, armazenamento), strict=True)
+    )
+    for chave, protocolo in protocolos.items():
+        minuta = None if chave == "t-sem-minuta" else MINUTA
+        await propor_revisao(sessao, protocolo, minuta, ("Certidão de óbito",))
+
+    decididas = await fila_demo.decidir(fila, roteiros)
+
+    assert decididas == ["t-aprovar", "t-corrigir", "t-reprovar", "t-pedir", "t-complementar"]
+
+    async def situacao(chave: str) -> SituacaoSolicitacao:
+        sessao.expire_all()
+        s = await solicitacoes.buscar(sessao, protocolos[chave])
+        assert s is not None
+        return s.situacao
+
+    assert await situacao("t-aprovar") is SituacaoSolicitacao.APROVADA
+    assert fila.entregas == [protocolos["t-aprovar"]]
+    assert await situacao("t-sem-minuta") is SituacaoSolicitacao.AGUARDANDO_REVISAO
+    assert await situacao("t-corrigir") is SituacaoSolicitacao.EM_CORRECAO
+    assert await situacao("t-reprovar") is SituacaoSolicitacao.AGUARDANDO_REVISAO
+    assert await situacao("t-pedir") is SituacaoSolicitacao.AGUARDANDO_COMPLEMENTACAO
+    assert await situacao("t-complementar") is SituacaoSolicitacao.EM_PROCESSAMENTO
+    # Abertura, mais a devolução e a complementação, que voltam ao agente.
+    assert fila.protocolos.count(protocolos["t-corrigir"]) == 2
+    assert fila.protocolos.count(protocolos["t-complementar"]) == 2
+    aprovado = await solicitacoes.buscar(sessao, protocolos["t-aprovar"])
+    assert aprovado is not None
+    dicionario = await revisao.ultimo_dicionario(sessao, aprovado)
+    assert dicionario is not None and dicionario.versao == 2
+    assert (dicionario.minuta_resposta or "").endswith("Responda por aqui.")
+
+    # O reprovado voltou à revisão sem minuta, mas já teve decisão humana: não se decide de novo.
+    assert await fila_demo.decidir(fila, roteiros) == []
+
+    await entregar_resposta({}, protocolos["t-aprovar"])
+    await fila_demo.avaliar(roteiros)
+    await fila_demo.avaliar(roteiros)
+    notas = await sessao.scalars(select(AvaliacaoAtendimentoModelo.nota))
+    assert list(notas) == [Avaliacao.BOM]

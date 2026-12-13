@@ -65,8 +65,11 @@ barreira segurou. A conclusão de cada um avisa que foi escrito à mão.
 
 A fila (`fila_demo`) é o contrário: 43 pedidos que passam pelo worker e pelo agente de verdade, 30
 com formulários preenchidos e digitalizados, que o OCR lê, 12 perguntas sem anexo e um recado de
-voz. Custa uma chamada ao agente por pedido e para tudo em aguardando revisão: quem aprova é você,
-no painel. Rode depois do `pedidos_demo`, para os protocolos da vitrine continuarem de 1 a 9.
+voz. Depois do agente, 19 recebem a decisão da equipe, pelas mesmas funções do painel: 8 aprovados e
+entregues (6 avaliados), 3 devolvidos para correção, 1 reprovado, 4 com complementação pedida e 3
+complementados pelo cidadão. Os outros ficam em aguardando revisão, para você decidir no painel.
+Custa uma chamada ao agente por pedido, e outra a cada devolução ou complementação. Rode depois do
+`pedidos_demo`, para os protocolos da vitrine continuarem de 1 a 9.
 
 1. **Pedido no portal.** Em http://localhost:3000, abra Serviços, escolha um serviço e clique em
    "Fazer um pedido". Escreva com as suas palavras e anote o protocolo e o código que aparecem
