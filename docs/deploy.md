@@ -68,7 +68,7 @@ Endereço: https://mtprev.ficdev.tech (registro A para o IP da VPS).
    docker compose -f compose.producao.yaml exec api python -m plataforma.fila_demo
    ```
 
-   A indexação gera embeddings pagos, e a fila (`fila_demo`) chama o agente em cada um dos 43
+   A indexação gera embeddings pagos, e a fila (`fila_demo`) chama o agente em cada um dos 49
    pedidos, por isso vem depois dela: sem acervo, o agente não tem fonte. Os documentos que a
    origem bloqueia entram pelo painel do curador, em Acervo → Atualizar → Enviar arquivo baixado.
 
