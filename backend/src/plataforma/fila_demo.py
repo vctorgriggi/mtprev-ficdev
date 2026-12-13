@@ -5,37 +5,49 @@ depois do `semear` (os casos são de segurados da massa). Custa chamadas pagas: 
 pedido, a voz e a transcrição do pedido em áudio.
 
 O caminho é o da API: os anexos passam pela mesma validação, o pedido entra na fila e o worker o
-processa (OCR, agente, barreira). Nada é aprovado aqui: tudo para em aguardando revisão, ou em
-erro, e quem aprova é a pessoa no painel. Rodar de novo não duplica; a chave de idempotência marca
-cada pedido.
+processa (OCR, agente, barreira). Depois, parte da fila recebe a decisão da equipe (`ROTEIROS`):
+aprovação e entrega, avaliação, correção, reprovação, complementação pedida e respondida. A decisão
+passa pelas mesmas funções do painel e só aprova minuta que passou na barreira; o resto fica em
+aguardando revisão, para a pessoa no painel. Rodar de novo não duplica: a chave de idempotência
+marca cada pedido, e o roteiro só vale para quem ainda espera a primeira decisão humana.
 """
 
 import argparse
 import asyncio
+import contextlib
 import io
 import sys
 import tempfile
 import time
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from arq import create_pool
 from arq.connections import RedisSettings
 from PIL import Image
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from plataforma.api.fila import Fila, FilaArq
-from plataforma.aplicacao import anexos, solicitacoes
+from plataforma.aplicacao import anexos, avaliacoes, revisao, solicitacoes
 from plataforma.armazenamento import Armazenamento, ArmazenamentoLocal
 from plataforma.config import configuracao
-from plataforma.contratos.enums import Canal, CodigoServico, SituacaoSolicitacao
+from plataforma.contratos.atendimento import Avaliacao
+from plataforma.contratos.enums import (
+    Canal,
+    CodigoServico,
+    Perfil,
+    SituacaoSolicitacao,
+    TipoAtor,
+)
 from plataforma.geradores.casos import gerar_casos
 from plataforma.geradores.folha import DPI
 from plataforma.geradores.parametros import parametros
 from plataforma.ingestao.audio import sintetizar_fala
-from plataforma.persistencia.modelos import SeguradoModelo, SolicitacaoModelo
+from plataforma.persistencia.modelos import SeguradoModelo, SolicitacaoModelo, UsuarioModelo
 from plataforma.persistencia.sessao import fabrica_sessoes
 
 S = CodigoServico
@@ -127,6 +139,97 @@ FALA = (
 _VOZ_DO_RECADO = (
     "Fale como uma pessoa comum deixando um recado de voz pelo celular: natural, sem formalidade."
 )
+
+
+@dataclass(frozen=True)
+class Roteiro:
+    """O que a equipe do MTPrev faz com o pedido depois do agente."""
+
+    decisao: Literal["aprovar", "corrigir", "reprovar", "pedir", "complementar"]
+    # Do analista que devolve ou reprova; no pedir e no complementar, do atendente.
+    justificativa: str | None = None
+    # O que o analista acrescenta à minuta antes de aprovar: a edição gera versão nova.
+    acrescimo: str | None = None
+    # A resposta do cidadão às pendências, no complementar.
+    resposta: str | None = None
+    nota: Avaliacao | None = None
+    comentario: str | None = None
+
+
+_FALTAM = "Para a análise andar, faltam os documentos listados."
+A = Avaliacao
+# As decisões dependem do tipo de pedido, não do texto que o modelo escreveu: a devolução pede o
+# que costuma faltar numa resposta assim, e a aprovação exige minuta que passou na barreira.
+ROTEIROS: dict[str, Roteiro] = {
+    "fila-pergunta-07": Roteiro("aprovar", nota=A.OTIMO, comentario="Resposta rápida e clara."),
+    "fila-pergunta-11": Roteiro(
+        "aprovar", nota=A.OTIMO, comentario="Tirou a minha dúvida, obrigada."
+    ),
+    "fila-pergunta-06": Roteiro(
+        "aprovar",
+        acrescimo="Se ainda ficar alguma dúvida, responda por este canal.",
+        nota=A.BOM,
+        comentario="Fiquei mais tranquilo.",
+    ),
+    "fila-pergunta-12": Roteiro(
+        "aprovar",
+        nota=A.REGULAR,
+        comentario="Queria saber a taxa, mas pelo menos sei onde perguntar.",
+    ),
+    "fila-pergunta-04": Roteiro(
+        "aprovar",
+        nota=A.RUIM,
+        comentario="Esperava que o MTPrev pedisse a certidão ao INSS por mim.",
+    ),
+    "fila-caso-018": Roteiro(
+        "aprovar", nota=A.BOM, comentario="Agora é aguardar o agendamento da visita."
+    ),
+    "fila-caso-008": Roteiro("aprovar"),
+    "fila-recado-01": Roteiro("aprovar"),
+    "fila-pergunta-02": Roteiro(
+        "corrigir",
+        "Diga onde fica o simulador no site do MTPrev e quais dados a pessoa precisa ter em mãos.",
+    ),
+    "fila-pergunta-05": Roteiro(
+        "corrigir",
+        "A resposta ficou curta: além do prazo, inclua os documentos e o canal para pedir a CTC.",
+    ),
+    "fila-pergunta-03": Roteiro(
+        "corrigir", "Inclua os documentos que o pai precisa apresentar e o canal do pedido."
+    ),
+    "fila-caso-012": Roteiro(
+        "reprovar",
+        "A minuta não responde ao que a pessoa pediu; a resposta será escrita pelo analista.",
+    ),
+    "fila-caso-002": Roteiro("pedir", _FALTAM),
+    "fila-caso-011": Roteiro("pedir", _FALTAM),
+    "fila-caso-016": Roteiro("pedir", _FALTAM),
+    "fila-caso-024": Roteiro("pedir", _FALTAM),
+    "fila-caso-021": Roteiro(
+        "complementar",
+        _FALTAM,
+        resposta=(
+            "Corrigindo: no requerimento marquei solteiro por engano. Sou viúvo, fui casado com "
+            "a Débora desde 2004. A certidão de casamento eu levo ao protocolo."
+        ),
+    ),
+    "fila-caso-005": Roteiro(
+        "complementar",
+        _FALTAM,
+        resposta=(
+            "Os laudos com o CID e os exames eu levo no dia da perícia. Moro em Várzea Grande: "
+            "qual é a clínica mais perto para agendar?"
+        ),
+    ),
+    "fila-caso-019": Roteiro(
+        "complementar",
+        _FALTAM,
+        resposta=(
+            "Já tentei pelo MT Cidadão e a senha não funciona. Prefiro o atendimento "
+            "presencial: posso ir à sede sem agendar?"
+        ),
+    ),
+}
 
 # Onde a varredura do worker não mexe; nas outras, o pedido ainda está andando.
 PARADAS = {
@@ -243,20 +346,116 @@ async def _esperar(chaves: list[str], limite_s: int) -> list[tuple[str, str, str
         await asyncio.sleep(10)
 
 
+async def _por_chave(sessao: AsyncSession, chave: str) -> SolicitacaoModelo | None:
+    protocolo = await sessao.scalar(
+        select(SolicitacaoModelo.protocolo).where(SolicitacaoModelo.chave_idempotencia == chave)
+    )
+    return await solicitacoes.buscar(sessao, protocolo) if protocolo else None
+
+
+async def _usuario(sessao: AsyncSession, perfil: Perfil) -> UsuarioModelo:
+    usuario = await sessao.scalar(select(UsuarioModelo).where(UsuarioModelo.login == perfil.value))
+    if usuario is None:
+        sys.exit(f"falta o usuário {perfil.value}: rode antes python -m plataforma.usuarios_demo")
+    return usuario
+
+
+async def decidir(fila: Fila, roteiros: Mapping[str, Roteiro] = ROTEIROS) -> list[str]:
+    """Aplica o roteiro a quem espera a primeira decisão humana; devolve as chaves decididas."""
+    decididas = []
+    for chave, r in roteiros.items():
+        async with fabrica_sessoes()() as sessao:
+            s = await _por_chave(sessao, chave)
+            if (
+                s is None
+                or s.situacao is not SituacaoSolicitacao.AGUARDANDO_REVISAO
+                or any(h.ator_tipo is TipoAtor.HUMANO for h in s.historico)
+            ):
+                continue
+            dicionario = await revisao.ultimo_dicionario(sessao, s)
+            assert dicionario is not None, "aguardando revisão sem dicionário"
+            minuta = (dicionario.minuta_resposta or "").strip()
+            if r.decisao == "aprovar" and not minuta:
+                # A barreira tirou a minuta, ou o acervo não deu base: fica para o analista.
+                continue
+            analista = await _usuario(sessao, Perfil.ANALISTA_BENEFICIOS)
+            versao = dicionario.versao
+            match r.decisao:
+                case "aprovar":
+                    if r.acrescimo:
+                        texto = f"{minuta}\n\n{r.acrescimo}"
+                        editado = await revisao.editar_minuta(
+                            sessao, s, analista, versao=versao, texto=texto
+                        )
+                        versao = editado.versao
+                    await revisao.revisar(sessao, s, analista, "aprovada", None, versao=versao)
+                    await fila.entregar(s.protocolo, solicitacoes.rodada(s))
+                case "corrigir":
+                    await revisao.revisar(
+                        sessao, s, analista, "em_correcao", r.justificativa, versao=versao
+                    )
+                    await fila.processar(s.protocolo, solicitacoes.rodada(s))
+                case "reprovar":
+                    await revisao.revisar(
+                        sessao, s, analista, "reprovada", r.justificativa, versao=versao
+                    )
+                case "pedir" | "complementar":
+                    pedidas = [p.descricao for p in dicionario.pendencias] or [
+                        "Documentos do checklist do serviço"
+                    ]
+                    await revisao.revisar(
+                        sessao,
+                        s,
+                        await _usuario(sessao, Perfil.ATENDENTE),
+                        "aguardando_complementacao",
+                        r.justificativa,
+                        versao=versao,
+                        pendencias=pedidas,
+                    )
+                    if r.decisao == "complementar":
+                        await solicitacoes.complementar(
+                            sessao, s, texto=r.resposta or "", pendencias=pedidas
+                        )
+                        await fila.processar(s.protocolo, solicitacoes.rodada(s))
+        decididas.append(chave)
+    return decididas
+
+
+async def avaliar(roteiros: Mapping[str, Roteiro] = ROTEIROS) -> None:
+    for chave, r in roteiros.items():
+        if r.nota is None:
+            continue
+        async with fabrica_sessoes()() as sessao:
+            s = await _por_chave(sessao, chave)
+            if s is None or s.situacao is not SituacaoSolicitacao.RESPONDIDA:
+                continue
+            # Recusada quando já foi avaliado numa rodada anterior.
+            with contextlib.suppress(avaliacoes.AvaliacaoRecusada):
+                await avaliacoes.avaliar(sessao, s, r.nota, r.comentario)
+
+
 async def semear(quantos: int, amostra: int | None, limite_s: int) -> list[str]:
     cfg = configuracao()
     if cfg.openai_api_key is None:
         sys.exit("sem OPENAI_API_KEY: o worker não chamaria o agente e a fila não andaria")
     with tempfile.TemporaryDirectory() as pasta:
         pedidos = montar(Path(pasta), quantos)[:amostra]
-        redis = await create_pool(RedisSettings.from_dsn(cfg.redis_url))
-        try:
-            armazenamento = ArmazenamentoLocal(cfg.arquivos_dir / "anexos")
-            abertos = await abrir(pedidos, FilaArq(redis), armazenamento)
-        finally:
-            await redis.aclose()
-    print(f"{len(abertos)} pedido(s) aberto(s) agora; esperando o worker", flush=True)
-    resumo = await _esperar([p.chave for p in pedidos], limite_s)
+    chaves = [p.chave for p in pedidos]
+    roteiros = {c: r for c, r in ROTEIROS.items() if c in chaves}
+    redis = await create_pool(RedisSettings.from_dsn(cfg.redis_url))
+    try:
+        fila = FilaArq(redis)
+        armazenamento = ArmazenamentoLocal(cfg.arquivos_dir / "anexos")
+        abertos = await abrir(pedidos, fila, armazenamento)
+        print(f"{len(abertos)} pedido(s) aberto(s) agora; esperando o worker", flush=True)
+        await _esperar(chaves, limite_s)
+        decididas = await decidir(fila, roteiros)
+        print(f"{len(decididas)} decisão(ões) da equipe agora; esperando o worker", flush=True)
+        await _esperar(chaves, limite_s)
+        await avaliar(roteiros)
+    finally:
+        await redis.aclose()
+    resumo = await _esperar(chaves, 0)
     return [f"{c}: {p}  {s}  ({n} anexo(s))" for c, p, s, n in resumo]
 
 
