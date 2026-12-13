@@ -35,6 +35,8 @@ const paraFiltros = (cru: FiltrosCru): Filtros => ({
   ate: cru.ate ?? null,
   categoria: cru.categoria ?? null,
   situacao: cru.situacao ?? null,
+  servico: cru.servico ?? null,
+  situacaoSolicitacao: cru.situacao_solicitacao ?? null,
 });
 
 export const paraCru = (f: Filtros): FiltrosCru => ({
@@ -42,6 +44,8 @@ export const paraCru = (f: Filtros): FiltrosCru => ({
   ate: f.ate,
   categoria: f.categoria,
   situacao: f.situacao,
+  servico: f.servico,
+  situacao_solicitacao: f.situacaoSolicitacao,
 });
 
 export const paraQuadro = (cru: QuadroCru): Quadro => ({

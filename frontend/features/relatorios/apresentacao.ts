@@ -1,4 +1,6 @@
 import { TRACO } from '@/core/lib/formatos';
+import type { NomesServico } from '@/features/servicos/tipos';
+import { ROTULO_SITUACAO as ROTULO_PEDIDO } from '@/features/solicitacoes/tipos';
 
 import {
   type Filtros,
@@ -25,16 +27,56 @@ const PERCENTUAL = new Intl.NumberFormat('pt-BR', {
 });
 const INTEIRO = new Intl.NumberFormat('pt-BR');
 
+/** 116879 → 116.879, também nos eixos dos gráficos. */
+export const inteiro = (valor: number): string => INTEIRO.format(valor);
+
+const NOME_DO_CONJUNTO: Record<string, string> = {
+  atendimentos: 'Atendimentos',
+  solicitacoes: 'Solicitações',
+};
+
+/**
+ * A versão dos dados em leitura de gente: "atendimentos: 2 lote(s), último 275f…" vira
+ * "Atendimentos: 2 lotes". O texto original, com o identificador do último lote, fica para
+ * quem precisa conferir. Formato que não reconhece passa como veio.
+ */
+export function versaoDosDados(texto: string): string {
+  const partes = texto.split('; ').map((parte) => {
+    const achada = /^([a-z_]+): (\d+) lote\(s\), último \S+$/.exec(parte);
+    if (!achada) return null;
+    const [, conjunto, lotes] = achada;
+    const nome = NOME_DO_CONJUNTO[conjunto] ?? legivel(conjunto);
+    return `${nome}: ${lotes} ${lotes === '1' ? 'lote' : 'lotes'}`;
+  });
+  return partes.every(Boolean) ? partes.join(' · ') : texto;
+}
+
 /** 0,6667 → 66,7%: a taxa vem de 0 a 1, com o denominador explicado no quadro. */
 export const percentual = (taxa: number): string => PERCENTUAL.format(taxa);
 
+// Os assuntos da base de atendimentos vêm sem acento; os conhecidos ganham o nome escrito.
+const ROTULO_ASSUNTO: Record<string, string> = {
+  alteracao_cadastral: 'Alteração cadastral',
+  censo_mt_ms: 'Censo MT/MS',
+  censo_prova_de_vida: 'Censo e prova de vida',
+  concessao_aposentadoria: 'Concessão de aposentadoria',
+  concessao_beneficios: 'Concessão de benefícios',
+  consulta_processo: 'Consulta de processo',
+  formulario_ctc: 'Formulário da CTC',
+  isencao_ir: 'Isenção de IR',
+  outras_duvidas: 'Outras dúvidas',
+  pensao: 'Pensão',
+  resultado_ctc: 'Resultado da CTC',
+};
+
 /**
- * Os códigos da base em texto: sublinhado vira espaço e código de até três letras é sigla
- * (`ctc` → CTC), como no dashboard.
+ * Os códigos da base em texto: o nome do assunto quando é conhecido; senão, sublinhado vira
+ * espaço e código de até três letras é sigla (`ctc` → CTC), como no dashboard.
  */
 export function legivel(codigo: string): string {
   if (codigo in ROTULO_ATENDIMENTO)
     return ROTULO_ATENDIMENTO[codigo as SituacaoAtendimento];
+  if (codigo in ROTULO_ASSUNTO) return ROTULO_ASSUNTO[codigo];
   if (codigo.length <= 3) return codigo.toUpperCase();
   const texto = codigo.replaceAll('_', ' ');
   return texto.charAt(0).toUpperCase() + texto.slice(1);
@@ -49,7 +91,7 @@ export function celula(valor: Valor, tipo: TipoColuna): string {
     case 'taxa':
       return percentual(Number(valor));
     case 'inteiro':
-      return INTEIRO.format(Number(valor));
+      return inteiro(Number(valor));
     case 'texto':
       return legivel(String(valor));
   }
@@ -66,16 +108,33 @@ export function periodo({ de, ate }: Pick<Filtros, 'de' | 'ate'>): string {
   return 'Todo o período';
 }
 
-/** O recorte inteiro, para a lista: período, assunto e situação. */
-export function recorte(filtros: Filtros): string {
+/** Alertas gravados antes da frase nova começam em minúscula ("afirma causa…"). */
+export const alertaLegivel = (alerta: string): string =>
+  alerta.charAt(0).toUpperCase() + alerta.slice(1);
+
+/** O serviço do recorte pelo nome do catálogo; sem o catálogo, o código. */
+export const servicoDoRecorte = (
+  codigo: NonNullable<Filtros['servico']>,
+  nomes: NomesServico,
+): string => nomes[codigo] ?? codigo;
+
+/**
+ * O recorte em uma linha, para a lista: o período e só o que o relatório filtrou (assunto e
+ * situação do atendimento, serviço e situação do pedido). A coluna é estreita: o que não filtra
+ * não ocupa lugar.
+ */
+export function recorte(filtros: Filtros, nomes: NomesServico = {}): string {
   const p = periodo(filtros);
   return [
     p.charAt(0).toUpperCase() + p.slice(1),
-    filtros.categoria ? legivel(filtros.categoria) : 'todos os assuntos',
-    filtros.situacao
-      ? ROTULO_ATENDIMENTO[filtros.situacao].toLowerCase()
-      : 'todas as situações',
-  ].join(' · ');
+    filtros.categoria && legivel(filtros.categoria),
+    filtros.situacao && ROTULO_ATENDIMENTO[filtros.situacao].toLowerCase(),
+    filtros.servico && servicoDoRecorte(filtros.servico, nomes),
+    filtros.situacaoSolicitacao &&
+      `pedidos: ${ROTULO_PEDIDO[filtros.situacaoSolicitacao].toLowerCase()}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 export type Bloco =
