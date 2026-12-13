@@ -6,11 +6,36 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
+import type { ReactNode } from 'react';
 
 import { celula } from '@/features/relatorios/apresentacao';
 import type { Quadro } from '@/features/relatorios/tipos';
 
 import { GraficoDoQuadro } from './grafico-do-quadro';
+
+// Tabela até este tamanho fica aberta; maior (24 meses × 3 canais) recolhe sob o gráfico.
+const LINHAS_ABERTAS = 12;
+
+function TabelaRecolhivel({
+  linhas,
+  children,
+}: {
+  linhas: number;
+  children: ReactNode;
+}) {
+  if (linhas <= LINHAS_ABERTAS) return children;
+  return (
+    <Box component="details" sx={{ mt: 1, typography: 'body2' }}>
+      <Box
+        component="summary"
+        sx={{ cursor: 'pointer', color: 'text.primary' }}
+      >
+        {`Ver a tabela (${linhas} linhas)`}
+      </Box>
+      {children}
+    </Box>
+  );
+}
 
 /** Um quadro como o modelo o recebeu: gráfico, tabela e como cada taxa se calcula (RF09). */
 export function QuadroDoRelatorio({ quadro }: { quadro: Quadro }) {
@@ -35,38 +60,40 @@ export function QuadroDoRelatorio({ quadro }: { quadro: Quadro }) {
       ) : (
         <>
           <GraficoDoQuadro quadro={quadro} />
-          <TableContainer sx={{ mt: 1 }}>
-            <Table size="small" aria-label={quadro.titulo}>
-              <TableHead>
-                <TableRow>
-                  {quadro.colunas.map((c) => (
-                    <TableCell
-                      key={c.nome}
-                      align={numerico(c.tipo) ? 'right' : 'left'}
-                      sx={{ whiteSpace: 'nowrap' }}
-                    >
-                      {c.titulo}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {quadro.linhas.map((linha, i) => (
-                  <TableRow key={i}>
+          <TabelaRecolhivel linhas={quadro.linhas.length}>
+            <TableContainer sx={{ mt: 1 }}>
+              <Table size="small" aria-label={quadro.titulo}>
+                <TableHead>
+                  <TableRow>
                     {quadro.colunas.map((c) => (
                       <TableCell
                         key={c.nome}
                         align={numerico(c.tipo) ? 'right' : 'left'}
-                        sx={{ fontVariantNumeric: 'tabular-nums' }}
+                        sx={{ whiteSpace: 'nowrap' }}
                       >
-                        {celula(linha[c.nome] ?? null, c.tipo)}
+                        {c.titulo}
                       </TableCell>
                     ))}
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+                </TableHead>
+                <TableBody>
+                  {quadro.linhas.map((linha, i) => (
+                    <TableRow key={i}>
+                      {quadro.colunas.map((c) => (
+                        <TableCell
+                          key={c.nome}
+                          align={numerico(c.tipo) ? 'right' : 'left'}
+                          sx={{ fontVariantNumeric: 'tabular-nums' }}
+                        >
+                          {celula(linha[c.nome] ?? null, c.tipo)}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </TabelaRecolhivel>
         </>
       )}
       <Box

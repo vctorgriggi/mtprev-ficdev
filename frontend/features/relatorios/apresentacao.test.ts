@@ -8,6 +8,7 @@ import {
   percentual,
   periodo,
   recorte,
+  versaoDosDados,
 } from './apresentacao';
 
 describe('apresentação dos quadros', () => {
@@ -24,6 +25,9 @@ describe('apresentação dos quadros', () => {
 
   it('traduz os códigos da base, como o dashboard', () => {
     expect(legivel('ctc')).toBe('CTC');
+    expect(legivel('concessao_aposentadoria')).toBe(
+      'Concessão de aposentadoria',
+    );
     expect(legivel('chat_whatsapp')).toBe('Chat whatsapp');
     expect(legivel('nao_informado')).toBe('Sem desfecho informado');
   });
@@ -55,7 +59,7 @@ describe('recorte do relatório', () => {
     expect(periodo({ de: null, ate: null })).toBe('Todo o período');
   });
 
-  it('junta período, assunto e situação', () => {
+  it('junta o período e só o que o relatório filtrou', () => {
     expect(
       recorte({
         de: '2026-07-01',
@@ -66,9 +70,7 @@ describe('recorte do relatório', () => {
         situacaoSolicitacao: null,
       }),
     ).toBe('Jul/2026 a ago/2026 · CTC · não resolvido');
-    expect(recorte({ ...SEM_FILTRO })).toBe(
-      'Todo o período · todos os assuntos · todas as situações',
-    );
+    expect(recorte({ ...SEM_FILTRO })).toBe('Todo o período');
   });
 
   it('acrescenta serviço e situação do pedido quando o relatório os filtrou', () => {
@@ -78,10 +80,26 @@ describe('recorte do relatório', () => {
       situacaoSolicitacao: 'respondida' as const,
     };
     expect(recorte(filtros, { MTP08: 'Revisão de benefício' })).toBe(
-      'Todo o período · todos os assuntos · todas as situações · Revisão de benefício · pedidos: respondida',
+      'Todo o período · Revisão de benefício · pedidos: respondida',
     );
     expect(recorte({ ...SEM_FILTRO, servico: 'MTP08' })).toBe(
-      'Todo o período · todos os assuntos · todas as situações · MTP08',
+      'Todo o período · MTP08',
+    );
+  });
+});
+
+describe('versão dos dados', () => {
+  it('resume os lotes e deixa o identificador de fora', () => {
+    expect(
+      versaoDosDados(
+        'atendimentos: 2 lote(s), último 275f697edbf2; solicitacoes: 1 lote(s), último 82c7e180280e',
+      ),
+    ).toBe('Atendimentos: 2 lotes · Solicitações: 1 lote');
+  });
+
+  it('passa como veio o que não reconhece', () => {
+    expect(versaoDosDados('atendimentos: sem dados carregados')).toBe(
+      'atendimentos: sem dados carregados',
     );
   });
 });

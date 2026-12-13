@@ -3,7 +3,12 @@
 import { BarChart } from '@mui/x-charts/BarChart';
 import { LineChart } from '@mui/x-charts/LineChart';
 
-import { legivel, mes, percentual } from '@/features/relatorios/apresentacao';
+import {
+  inteiro,
+  legivel,
+  mes,
+  percentual,
+} from '@/features/relatorios/apresentacao';
 import type { Quadro, Valor } from '@/features/relatorios/tipos';
 
 // Uma série: a cor da marca, que o tema troca no escuro. Várias (os canais): as mesmas do
@@ -23,6 +28,7 @@ const meses = (linhas: Linha[]) => [
   ...new Set(linhas.map((l) => String(l.mes))),
 ];
 const formatoTaxa = (v: number | null) => (v === null ? '—' : percentual(v));
+const contagem = (v: number | null) => (v === null ? '—' : inteiro(v));
 
 function PorCanal({ linhas }: { linhas: Linha[] }) {
   const eixo = meses(linhas);
@@ -31,9 +37,12 @@ function PorCanal({ linhas }: { linhas: Linha[] }) {
     <LineChart
       height={ALTURA}
       xAxis={[{ scaleType: 'point', data: eixo, valueFormatter: mes }]}
-      yAxis={[{ label: 'Atendimentos', tickMinStep: 1 }]}
+      yAxis={[
+        { label: 'Atendimentos', tickMinStep: 1, valueFormatter: contagem },
+      ]}
       series={canais.map((canal) => ({
         label: legivel(canal),
+        valueFormatter: contagem,
         color: COR_DO_CANAL[canal] ?? COR_UNICA,
         data: eixo.map((m) =>
           numero(
@@ -95,8 +104,15 @@ function Barras({
       hideLegend
       borderRadius={4}
       yAxis={[{ scaleType: 'band', data: rotulos, width: 140 }]}
-      xAxis={[{ label: titulo, tickMinStep: 1 }]}
-      series={[{ label: titulo, color: COR_UNICA, data: valores }]}
+      xAxis={[{ label: titulo, tickMinStep: 1, valueFormatter: contagem }]}
+      series={[
+        {
+          label: titulo,
+          color: COR_UNICA,
+          data: valores,
+          valueFormatter: contagem,
+        },
+      ]}
     />
   );
 }
