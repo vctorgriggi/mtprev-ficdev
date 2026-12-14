@@ -76,12 +76,15 @@ A sessão fica no banco da Evolution: reiniciar os contêineres não pede QR nov
 
 ## Limitações conhecidas
 
-- **Não testado contra a Evolution de verdade.** Os formatos seguem o código da versão 2.3.8, que
-  diverge da documentação; os testes e o simulador usam uma Evolution falsa. O primeiro teste com
-  chip deve conferir o formato do `remoteJid` (`@s.whatsapp.net` ou `@lid`) e o download de mídia.
+- **Evolution de verdade só à mão.** Os formatos seguem o código da versão 2.3.8, que diverge da
+  documentação; os testes e o simulador usam uma Evolution falsa, e o número real foi testado à
+  mão. Trocar a versão da Evolution pede conferir de novo o `remoteJid` (`@s.whatsapp.net` ou
+  `@lid`) e o download de mídia.
 - **Mensagens em paralelo.** Duas mensagens seguidas do mesmo número podem ser atendidas ao mesmo
   tempo pelo worker; o histórico pode perder um turno.
 - **O Redis do compose de desenvolvimento não tem volume:** reiniciá-lo apaga conversas e avisos
   pendentes.
-- **Produção:** a Evolution está só no `compose.yaml`. Levá-la ao `compose.producao.yaml` fica
-  para a trilha A, sem porta publicada e atrás do Caddy como o resto.
+- **Produção:** a Evolution sobe no `compose.producao.yaml`, sem porta publicada; ligar o número
+  no servidor está em `docs/deploy.md`. Um número só pode estar ligado a uma Evolution: com a do
+  servidor conectada, a local fica desligada, ou as duas respondem.
+- **Links das mensagens:** apontam para o site, que no servidor pede a senha do Caddy antes.

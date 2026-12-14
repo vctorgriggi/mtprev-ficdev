@@ -63,8 +63,9 @@ As conversas de orientação não entram na auditoria, como no chatbot do site.
 | `WHATSAPP_URL_WEBHOOK` | `http://api:8000/canais/whatsapp` | Para onde a Evolution manda |
 | `WHATSAPP_URL_SITE` | `http://localhost:3000` | Base dos links nas mensagens |
 
-## Para a trilha A (produção)
+## Produção
 
-Levar ao `compose.producao.yaml` os serviços `evolution` e `evolution-postgres` do `compose.yaml`,
-sem porta publicada, e as variáveis acima no `.env` do servidor com `WHATSAPP_URL_SITE` apontando
-para o domínio. O webhook não passa pelo Caddy: a Evolution chama a API pela rede interna.
+O `compose.producao.yaml` sobe `evolution` e `evolution-postgres` sem porta publicada e já define
+`EVOLUTION_URL` e `WHATSAPP_URL_SITE` (`https://${DOMINIO}`); o `.env` do servidor leva
+`EVOLUTION_CHAVE`, `WHATSAPP_SEGREDO` e `EVOLUTION_BANCO_SENHA`. O webhook não passa pelo Caddy:
+a Evolution chama a API pela rede interna. Passo a passo em `docs/deploy.md`.

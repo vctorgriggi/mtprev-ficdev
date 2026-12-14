@@ -8,6 +8,7 @@ Os requisitos estão em [requisitos/](../requisitos/projeto-final-requisitos.md)
 |---|---|---|
 | **Portal público** (Next.js) | Cidadão sem login | Catálogo de serviços, página de cada serviço gerada do acervo (documentos exigidos, prazo, canal, fonte), simulador de aposentadoria, chatbot de orientação, consulta de andamento por protocolo com verificação de identidade |
 | **Área do segurado** (mesmo Next, com login) | Segurado, com o CPF do cadastro | Nova solicitação (texto, áudio e anexos), minhas solicitações com linha do tempo, complementar pendência, ler e ouvir a resposta aprovada (TTS), avaliar o atendimento |
+| **WhatsApp** (Evolution API, só na demonstração) | Cidadão | O mesmo chatbot do site, consulta de andamento com protocolo e código, envio de áudio e documento para um pedido que espera complementação e aviso de resposta aprovada; o pedido novo se faz no site |
 | **Painel privado** (Next, `/painel`) | Servidores do MTPrev, por perfil (seção 2) | Fila de solicitações, ficha com extração e origem, verificações, fontes do RAG, dicionário de resposta, minuta editável, decisão; dashboard; relatório gerencial; acervo; auditoria |
 
 O login do segurado imita o MT Login/gov.br com contas fictícias; não integra com nenhum serviço real.

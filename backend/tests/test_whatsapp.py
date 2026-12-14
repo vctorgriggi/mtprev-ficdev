@@ -231,6 +231,9 @@ async def test_rota_confere_segredo_e_enfileira_uma_vez(app: FastAPI, cliente: A
     assert (await cliente.post("/canais/whatsapp", json=corpo)).status_code == 401
     errado = {"x-mtprev-segredo": "outro"}
     assert (await cliente.post("/canais/whatsapp", json=corpo, headers=errado)).status_code == 401
+    fora_do_ascii = {b"x-mtprev-segredo": "segredo-çã".encode()}
+    resposta = await cliente.post("/canais/whatsapp", json=corpo, headers=fora_do_ascii)
+    assert resposta.status_code == 401
 
     certo = {"x-mtprev-segredo": SEGREDO}
     primeira = await cliente.post("/canais/whatsapp", json=corpo, headers=certo)

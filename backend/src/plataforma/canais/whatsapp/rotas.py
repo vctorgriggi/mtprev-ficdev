@@ -53,9 +53,10 @@ async def receber(
 ) -> dict[str, str]:
     if not cfg.ligado or cfg.whatsapp_segredo is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
-    esperado = cfg.whatsapp_segredo.get_secret_value()
-    # 401 a Evolution não repete: segredo errado não vira rajada de retentativas.
-    if x_mtprev_segredo is None or not hmac.compare_digest(x_mtprev_segredo, esperado):
+    esperado = cfg.whatsapp_segredo.get_secret_value().encode()
+    # 401 a Evolution não repete: segredo errado não vira rajada de retentativas. Em bytes: com
+    # str, um header fora do ASCII faria o compare_digest lançar TypeError, e a resposta seria 500.
+    if x_mtprev_segredo is None or not hmac.compare_digest(x_mtprev_segredo.encode(), esperado):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED)
     try:
         corpo: Any = await request.json()

@@ -12,6 +12,9 @@ x-backend: &backend
     REDIS_URL: redis://redis:6379/0
     DOMINIO_DIR: /dominio/mtprev
     ARQUIVOS_DIR: /var/lib/mtprev/arquivos
+    # Canal WhatsApp: liga com EVOLUTION_CHAVE e WHATSAPP_SEGREDO no .env (docs/deploy.md).
+    EVOLUTION_URL: http://evolution:8080
+    WHATSAPP_URL_SITE: https://${DOMINIO}
   volumes:
     - ./dominio:/dominio:ro
     - ./dados:/dados:ro
@@ -85,6 +88,46 @@ services:
       api:
         condition: service_healthy
 
+  # Canal WhatsApp: sem porta publicada. A Evolution chama a API pela rede interna, e o webhook
+  # não passa pelo Caddy; o QR code sai pelo comando `conectar` (docs/deploy.md).
+  evolution:
+    image: evoapicloud/evolution-api:v2.3.8
+    restart: unless-stopped
+    environment:
+      SERVER_URL: http://evolution:8080
+      AUTHENTICATION_API_KEY: ${EVOLUTION_CHAVE:?defina EVOLUTION_CHAVE no .env}
+      # O token da instância não vai no corpo do webhook (docs/pesquisa/canal-whatsapp.md §7).
+      AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES: "false"
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evolution:${EVOLUTION_BANCO_SENHA:?defina EVOLUTION_BANCO_SENHA no .env}@evolution-postgres:5432/evolution?schema=public
+      DATABASE_CONNECTION_CLIENT_NAME: mtprev
+      # A sessão do WhatsApp fica no banco: reiniciar o contêiner não pede QR code novo.
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      CACHE_REDIS_ENABLED: "false"
+      CACHE_LOCAL_ENABLED: "true"
+      DEL_INSTANCE: "false"
+      CONFIG_SESSION_PHONE_CLIENT: MTPrev
+    volumes:
+      - evolution_instancias:/evolution/instances
+    depends_on:
+      evolution-postgres:
+        condition: service_healthy
+
+  evolution-postgres:
+    image: pgvector/pgvector:1.0.0-pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: evolution
+      POSTGRES_PASSWORD: ${EVOLUTION_BANCO_SENHA:?defina EVOLUTION_BANCO_SENHA no .env}
+      POSTGRES_DB: evolution
+    volumes:
+      - evolution_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evolution -d evolution"]
+      interval: 3s
+      retries: 20
+
   caddy:
     image: caddy:2.11
     restart: unless-stopped
@@ -110,3 +153,5 @@ volumes:
   arquivos:
   caddy_data:
   caddy_config:
+  evolution_pgdata:
+  evolution_instancias:
