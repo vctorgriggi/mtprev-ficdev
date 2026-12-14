@@ -28,9 +28,10 @@ class EntradaWhatsApp:
         return await self.memoria.ja_visto(mensagem_id)
 
     async def enfileirar(self, msg: MensagemRecebida) -> None:
-        await self.redis.enqueue_job(
-            "atender_whatsapp", msg.model_dump(mode="json"), _job_id=f"whatsapp:{msg.id}"
-        )
+        # Só o id vai ao job: o arq escreve os argumentos no log ao iniciar cada um, e a mensagem
+        # traz o número de quem a mandou.
+        await self.memoria.guardar_mensagem(msg)
+        await self.redis.enqueue_job("atender_whatsapp", msg.id, _job_id=f"whatsapp:{msg.id}")
 
 
 def obter_config_whatsapp() -> ConfigWhatsApp:
