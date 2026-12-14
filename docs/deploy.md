@@ -113,4 +113,16 @@ saiu do repositório (menos o `.env`) e reconstrói. As migrações rodam quando
   docker compose -f compose.producao.yaml restart caddy
   ```
 
+- **WhatsApp:** a Evolution sobe com o resto e exige no `.env` `EVOLUTION_CHAVE`,
+  `WHATSAPP_SEGREDO` e `EVOLUTION_BANCO_SENHA`, longos e aleatórios. Para ligar o número do bot:
+
+  ```bash
+  docker compose -f compose.producao.yaml exec api python -m plataforma.canais.whatsapp conectar
+  docker compose -f compose.producao.yaml cp api:/var/lib/mtprev/arquivos/whatsapp-qr.png .
+  ```
+
+  Traga a imagem ao seu computador (`scp`) e leia com o WhatsApp do número do bot, em Aparelhos
+  conectados; o QR vale uns 30 s. `... exec api python -m plataforma.canais.whatsapp estado` deve
+  dizer `open`. Antes, desligue a Evolution local que usa o mesmo número, ou as duas respondem.
+
 - **Sem `OPENAI_API_KEY`:** o site abre, o pedido para em "Em análise" e o chatbot fica fora do ar.

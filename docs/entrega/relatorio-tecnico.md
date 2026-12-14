@@ -150,8 +150,9 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 - O simulador não cobre o Sistema de Proteção Social dos Militares.
 
 **Produto**
-- O canal WhatsApp não foi construído: o tipo de canal existe nos contratos, mas não há envio
-  nem recebimento.
+- O canal WhatsApp não abre pedido: orienta, consulta andamento com protocolo e código, recebe
+  complementação e avisa a resposta ([contrato](../contratos/whatsapp.md)). Roda pela Evolution
+  API, que automatiza uma conta comum do WhatsApp: serve à demonstração, não a um atendimento real.
 - A aplicação orienta e prepara a análise; não concede, nega nem calcula benefício.
 - Acessibilidade tem botão de tamanho de texto e tema, mas não tem teste automático.
 

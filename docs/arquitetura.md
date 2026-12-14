@@ -13,7 +13,8 @@ Como o sistema funciona no código. As escolhas de ferramenta e as camadas de da
 | `worker` | arq sobre o Redis. Roda o agente num pedido, entrega a resposta aprovada, coleta e indexa um documento do acervo a pedido do painel e, a cada minuto, reenfileira o pedido parado. |
 | `dashboard` | Streamlit, em `/painel/dashboard`: os indicadores da `gold`, só leitura. É cliente da API como o `web`, com o token do cookie do painel. |
 | `postgres` | PostgreSQL com pgvector: base operacional, índice do acervo e os schemas `bronze`, `silver` e `gold`. |
-| `redis` | Fila do worker e cota do chatbot. |
+| `redis` | Fila do worker, cota do chatbot e a memória do canal WhatsApp (sempre com prazo). |
+| `evolution` | Evolution API com Postgres próprio, sem porta publicada (no `compose.yaml`, só no profile `whatsapp`): liga um número de WhatsApp à API pelo webhook ([contrato](contratos/whatsapp.md)). |
 | volume `arquivos` | Anexos dos pedidos, guardados pelo sha256, e os arquivos do acervo. |
 
 ## Fronteiras de confiança
@@ -64,6 +65,13 @@ modelo nunca vê o pedido.
 prompt `consultor.md` e textos fixos para o servidor. Exige login no painel, a cota conta por
 conta, e o assistente não vê pedido nenhum.
 
+**WhatsApp.** A Evolution chama `POST /canais/whatsapp` pela rede do Docker, com um segredo no
+header; a rota só confere, descarta o que não é para atender e enfileira. O worker responde com o
+mesmo orientador do chatbot (máscara, barreira, textos fixos), consulta pedido só com protocolo e
+código e junta áudio e documento à complementação de um pedido que a espera. Não abre pedido nem
+procura pedido pelo número. Depois da entrega, quem consultou o pedido pelo WhatsApp recebe um
+aviso com o link do site ([contrato](contratos/whatsapp.md)).
+
 **Relatório gerencial.** O `analista_gestao` gera o relatório com um recorte. A API calcula os 5
 quadros na `gold`, congela-os no relatório e o modelo redige só a partir deles, sem ferramentas.
 A barreira dos números (`relatorios/verificacao.py`) recusa número sem origem nos quadros, com
@@ -97,6 +105,7 @@ da busca sem apagar o índice.
 
 ## O que não existe
 
-- Canal WhatsApp: o tipo `Canal` o prevê, mas não há envio nem recebimento.
+- Pedido novo pelo WhatsApp: o canal orienta, consulta e complementa, mas o pedido se abre no
+  site ([limitações do canal](../backend/src/plataforma/canais/whatsapp/README.md#limitações-conhecidas)).
 - Pedido da plataforma nas camadas: o dashboard e o relatório gerencial leem só o histórico
   sintético ([limitações](entrega/relatorio-tecnico.md#5-limitações)).

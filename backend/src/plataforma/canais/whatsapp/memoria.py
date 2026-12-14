@@ -1,0 +1,148 @@
+"""O que o canal lembra entre uma mensagem e outra, no Redis e sempre com prazo.
+
+No site, a conversa fica no navegador; no WhatsApp não há navegador, então os últimos turnos
+ficam aqui por 30 minutos. O número entra na chave só como hash; o valor guarda o número apenas
+no pedido de aviso, porque é para ele que a mensagem vai."""
+
+import hashlib
+import json
+from collections.abc import Awaitable
+from dataclasses import asdict
+from typing import Protocol, cast
+
+from redis.asyncio import Redis
+
+from plataforma.aplicacao.anexos import AnexoGuardado
+from plataforma.canais.whatsapp.config import ConfigWhatsApp
+from plataforma.contratos.orientacao import MAXIMO_DE_TURNOS, TurnoConversa
+
+
+def hash_do_numero(jid: str) -> str:
+    return hashlib.sha256(jid.encode()).hexdigest()[:24]
+
+
+class Memoria(Protocol):
+    async def ja_visto(self, mensagem_id: str) -> bool: ...
+
+    async def primeiro_contato(self, jid: str) -> bool: ...
+
+    async def historico(self, jid: str) -> list[TurnoConversa]: ...
+
+    async def lembrar(self, jid: str, pergunta: str, resposta: str) -> None: ...
+
+    async def protocolo(self, jid: str) -> str | None: ...
+
+    async def conferiu(self, jid: str, protocolo: str) -> None: ...
+
+    async def guardar_anexo(self, jid: str, anexo: AnexoGuardado, legenda: str) -> int: ...
+
+    async def anexos(self, jid: str) -> tuple[list[AnexoGuardado], str]: ...
+
+    async def limpar_anexos(self, jid: str) -> None: ...
+
+    async def pedir_aviso(self, protocolo: str, jid: str) -> None: ...
+
+    async def quem_avisar(self, protocolo: str) -> str | None: ...
+
+    async def cancelar_aviso(self, protocolo: str) -> None: ...
+
+    async def esquecer(self, jid: str) -> None: ...
+
+
+def _texto(valor: bytes | str | None) -> str | None:
+    if valor is None:
+        return None
+    return valor.decode() if isinstance(valor, bytes) else valor
+
+
+def _lista(resposta: object) -> Awaitable[list[bytes]]:
+    # O redis-py tipa os comandos como síncronos ou assíncronos; aqui são sempre assíncronos.
+    return cast(Awaitable[list[bytes]], resposta)
+
+
+class MemoriaRedis:
+    def __init__(self, redis: Redis, cfg: ConfigWhatsApp) -> None:
+        self.redis = redis
+        self.memoria_s = cfg.whatsapp_memoria_s
+        self.aviso_s = cfg.whatsapp_aviso_dias * 86400
+
+    @staticmethod
+    def _chave(jid: str, nome: str) -> str:
+        return f"whatsapp:{hash_do_numero(jid)}:{nome}"
+
+    async def ja_visto(self, mensagem_id: str) -> bool:
+        # A Evolution reenvia o webhook que não recebeu 200 a tempo: o mesmo id, uma vez só.
+        novo = await self.redis.set(f"whatsapp:visto:{mensagem_id}", 1, nx=True, ex=86400)
+        return not novo
+
+    async def primeiro_contato(self, jid: str) -> bool:
+        # Marca quem já leu o aviso de teste; some com a conversa, então volta depois de um tempo.
+        novo = await self.redis.set(self._chave(jid, "avisado"), 1, nx=True, ex=self.memoria_s)
+        return bool(novo)
+
+    async def historico(self, jid: str) -> list[TurnoConversa]:
+        turnos = await _lista(self.redis.lrange(self._chave(jid, "historico"), 0, -1))
+        return [TurnoConversa.model_validate_json(t) for t in turnos]
+
+    async def lembrar(self, jid: str, pergunta: str, resposta: str) -> None:
+        chave = self._chave(jid, "historico")
+        async with self.redis.pipeline(transaction=True) as t:
+            t.rpush(chave, TurnoConversa(papel="cidadao", texto=pergunta[:2000]).model_dump_json())
+            t.rpush(
+                chave, TurnoConversa(papel="assistente", texto=resposta[:2000]).model_dump_json()
+            )
+            t.ltrim(chave, -MAXIMO_DE_TURNOS, -1)
+            t.expire(chave, self.memoria_s)
+            await t.execute()
+
+    async def protocolo(self, jid: str) -> str | None:
+        return _texto(await self.redis.get(self._chave(jid, "protocolo")))
+
+    async def conferiu(self, jid: str, protocolo: str) -> None:
+        await self.redis.set(self._chave(jid, "protocolo"), protocolo, ex=self.memoria_s)
+
+    async def guardar_anexo(self, jid: str, anexo: AnexoGuardado, legenda: str) -> int:
+        chave = self._chave(jid, "anexos")
+        item = json.dumps({**asdict(anexo), "legenda": legenda})
+        async with self.redis.pipeline(transaction=True) as t:
+            t.rpush(chave, item)
+            t.expire(chave, self.memoria_s)
+            total, _ = await t.execute()
+        return int(total)
+
+    async def anexos(self, jid: str) -> tuple[list[AnexoGuardado], str]:
+        itens = [
+            json.loads(i)
+            for i in await _lista(self.redis.lrange(self._chave(jid, "anexos"), 0, -1))
+        ]
+        legendas = "\n".join(i.pop("legenda") for i in itens if i.get("legenda"))
+        return [AnexoGuardado(**i) for i in itens], legendas
+
+    async def limpar_anexos(self, jid: str) -> None:
+        await self.redis.delete(self._chave(jid, "anexos"))
+
+    async def pedir_aviso(self, protocolo: str, jid: str) -> None:
+        async with self.redis.pipeline(transaction=True) as t:
+            t.set(f"whatsapp:aviso:{protocolo}", jid, ex=self.aviso_s)
+            # Para o SAIR achar os avisos deste número sem guardar o número em outra chave.
+            t.sadd(self._chave(jid, "avisos"), protocolo)
+            t.expire(self._chave(jid, "avisos"), self.aviso_s)
+            await t.execute()
+
+    async def quem_avisar(self, protocolo: str) -> str | None:
+        return _texto(await self.redis.get(f"whatsapp:aviso:{protocolo}"))
+
+    async def cancelar_aviso(self, protocolo: str) -> None:
+        await self.redis.delete(f"whatsapp:aviso:{protocolo}")
+
+    async def esquecer(self, jid: str) -> None:
+        protocolos = [
+            _texto(p)
+            for p in await cast(
+                Awaitable[set[bytes]], self.redis.smembers(self._chave(jid, "avisos"))
+            )
+        ]
+        nomes = ("historico", "protocolo", "anexos", "avisos", "avisado")
+        await self.redis.delete(
+            *(self._chave(jid, n) for n in nomes), *(f"whatsapp:aviso:{p}" for p in protocolos)
+        )
