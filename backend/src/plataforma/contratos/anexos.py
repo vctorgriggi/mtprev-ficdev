@@ -44,6 +44,8 @@ class AnexoResumo(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    # O dicionário aponta a origem de um campo pelo sha256; o painel o casa com o nome.
+    sha256: str
     nome_original: str
     tipo_mime: str
     tamanho_bytes: int

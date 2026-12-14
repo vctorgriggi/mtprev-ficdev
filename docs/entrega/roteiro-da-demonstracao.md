@@ -83,7 +83,7 @@ Nenhum caminho entrega resposta sem essa aprovação.
 | 10. O dashboard | `gestor`, Dashboard | A visão geral em cartões: solicitações recebidas, pendentes, reprovação, tempo mediano e parcela no prazo da Carta; volume de atendimentos, resolução, satisfação e participação do digital. Abra "Como se calcula" em um cartão | RF07 |
 | 11. Os detalhes | `gestor`, abas Solicitações, Atendimentos e Qualidade dos dados | Cada quadro tem tabela e gráfico. Use os filtros de período, serviço e situação. Em Qualidade dos dados, mostre os registros recusados por duplicidade, campo ausente e valor inválido. O rodapé diz a versão dos dados | RF07 |
 | 12. A minuta | `analista_gestao`, Relatórios, "Gerar relatório" | Escolha o recorte. O modelo escreve a partir dos quadros calculados, e um programa confere cada número; número inventado ou causalidade sem base viram alerta | RF08 |
-| 13. A revisão | `analista_gestao`, ficha do relatório | O texto, os alertas da conferência e os 5 quadros que o modelo recebeu, com gráfico e tabela. Edite, depois aprove. Reprovar e pedir correção exigem justificativa | RF09 |
+| 13. A revisão | `analista_gestao`, ficha do relatório | O texto, os alertas da conferência e os 10 quadros que o modelo recebeu, com gráfico e tabela. Edite, depois aprove. Reprovar e pedir correção exigem justificativa | RF09 |
 | 14. A publicação | `gestor`, Relatórios | O gestor vê só o relatório aprovado. Aprovar o relatório não aprova nenhum pedido: são perfis e tabelas diferentes | RF09 |
 
 ## Para fechar (cerca de 1 minuto)

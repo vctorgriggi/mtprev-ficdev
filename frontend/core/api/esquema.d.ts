@@ -838,6 +838,8 @@ export interface components {
         AnexoResumo: {
             /** Id */
             id: number;
+            /** Sha256 */
+            sha256: string;
             /** Nome Original */
             nome_original: string;
             /** Tipo Mime */
@@ -1253,6 +1255,8 @@ export interface components {
             /** Ferramenta */
             ferramenta: string | null;
             ator: components["schemas"]["TipoAtor"];
+            /** Responsavel */
+            responsavel: string | null;
             /** Modelo */
             modelo: string | null;
             /** Versao Prompt */

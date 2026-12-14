@@ -41,11 +41,8 @@ class Configuracao(BaseSettings):
     # e em `aplicacao/voz.py`, o resto não muda.
     modelo_voz: str = "gpt-4o-mini-tts"
     voz: str = "marin"
-    # Transcrição de áudio (STT) e geração de imagens institucionais.
+    # Transcrição dos anexos de áudio (STT).
     modelo_stt: str = "gpt-4o-mini-transcribe"
-    modelo_stt_legendas: str = "whisper-1"
-    modelo_stt_diarizacao: str = "gpt-4o-transcribe-diarize"
-    modelo_imagem: str = "gpt-image-2"
     # Ingestão e OCR: Tesseract local é o padrão por privacidade (plano-do-produto §6).
     ocr_provedor: ProvedorOCR = "tesseract"
     ocr_idioma: str = "por"
@@ -53,6 +50,9 @@ class Configuracao(BaseSettings):
     ocr_dpi: int = 200
     # Por documento: o job do worker tem 300 s, e cada página digitalizada leva segundos.
     ocr_max_paginas: int = 20
+    # Por pedido, somados os anexos: o que passar disso vai ao revisor como não lido, e o agente
+    # ainda tem tempo de propor dentro do job.
+    prazo_ingestao_s: float = 120
     ocr_modelo_openai: str = "gpt-5.6-luna"
     ocr_modelo_mistral: str = "mistral-ocr-latest"
     ocr_modelo_gemini: str = "gemini-3.7-flash"

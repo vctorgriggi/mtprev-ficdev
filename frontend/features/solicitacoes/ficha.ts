@@ -1,4 +1,4 @@
-import type { Decisao, Minuta, Situacao } from './tipos';
+import type { Anexo, Decisao, Minuta, OrigemDoDado, Situacao } from './tipos';
 
 /** "Uma verificação ficou inconclusiva": o que pede atenção antes de decidir. */
 export function resumoDasVerificacoes(verificacoes: Minuta['verificacoes']) {
@@ -73,4 +73,24 @@ export function emOrdemDeAtencao(verificacoes: Minuta['verificacoes']) {
         a.i - b.i,
     )
     .map(({ v }) => v);
+}
+
+const ORIGEM_FORA_DE_ANEXO = {
+  texto_solicitacao: 'Texto do pedido',
+  base_segurado: 'Cadastro do segurado',
+  base_solicitacao: 'Base de solicitações',
+} as const;
+
+/** "certidao.pdf, p. 2, linha 4": onde o revisor confere o dado no original. */
+export function descreverOrigem(origem: OrigemDoDado, anexos: Anexo[]) {
+  if (origem.tipo !== 'anexo') return ORIGEM_FORA_DE_ANEXO[origem.tipo];
+  const nome =
+    anexos.find((a) => a.sha256 === origem.arquivoSha256)?.nome ?? 'Anexo';
+  return [
+    nome,
+    origem.pagina && `p. ${origem.pagina}`,
+    origem.linha && `linha ${origem.linha}`,
+  ]
+    .filter(Boolean)
+    .join(', ');
 }

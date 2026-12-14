@@ -330,16 +330,20 @@ async def complementar_solicitacao(
     )
 
 
-@roteador.get("/{protocolo}", dependencies=[Depends(LEEM_SOLICITACOES)])
-async def obter_solicitacao(protocolo: str, sessao: Sessao) -> SolicitacaoDetalhe:
-    solicitacao = await solicitacoes.buscar(sessao, protocolo)
-    if solicitacao is None:
-        raise HTTPException(404, "protocolo não encontrado")
+async def detalhar(sessao: AsyncSession, solicitacao: SolicitacaoModelo) -> SolicitacaoDetalhe:
     detalhe = SolicitacaoDetalhe.model_validate(solicitacao)
     detalhe.dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
     quem = await solicitacoes.solicitante(sessao, solicitacao)
     detalhe.solicitante = SolicitanteDoPedido.model_validate(quem) if quem else None
     return detalhe
+
+
+@roteador.get("/{protocolo}", dependencies=[Depends(LEEM_SOLICITACOES)])
+async def obter_solicitacao(protocolo: str, sessao: Sessao) -> SolicitacaoDetalhe:
+    solicitacao = await solicitacoes.buscar(sessao, protocolo)
+    if solicitacao is None:
+        raise HTTPException(404, "protocolo não encontrado")
+    return await detalhar(sessao, solicitacao)
 
 
 @roteador.get(

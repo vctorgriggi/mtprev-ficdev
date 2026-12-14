@@ -21,10 +21,10 @@ from plataforma.agente.contratos import CampoInformado, Entrada, Proposicao, Pro
 from plataforma.aplicacao import avaliacoes, revisao, solicitacoes
 from plataforma.aplicacao.revisao import Decisao
 from plataforma.contratos.atendimento import Avaliacao
-from plataforma.contratos.enums import Canal, CodigoServico, Perfil, SituacaoSolicitacao
+from plataforma.contratos.enums import Canal, CodigoServico, Perfil
 from plataforma.persistencia.modelos import SeguradoModelo, SolicitacaoModelo, UsuarioModelo
 from plataforma.persistencia.sessao import fabrica_sessoes
-from plataforma.worker import TENTATIVAS, entregar_resposta, iniciar_processamento
+from plataforma.worker import PARADAS, TENTATIVAS, entregar_resposta, iniciar_processamento
 
 S = CodigoServico
 # Na conclusão, que a ficha mostra: o histórico diz "Agente de IA", e quem olha precisa saber.
@@ -531,19 +531,11 @@ async def semear() -> list[str]:
             await caso.roteiro(Pedido(protocolo, caso))
         async with fabrica_sessoes()() as sessao:
             situacao = (await _buscar(sessao, protocolo)).situacao
-        assert situacao in ESTAVEIS, f"{caso.chave} parou em {situacao}"
+        # Em qualquer outra, a varredura do worker chamaria o agente de verdade.
+        assert situacao in PARADAS, f"{caso.chave} parou em {situacao}"
         onde = f"código {codigo}" if codigo else f"área do segurado {caso.segurado}"
         linhas.append(f"{caso.chave}: {protocolo}  {situacao}  ({onde})")
     return linhas
-
-
-# Onde a varredura do worker não mexe: em qualquer outra, ela chamaria o agente de verdade.
-ESTAVEIS = {
-    SituacaoSolicitacao.AGUARDANDO_REVISAO,
-    SituacaoSolicitacao.AGUARDANDO_COMPLEMENTACAO,
-    SituacaoSolicitacao.RESPONDIDA,
-    SituacaoSolicitacao.ERRO_PROCESSAMENTO,
-}
 
 
 def main() -> None:

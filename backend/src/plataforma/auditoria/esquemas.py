@@ -17,6 +17,7 @@ class EventoAuditoria(BaseModel):
     etapa: str
     ferramenta: str | None
     ator: TipoAtor
+    responsavel: str | None
     modelo: str | None
     versao_prompt: str | None
     fontes: list[str]

@@ -8,6 +8,7 @@ const execucao = (mudancas: Partial<Execucao>): Execucao => ({
   etapa: 'agente.propor',
   ferramenta: null,
   ator: 'agente',
+  responsavel: null,
   modelo: null,
   versaoPrompt: null,
   fontes: [],

@@ -20,7 +20,13 @@ class FichaServico(BaseModel):
     texto: str
 
     def evidencia(self) -> Evidencia:
-        return Evidencia(texto=self.texto, documentos=frozenset(self.documentos))
+        # A ficha junta linhas de vários documentos: a fonte citada diz que a linha é da ficha,
+        # não necessariamente literal no documento que o modelo escolheu.
+        return Evidencia(
+            texto=self.texto,
+            documentos=frozenset(self.documentos),
+            secao=f"Ficha do serviço {self.codigo.value}, no catálogo",
+        )
 
 
 def _lista(titulo: str, itens: list[str]) -> list[str]:
@@ -109,11 +115,12 @@ def verificar_documentacao(
             for inc in r.inconsistencias
         ]
         if falhas:
+            # As inconsistências dos anexos lidos vão junto: a falha de um não as esconde.
             verificacoes.append(
                 Verificacao(
                     regra="Leitura dos anexos (ingestão)",
                     resultado="falhou",
-                    detalhe="; ".join(falhas),
+                    detalhe="; ".join(falhas + inconsistencias),
                 )
             )
         elif inconsistencias:

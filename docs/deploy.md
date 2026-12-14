@@ -69,10 +69,12 @@ Endereço: https://mtprev.ficdev.tech (registro A para o IP da VPS).
    docker compose -f compose.producao.yaml exec api python -m plataforma.relatorios_demo
    ```
 
-   A indexação gera embeddings pagos, e a fila (`fila_demo`) chama o agente em cada um dos 49
-   pedidos, por isso vem depois dela: sem acervo, o agente não tem fonte. Os relatórios
-   (`relatorios_demo`) também são pagos, um por relatório. Os documentos que a
-   origem bloqueia entram pelo painel do curador, em Acervo → Atualizar → Enviar arquivo baixado.
+   A subida da API grava a massa sintética (`semear`): os segurados de que a fila precisa e os
+   atendimentos e solicitações que o dashboard e os relatórios leem. A indexação gera embeddings
+   pagos, e a fila (`fila_demo`) chama o agente em cada um dos 49 pedidos, por isso vem depois
+   dela: sem acervo, o agente não tem fonte. Os relatórios (`relatorios_demo`) também são pagos,
+   um por relatório. Os documentos que a origem bloqueia entram pelo painel do curador, em
+   Acervo → Atualizar → Enviar arquivo baixado.
 
 ## Atualizar
 

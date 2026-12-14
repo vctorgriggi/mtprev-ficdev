@@ -14,15 +14,11 @@ import type {
   EstadoPedidoNaConversa,
 } from '@/features/solicitacoes/acoes';
 import {
-  arquivosEscolhidos,
-  ehArquivoDeAudio,
-  fraseDaRecusa,
-  recusasNaEscolha,
-} from '@/features/solicitacoes/anexos';
-import {
-  erroNaComplementacao,
-  validarPedido,
-} from '@/features/solicitacoes/validacao';
+  complementacaoQueFalhou,
+  conferirComplementacao,
+  conferirPedido,
+  pedidoQueFalhou,
+} from '@/features/solicitacoes/formulario';
 
 import {
   abrirSessaoDoSegurado,
@@ -73,36 +69,17 @@ async function enviarMeuPedidoDoFormulario(
     texto: texto(form, 'texto'),
     cpf: '',
   };
-  const escolhidos = arquivosEscolhidos(form);
-  const validado = validarPedido(campos, escolhidos.some(ehArquivoDeAudio));
-  const recusados = recusasNaEscolha(escolhidos);
-  if (!validado.ok || recusados.length > 0)
-    return {
-      estado: {
-        erros: validado.ok ? undefined : validado.erros,
-        recusas:
-          recusados.length > 0 ? recusados.map(fraseDaRecusa) : undefined,
-        campos,
-      },
-    };
+  const conferido = conferirPedido(form, campos);
+  if (!conferido.ok) return { estado: conferido.estado };
 
   // A chave nasce com o formulário: reenviar o mesmo formulário não cria um segundo pedido.
   const chave = texto(form, 'chave').slice(0, 80);
+  const { servico, texto: textoDoPedido, anexos } = conferido.pedido;
   const r = await enviarMeuPedido(
-    {
-      servico: validado.dados.servico,
-      texto: validado.dados.texto,
-      anexos: escolhidos,
-    },
+    { servico, texto: textoDoPedido, anexos },
     chave || crypto.randomUUID(),
   );
-  if (!r.ok)
-    return {
-      estado:
-        r.falha.tipo === 'anexos'
-          ? { recusas: r.falha.recusas.map(fraseDaRecusa), campos }
-          : { erro: r.falha.mensagem, campos },
-    };
+  if (!r.ok) return { estado: pedidoQueFalhou(r.falha, campos) };
   return { protocolo: r.dados };
 }
 
@@ -130,22 +107,13 @@ export async function complementarMeuPedido(
   _anterior: EstadoComplementacao,
   form: FormData,
 ): Promise<EstadoComplementacao> {
-  const textoInformado = texto(form, 'texto');
-  const escolhidos = arquivosEscolhidos(form);
-  const erro = erroNaComplementacao(textoInformado, escolhidos.length);
-  if (erro) return { erro, texto: textoInformado };
-  const recusados = recusasNaEscolha(escolhidos);
-  if (recusados.length > 0)
-    return { recusas: recusados.map(fraseDaRecusa), texto: textoInformado };
-
-  const r = await enviarMinhaComplementacao(protocolo, {
-    texto: textoInformado.trim(),
-    anexos: escolhidos,
-  });
-  if (!r.ok)
-    return r.falha.tipo === 'anexos'
-      ? { recusas: r.falha.recusas.map(fraseDaRecusa), texto: textoInformado }
-      : { erro: r.falha.mensagem, texto: textoInformado };
+  const conferida = conferirComplementacao(form);
+  if (!conferida.ok) return conferida.estado;
+  const r = await enviarMinhaComplementacao(
+    protocolo,
+    conferida.complementacao,
+  );
+  if (!r.ok) return complementacaoQueFalhou(r.falha, texto(form, 'texto'));
   redirect(`${caminhoDoPedido(protocolo)}?complementado=1`);
 }
 

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useActionState, useState } from 'react';
 
-import { Aviso } from '@/core/publico/blocos';
+import { Aviso, ErroDoCampo } from '@/core/publico/blocos';
 import {
   classeBotao,
   CONTROLE,
@@ -14,8 +14,14 @@ import {
 import type { EstadoPedido } from '@/features/solicitacoes/acoes';
 import {
   ANEXOS_POR_PEDIDO,
+  enumerar,
+  EXTENSOES_AUDIO,
   EXTENSOES_DOCUMENTOS,
+  LIMITE_POR_ANEXO,
+  NOMES_DOCUMENTOS,
 } from '@/features/solicitacoes/anexos';
+import { GRAVACAO_MAXIMA_S } from '@/features/solicitacoes/gravacao';
+import { TEXTO_MAXIMO } from '@/features/solicitacoes/validacao';
 
 import { CampoArquivos } from './campo-arquivos';
 import { GravadorDeAudio, type SituacaoDoGravador } from './gravador-audio';
@@ -23,14 +29,6 @@ import { GravadorDeAudio, type SituacaoDoGravador } from './gravador-audio';
 interface Opcao {
   codigo: string;
   nome: string;
-}
-
-export function Erro({ id, texto }: { id: string; texto?: string }) {
-  return texto ? (
-    <p id={id} className="mt-1.5 text-sm font-semibold text-danger">
-      {texto}
-    </p>
-  ) : null;
 }
 
 /**
@@ -102,7 +100,7 @@ export function FormularioPedido({
             . Aqui você pede a simulação oficial, feita pelo MTPrev.
           </p>
         )}
-        <Erro id="servico-erro" texto={erros.servico} />
+        <ErroDoCampo id="servico-erro" texto={erros.servico} />
       </div>
 
       <fieldset className="space-y-5 rounded-card border border-border bg-surface p-5">
@@ -126,7 +124,7 @@ export function FormularioPedido({
             id="texto"
             name="texto"
             rows={6}
-            maxLength={5000}
+            maxLength={TEXTO_MAXIMO}
             defaultValue={estado.campos?.texto}
             aria-invalid={Boolean(erros.texto)}
             aria-describedby={
@@ -134,20 +132,20 @@ export function FormularioPedido({
             }
             className={`mt-1.5 ${CONTROLE} ${borda('texto')}`}
           />
-          <Erro id="texto-erro" texto={erros.texto} />
+          <ErroDoCampo id="texto-erro" texto={erros.texto} />
         </div>
 
         <GravadorDeAudio
           aoMudar={setGravador}
           opcional={false}
-          dica="Grave pelo microfone (até 5 minutos) ou envie um arquivo de áudio (.mp3, .wav, .ogg, .m4a, .webm). Dispensa digitar texto."
+          dica={`Grave pelo microfone (até ${GRAVACAO_MAXIMA_S / 60} minutos) ou envie um arquivo de áudio (${enumerar(EXTENSOES_AUDIO)}). Dispensa digitar texto.`}
         />
       </fieldset>
 
       <CampoArquivos
         rotulo="Documentos"
         extensoes={EXTENSOES_DOCUMENTOS}
-        dica={`Opcional, separado do texto e do áudio. Até ${ANEXOS_POR_PEDIDO} arquivos no total (de até 10 MB cada): PDF, Word (.docx), Excel (.xlsx), CSV ou JSON.`}
+        dica={`Opcional, separado do texto e do áudio. Até ${ANEXOS_POR_PEDIDO} arquivos no total (de até ${LIMITE_POR_ANEXO} cada): ${enumerar(NOMES_DOCUMENTOS)}.`}
         recusasDoServidor={estado.recusas}
         jaAnexados={gravador === 'gravado' ? 1 : 0}
       />
@@ -172,7 +170,7 @@ export function FormularioPedido({
             aria-describedby={erros.cpf ? 'cpf-dica cpf-erro' : 'cpf-dica'}
             className={`mt-1.5 max-w-xs ${CONTROLE} ${borda('cpf')}`}
           />
-          <Erro id="cpf-erro" texto={erros.cpf} />
+          <ErroDoCampo id="cpf-erro" texto={erros.cpf} />
         </div>
       )}
       <div>

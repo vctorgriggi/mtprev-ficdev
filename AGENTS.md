@@ -105,8 +105,12 @@ Dono de cada pasta: `.github/CODEOWNERS`.
 - Arquivo novo não aparece no site em dev → no bind mount o watcher precisa do
   `WATCHPACK_POLLING` que o `compose.yaml` define; não o remova. Se ainda der "Module not found"
   para arquivo que existe, `docker compose restart web`.
-- `pnpm contrato` no `web` falha com "no such file" logo depois do `exportar_openapi` → o
-  arquivo é montado sozinho e o export grava um novo; `docker compose restart web` antes.
+- `pnpm contrato` ou os testes do `pnpm check` falham com "no such file" em
+  `/backend/openapi.json` depois do `exportar_openapi` ou de trocar de branch → o arquivo é
+  montado sozinho e a escrita nova o substitui; `docker compose restart web`.
+- `test_exemplos` falha depois de mudar um contrato que a API devolve → regere
+  `dados/exemplos/` com `python -m plataforma.exemplos`, que pede a base de demonstração depois
+  do `fila_demo` e do `relatorios_demo` (pagos; `dados/exemplos/README.md`).
 - Server Component passando `component={Link}` a componente MUI quebra ("Functions cannot be
   passed to Client Components") → passe `href` direto ao componente MUI.
 - `notFound()` em página com streaming responde 200 com `noindex` (Cache Components) → 404 de

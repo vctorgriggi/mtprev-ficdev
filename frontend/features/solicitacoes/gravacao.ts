@@ -6,7 +6,7 @@ const FORMATOS = [
   { mime: 'audio/mp4', extensao: '.m4a' },
 ] as const;
 
-export type FormatoGravacao = (typeof FORMATOS)[number];
+type FormatoGravacao = (typeof FORMATOS)[number];
 
 /** O primeiro formato que o navegador grava; `null` quando nenhum serve. */
 export function formatoDaGravacao(

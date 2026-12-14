@@ -1,8 +1,9 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useSyncExternalStore } from 'react';
 
+import { prenderFoco } from '@/core/lib/foco';
 import { classeBotao } from '@/core/publico/estilos';
 import { Icone } from '@/core/publico/icone';
 import { sugestoesDaPagina } from '@/features/orientacao/sugestoes';
@@ -33,6 +34,7 @@ export function ChatFlutuante({
     chamadaVisivel,
   } = useAssistente();
   const escondido = caminho === '/duvidas';
+  const telaCheia = useTelaCheia();
   const id = useId();
   const botao = useRef<HTMLButtonElement>(null);
   const painel = useRef<HTMLElement>(null);
@@ -56,10 +58,13 @@ export function ChatFlutuante({
         ref={painel}
         id={`${id}-painel`}
         role="dialog"
+        // No celular cobre a tela e prende o foco; no computador a página segue usável ao lado.
+        aria-modal={telaCheia}
         aria-labelledby={`${id}-titulo`}
         inert={!aberto}
         onKeyDown={(e) => {
           if (e.key === 'Escape') fechar();
+          else if (telaCheia) prenderFoco(e, painel.current);
         }}
         className={`fixed inset-0 z-40 flex origin-bottom-right flex-col bg-surface duration-200 ease-out-cubic motion-reduce:transition-none sm:inset-auto sm:right-16 sm:bottom-24 sm:h-[min(40rem,calc(100dvh-8rem))] sm:w-[26rem] sm:rounded-card sm:border sm:border-border sm:shadow-card ${aberto ? 'visible translate-y-0 scale-100 opacity-100 transition-[opacity,translate,scale]' : 'invisible translate-y-2 scale-[0.98] opacity-0 transition-[opacity,translate,scale,visibility]'}`}
       >
@@ -103,5 +108,20 @@ export function ChatFlutuante({
         {aberto ? 'Fechar' : 'Fale com o assistente'}
       </button>
     </div>
+  );
+}
+
+// O `sm` do Tailwind: abaixo dele o painel ocupa a tela inteira.
+const TELA_PEQUENA = '(max-width: 39.999rem)';
+
+function useTelaCheia() {
+  return useSyncExternalStore(
+    (avisar) => {
+      const midia = matchMedia(TELA_PEQUENA);
+      midia.addEventListener('change', avisar);
+      return () => midia.removeEventListener('change', avisar);
+    },
+    () => matchMedia(TELA_PEQUENA).matches,
+    () => false,
   );
 }

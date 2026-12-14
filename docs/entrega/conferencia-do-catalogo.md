@@ -47,5 +47,3 @@ Nenhum deles é citado pelo catálogo.
 - No conjunto de avaliação, a pergunta sobre o prazo da averbação deixou de ser "sem resposta"
   e virou `rag-respondivel-19`, que espera "30 dias" da Carta sem inventar a unidade. Os casos
   de averbação passaram a aceitar a Carta (DOC-01) como fonte.
-- A ficha do contexto (`ficha-do-contexto.md`, issue #74) ainda descreve a MTP04 como parcial;
-  ela se acerta quando as duas entregas estiverem na `develop`.

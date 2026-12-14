@@ -6,12 +6,6 @@ import { redirect } from 'next/navigation';
 
 import { apagarConsulta, gravarConsulta, lerConsulta } from './acompanhamento';
 import {
-  arquivosEscolhidos,
-  ehArquivoDeAudio,
-  fraseDaRecusa,
-  recusasNaEscolha,
-} from './anexos';
-import {
   consultarAndamento,
   editarMinuta,
   enviarComplementacao,
@@ -19,6 +13,12 @@ import {
   reprocessarSolicitacao,
   revisarSolicitacao,
 } from './api';
+import {
+  complementacaoQueFalhou,
+  conferirComplementacao,
+  conferirPedido,
+  pedidoQueFalhou,
+} from './formulario';
 import {
   type Andamento,
   type Decisao,
@@ -28,14 +28,12 @@ import {
 import {
   type CamposConsulta,
   type CamposPedido,
-  erroNaComplementacao,
   erroNaJustificativa,
   erroNaMinuta,
   erroNasPendencias,
   type ErrosConsulta,
   type ErrosPedido,
   validarConsulta,
-  validarPedido,
 } from './validacao';
 
 export interface EstadoPedido {
@@ -57,33 +55,17 @@ async function enviarPedido(
     texto: texto(form, 'texto'),
     cpf: texto(form, 'cpf'),
   };
-  const escolhidos = arquivosEscolhidos(form);
-  const validado = validarPedido(campos, escolhidos.some(ehArquivoDeAudio));
-  const recusados = recusasNaEscolha(escolhidos);
-  if (!validado.ok || recusados.length > 0)
-    return {
-      estado: {
-        erros: validado.ok ? undefined : validado.erros,
-        recusas:
-          recusados.length > 0 ? recusados.map(fraseDaRecusa) : undefined,
-        campos,
-      },
-    };
+  const conferido = conferirPedido(form, campos);
+  if (!conferido.ok) return { estado: conferido.estado };
 
   // A chave nasce com o formulário: reenviar o mesmo formulário não cria um segundo pedido.
   const chave = texto(form, 'chave').slice(0, 80);
   const r = await enviarSolicitacao(
-    { ...validado.dados, anexos: escolhidos },
+    conferido.pedido,
     chave || crypto.randomUUID(),
     (await headers()).get('x-forwarded-for'),
   );
-  if (!r.ok)
-    return {
-      estado:
-        r.falha.tipo === 'anexos'
-          ? { recusas: r.falha.recusas.map(fraseDaRecusa), campos }
-          : { erro: r.falha.mensagem, campos },
-    };
+  if (!r.ok) return { estado: pedidoQueFalhou(r.falha, campos) };
 
   // A página Acompanhar abre direto neste pedido, sem pedir protocolo e código de novo.
   await gravarConsulta(r.dados);
@@ -133,23 +115,11 @@ async function complementar(
   form: FormData,
   pedido: PedidoRegistrado | null,
 ): Promise<EstadoComplementacao | null> {
-  const textoInformado = texto(form, 'texto');
-  if (!pedido) return { erro: SEM_CONSULTA, texto: textoInformado };
-  const escolhidos = arquivosEscolhidos(form);
-  const erro = erroNaComplementacao(textoInformado, escolhidos.length);
-  if (erro) return { erro, texto: textoInformado };
-  const recusados = recusasNaEscolha(escolhidos);
-  if (recusados.length > 0)
-    return { recusas: recusados.map(fraseDaRecusa), texto: textoInformado };
-
-  const r = await enviarComplementacao(pedido, {
-    texto: textoInformado.trim(),
-    anexos: escolhidos,
-  });
-  if (!r.ok)
-    return r.falha.tipo === 'anexos'
-      ? { recusas: r.falha.recusas.map(fraseDaRecusa), texto: textoInformado }
-      : { erro: r.falha.mensagem, texto: textoInformado };
+  if (!pedido) return { erro: SEM_CONSULTA, texto: texto(form, 'texto') };
+  const conferida = conferirComplementacao(form);
+  if (!conferida.ok) return conferida.estado;
+  const r = await enviarComplementacao(pedido, conferida.complementacao);
+  if (!r.ok) return complementacaoQueFalhou(r.falha, texto(form, 'texto'));
   return null;
 }
 

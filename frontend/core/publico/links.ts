@@ -19,10 +19,14 @@ export const LINK_AREA_DO_SEGURADO = {
 };
 
 /**
- * O cookie da área só vai para `/minha-area`: fora dela o site não sabe quem entrou. Dentro, o
- * pedido do topo é o da conta, para não nascer solto de quem já se identificou.
+ * O cookie da área só vai para `/minha-area`: fora dela o site não sabe quem entrou. A página de
+ * entrada fica fora: ali ninguém se identificou ainda.
  */
+export const naAreaDoSegurado = (atual: string | null): boolean =>
+  atual !== null &&
+  (atual === AREA_DO_SEGURADO || atual.startsWith(`${AREA_DO_SEGURADO}/`)) &&
+  atual !== ENTRAR_NA_AREA;
+
+/** Dentro da área, o pedido do topo é o da conta, para não nascer solto de quem se identificou. */
 export const destinoDoPedido = (atual: string | null): string =>
-  atual?.startsWith(AREA_DO_SEGURADO) && atual !== ENTRAR_NA_AREA
-    ? NOVO_PEDIDO_NA_AREA
-    : '/solicitar';
+  naAreaDoSegurado(atual) ? NOVO_PEDIDO_NA_AREA : '/solicitar';

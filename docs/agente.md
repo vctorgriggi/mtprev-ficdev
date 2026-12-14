@@ -66,5 +66,7 @@ escreveu conta como fonte.
 | Chamadas de ferramenta por execução | 4 | `agente/modelo.py` |
 | Tempo por chamada ao modelo | 60 s (`TEMPO_LIMITE_MODELO_S`) | `config.py` |
 | Tentativas de um pedido | 3, com espera de 15 s, 30 s; depois `erro_processamento` | `worker.py` |
+| Leitura dos anexos de um pedido | 120 s somados (`PRAZO_INGESTAO_S`); o que passar vai como não lido | `config.py` |
+| Processamento de um pedido | 270 s, antes dos 300 s do job; estourado, conta como tentativa | `worker.py` |
 | Tentativas de uma resposta do chatbot | 2: a segunda só quando a primeira foi barrada, não quando se absteve | `agente/orientar.py` |
 | Conversa guardada na OpenAI | Nenhuma (`store=False`) | `agente/modelo.py` |

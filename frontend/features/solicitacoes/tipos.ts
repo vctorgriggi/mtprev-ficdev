@@ -164,10 +164,27 @@ export interface Verificacao {
 }
 
 /** O dicionário de resposta (Final §9) na versão que o painel revisa. */
+/** De onde o agente tirou um dado: o texto do pedido, um anexo (com página e linha) ou uma base. */
+export interface OrigemDoDado {
+  tipo: 'texto_solicitacao' | 'anexo' | 'base_segurado' | 'base_solicitacao';
+  arquivoSha256: string | null;
+  pagina: number | null;
+  linha: number | null;
+  trecho: string | null;
+}
+
+export interface DadoExtraido {
+  campo: string;
+  valor: string | number | boolean | null;
+  origem: OrigemDoDado;
+}
+
 export interface Minuta {
   versao: number;
   texto: string | null;
   conclusao: string | null;
+  /** O que o agente leu do pedido e dos anexos, cada dado com a origem. */
+  dados: DadoExtraido[];
   fontes: FonteCitada[];
   verificacoes: Verificacao[];
   pendencias: string[];
@@ -185,6 +202,7 @@ export interface Minuta {
 
 export interface Anexo {
   id: number;
+  sha256: string;
   nome: string;
   tipo: string;
   tamanho: number;

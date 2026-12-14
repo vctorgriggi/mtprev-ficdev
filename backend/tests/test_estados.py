@@ -51,8 +51,17 @@ def test_respondida_e_terminal() -> None:
 def test_complementacao_e_correcao_voltam_ao_processamento() -> None:
     assert S.EM_PROCESSAMENTO in proximas(S.AGUARDANDO_COMPLEMENTACAO)
     assert S.EM_PROCESSAMENTO in proximas(S.EM_CORRECAO)
-    assert S.EM_PROCESSAMENTO in proximas(S.REPROVADA)
     assert S.EM_PROCESSAMENTO in proximas(S.ERRO_PROCESSAMENTO)
+
+
+def test_aprovada_so_segue_para_a_entrega() -> None:
+    # A aprovação libera a entrega na hora: não há edição depois dela (RF10 se cumpre antes, com
+    # nova versão e nova aprovação a cada edição).
+    assert proximas(S.APROVADA) == [S.RESPONDIDA]
+
+
+def test_reprovada_volta_a_revisao_para_o_analista_escrever() -> None:
+    assert proximas(S.REPROVADA) == [S.AGUARDANDO_REVISAO]
 
 
 def test_toda_situacao_tem_saida_ou_e_respondida() -> None:

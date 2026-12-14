@@ -3,6 +3,7 @@ O modelo propõe; quem grava e transiciona é o código."""
 
 import asyncio
 import logging
+import time
 from collections.abc import Sequence
 
 from sqlalchemy import func, select
@@ -24,9 +25,10 @@ from plataforma.agente.ferramentas import (
     trecho_citado,
     verificar_documentacao,
 )
+from plataforma.agente.precos import custo_usd
 from plataforma.aplicacao import extracoes, revisao
 from plataforma.aplicacao.catalogo import carregar_catalogo
-from plataforma.armazenamento import Armazenamento, ArmazenamentoLocal
+from plataforma.armazenamento import Armazenamento, dos_anexos
 from plataforma.auditoria.registro import auditar, registrar_chamadas
 from plataforma.config import configuracao
 from plataforma.contratos.dicionario import (
@@ -39,10 +41,10 @@ from plataforma.contratos.dicionario import (
     Verificacao,
 )
 from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
-from plataforma.ingestao.audio import TranscritorAudio, transcritor_configurado
+from plataforma.ingestao.audio import TranscritorAudio
 from plataforma.ingestao.contratos import ResultadoExtracao
 from plataforma.ingestao.extrator import detectar_formato, extrair_anexo
-from plataforma.ingestao.ocr import MotorOCR, ocr_disponivel
+from plataforma.ingestao.ocr import MotorOCR
 from plataforma.nucleo import barreira
 from plataforma.nucleo.minimizacao import mascarar
 from plataforma.persistencia.modelos import ArquivoModelo, SolicitacaoModelo
@@ -75,8 +77,9 @@ def _origem_do_campo(
     trecho: str,
     solicitacao: SolicitacaoModelo,
     extraidos: Sequence[ResultadoExtracao],
-) -> Origem:
-    """Identifica se um campo extraído veio do texto digitado ou de um anexo (com página/linha)."""
+) -> Origem | None:
+    """Identifica se um campo extraído veio do texto digitado ou de um anexo (com página/linha).
+    None quando o trecho não está em lugar nenhum: a barreira já o aponta, e o campo não entra."""
     alvo = _normalizar(trecho)
     texto_digitado = _normalizar(
         "\n".join(
@@ -106,7 +109,7 @@ def _origem_do_campo(
                 trecho=trecho,
             )
 
-    return Origem(tipo="texto_solicitacao", trecho=trecho)
+    return None
 
 
 def montar_entrada(
@@ -130,14 +133,15 @@ def montar_entrada(
     anexos_entrada = [
         AnexoExtraidoEntrada(
             arquivo_sha256=r.arquivo_sha256,
-            nome_original=r.nome_original,
+            # O nome, o erro e as inconsistências também saem do cidadão ("RG_<cpf>.pdf").
+            nome_original=mascarar(r.nome_original),
             tipo_mime=r.tipo_mime,
             complementacao_id=complementacao_por_sha.get(r.arquivo_sha256),
             sucesso=r.sucesso,
             metodo=r.metodo,
             conteudo_mascarado=r.para_contexto_agente(mascarar) if r.sucesso else "",
-            erro=r.erro,
-            inconsistencias=r.inconsistencias,
+            erro=mascarar(r.erro) if r.erro else None,
+            inconsistencias=[mascarar(i) for i in r.inconsistencias],
         )
         for r in extraidos
     ]
@@ -174,13 +178,14 @@ async def extrair_anexos_da_solicitacao(
     """Lê os arquivos originais do armazenamento e executa a ingestão multiformato de cada um."""
     if not solicitacao.arquivos:
         return []
-    destino = armazenamento or ArmazenamentoLocal(configuracao().arquivos_dir / "anexos")
-    ocr_ativo = motor_ocr if motor_ocr is not None else ocr_disponivel()
-    stt_ativo = transcritor if transcritor is not None else transcritor_configurado()
+    destino = armazenamento or dos_anexos()
+    # O worker resolve o OCR e a transcrição uma vez, ao subir; None aqui é "não há".
+    ocr_ativo, stt_ativo = motor_ocr, transcritor
     leitor = (
         f"ocr={ocr_ativo.provedor if ocr_ativo else 'nenhum'};stt={'sim' if stt_ativo else 'nao'}"
     )
 
+    prazo = time.monotonic() + configuracao().prazo_ingestao_s
     resultados: list[ResultadoExtracao] = []
     for arquivo in solicitacao.arquivos:
         lida = await extracoes.guardada(sessao, arquivo.sha256, leitor)
@@ -207,14 +212,31 @@ async def extrair_anexos_da_solicitacao(
             )
             continue
         conteudo = await asyncio.to_thread(destino.ler, arquivo.sha256)
-        resultado = await extrair_anexo(
-            conteudo,
-            nome_original=arquivo.nome_original,
-            tipo_mime=arquivo.tipo_mime,
-            sha256=arquivo.sha256,
-            motor_ocr=ocr_ativo,
-            transcritor=stt_ativo,
-        )
+        try:
+            resultado = await asyncio.wait_for(
+                extrair_anexo(
+                    conteudo,
+                    nome_original=arquivo.nome_original,
+                    tipo_mime=arquivo.tipo_mime,
+                    sha256=arquivo.sha256,
+                    motor_ocr=ocr_ativo,
+                    transcritor=stt_ativo,
+                ),
+                timeout=max(prazo - time.monotonic(), 0),
+            )
+        except TimeoutError:
+            resultados.append(
+                ResultadoExtracao(
+                    arquivo_sha256=arquivo.sha256,
+                    nome_original=arquivo.nome_original,
+                    tipo_mime=arquivo.tipo_mime,
+                    formato=detectar_formato(arquivo.nome_original, arquivo.tipo_mime),
+                    sucesso=False,
+                    metodo="prazo",
+                    erro="a leitura não coube no tempo do processamento; confira o original",
+                )
+            )
+            continue
         await extracoes.guardar(sessao, resultado, leitor)
         resultados.append(resultado)
     return resultados
@@ -321,11 +343,9 @@ def montar_dicionario(
         protocolo=solicitacao.protocolo,
         categoria=p.categoria,
         dados_extraidos={
-            c.nome: CampoExtraido(
-                valor=c.valor,
-                origem=_origem_do_campo(c.trecho, solicitacao, extraidos),
-            )
+            c.nome: CampoExtraido(valor=c.valor, origem=origem)
             for c in p.campos
+            if (origem := _origem_do_campo(c.trecho, solicitacao, extraidos)) is not None
         },
         verificacoes=verificacoes,
         fontes=fontes,
@@ -402,6 +422,7 @@ async def processar(
             )
             execucao.tokens_entrada = sum(m.tokens_entrada for m in metricas)
             execucao.tokens_saida = sum(m.tokens_saida for m in metricas)
+            execucao.custo_usd = custo_usd(metricas)
     await registrar_chamadas(
         proposicao.chamadas, protocolo=solicitacao.protocolo, tentativa=tentativa
     )

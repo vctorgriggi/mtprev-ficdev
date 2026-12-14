@@ -4,6 +4,7 @@ vêm dos mesmos atendimentos de `test_indicadores`, carregados pela bronze."""
 import asyncio
 from collections.abc import Awaitable, Callable
 from datetime import date
+from decimal import Decimal
 
 import pytest
 from fastapi import FastAPI
@@ -48,14 +49,15 @@ INVENTADO = "Foram 42 atendimentos, alta de 83% sobre o mês anterior."
 
 
 class RedatorFalso:
-    def __init__(self, *textos: str) -> None:
+    def __init__(self, *textos: str, modelo: str = "modelo-falso") -> None:
         self.textos = list(textos)
+        self.modelo = modelo
         self.entradas: list[EntradaMinuta] = []
 
     async def __call__(self, entrada: EntradaMinuta) -> Redigida:
         self.entradas.append(entrada)
         metricas = Metricas(
-            modelo="modelo-falso", esforco=None, duracao_s=0.1, tokens_entrada=100,
+            modelo=self.modelo, esforco=None, duracao_s=0.1, tokens_entrada=100,
             tokens_cache=0, tokens_saida=50, tokens_raciocinio=0, versao_prompt="abc123",
         )  # fmt: skip
         return Redigida(minuta=Minuta(texto=self.textos.pop(0)), metricas=metricas)
@@ -329,3 +331,55 @@ async def test_regerar_duas_vezes_ao_mesmo_tempo_grava_uma_versao(
     assert sorted(r.status_code for r in respostas) == [200, 409]
     final = (await cliente.get(caminho, headers=analista)).json()
     assert (final["situacao"], [v["numero"] for v in final["versoes"]]) == ("em_revisao", [1, 2])
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_regerar_recusado_nao_troca_os_indicadores_do_reprovado(
+    sessao: AsyncSession, analista: UsuarioModelo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    r = await servico.gerar(sessao, RedatorFalso(BOM), analista, Filtros())
+    r = await servico.decidir(sessao, r, analista, D.REPROVAR, "Refaça.")
+    antes = (r.versao_dados, r.indicadores)
+
+    async def recalculado(*_: object) -> tuple[list, str]:  # type: ignore[type-arg]
+        return [], "dados-de-outro-dia"
+
+    monkeypatch.setattr(servico, "_calcular", recalculado)
+    with pytest.raises(servico.MinutaRecusada):
+        await servico.regerar(sessao, RedatorFalso(*[INVENTADO] * servico.TENTATIVAS), r)
+    # Quem segue com a mesma sessão (a carga de demonstração) e grava outra coisa não leva junto
+    # os números da tentativa que falhou: o reprovado fica com os que o revisor viu.
+    await sessao.commit()
+    await sessao.refresh(r)
+    assert (r.versao_dados, r.indicadores) == antes
+    assert r.situacao is S.REPROVADO
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_trilha_do_relatorio_traz_o_custo_da_chamada(
+    sessao: AsyncSession, analista: UsuarioModelo
+) -> None:
+    r = await servico.gerar(sessao, RedatorFalso(BOM, modelo="gpt-6-luna"), analista, Filtros())
+    [evento] = await auditoria.trilha(sessao, relatorio_id=r.id)
+    # 100 tokens de entrada a US$ 0,10/1M e 50 de saída a US$ 0,50/1M.
+    assert evento.custo_usd == Decimal("0.000035")
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_decisoes_do_relatorio_entram_na_trilha_com_quem_decidiu(
+    sessao: AsyncSession, analista: UsuarioModelo
+) -> None:
+    r = await servico.gerar(sessao, RedatorFalso(BOM), analista, Filtros())
+    r = await servico.decidir(sessao, r, analista, D.SOLICITAR_CORRECAO, "Cite a satisfação.")
+    r = await servico.editar(sessao, r, analista, BOM)
+    r = await servico.decidir(sessao, r, analista, D.APROVAR, None)
+    humanas = [
+        (e.etapa, e.ferramenta, e.responsavel)
+        for e in await auditoria.trilha(sessao, relatorio_id=r.id)
+        if e.ator is TipoAtor.HUMANO
+    ]
+    assert humanas == [
+        ("relatorio.decidir", "solicitar_correcao", "ana.gestao"),
+        ("relatorio.editar", "versão 2", "ana.gestao"),
+        ("relatorio.decidir", "aprovar", "ana.gestao"),
+    ]

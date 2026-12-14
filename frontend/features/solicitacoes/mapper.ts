@@ -45,6 +45,17 @@ export const paraMinuta = (cru: DicionarioCru): Minuta => ({
   versao: cru.versao,
   texto: cru.minuta_resposta ?? null,
   conclusao: cru.resultado_proposto?.conclusao ?? null,
+  dados: Object.entries(cru.dados_extraidos ?? {}).map(([campo, c]) => ({
+    campo,
+    valor: c.valor ?? null,
+    origem: {
+      tipo: c.origem.tipo,
+      arquivoSha256: c.origem.arquivo_sha256 ?? null,
+      pagina: c.origem.pagina ?? null,
+      linha: c.origem.linha ?? null,
+      trecho: c.origem.trecho ?? null,
+    },
+  })),
   fontes: (cru.fontes ?? []).map((f) => ({
     documento: f.documento_id,
     titulo: f.titulo,
@@ -108,6 +119,7 @@ export const paraDetalhe = (cru: DetalheCru): SolicitacaoDetalhe => ({
     : null,
   anexos: cru.arquivos.map((a) => ({
     id: a.id,
+    sha256: a.sha256,
     nome: a.nome_original,
     tipo: a.tipo_mime,
     tamanho: a.tamanho_bytes,

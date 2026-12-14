@@ -12,6 +12,7 @@ import {
 } from '@/core/publico/estilos';
 import type { EstadoComplementacao } from '@/features/solicitacoes/acoes';
 import type { PedidoRegistrado } from '@/features/solicitacoes/tipos';
+import { TEXTO_MAXIMO } from '@/features/solicitacoes/validacao';
 
 import { CampoArquivos } from './campo-arquivos';
 import { GravadorDeAudio, type SituacaoDoGravador } from './gravador-audio';
@@ -98,7 +99,7 @@ export function FormularioComplementacao({
           id={`${id}-texto`}
           name="texto"
           rows={5}
-          maxLength={5000}
+          maxLength={TEXTO_MAXIMO}
           defaultValue={estado.texto}
           aria-describedby={`${id}-dica`}
           className={`mt-1.5 ${CONTROLE} ${estado.erro ? CONTROLE_ERRO : ''}`}
@@ -109,6 +110,7 @@ export function FormularioComplementacao({
         rotulo="Documentos"
         recusasDoServidor={estado.recusas}
         jaAnexados={gravador === 'gravado' ? 1 : 0}
+        comGravacao
       />
       <div>
         <button

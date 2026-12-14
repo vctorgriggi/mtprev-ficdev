@@ -16,8 +16,9 @@ async def guardada(sessao: AsyncSession, sha256: str, leitor: str) -> ResultadoE
 
 
 async def guardar(sessao: AsyncSession, resultado: ResultadoExtracao, leitor: str) -> None:
-    """Só a leitura que deu certo: a falha pode ser passageira (a transcrição fora do ar)."""
-    if not resultado.sucesso:
+    """Só a leitura que deu certo por inteiro: a falha pode ser passageira (a transcrição fora
+    do ar, o OCR que caiu numa página)."""
+    if not resultado.sucesso or resultado.parcial:
         return
     conteudo = resultado.model_dump(mode="json")
     await sessao.execute(

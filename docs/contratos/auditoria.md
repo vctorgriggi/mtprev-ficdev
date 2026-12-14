@@ -12,6 +12,7 @@ Dono: trilha C. Código em `backend/src/plataforma/auditoria/`.
 | `etapa` | texto (60) | `<quem>.<o quê>`, ex.: `agente.propor`, `worker.entregar` |
 | `ferramenta` | texto (80) ou nulo | Ferramenta do agente, se houver |
 | `ator` | `sistema`, `agente`, `humano`, `solicitante` | `TipoAtor` |
+| `responsavel` | texto (80) ou nulo | Login de quem decidiu, nas etapas humanas |
 | `modelo`, `versao_prompt` | texto ou nulo | Para etapas que chamam LLM |
 | `fontes` | lista de texto | Identificadores dos trechos do acervo; nunca o texto |
 | `inicio`, `fim` | data e hora com fuso | |
@@ -20,7 +21,7 @@ Dono: trilha C. Código em `backend/src/plataforma/auditoria/`.
 | `status` | `ok`, `erro`, `abortado` | `abortado` = passou do limite ou foi cancelada |
 | `erro` | texto ou nulo | Mascarado; até 2000 caracteres |
 | `tokens_entrada`, `tokens_saida` | inteiro ou nulo | |
-| `custo_usd` | decimal (10,6) ou nulo | |
+| `custo_usd` | decimal (10,6) ou nulo | Dos tokens, pela tabela de `agente/precos.py`; nulo se o modelo não está nela |
 | `hash_entrada`, `hash_saida` | sha256 ou nulo | Prova o conteúdo sem guardá-lo |
 
 `chave_idempotencia` fica só no banco (única, gravada apenas em evento `ok`).
@@ -44,4 +45,7 @@ evento, mesmo formato da rota.
 | `agente.encaminhar` (ligada) | `agente.processar`, entrega do dicionário à fila de revisão | — |
 | `worker.entregar` (ligada) | `worker.entregar_resposta` | `entrega:<protocolo>:<rodada>` |
 | `relatorio.gerar` (ligada) | `relatorios.servico`, uma por tentativa de redação | — |
-| `whatsapp.enviar` | trilha C, #73 | `whatsapp:<protocolo>:<rodada>` |
+| `revisao.editar` (ligada) | `aplicacao.revisao.editar_minuta`; `ferramenta` = a versão nova | — |
+| `revisao.decidir` (ligada) | `aplicacao.revisao.revisar`; `ferramenta` = a decisão | — |
+| `relatorio.editar` (ligada) | `relatorios.servico.editar`; `ferramenta` = a versão nova | — |
+| `relatorio.decidir` (ligada) | `relatorios.servico.decidir`; `ferramenta` = a decisão | — |
