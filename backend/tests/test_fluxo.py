@@ -14,7 +14,7 @@ from plataforma.aplicacao import solicitacoes
 from plataforma.contratos.enums import EtapaPublica, Perfil, SituacaoSolicitacao, TipoAtor
 from plataforma.nucleo.estados import ETAPA_PUBLICA, etapas_publicas
 from plataforma.persistencia.modelos import SolicitacaoModelo
-from plataforma.worker import PARADO_HA, iniciar_processamento, varrer_parados
+from plataforma.worker import PARADAS, PARADO_HA, VARRIDAS, iniciar_processamento, varrer_parados
 from tests.conftest import FilaFalsa
 from tests.test_revisao import NOVA
 
@@ -139,3 +139,10 @@ async def test_varredura_reenfileira_com_o_id_da_rodada(
     await _envelhecer(sessao, parada)
     assert await varrer_parados({"redis": redis}) == 1
     assert redis.jobs == [f"processar:{parada}:1"]
+
+
+def test_parada_e_varrida_cobrem_toda_situacao_de_repouso() -> None:
+    # A carga de demonstração espera o pedido em PARADAS; uma situação nova na tabela que não
+    # entre em nenhum dos dois deixaria a carga ou a varredura sem saber o que fazer.
+    assert PARADAS.isdisjoint(VARRIDAS)
+    assert set(SituacaoSolicitacao) - {SituacaoSolicitacao.REPROVADA} == PARADAS | VARRIDAS

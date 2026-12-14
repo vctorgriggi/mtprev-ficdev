@@ -10,8 +10,7 @@ from plataforma.api.cota import Cota
 from plataforma.api.fila import Fila
 from plataforma.aplicacao import autenticacao, contas_segurado
 from plataforma.aplicacao.voz import Locutor
-from plataforma.armazenamento import Armazenamento, ArmazenamentoLocal
-from plataforma.config import configuracao
+from plataforma.armazenamento import Armazenamento, dos_anexos
 from plataforma.contratos.enums import Perfil
 from plataforma.persistencia.modelos import SeguradoModelo, UsuarioModelo
 from plataforma.persistencia.sessao import obter_sessao
@@ -25,7 +24,7 @@ def obter_fila(request: Request) -> Fila:
 
 
 def obter_armazenamento() -> Armazenamento:
-    return ArmazenamentoLocal(configuracao().arquivos_dir / "anexos")
+    return dos_anexos()
 
 
 def obter_cota(request: Request) -> Cota:

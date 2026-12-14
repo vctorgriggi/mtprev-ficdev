@@ -3723,6 +3723,17 @@
           "ator": {
             "$ref": "#/components/schemas/TipoAtor"
           },
+          "responsavel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsavel"
+          },
           "modelo": {
             "anyOf": [
               {
@@ -3848,6 +3859,7 @@
           "etapa",
           "ferramenta",
           "ator",
+          "responsavel",
           "modelo",
           "versao_prompt",
           "fontes",

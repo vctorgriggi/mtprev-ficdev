@@ -25,9 +25,10 @@ from plataforma.agente.ferramentas import (
     trecho_citado,
     verificar_documentacao,
 )
+from plataforma.agente.precos import custo_usd
 from plataforma.aplicacao import extracoes, revisao
 from plataforma.aplicacao.catalogo import carregar_catalogo
-from plataforma.armazenamento import Armazenamento, ArmazenamentoLocal
+from plataforma.armazenamento import Armazenamento, dos_anexos
 from plataforma.auditoria.registro import auditar, registrar_chamadas
 from plataforma.config import configuracao
 from plataforma.contratos.dicionario import (
@@ -40,10 +41,10 @@ from plataforma.contratos.dicionario import (
     Verificacao,
 )
 from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
-from plataforma.ingestao.audio import TranscritorAudio, transcritor_configurado
+from plataforma.ingestao.audio import TranscritorAudio
 from plataforma.ingestao.contratos import ResultadoExtracao
 from plataforma.ingestao.extrator import detectar_formato, extrair_anexo
-from plataforma.ingestao.ocr import MotorOCR, ocr_disponivel
+from plataforma.ingestao.ocr import MotorOCR
 from plataforma.nucleo import barreira
 from plataforma.nucleo.minimizacao import mascarar
 from plataforma.persistencia.modelos import ArquivoModelo, SolicitacaoModelo
@@ -177,9 +178,9 @@ async def extrair_anexos_da_solicitacao(
     """Lê os arquivos originais do armazenamento e executa a ingestão multiformato de cada um."""
     if not solicitacao.arquivos:
         return []
-    destino = armazenamento or ArmazenamentoLocal(configuracao().arquivos_dir / "anexos")
-    ocr_ativo = motor_ocr if motor_ocr is not None else ocr_disponivel()
-    stt_ativo = transcritor if transcritor is not None else transcritor_configurado()
+    destino = armazenamento or dos_anexos()
+    # O worker resolve o OCR e a transcrição uma vez, ao subir; None aqui é "não há".
+    ocr_ativo, stt_ativo = motor_ocr, transcritor
     leitor = (
         f"ocr={ocr_ativo.provedor if ocr_ativo else 'nenhum'};stt={'sim' if stt_ativo else 'nao'}"
     )
@@ -421,6 +422,7 @@ async def processar(
             )
             execucao.tokens_entrada = sum(m.tokens_entrada for m in metricas)
             execucao.tokens_saida = sum(m.tokens_saida for m in metricas)
+            execucao.custo_usd = custo_usd(metricas)
     await registrar_chamadas(
         proposicao.chamadas, protocolo=solicitacao.protocolo, tentativa=tentativa
     )

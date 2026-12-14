@@ -425,3 +425,25 @@ async def test_edicao_que_cruza_com_a_aprovacao_nao_fica_por_cima(
     )
     assert list(versoes) == [1]
     assert await entregar_resposta({}, protocolo) == "respondida"
+
+
+async def test_decisoes_do_servidor_entram_na_trilha_com_quem_decidiu(
+    cliente: AsyncClient, sessao: AsyncSession, entrar_como: EntrarComo
+) -> None:
+    criada = await _aguardando_revisao(cliente, sessao)
+    protocolo = criada["protocolo"]
+    analista = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
+    assert await _editar(cliente, analista, protocolo, 1, "Texto revisado.") == 204
+    # Versão já decidida não ganha uma segunda anotação: a 409 não grava nada.
+    assert await _revisar(cliente, analista, protocolo, versao=1, decisao="aprovada") == 409
+    assert await _revisar(cliente, analista, protocolo, versao=2, decisao="aprovada") == 204
+
+    humanas = [
+        (e.etapa, e.ferramenta, e.responsavel)
+        for e in await consultas.trilha(sessao, protocolo=protocolo)
+        if e.ator is TipoAtor.HUMANO
+    ]
+    assert humanas == [
+        ("revisao.editar", "versão 2", "analista_beneficios"),
+        ("revisao.decidir", "aprovada", "analista_beneficios"),
+    ]

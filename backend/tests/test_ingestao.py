@@ -5,6 +5,7 @@ com dados fictícios, sem depender de chaves externas nem rede.
 """
 
 import asyncio
+import importlib.util
 import io
 import math
 import struct
@@ -12,14 +13,13 @@ import wave
 from pathlib import Path
 
 import httpx
-import pandas as pd
 import pymupdf
 import pytest
 from arq import Retry
 from docx import Document
 from httpx import AsyncClient
 from openpyxl import Workbook
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma import worker
@@ -46,18 +46,10 @@ from plataforma.ingestao import (
     OCRTesseract,
     ResultadoOCR,
     ResultadoTranscricao,
-    SegmentoAudio,
     abrir_imagem,
-    agrupar_dataframe,
     ajustar_brilho,
-    binarizar_pillow,
-    concatenar_audios,
     converter_audio,
-    cortar_audio,
     criar_motor_ocr,
-    dividir_pdf,
-    escala_de_cinza_pillow,
-    exportar_csv_registros,
     extrair_anexo,
     extrair_audio,
     extrair_csv,
@@ -67,12 +59,9 @@ from plataforma.ingestao import (
     extrair_xlsx,
     ffmpeg_disponivel,
     inspecionar_audio,
-    juntar_pdfs,
     ler_metadados_pdf,
     preprocessar_para_ocr,
-    rotacionar_pdf,
 )
-from plataforma.ingestao.audio import FormatoLegenda
 from plataforma.ingestao.contratos import ResultadoExtracao
 from plataforma.ingestao.ocr import OCRGemini
 from plataforma.nucleo.barreira import REGRA
@@ -205,59 +194,14 @@ class TranscritorFalso:
             formato_saida="json",
         )
 
-    async def gerar_legendas(
-        self,
-        conteudo: bytes,
-        *,
-        nome_arquivo: str,
-        formato: FormatoLegenda = "srt",
-        idioma: str = "pt",
-    ) -> ResultadoTranscricao:
-        legenda = "1\n00:00:00,000 --> 00:00:02,000\nSolicito informacoes sobre pensao."
-        return ResultadoTranscricao(
-            texto=legenda,
-            modelo="whisper-1",
-            formato_saida=formato,
-            legendas=legenda,
-        )
 
-    async def transcrever_com_diarizacao(
-        self, conteudo: bytes, *, nome_arquivo: str, idioma: str = "pt"
-    ) -> ResultadoTranscricao:
-        return ResultadoTranscricao(
-            texto="[Falante 1] Bom dia.\n[Falante 2] Preciso da certidao.",
-            modelo="gpt-4o-transcribe-diarize",
-            formato_saida="diarized_json",
-            segmentos=[
-                SegmentoAudio(texto="Bom dia.", inicio_s=0.0, fim_s=1.2, falante="Falante 1"),
-                SegmentoAudio(
-                    texto="Preciso da certidao.", inicio_s=1.3, fim_s=3.0, falante="Falante 2"
-                ),
-            ],
-        )
-
-
-async def test_pdf_nativo_extrai_metadados_texto_tabelas_e_palavras() -> None:
+async def test_pdf_nativo_extrai_metadados_texto_e_tabelas() -> None:
     pdf = _pdf_nativo_com_tabela()
     meta = ler_metadados_pdf(pdf)
     assert meta["total_paginas"] == 2
     assert meta["titulo"] == "Comprovante Teste"
 
-    # Manipulação de páginas via pypdf: dividir, juntar e rotacionar.
-    so_pag1 = dividir_pdf(pdf, 1, 1)
-    assert ler_metadados_pdf(so_pag1)["total_paginas"] == 1
-    junto = juntar_pdfs([so_pag1, so_pag1])
-    assert ler_metadados_pdf(junto)["total_paginas"] == 2
-    rotacionado = rotacionar_pdf(so_pag1, 90)
-    assert ler_metadados_pdf(rotacionado)["total_paginas"] == 1
-
-    resultado = await extrair_pdf(
-        pdf,
-        sha256="a" * 64,
-        nome_original="comprovante.pdf",
-        incluir_palavras=True,
-        preservar_layout=True,
-    )
+    resultado = await extrair_pdf(pdf, sha256="a" * 64, nome_original="comprovante.pdf")
     assert resultado.sucesso is True
     assert len(resultado.trechos) == 2
     assert resultado.trechos[0].pagina == 1
@@ -266,7 +210,6 @@ async def test_pdf_nativo_extrai_metadados_texto_tabelas_e_palavras() -> None:
     assert len(resultado.tabelas) >= 1
     assert resultado.tabelas[0].cabecalhos == ["Orgao", "Periodo"]
     assert ["SEFAZ-MT", "2008 a 2026"] in resultado.tabelas[0].linhas
-    assert len(resultado.palavras) > 0
 
 
 async def test_pdf_digitalizado_aciona_pdf2image_e_ocr() -> None:
@@ -306,12 +249,6 @@ def test_csv_xlsx_e_json_extraem_com_rastreabilidade_e_qualidade() -> None:
     assert res_csv.trechos[0].linha == 2
     assert any("duplicada" in i for i in res_csv.inconsistencias)
 
-    df = pd.DataFrame([{"orgao": "SEFAZ", "anos": 10}, {"orgao": "SEFAZ", "anos": 5}])
-    agrupado = agrupar_dataframe(df, "orgao", "anos")
-    assert float(agrupado.loc[0, "sum"]) == 15.0
-    exportado = exportar_csv_registros([{"a": 1, "b": "x"}])
-    assert exportado == "a;b\n1;x\n"
-
     res_xlsx = extrair_xlsx(_xlsx_teste(), sha256="e" * 64, nome_original="vinculos.xlsx")
     assert res_xlsx.sucesso is True
     assert res_xlsx.metadados["abas"] == ["Vinculos", "Resumo"]
@@ -331,24 +268,22 @@ def test_csv_xlsx_e_json_extraem_com_rastreabilidade_e_qualidade() -> None:
 
 
 async def test_preprocessamento_imagem_e_tesseract_local() -> None:
-    img = Image.new("RGB", (420, 120), color="white")
+    img = Image.new("RGB", (520, 140), color="white")
     desenho = ImageDraw.Draw(img)
-    desenho.text((20, 45), "MTPREV 2026", fill="black")
+    desenho.text((20, 35), "MTPREV 2026", fill="black", font=ImageFont.load_default(size=56))
     buf = io.BytesIO()
     img.save(buf, format="PNG")
 
     aberta = abrir_imagem(buf.getvalue())
     assert aberta.mode == "RGB"
-    assert escala_de_cinza_pillow(ajustar_brilho(aberta, 1.05)).mode == "L"
-    assert binarizar_pillow(aberta).mode == "L"
+    assert ajustar_brilho(aberta, 1.05).size == aberta.size
     tratada = preprocessar_para_ocr(aberta)
     assert tratada.size == aberta.size
 
-    # Valida Tesseract real instalado no ambiente.
-    motor = OCRTesseract(idioma="por", preprocessar=False)
-    res_ocr = await motor.reconhecer_imagem(aberta)
+    # O Tesseract do contêiner, com o pré-processamento que o worker usa, lê o texto.
+    res_ocr = await OCRTesseract(idioma="por").reconhecer_imagem(aberta)
     assert res_ocr.provedor == "tesseract"
-    assert isinstance(res_ocr.texto, str)
+    assert "MTPREV 2026" in res_ocr.texto
 
 
 def test_provedores_ocr_plugaveis_validam_chaves(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -361,7 +296,11 @@ def test_provedores_ocr_plugaveis_validam_chaves(monkeypatch: pytest.MonkeyPatch
     configuracao.cache_clear()
     try:
         assert criar_motor_ocr("tesseract").provedor == "tesseract"
-        assert criar_motor_ocr("easyocr").provedor == "easyocr"
+        # Sem o pacote, o EasyOCR só falharia no primeiro anexo; recusado aqui, o worker sobe
+        # sem OCR e avisa no log.
+        monkeypatch.setattr(importlib.util, "find_spec", lambda _: None)
+        with pytest.raises(RuntimeError):
+            criar_motor_ocr("easyocr")
         for provedor in ("mistral", "gemini", "groq", "huggingface"):
             with pytest.raises(RuntimeError):
                 criar_motor_ocr(provedor)
@@ -369,7 +308,7 @@ def test_provedores_ocr_plugaveis_validam_chaves(monkeypatch: pytest.MonkeyPatch
         configuracao.cache_clear()
 
 
-async def test_audio_ffmpeg_e_transcricao_com_diarizacao() -> None:
+async def test_audio_ffmpeg_e_transcricao() -> None:
     wav = _wav_teste(duracao_s=0.6)
     if ffmpeg_disponivel():
         meta = await inspecionar_audio(wav, "fala.wav")
@@ -378,15 +317,6 @@ async def test_audio_ffmpeg_e_transcricao_com_diarizacao() -> None:
 
         mp3 = await converter_audio(wav, extensao_entrada=".wav", formato_saida="mp3")
         assert len(mp3) > 100
-
-        corte = await cortar_audio(
-            wav, extensao_entrada=".wav", inicio_s=0.1, fim_s=0.4, formato_saida="wav"
-        )
-        assert len(corte) > 44
-
-        junto = await concatenar_audios([wav, wav], extensao_entrada=".wav", formato_saida="wav")
-        meta_junto = await inspecionar_audio(junto, "junto.wav")
-        assert meta_junto.duracao_s is not None and meta_junto.duracao_s >= 1.0
 
     transcritor = TranscritorFalso()
     res = await extrair_audio(
@@ -398,18 +328,6 @@ async def test_audio_ffmpeg_e_transcricao_com_diarizacao() -> None:
     )
     assert res.sucesso is True
     assert "pensao por morte" in res.texto_completo
-
-    res_diar = await extrair_audio(
-        wav,
-        sha256="2" * 64,
-        nome_original="ata.wav",
-        tipo_mime="audio/wav",
-        transcritor=transcritor,
-        diarizar=True,
-    )
-    assert res_diar.sucesso is True
-    assert len(res_diar.trechos) == 2
-    assert res_diar.trechos[0].secao and "Falante 1" in res_diar.trechos[0].secao
 
     sem_stt = await extrair_audio(
         wav,

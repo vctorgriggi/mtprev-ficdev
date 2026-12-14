@@ -9,7 +9,8 @@ from collections.abc import Sequence
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from plataforma.auditoria.registro import auditar
+from plataforma.agente.precos import custo_usd
+from plataforma.auditoria.registro import anotar_decisao, auditar
 from plataforma.config import configuracao
 from plataforma.contratos.enums import (
     DecisaoRelatorio,
@@ -89,6 +90,7 @@ async def _redigir(
                 m = redigida.metricas
                 execucao.modelo, execucao.versao_prompt = m.modelo, m.versao_prompt
                 execucao.tokens_entrada, execucao.tokens_saida = m.tokens_entrada, m.tokens_saida
+                execucao.custo_usd = custo_usd([m])
                 execucao.entrada = entrada.model_dump(mode="json")
                 execucao.saida = texto = redigida.minuta.texto
                 verificacao = verificar(
@@ -181,6 +183,14 @@ async def editar(
         texto, quadros_de(relatorio), filtros_de(relatorio), relatorio.versao_dados
     )
     _nova_versao(relatorio, texto, verificacao.alertas, autor=TipoAtor.HUMANO, usuario=usuario)
+    anotar_decisao(
+        sessao,
+        etapa="relatorio.editar",
+        responsavel=usuario.login,
+        acao=f"versão {versao_atual(relatorio).numero}",
+        relatorio_id=relatorio.id,
+        saida=texto,
+    )
     if relatorio.situacao is S.EM_CORRECAO:
         estados.validar(relatorio.situacao, S.EM_REVISAO)
         relatorio.situacao = S.EM_REVISAO
@@ -210,6 +220,15 @@ async def decidir(
     )
     relatorio.situacao = destino
     _tocar(relatorio)
+    anotar_decisao(
+        sessao,
+        etapa="relatorio.decidir",
+        responsavel=usuario.login,
+        acao=decisao,
+        relatorio_id=relatorio.id,
+        entrada=versao_atual(relatorio).texto,
+        saida={"decisao": decisao, "justificativa": justificativa},
+    )
     await sessao.commit()
     return await obter(sessao, relatorio.id, Perfil.ANALISTA_GESTAO)
 
@@ -225,18 +244,24 @@ async def regerar(
     filtros = filtros_de(relatorio)
     if relatorio.situacao is S.REPROVADO:
         quadros, versao_dados = await _calcular(sessao, filtros)
-        relatorio.indicadores = [q.model_dump(mode="json") for q in quadros]
-        relatorio.versao_dados = versao_dados
     else:
-        quadros = quadros_de(relatorio)
+        quadros, versao_dados = quadros_de(relatorio), relatorio.versao_dados
     ultima = relatorio.revisoes[-1] if relatorio.revisoes else None
     entrada = EntradaMinuta(
         filtros=filtros,
-        versao_dados=relatorio.versao_dados,
+        versao_dados=versao_dados,
         quadros=quadros,
         observacao_do_revisor=ultima.justificativa if ultima else None,
     )
-    texto, verificacao, modelo, versao_prompt = await _redigir(redator, relatorio.id, entrada)
+    # Os números novos só entram com a versão que os usa: recusada a minuta, o reprovado fica
+    # com os que o revisor viu.
+    try:
+        texto, verificacao, modelo, versao_prompt = await _redigir(redator, relatorio.id, entrada)
+    except BaseException:
+        await sessao.rollback()
+        raise
+    relatorio.indicadores = [q.model_dump(mode="json") for q in quadros]
+    relatorio.versao_dados = versao_dados
     _nova_versao(
         relatorio,
         texto,

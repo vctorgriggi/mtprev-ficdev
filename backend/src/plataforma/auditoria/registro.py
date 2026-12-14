@@ -108,6 +108,40 @@ async def registrar_evento(
     return identificador
 
 
+def anotar_decisao(
+    sessao: AsyncSession,
+    *,
+    etapa: str,
+    responsavel: str,
+    acao: str,
+    protocolo: str | None = None,
+    relatorio_id: int | None = None,
+    entrada: object = None,
+    saida: object = None,
+) -> None:
+    """A decisão de um servidor na trilha, na transação da própria decisão: grava junto com ela
+    ou não grava, e quem chamou faz o commit."""
+    agora = _agora()
+    sessao.add(
+        EventoAuditoriaModelo(
+            protocolo=protocolo,
+            relatorio_id=relatorio_id,
+            etapa=etapa,
+            ferramenta=acao,
+            ator=TipoAtor.HUMANO,
+            responsavel=responsavel,
+            fontes=[],
+            inicio=agora,
+            fim=agora,
+            duracao_ms=0,
+            tentativa=1,
+            status=StatusEvento.OK,
+            hash_entrada=resumo(entrada),
+            hash_saida=resumo(saida),
+        )
+    )
+
+
 def _agora() -> datetime:
     return datetime.now(UTC)
 

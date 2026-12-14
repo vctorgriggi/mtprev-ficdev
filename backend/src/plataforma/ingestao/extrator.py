@@ -121,9 +121,6 @@ async def extrair_anexo(
     sha256: str | None = None,
     motor_ocr: MotorOCR | None = None,
     transcritor: TranscritorAudio | None = None,
-    incluir_palavras_pdf: bool = False,
-    preservar_layout_pdf: bool = False,
-    diarizar_audio: bool = False,
 ) -> ResultadoExtracao:
     """Extrai conteúdo estruturado e rastreável de um anexo sem interromper o serviço em falhas."""
     resultado = await _extrair_anexo(
@@ -133,9 +130,6 @@ async def extrair_anexo(
         sha256=sha256,
         motor_ocr=motor_ocr,
         transcritor=transcritor,
-        incluir_palavras_pdf=incluir_palavras_pdf,
-        preservar_layout_pdf=preservar_layout_pdf,
-        diarizar_audio=diarizar_audio,
     )
     # O Postgres recusa \x00 em texto e JSONB: um PDF ou planilha com o caractere derrubaria o
     # pedido inteiro ao gravar a leitura ou o dicionário.
@@ -150,9 +144,6 @@ async def _extrair_anexo(
     sha256: str | None,
     motor_ocr: MotorOCR | None,
     transcritor: TranscritorAudio | None,
-    incluir_palavras_pdf: bool,
-    preservar_layout_pdf: bool,
-    diarizar_audio: bool,
 ) -> ResultadoExtracao:
     hash_arquivo = sha256 or hashlib.sha256(conteudo).hexdigest()
     formato = detectar_formato(nome_original, tipo_mime)
@@ -165,8 +156,6 @@ async def _extrair_anexo(
                 nome_original=nome_original,
                 tipo_mime=tipo_mime,
                 motor_ocr=motor_ocr,
-                incluir_palavras=incluir_palavras_pdf,
-                preservar_layout=preservar_layout_pdf,
             )
         if formato == "docx":
             return await asyncio.to_thread(
@@ -207,7 +196,6 @@ async def _extrair_anexo(
                 nome_original=nome_original,
                 tipo_mime=tipo_mime,
                 transcritor=transcritor,
-                diarizar=diarizar_audio,
             )
         if formato == "imagem":
             return await extrair_imagem(

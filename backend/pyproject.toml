@@ -34,15 +34,9 @@ dependencies = [
 [project.optional-dependencies]
 ocr-easyocr = ["easyocr>=1.7.2"]
 ocr-gemini = ["google-genai>=1.0.0"]
-ocr-mistral = ["mistralai>=1.5.0"]
-ocr-groq = ["groq>=0.18.0"]
-ocr-huggingface = ["huggingface-hub>=0.29.0"]
 ocr-avancado = [
     "easyocr>=1.7.2",
     "google-genai>=1.0.0",
-    "mistralai>=1.5.0",
-    "groq>=0.18.0",
-    "huggingface-hub>=0.29.0",
 ]
 
 [dependency-groups]
@@ -86,9 +80,6 @@ module = [
     "pytesseract.*",
     "easyocr.*",
     "google.genai.*",
-    "mistralai.*",
-    "groq.*",
-    "huggingface_hub.*",
 ]
 ignore_missing_imports = true
 

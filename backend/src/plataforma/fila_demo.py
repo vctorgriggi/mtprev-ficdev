@@ -33,7 +33,8 @@ from sqlalchemy.orm import selectinload
 
 from plataforma.api.fila import Fila, FilaArq
 from plataforma.aplicacao import anexos, avaliacoes, revisao, solicitacoes
-from plataforma.armazenamento import Armazenamento, ArmazenamentoLocal
+from plataforma.aplicacao.voz import LocutorOpenAI
+from plataforma.armazenamento import Armazenamento, dos_anexos
 from plataforma.config import configuracao
 from plataforma.contratos.atendimento import Avaliacao
 from plataforma.contratos.enums import (
@@ -46,9 +47,9 @@ from plataforma.contratos.enums import (
 from plataforma.geradores.casos import gerar_casos
 from plataforma.geradores.folha import DPI
 from plataforma.geradores.parametros import parametros
-from plataforma.ingestao.audio import sintetizar_fala
 from plataforma.persistencia.modelos import SeguradoModelo, SolicitacaoModelo, UsuarioModelo
 from plataforma.persistencia.sessao import fabrica_sessoes
+from plataforma.worker import PARADAS
 
 S = CodigoServico
 # Devolve o nome do arquivo e o áudio.
@@ -281,14 +282,6 @@ ROTEIROS: dict[str, Roteiro] = {
     ),
 }
 
-# Onde a varredura do worker não mexe; nas outras, o pedido ainda está andando.
-PARADAS = {
-    SituacaoSolicitacao.AGUARDANDO_REVISAO,
-    SituacaoSolicitacao.AGUARDANDO_COMPLEMENTACAO,
-    SituacaoSolicitacao.RESPONDIDA,
-    SituacaoSolicitacao.ERRO_PROCESSAMENTO,
-}
-
 
 def _em_pdf(caminho: Path) -> tuple[str, bytes]:
     if caminho.suffix == ".pdf":
@@ -332,7 +325,8 @@ def montar(pasta: Path, quantos: int = 30) -> list[Pedido]:
 
 
 async def _falar(texto: str) -> tuple[str, bytes]:
-    return "recado.mp3", await sintetizar_fala(texto, voz="nova", instrucoes=_VOZ_DO_RECADO)
+    locutor = LocutorOpenAI(configuracao().modelo_voz, "nova", instrucoes=_VOZ_DO_RECADO)
+    return "recado.mp3", await locutor(texto)
 
 
 async def abrir(
@@ -499,7 +493,7 @@ async def semear(quantos: int, amostra: int | None, limite_s: int) -> list[str]:
     redis = await create_pool(RedisSettings.from_dsn(cfg.redis_url))
     try:
         fila = FilaArq(redis)
-        armazenamento = ArmazenamentoLocal(cfg.arquivos_dir / "anexos")
+        armazenamento = dos_anexos()
         abertos = await abrir(pedidos, fila, armazenamento)
         print(f"{len(abertos)} pedido(s) aberto(s) agora; esperando o worker", flush=True)
         await _esperar(chaves, limite_s)

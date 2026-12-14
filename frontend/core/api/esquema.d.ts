@@ -1255,6 +1255,8 @@ export interface components {
             /** Ferramenta */
             ferramenta: string | null;
             ator: components["schemas"]["TipoAtor"];
+            /** Responsavel */
+            responsavel: string | null;
             /** Modelo */
             modelo: string | null;
             /** Versao Prompt */

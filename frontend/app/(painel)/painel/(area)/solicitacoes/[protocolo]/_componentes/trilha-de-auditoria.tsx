@@ -92,6 +92,7 @@ function ItemDaTrilha({ e }: { e: Execucao }) {
       </Stack>
       <Typography variant="body2" color="textSecondary">
         {dataHora(e.inicio)} · {duracao(e.duracaoMs)} · {ROTULO_ATOR[e.ator]}
+        {e.responsavel && ` (${e.responsavel})`}
         {e.ferramenta && ` · ${e.ferramenta}`}
       </Typography>
       {detalhes(e).map(([rotulo, valor]) => (
@@ -113,8 +114,8 @@ function ItemDaTrilha({ e }: { e: Execucao }) {
 }
 
 /**
- * As execuções do agente e do sistema para o protocolo (RF12), para o controle interno. As
- * decisões humanas estão no Histórico; entrada e saída aparecem só como hash, nunca o conteúdo.
+ * As execuções do agente e do sistema e as decisões dos servidores sobre o protocolo (RF12), para
+ * o controle interno. Entrada e saída aparecem só como hash, nunca o conteúdo.
  */
 export async function TrilhaDeAuditoria({ protocolo }: { protocolo: string }) {
   const r = await trilhaDoProtocolo(protocolo);

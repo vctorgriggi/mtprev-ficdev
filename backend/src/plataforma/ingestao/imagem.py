@@ -1,24 +1,17 @@
-"""Análise, pré-processamento e geração de imagens (Pillow, OpenCV e gpt-image-2).
+"""Abertura e pré-processamento de imagens para o OCR (Pillow e OpenCV).
 
-- `Pillow` (`PIL`): abertura, escala de cinza, ajuste de brilho e binarização básica;
+- `Pillow` (`PIL`): abertura com a orientação EXIF e ajuste de brilho;
 - `OpenCV` (`cv2`): remoção de ruído, correção de inclinação (deskew), contraste adaptativo
-  (CLAHE) e binarização adaptativa antes do OCR;
-- `gpt-image-2` (OpenAI): geração declarativa de peças visuais institucionais sob demanda.
+  (CLAHE) e binarização adaptativa antes do OCR.
 """
 
 import base64
 import io
-from typing import Any, Literal, Protocol
+from typing import Any
 
 import cv2
 import numpy as np
-from openai import AsyncOpenAI
 from PIL import Image, ImageEnhance, ImageOps
-
-from plataforma.config import configuracao
-
-TamanhoImagem = Literal["1024x1024", "1536x1024", "1024x1536", "auto"]
-QualidadeImagem = Literal["low", "medium", "high", "auto"]
 
 
 def abrir_imagem(conteudo: bytes) -> Image.Image:
@@ -41,17 +34,6 @@ def imagem_para_base64(imagem: Image.Image, formato: str = "PNG") -> str:
 def ajustar_brilho(imagem: Image.Image, fator: float = 1.15) -> Image.Image:
     """Pré-processamento básico com Pillow: ajusta brilho (1.0 = original)."""
     return ImageEnhance.Brightness(imagem).enhance(fator)
-
-
-def escala_de_cinza_pillow(imagem: Image.Image) -> Image.Image:
-    """Converte a imagem para escala de cinza usando Pillow."""
-    return ImageOps.grayscale(imagem)
-
-
-def binarizar_pillow(imagem: Image.Image, limiar: int = 160) -> Image.Image:
-    """Binarização simples em preto e branco via Pillow."""
-    cinza = escala_de_cinza_pillow(imagem)
-    return cinza.point(lambda px: 255 if px > limiar else 0, mode="1").convert("L")
 
 
 def _pil_para_cv2_cinza(imagem: Image.Image) -> Any:
@@ -126,49 +108,3 @@ def preprocessar_para_ocr(
         final = alinhada
 
     return Image.fromarray(final)
-
-
-class GeradorImagem(Protocol):
-    async def gerar(
-        self,
-        prompt: str,
-        *,
-        tamanho: TamanhoImagem = "1024x1024",
-        qualidade: QualidadeImagem = "medium",
-    ) -> bytes: ...
-
-
-class GeradorImagemOpenAI:
-    """Geração declarativa de peças visuais institucionais via OpenAI (`gpt-image-2`)."""
-
-    def __init__(self, modelo: str | None = None) -> None:
-        cfg = configuracao()
-        if cfg.openai_api_key is None:
-            raise RuntimeError("OPENAI_API_KEY não configurada")
-        self._modelo = modelo or cfg.modelo_imagem
-        self._cliente = AsyncOpenAI(
-            api_key=cfg.openai_api_key.get_secret_value(),
-            timeout=cfg.tempo_limite_modelo_s,
-        )
-
-    async def gerar(
-        self,
-        prompt: str,
-        *,
-        tamanho: TamanhoImagem = "1024x1024",
-        qualidade: QualidadeImagem = "medium",
-    ) -> bytes:
-        resposta = await self._cliente.images.generate(
-            model=self._modelo,
-            prompt=prompt,
-            size=tamanho,
-            quality=qualidade,
-        )
-        dados = resposta.data or []
-        if not dados or not dados[0].b64_json:
-            raise RuntimeError("API de imagem não retornou conteúdo base64")
-        return base64.b64decode(dados[0].b64_json)
-
-
-def gerador_imagem_configurado() -> GeradorImagemOpenAI:
-    return GeradorImagemOpenAI()
