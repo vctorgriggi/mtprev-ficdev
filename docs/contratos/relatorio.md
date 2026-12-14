@@ -14,7 +14,8 @@ Dono: trilha C. Código em `backend/src/plataforma/relatorios/`. A tela de revis
 | `POST /relatorios/{id}/decisao` com `{decisao, justificativa}` | `analista_gestao` | `Relatorio` |
 | `POST /relatorios/{id}/regerar` | `analista_gestao` | `Relatorio` |
 
-`Filtros` é o mesmo dos indicadores: `de`, `ate`, `categoria`, `situacao`. A decisão é `aprovar`,
+`Filtros` é o mesmo dos indicadores: `de`, `ate`, `categoria` e `situacao` (atendimentos),
+`servico` e `situacao_solicitacao` (solicitações). A decisão é `aprovar`,
 `reprovar` ou `solicitar_correcao`; as duas últimas exigem `justificativa` (sem ela, 422).
 
 Erros: 404 relatório inexistente; 409 ação fora da situação (editar aprovado, aprovar reprovado);
@@ -28,7 +29,7 @@ Erros: 404 relatório inexistente; 409 ação fora da situação (editar aprovad
 | `id`, `situacao` | `em_revisao`, `em_correcao`, `reprovado` ou `aprovado` |
 | `filtros`, `versao_dados` | O recorte e os dados usados (RF08) |
 | `texto`, `alertas`, `versao_atual` | Da versão atual. Alertas: número sem origem e afirmação de causa |
-| `quadros` | Os 5 quadros congelados na geração, no formato de `/indicadores/{nome}`: a tela mostra dados e gráficos ao lado do texto (RF09) |
+| `quadros` | Os 10 quadros do dashboard congelados na geração, no formato de `/indicadores/{nome}`: a tela mostra dados e gráficos ao lado do texto (RF09) |
 | `versoes` | `{numero, texto, autor (agente ou humano), editado_por, modelo, alertas, criada_em}` |
 | `revisoes` | `{versao, decisao, justificativa, revisor, em}` |
 | `criado_por`, `criado_em`, `atualizado_em` | |
@@ -41,6 +42,6 @@ Erros: 404 relatório inexistente; 409 ação fora da situação (editar aprovad
 - Detalhe: o texto (editável enquanto `em_revisao` ou `em_correcao`) ao lado dos `quadros`, com
   os `alertas` em destaque; as versões e revisões em histórico.
 - Ações: aprovar; reprovar e pedir correção com campo de justificativa; regerar quando
-  `em_correcao` ou `reprovado`. A geração leva o tempo do modelo (até 60 s): mostre que está em
-  andamento.
+  `em_correcao` ou `reprovado`. A geração leva o tempo do modelo (até duas tentativas de 60 s): mostre
+  que está em andamento.
 - Gestor: só a lista e o detalhe dos aprovados, sem ações.

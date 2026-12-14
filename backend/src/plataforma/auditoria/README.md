@@ -9,7 +9,7 @@ A tabela é `EventoAuditoriaModelo`, em `persistencia/modelos.py` (migração `0
 
 | Arquivo | O que faz |
 | --- | --- |
-| `registro.py` | `registrar_evento`, `auditar` (contexto) e `@auditado` (decorador) |
+| `registro.py` | `registrar_evento`, `auditar` (contexto), `@auditado` (decorador) e `anotar_decisao` (decisão humana, na transação de quem decide) |
 | `idempotencia.py` | `ja_executado(sessao, chave)` antes de repetir efeito externo |
 | `consultas.py` | Trilha por protocolo ou relatório; eventos de um dia |
 | `rotas.py` | `GET /auditoria?protocolo=` ou `?relatorio_id=`, só o perfil `auditor` |
@@ -44,11 +44,10 @@ async with auditar(
 ## Idempotência
 
 Etapa com efeito fora do sistema passa uma chave, como `entrega:<protocolo>:<rodada>`. Só o
-sucesso ocupa a chave, então a tentativa que falhou não impede a próxima. Antes de repetir:
-`if await ja_executado(sessao, chave): return`.
+sucesso ocupa a chave, então a tentativa que falhou não impede a próxima. A entrega se guarda pela
+situação (só `aprovada` entrega) e a chave fica de registro; `ja_executado(sessao, chave)` é para
+o efeito externo que não tenha situação que o guarde.
 
-## Onde já se audita
+## Onde se audita
 
-`agente.propor` (em `agente/processar.py`, em volta da chamada ao modelo) e `worker.entregar`
-(em `worker.entregar_resposta`, com a chave `entrega:<protocolo>:<rodada>`). Os outros pontos
-estão em `docs/contratos/auditoria.md`.
+A tabela de etapas e onde cada uma se chama está em `docs/contratos/auditoria.md`.

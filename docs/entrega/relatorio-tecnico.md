@@ -28,7 +28,7 @@ do cidadão sem CPF, e-mail e telefone, mas com nomes.
 | Dashboard | Streamlit sobre as views `gold`, com indicadores de solicitações e de atendimento | [indicadores](../contratos/indicadores.md) |
 | Domínio | Catálogo dos 10 serviços, acervo de 53 documentos oficiais, regras de aposentadoria | [ficha do contexto](ficha-do-contexto.md) |
 
-A rodada de 2026-12-12 passou 452 testes da API, 19 do dashboard e 147 do site e do painel
+A rodada de 2026-12-13 passou 452 testes da API, 19 do dashboard e 147 do site e do painel
 ([matriz, Evidência](matriz-de-testes.md#evidência-da-rodada)).
 
 ## 3. Uso de IA
@@ -116,15 +116,18 @@ de áudio e voz são cobradas por minuto e não foram medidas.
 
 ### 4.4 O que a auditoria guarda
 
-Cada execução do agente grava modelo, versão do prompt, tempo e tokens. A coluna `custo_usd`
-existe na tabela e no contrato da auditoria, mas nenhum trecho do código a preenche: o custo de
-cada execução é calculado a partir dos tokens, como acima, e não lido da trilha.
+Cada execução do agente e do redator do relatório grava modelo, versão do prompt, tempo, tokens e
+`custo_usd`, calculado dos tokens pela tabela de preços do código (`agente/precos.py`). Modelo fora
+da tabela deixa o custo nulo em vez de chutar. As decisões humanas (edição e decisão da minuta e
+do relatório) entram na mesma trilha, com a conta de quem decidiu.
 
 ## 5. Limitações
 
 **Dados**
 - A base operacional é sintética, calibrada pelos números públicos de 2025 (60.177 atendimentos).
   Os indicadores do dashboard mostram a mecânica, não a realidade do MTPrev.
+- A vigência do documento é texto livre no manifesto e não filtra a busca: documento revogado
+  continua respondendo até o curador suspendê-lo.
 - O dashboard e o relatório gerencial leem só esse histórico: um pedido feito na plataforma fica
   na base operacional e não muda nenhum quadro. Levá-lo às camadas pede outra forma de carga: o
   contrato do histórico (`RegistroSolicitacao`) aceita só o protocolo `SOL-`, e a silver guarda
@@ -166,7 +169,7 @@ cada execução é calculado a partir dos tokens, como acima, e não lido da tri
 | Instrução maliciosa no pedido, no histórico ou num documento (prompt injection) | Resposta fora da regra ou decisão anunciada | Texto entra como conteúdo; saída estruturada; barreira; histórico do navegador não é fonte; casos adversariais no placar | Ataque novo, fora dos casos medidos |
 | Dado pessoal no provedor de modelos | Exposição de dado do segurado | CPF, e-mail, telefone e números longos mascarados; `store=False`; OCR local por padrão | Nomes não são mascarados; o áudio vai inteiro à transcrição; OCR em nuvem, se ligado, manda a imagem sem máscara |
 | Indisponibilidade, mudança de preço ou retirada de modelo | Chatbot fora do ar, pedido parado, custo maior | Tempo limite, 3 tentativas, `erro_processamento` com botão Reprocessar; modelos configuráveis no `.env` | A OpenAI desliga o `gpt-4o-mini-tts` em 06/01/2027, e a voz para até se trocar `MODELO_VOZ` |
-| Fonte oficial desatualizada ou contraditória | Resposta com regra antiga | Divergências registradas na ficha, com abstenção; vigência no manifesto; curador suspende documento | Depende de reconferência periódica; nada avisa quando o site do MTPrev muda |
+| Fonte oficial desatualizada ou contraditória | Resposta com regra antiga | Divergências registradas na ficha, com abstenção; vigência no manifesto; curador suspende documento | Depende de reconferência periódica; nada avisa quando o site do MTPrev muda; a vigência não filtra a busca |
 | Uso abusivo do chatbot ou do pedido sem login | Custo e fila cheia | Cotas por cliente e por dia; contagem pelo `X-Forwarded-For` que só o Caddy reescreve | Sem o Caddy na frente, o navegador forja o endereço (por isso o compose de produção não publica as portas) |
 | Segredo exposto | Uso indevido da chave da OpenAI | Chave só no `.env`, fora do git; `.env.example` só com exemplos | Chave colada em conversa, e-mail ou captura de tela precisa ser revogada no painel da OpenAI |
 | Separação de funções incompleta | Uma pessoa decide sozinha o que outra deveria conferir | Só o `analista_beneficios` aprova resposta e só o `analista_gestao` aprova relatório, imposto pela API; cada ação fica registrada com a conta que a fez | Quem gera o relatório pode aprová-lo. As contas de demonstração trocam de perfil sem senha, inclusive para `admin`: na demonstração, os perfis não separam pessoas, e num uso real essas contas não poderiam existir |
@@ -175,9 +178,7 @@ cada execução é calculado a partir dos tokens, como acima, e não lido da tri
 ## 7. Próximos passos
 
 1. Rodar o placar com uma chave válida e atualizar a seção 3.2 e a matriz.
-2. Preencher `custo_usd` na auditoria a partir dos tokens e da tabela de preços, para o perfil
-   `auditor` ver o custo sem conta à mão.
-3. Indexar os três PDFs só imagem com o OCR do acervo e trazer a LC 810/2024 pelo envio manual do
+2. Indexar os três PDFs só imagem com o OCR do acervo e trazer a LC 810/2024 pelo envio manual do
    painel.
-4. Agendar a reconferência do catálogo contra a Carta de Serviços.
-5. Trocar `MODELO_VOZ` antes de 06/01/2027.
+3. Agendar a reconferência do catálogo contra a Carta de Serviços.
+4. Trocar `MODELO_VOZ` antes de 06/01/2027.
