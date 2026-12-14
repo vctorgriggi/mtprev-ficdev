@@ -95,6 +95,49 @@ services:
       api:
         condition: service_healthy
 
+  # Canal WhatsApp (issue #23), só na demonstração: docker compose --profile whatsapp up -d.
+  # Sem porta publicada: a API fala com ela pela rede do Docker, e o QR code sai pelo comando
+  # `python -m plataforma.canais.whatsapp conectar` (guia em backend/src/plataforma/canais/whatsapp).
+  evolution:
+    profiles: [whatsapp]
+    image: evoapicloud/evolution-api:v2.3.8
+    environment:
+      SERVER_URL: http://evolution:8080
+      AUTHENTICATION_API_KEY: ${EVOLUTION_CHAVE:-}
+      # O token da instância não vai no corpo do webhook (canal-whatsapp.md §7).
+      AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES: "false"
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evolution:${EVOLUTION_BANCO_SENHA:-}@evolution-postgres:5432/evolution?schema=public
+      DATABASE_CONNECTION_CLIENT_NAME: mtprev
+      # A sessão do WhatsApp fica no banco: reiniciar o contêiner não pede QR code novo.
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      CACHE_REDIS_ENABLED: "false"
+      CACHE_LOCAL_ENABLED: "true"
+      DEL_INSTANCE: "false"
+      CONFIG_SESSION_PHONE_CLIENT: MTPrev
+    volumes:
+      - evolution_instancias:/evolution/instances
+    depends_on:
+      evolution-postgres:
+        condition: service_healthy
+
+  evolution-postgres:
+    profiles: [whatsapp]
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_USER: evolution
+      POSTGRES_PASSWORD: ${EVOLUTION_BANCO_SENHA:-}
+      POSTGRES_DB: evolution
+    volumes:
+      - evolution_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evolution -d evolution"]
+      interval: 3s
+      retries: 20
+
 volumes:
   pgdata:
   arquivos:
+  evolution_pgdata:
+  evolution_instancias:

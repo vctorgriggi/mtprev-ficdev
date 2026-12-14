@@ -16,6 +16,8 @@ from plataforma.api.fila import FilaArq
 from plataforma.aplicacao import acervo, revisao, solicitacoes
 from plataforma.armazenamento import ArmazenamentoLocal
 from plataforma.auditoria.registro import auditar
+from plataforma.canais.whatsapp.config import config_whatsapp
+from plataforma.canais.whatsapp.tarefas import atender_whatsapp, avisar_whatsapp
 from plataforma.config import configuracao
 from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
 from plataforma.ingestao.audio import transcritor_configurado
@@ -95,13 +97,24 @@ async def entregar_resposta(ctx: dict[str, Any], protocolo: str) -> str:
             return "protocolo inexistente"
         if solicitacao.situacao is not SituacaoSolicitacao.APROVADA:
             return f"ignorado: já em {solicitacao.situacao}"
+        rodada = solicitacoes.rodada(solicitacao)
         async with auditar(
             "worker.entregar",
             protocolo=protocolo,
             tentativa=int(ctx.get("job_try", 1)),
-            chave_idempotencia=f"entrega:{protocolo}:{solicitacoes.rodada(solicitacao)}",
+            chave_idempotencia=f"entrega:{protocolo}:{rodada}",
         ):
             await revisao.entregar(sessao, solicitacao)
+        redis = ctx.get("redis")
+        if redis is not None and config_whatsapp().ligado:
+            # Num job próprio: o WhatsApp fora do ar não desfaz nem repete a entrega. Quem chama
+            # a entrega fora do arq (a fila da demonstração, os testes) não tem Redis no ctx.
+            try:
+                await redis.enqueue_job(
+                    "avisar_whatsapp", protocolo, rodada, _job_id=f"aviso:{protocolo}:{rodada}"
+                )
+            except Exception:
+                log.warning("aviso do WhatsApp não enfileirado; a entrega vale mesmo assim")
         return "respondida"
 
 
@@ -159,7 +172,13 @@ async def varrer_parados(ctx: dict[str, Any]) -> int:
 
 
 class Configuracoes:
-    functions: ClassVar = [iniciar_processamento, entregar_resposta, atualizar_acervo]
+    functions: ClassVar = [
+        iniciar_processamento,
+        entregar_resposta,
+        atualizar_acervo,
+        atender_whatsapp,
+        avisar_whatsapp,
+    ]
     cron_jobs: ClassVar = [cron(varrer_parados, second=0, run_at_startup=True)]
     on_startup = ao_iniciar
     redis_settings = RedisSettings.from_dsn(configuracao().redis_url)

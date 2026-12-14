@@ -1,1 +1,1 @@
-"""Módulo reservado para uma trilha; ver planejamento/divisao-de-tarefas.md."""
+"""Canais de atendimento fora do site (trilha C). Hoje, o WhatsApp pela Evolution API."""
