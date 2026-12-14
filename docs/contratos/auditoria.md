@@ -49,3 +49,5 @@ evento, mesmo formato da rota.
 | `revisao.decidir` (ligada) | `aplicacao.revisao.revisar`; `ferramenta` = a decisão | — |
 | `relatorio.editar` (ligada) | `relatorios.servico.editar`; `ferramenta` = a versão nova | — |
 | `relatorio.decidir` (ligada) | `relatorios.servico.decidir`; `ferramenta` = a decisão | — |
+| `whatsapp.complementar` (ligada) | `canais.whatsapp.atendimento`, a complementação enviada pelo PRONTO; ator `solicitante` | — |
+| `whatsapp.avisar` (ligada) | `canais.whatsapp.tarefas.avisar_whatsapp`, o aviso de resposta enviado | `whatsapp.aviso:<protocolo>:<rodada>` |
