@@ -12,7 +12,6 @@ from plataforma.canais.whatsapp.atendimento import Dependencias, atender, avisar
 from plataforma.canais.whatsapp.config import config_whatsapp
 from plataforma.canais.whatsapp.evolution import ClienteEvolution
 from plataforma.canais.whatsapp.memoria import MemoriaRedis
-from plataforma.canais.whatsapp.mensagens import MensagemRecebida
 from plataforma.config import configuracao
 from plataforma.persistencia.sessao import fabrica_sessoes
 
@@ -45,11 +44,15 @@ def dependencias(ctx: dict[str, Any]) -> Dependencias | None:
     return ctx["whatsapp"]  # type: ignore[no-any-return]
 
 
-async def atender_whatsapp(ctx: dict[str, Any], dados: dict[str, Any]) -> str:
+async def atender_whatsapp(ctx: dict[str, Any], mensagem_id: str) -> str:
+    """A mensagem vem da memória, pelo id que o webhook guardou (`rotas.EntradaWhatsApp`)."""
     d = dependencias(ctx)
     if d is None:
         return "canal desligado"
-    desfecho = await atender(MensagemRecebida.model_validate(dados), d)
+    msg = await d.memoria.tirar_mensagem(mensagem_id)
+    if msg is None:
+        return "mensagem expirada"
+    desfecho = await atender(msg, d)
     # Sem o número e sem o texto: só o desfecho.
     log.info("whatsapp: %s", desfecho)
     return desfecho
