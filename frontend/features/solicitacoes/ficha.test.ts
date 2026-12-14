@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { emOrdemDeAtencao, orientacao, resumoDasVerificacoes } from './ficha';
-import type { Minuta } from './tipos';
+import {
+  descreverOrigem,
+  emOrdemDeAtencao,
+  orientacao,
+  resumoDasVerificacoes,
+} from './ficha';
+import type { Anexo, Minuta } from './tipos';
 
 const verificacao = (
   resultado: Minuta['verificacoes'][number]['resultado'],
@@ -97,5 +102,54 @@ describe('emOrdemDeAtencao', () => {
       'a',
       'c',
     ]);
+  });
+});
+
+describe('descreverOrigem', () => {
+  const anexos: Anexo[] = [
+    {
+      id: 1,
+      sha256: 'a'.repeat(64),
+      nome: 'certidao.pdf',
+      tipo: 'application/pdf',
+      tamanho: 10,
+      complementacaoId: null,
+    },
+  ];
+  const origem = {
+    arquivoSha256: null,
+    pagina: null,
+    linha: null,
+    trecho: null,
+  };
+
+  it('aponta o anexo pelo nome, com página e linha', () => {
+    expect(
+      descreverOrigem(
+        {
+          ...origem,
+          tipo: 'anexo',
+          arquivoSha256: 'a'.repeat(64),
+          pagina: 2,
+          linha: 4,
+        },
+        anexos,
+      ),
+    ).toBe('certidao.pdf, p. 2, linha 4');
+  });
+
+  it('anexo que não está na lista ainda diz que veio de anexo', () => {
+    expect(
+      descreverOrigem(
+        { ...origem, tipo: 'anexo', arquivoSha256: 'c'.repeat(64) },
+        anexos,
+      ),
+    ).toBe('Anexo');
+  });
+
+  it('o texto do pedido tem rótulo próprio', () => {
+    expect(
+      descreverOrigem({ ...origem, tipo: 'texto_solicitacao' }, anexos),
+    ).toBe('Texto do pedido');
   });
 });

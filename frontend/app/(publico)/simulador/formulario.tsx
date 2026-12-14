@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from 'react';
 
-import { Aviso } from '@/core/publico/blocos';
+import { Aviso, ErroDoCampo } from '@/core/publico/blocos';
 import {
   classeBotao,
   CONTROLE,
@@ -22,14 +22,6 @@ import {
 } from '@/features/simulacao/validacao';
 
 import { ResultadoSimulacao } from './resultado';
-
-function Erro({ id, texto }: { id: string; texto?: string }) {
-  return texto ? (
-    <p id={id} className="mt-1.5 text-sm font-semibold text-danger">
-      {texto}
-    </p>
-  ) : null;
-}
 
 const LEGENDA = 'text-lg font-bold tracking-tight text-text-strong';
 const GRUPO =
@@ -76,7 +68,7 @@ function CampoData({
         aria-describedby={descricao || undefined}
         className={`mt-1.5 max-w-60 ${CONTROLE} ${erro ? CONTROLE_ERRO : ''}`}
       />
-      <Erro id={`${nome}-erro`} texto={erro} />
+      <ErroDoCampo id={`${nome}-erro`} texto={erro} />
     </div>
   );
 }
@@ -126,7 +118,7 @@ function CampoDuracao({
           </div>
         ))}
       </div>
-      <Erro id={`${prefixo}-erro`} texto={erro} />
+      <ErroDoCampo id={`${prefixo}-erro`} texto={erro} />
     </fieldset>
   );
 }
@@ -198,7 +190,7 @@ export function FormularioSimulacao() {
                 </label>
               ))}
             </div>
-            <Erro id="sexo-erro" texto={erros.sexo} />
+            <ErroDoCampo id="sexo-erro" texto={erros.sexo} />
           </fieldset>
         </fieldset>
 
@@ -234,7 +226,7 @@ export function FormularioSimulacao() {
               </label>
             ))}
           </div>
-          <Erro id="categoria-erro" texto={erros.categoria} />
+          <ErroDoCampo id="categoria-erro" texto={erros.categoria} />
         </fieldset>
 
         <fieldset className={GRUPO}>

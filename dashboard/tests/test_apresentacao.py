@@ -1,6 +1,7 @@
 from api import Quadro
 from apresentacao import (
     SEM_VALOR,
+    colunas_em_cartao,
     colunas_numericas,
     destaque,
     link_na_mesma_aba,
@@ -81,3 +82,20 @@ def test_contagem_com_vazio_vira_texto_inteira_e_sem_vazio_fica_numero() -> None
         {"Respondidas": 1636, "Prazo": "120"},
         {"Respondidas": 3178, "Prazo": SEM_VALOR},
     ]
+
+
+def test_destaque_sem_rotulos_nao_tem_cartao() -> None:
+    assert colunas_em_cartao({**QUADRO, "nome": "destaque_novo", "forma": "destaque"}) == []
+
+
+def test_cartoes_do_resumo_seguem_a_ordem_das_colunas() -> None:
+    resumo: Quadro = {
+        **QUADRO,
+        "nome": "resumo_atendimentos",
+        "colunas": [
+            {"nome": "taxa_resolucao", "titulo": "Taxa de resolução", "tipo": "taxa"},
+            {"nome": "base", "titulo": "Base", "tipo": "inteiro"},
+            {"nome": "atendimentos", "titulo": "Atendimentos", "tipo": "inteiro"},
+        ],
+    }
+    assert [rotulo for _, rotulo in colunas_em_cartao(resumo)] == ["Resolução", "Atendimentos"]

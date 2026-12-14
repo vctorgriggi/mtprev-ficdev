@@ -838,6 +838,8 @@ export interface components {
         AnexoResumo: {
             /** Id */
             id: number;
+            /** Sha256 */
+            sha256: string;
             /** Nome Original */
             nome_original: string;
             /** Tipo Mime */

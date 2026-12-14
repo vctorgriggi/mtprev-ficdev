@@ -11,7 +11,9 @@ import {
 import { classeBotao, DICA, ROTULO } from '@/core/publico/estilos';
 import {
   ANEXO_MAX_BYTES,
+  enumerar,
   EXTENSOES_AUDIO,
+  LIMITE_POR_ANEXO,
 } from '@/features/solicitacoes/anexos';
 import {
   duracao,
@@ -184,7 +186,7 @@ export function GravadorDeAudio({
     if (!(EXTENSOES_AUDIO as readonly string[]).includes(ext)) {
       setEstado({
         tipo: 'erro',
-        mensagem: 'Envie um áudio em MP3, WAV, OGG, M4A ou WEBM.',
+        mensagem: `Envie um áudio em ${enumerar(EXTENSOES_AUDIO)}.`,
       });
       return;
     }
@@ -193,7 +195,10 @@ export function GravadorDeAudio({
       return;
     }
     if (arquivo.size > ANEXO_MAX_BYTES) {
-      setEstado({ tipo: 'erro', mensagem: 'O áudio passa de 10 MB.' });
+      setEstado({
+        tipo: 'erro',
+        mensagem: `O áudio passa de ${LIMITE_POR_ANEXO}.`,
+      });
       return;
     }
     setEstado({

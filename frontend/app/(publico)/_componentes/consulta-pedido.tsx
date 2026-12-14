@@ -2,7 +2,7 @@
 
 import { type ReactNode, useActionState, useEffect, useRef } from 'react';
 
-import { Aviso } from '@/core/publico/blocos';
+import { Aviso, ErroDoCampo } from '@/core/publico/blocos';
 import {
   classeBotao,
   CONTROLE,
@@ -17,14 +17,6 @@ import type {
   Andamento,
   PedidoRegistrado,
 } from '@/features/solicitacoes/tipos';
-
-function Erro({ id, texto }: { id: string; texto?: string }) {
-  return texto ? (
-    <p id={id} className="mt-1.5 text-sm font-semibold text-danger">
-      {texto}
-    </p>
-  ) : null;
-}
 
 /** Protocolo e código vão por ação do servidor, nunca pela URL. Sem `resultado`, a ação leva à
  * página do pedido; com ele, o pedido aparece no lugar do formulário. */
@@ -76,7 +68,7 @@ export function ConsultaPedido({
           aria-describedby={erros.protocolo ? id('protocolo-erro') : undefined}
           className={`mt-1.5 ${CONTROLE} ${erros.protocolo ? CONTROLE_ERRO : ''}`}
         />
-        <Erro id={id('protocolo-erro')} texto={erros.protocolo} />
+        <ErroDoCampo id={id('protocolo-erro')} texto={erros.protocolo} />
       </div>
       <div>
         <label htmlFor={id('codigo')} className={ROTULO}>
@@ -95,7 +87,7 @@ export function ConsultaPedido({
           aria-describedby={erros.codigo ? id('codigo-erro') : undefined}
           className={`mt-1.5 ${CONTROLE} ${erros.codigo ? CONTROLE_ERRO : ''}`}
         />
-        <Erro id={id('codigo-erro')} texto={erros.codigo} />
+        <ErroDoCampo id={id('codigo-erro')} texto={erros.codigo} />
       </div>
       <button
         type="submit"
