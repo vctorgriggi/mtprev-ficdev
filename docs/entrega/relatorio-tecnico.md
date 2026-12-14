@@ -1,7 +1,7 @@
 # Relatório técnico: limitações, custos, riscos e uso de IA
 
-O relatório técnico que o Final §11 pede, sobre a plataforma de atendimento do MTPrev. Fecha a
-issue 29. Os números vêm do código, das medições registradas nos PRs e da rodada de testes da
+O relatório técnico que o Final §11 pede, sobre a plataforma de atendimento do MTPrev. Os números
+vêm do código, das medições registradas nos PRs e da rodada de testes da
 [matriz](matriz-de-testes.md); cada um diz de onde saiu.
 
 ## 1. Resumo
@@ -28,7 +28,7 @@ do cidadão sem CPF, e-mail e telefone, mas com nomes.
 | Dashboard | Streamlit sobre as views `gold`, com indicadores de solicitações e de atendimento | [indicadores](../contratos/indicadores.md) |
 | Domínio | Catálogo dos 10 serviços, acervo de 53 documentos oficiais, regras de aposentadoria | [ficha do contexto](ficha-do-contexto.md) |
 
-A rodada de 2026-12-12 passou 452 testes da API, 19 do dashboard e 145 do site
+A rodada de 2026-12-12 passou 452 testes da API, 19 do dashboard e 147 do site e do painel
 ([matriz, Evidência](matriz-de-testes.md#evidência-da-rodada)).
 
 ## 3. Uso de IA
@@ -103,13 +103,16 @@ quando o mesmo prompt se repete, e a tabela acima não o desconta.
 | Limite (`config.py`) | Valor | Pior caso por dia |
 |---|---|---|
 | Perguntas ao chatbot, todos os clientes | 1.000 por dia; 20 por cliente a cada 10 minutos | 1.000 × 2 tentativas × US$ 0,0012 ≈ US$ 2,40 |
-| Pedidos sem login, que rodam o agente | 300 por dia; 10 por cliente por hora | 300 × 3 tentativas × US$ 0,002 ≈ US$ 1,80 |
+| Pedidos do portal e da área do segurado, que rodam o agente | 300 por dia, somados os dois; 10 por endereço ou por conta a cada hora | 300 × 3 tentativas × 2 chamadas × US$ 0,002 ≈ US$ 3,60 |
 | Chamadas de ferramenta por execução do agente | 4 | — |
 | Tempo por chamada ao modelo | 60 s | — |
 
-O pior caso supõe que toda pergunta use a segunda tentativa e todo pedido as três, o que só
-acontece quando o modelo erra ou cai sempre. Transcrição de áudio e voz são cobradas por
-minuto e não foram medidas.
+O pior caso supõe que toda pergunta use a segunda tentativa e todo pedido as três, cada uma com
+a segunda chance que o agente tem quando a barreira recusa a minuta. Isso só acontece quando o
+modelo erra ou cai sempre. O assistente do painel conta na mesma cota diária do chatbot. Ficam
+fora das cotas, porque exigem login ou o código do pedido: a rodada nova depois de uma
+complementação ou de uma devolução para correção e a geração do relatório gerencial. Transcrição
+de áudio e voz são cobradas por minuto e não foram medidas.
 
 ### 4.4 O que a auditoria guarda
 
@@ -162,6 +165,7 @@ cada execução é calculado a partir dos tokens, como acima, e não lido da tri
 | Fonte oficial desatualizada ou contraditória | Resposta com regra antiga | Divergências registradas na ficha, com abstenção; vigência no manifesto; curador suspende documento | Depende de reconferência periódica; nada avisa quando o site do MTPrev muda |
 | Uso abusivo do chatbot ou do pedido sem login | Custo e fila cheia | Cotas por cliente e por dia; contagem pelo `X-Forwarded-For` que só o Caddy reescreve | Sem o Caddy na frente, o navegador forja o endereço (por isso o compose de produção não publica as portas) |
 | Segredo exposto | Uso indevido da chave da OpenAI | Chave só no `.env`, fora do git; `.env.example` só com exemplos | Chave colada em conversa, e-mail ou captura de tela precisa ser revogada no painel da OpenAI |
+| Separação de funções incompleta | Uma pessoa decide sozinha o que outra deveria conferir | Só o `analista_beneficios` aprova resposta e só o `analista_gestao` aprova relatório, imposto pela API; cada ação fica registrada com a conta que a fez | Quem gera o relatório pode aprová-lo. As contas de demonstração trocam de perfil sem senha, inclusive para `admin`: na demonstração, os perfis não separam pessoas, e num uso real essas contas não poderiam existir |
 | Decisão concorrente no mesmo pedido ou relatório | Duas decisões gravadas | Trava otimista e 409; idempotência na criação e no processamento | — |
 
 ## 7. Próximos passos
