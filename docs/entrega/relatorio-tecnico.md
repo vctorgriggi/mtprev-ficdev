@@ -125,6 +125,10 @@ cada execução é calculado a partir dos tokens, como acima, e não lido da tri
 **Dados**
 - A base operacional é sintética, calibrada pelos números públicos de 2025 (60.177 atendimentos).
   Os indicadores do dashboard mostram a mecânica, não a realidade do MTPrev.
+- O dashboard e o relatório gerencial leem só esse histórico: um pedido feito na plataforma fica
+  na base operacional e não muda nenhum quadro. Levá-lo às camadas pede outra forma de carga: o
+  contrato do histórico (`RegistroSolicitacao`) aceita só o protocolo `SOL-`, e a silver guarda
+  uma linha por protocolo, sem acompanhar a mudança de situação.
 - O acervo tem 53 documentos e 48 entram na busca. Ficam fora a LC 810/2024 (a AL-MT devolve
   uma página de verificação em vez do PDF), a Portaria 473/2026 (período encerrado, fora de
   propósito) e três PDFs só imagem, que dependem do OCR do acervo
