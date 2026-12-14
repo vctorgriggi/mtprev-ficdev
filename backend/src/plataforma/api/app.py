@@ -21,6 +21,9 @@ from plataforma.api.rotas import (
 )
 from plataforma.aplicacao.voz import locutor_configurado
 from plataforma.auditoria import rotas as auditoria_rotas
+from plataforma.canais.whatsapp import rotas as whatsapp_rotas
+from plataforma.canais.whatsapp.config import config_whatsapp
+from plataforma.canais.whatsapp.memoria import MemoriaRedis
 from plataforma.config import configuracao
 from plataforma.indicadores import rotas as indicadores_rotas
 from plataforma.logs import mostrar_logs
@@ -53,6 +56,10 @@ async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
     app.state.consultor = orientador_configurado("consultor") if cfg.openai_api_key else None
     app.state.locutor = locutor_configurado() if cfg.openai_api_key else None
     app.state.redator = redator_configurado() if cfg.openai_api_key else None
+    if (cfg_whatsapp := config_whatsapp()).ligado:
+        app.state.whatsapp = whatsapp_rotas.EntradaWhatsApp(
+            redis, MemoriaRedis(redis, cfg_whatsapp)
+        )
     yield
     await redis.aclose()
 
@@ -75,6 +82,7 @@ def criar_app(ciclo: bool = True) -> FastAPI:
     app.include_router(auditoria_rotas.roteador)
     app.include_router(indicadores_rotas.roteador)
     app.include_router(relatorios_rotas.roteador)
+    app.include_router(whatsapp_rotas.roteador)
     return app
 
 
