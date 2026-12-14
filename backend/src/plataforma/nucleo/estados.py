@@ -41,13 +41,10 @@ TRANSICOES: dict[tuple[SituacaoSolicitacao, SituacaoSolicitacao], Regra] = {
     (S.AGUARDANDO_REVISAO, S.AGUARDANDO_COMPLEMENTACAO): _regra(
         A.HUMANO, perfis=_TRIAGEM, justificativa=True
     ),
-    (S.REPROVADA, S.EM_PROCESSAMENTO): _regra(A.SISTEMA, A.HUMANO, perfis=_ANALISTA),
     # A minuta do agente sai e o analista escreve a resposta: o pedido não fica sem decisão.
     (S.REPROVADA, S.AGUARDANDO_REVISAO): _regra(A.SISTEMA),
     (S.EM_CORRECAO, S.EM_PROCESSAMENTO): _regra(A.SISTEMA, A.AGENTE, A.HUMANO, perfis=_ANALISTA),
     (S.APROVADA, S.RESPONDIDA): _regra(A.SISTEMA),
-    # Edição depois da aprovação: nova versão do dicionário e nova revisão (RF10).
-    (S.APROVADA, S.AGUARDANDO_REVISAO): _regra(A.HUMANO, perfis=_ANALISTA, justificativa=True),
 }
 
 

@@ -79,12 +79,13 @@ Os dez serviços do enunciado, com ficha em
 
 ## Dados e documentos
 
-**Do pedido.** São obrigatórios o serviço e o texto em linguagem natural, de 3 a 5.000
-caracteres (`api/esquemas.py`). O pedido entra pelo formulário do site ou pela própria
-conversa do assistente, que abre o mesmo formulário com o serviço e os documentos da ficha;
-o modelo não registra nada sozinho. No portal sem login, o CPF é opcional e só serve para o servidor
-localizar o cadastro; não dá acesso a nada. Só o login da área do segurado liga o pedido à
-pessoa. Cada pedido aceita até 5 anexos de até 10 MB cada (`config.py`).
+**Do pedido.** São obrigatórios o serviço e o relato em linguagem natural: o texto, de 3 a 5.000
+caracteres, ou um áudio que explique o pedido (`api/rotas/solicitacoes.py`). O pedido entra pelo
+formulário do site ou pela própria conversa do assistente, que abre o mesmo formulário com o
+serviço e os documentos da ficha; o modelo não registra nada sozinho. No portal sem login, o CPF
+é opcional e só serve para o servidor localizar o cadastro; não dá acesso a nada. Só o login da
+área do segurado liga o pedido à pessoa. Cada pedido aceita até 5 anexos de até 10 MB cada
+(`config.py`).
 
 **Formatos aceitos (RF02):** texto, áudio, PDF textual e digitalizado, DOCX, JSON, XLSX e CSV.
 A extração com origem (página, linha) é da trilha B.
@@ -185,7 +186,5 @@ histórico de revisão. O cidadão recebe só o texto aprovado e as fontes.
 - acompanhamento por protocolo e código no portal, também pela conversa do assistente;
 - "Meus pedidos" na área do segurado.
 
-O WhatsApp (trilha C) é só para a demonstração.
-
-**Quando.** Só depois da aprovação do `analista_beneficios`. Editar depois disso gera nova
-versão e nova revisão (RF10).
+**Quando.** Só depois da aprovação do `analista_beneficios`, e logo depois dela. A edição vem
+antes: cada uma gera nova versão, que pede nova aprovação (RF10).

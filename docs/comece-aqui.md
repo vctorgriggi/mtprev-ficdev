@@ -120,12 +120,12 @@ vezes fica de fora; rodar de novo tenta só as que faltam.
    `refinar` do mesmo conjunto.
 10. **Auditoria.** Troque para Controle interno e abra a ficha de um pedido que o agente já
     processou: a "Trilha de auditoria" mostra cada execução (tentativa, tempo, modelo, versão do
-    prompt, tokens, custo, fontes, erro e hash da entrada e da saída). As decisões humanas ficam
-    no Histórico da mesma ficha.
+    prompt, tokens, custo, fontes, erro e hash da entrada e da saída) e as decisões da equipe,
+    com a conta de quem decidiu.
 
 11. **Relatório gerencial.** Troque para Gestão estratégica e abra "Relatórios". "Gerar relatório"
     pede o recorte e chama o modelo (até dois minutos; custa chamadas pagas). A ficha mostra o
-    texto, os alertas da conferência e os 5 quadros que o modelo recebeu, com gráfico e tabela;
+    texto, os alertas da conferência e os 10 quadros que o modelo recebeu, com gráfico e tabela;
     na barra do rodapé, aprovar, pedir correção ou reprovar. Como Gestão, só os aprovados aparecem.
 
 ## Onde mexer

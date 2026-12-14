@@ -85,8 +85,8 @@ testes automáticos, com modelo falso, não medem.
 
 | Conjunto | Última medição registrada | Fonte |
 |---|---|---|
-| Pedidos (agente) | 20 de 20 certos, 5 rodadas, sem variação de serviço | Comentário da issue #26, `placar --so pedidos --vezes 5` |
-| Perguntas (chatbot) | 17 de 23 certos, uma rodada | `placar --so perguntas` |
+| Pedidos (agente) | 20 de 20 certos, 5 rodadas, sem variação de serviço | Comentário da issue #26 do repositório anterior, `placar --so pedidos --vezes 5` |
+| Perguntas (chatbot) | 17 de 23 certos, uma rodada | PR 135 do repositório anterior, `placar --so perguntas` |
 
 As 6 falhas do chatbot nessa rodada levaram a correções: a Portaria 473/2026 saiu da busca, as
 divergências entre fontes entraram na ficha e o filho estudante deixou de ser conflito. Depois

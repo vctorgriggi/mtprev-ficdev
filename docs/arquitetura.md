@@ -71,9 +71,10 @@ uma segunda chance; recusada de novo, nada é gravado. O analista edita, regera,
 pede correção (`relatorios/estados.py`), e o `gestor` vê só o aprovado. Aprovar um relatório não
 aprova solicitação nenhuma.
 
-**Auditoria.** Cada execução do modelo e cada entrega gravam uma linha em `auditoria`, com
-etapa, tentativa, tempo, modelo, versão do prompt, tokens, custo e hash da entrada e da saída
-(`agente.propor`, `worker.entregar`, `relatorio.gerar`). O `auditor` a lê na ficha do pedido.
+**Auditoria.** Cada etapa do pedido e do relatório grava uma linha em `auditoria`, com etapa,
+tentativa, tempo, modelo, versão do prompt, tokens, custo e hash da entrada e da saída; a decisão
+de um servidor grava a dele com a conta de quem decidiu. As etapas estão no
+[contrato](contratos/auditoria.md). O `auditor` lê a trilha na ficha do pedido.
 
 **Acervo.** O catálogo e a curadoria ficam em `dominio/mtprev/acervo/`, revisados por PR. A
 coleta e a indexação rodam pela linha de comando (`python -m plataforma.acervo`) ou pelo
@@ -94,10 +95,8 @@ da busca sem apagar o índice.
 | Duas ações no mesmo relatório (o duplo clique em regerar) | A linha do relatório fica travada até o commit; a segunda ação espera, vê a situação que a primeira deixou e recebe 409 se não couber mais |
 | Pedido do acervo perdido | Um pedido por documento; passados 20 minutos sem conclusão, o painel aceita outro |
 
-## O que ainda não existe
+## O que não existe
 
-Depende de outras trilhas ([divisão](planejamento/divisao-de-tarefas.md)):
-
-- geradores de dados sintéticos e a carga deles na `bronze` e na `silver` (B). Sem carga, o
-  dashboard e o relatório gerencial mostram quadros vazios;
-- canal WhatsApp (C).
+- Canal WhatsApp: o tipo `Canal` o prevê, mas não há envio nem recebimento.
+- Pedido da plataforma nas camadas: o dashboard e o relatório gerencial leem só o histórico
+  sintético ([limitações](entrega/relatorio-tecnico.md#5-limitações)).
