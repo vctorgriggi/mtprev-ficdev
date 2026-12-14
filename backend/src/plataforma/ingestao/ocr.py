@@ -279,7 +279,10 @@ class OCRGemini:
             ]
         }
         async with httpx.AsyncClient(timeout=self._timeout_s) as cliente:
-            resposta = await cliente.post(url, params={"key": self._api_key}, json=payload)
+            # No cabeçalho, não na URL: o erro do httpx traz a URL, e ela vai a log e banco.
+            resposta = await cliente.post(
+                url, headers={"x-goog-api-key": self._api_key}, json=payload
+            )
             resposta.raise_for_status()
             corpo = resposta.json()
         partes = (

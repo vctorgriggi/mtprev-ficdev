@@ -53,6 +53,9 @@ class Configuracao(BaseSettings):
     ocr_dpi: int = 200
     # Por documento: o job do worker tem 300 s, e cada página digitalizada leva segundos.
     ocr_max_paginas: int = 20
+    # Por pedido, somados os anexos: o que passar disso vai ao revisor como não lido, e o agente
+    # ainda tem tempo de propor dentro do job.
+    prazo_ingestao_s: float = 120
     ocr_modelo_openai: str = "gpt-5.6-luna"
     ocr_modelo_mistral: str = "mistral-ocr-latest"
     ocr_modelo_gemini: str = "gemini-3.7-flash"

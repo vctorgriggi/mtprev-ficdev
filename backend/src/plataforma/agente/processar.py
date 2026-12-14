@@ -3,6 +3,7 @@ O modelo propõe; quem grava e transiciona é o código."""
 
 import asyncio
 import logging
+import time
 from collections.abc import Sequence
 
 from sqlalchemy import func, select
@@ -75,8 +76,9 @@ def _origem_do_campo(
     trecho: str,
     solicitacao: SolicitacaoModelo,
     extraidos: Sequence[ResultadoExtracao],
-) -> Origem:
-    """Identifica se um campo extraído veio do texto digitado ou de um anexo (com página/linha)."""
+) -> Origem | None:
+    """Identifica se um campo extraído veio do texto digitado ou de um anexo (com página/linha).
+    None quando o trecho não está em lugar nenhum: a barreira já o aponta, e o campo não entra."""
     alvo = _normalizar(trecho)
     texto_digitado = _normalizar(
         "\n".join(
@@ -106,7 +108,7 @@ def _origem_do_campo(
                 trecho=trecho,
             )
 
-    return Origem(tipo="texto_solicitacao", trecho=trecho)
+    return None
 
 
 def montar_entrada(
@@ -130,14 +132,15 @@ def montar_entrada(
     anexos_entrada = [
         AnexoExtraidoEntrada(
             arquivo_sha256=r.arquivo_sha256,
-            nome_original=r.nome_original,
+            # O nome, o erro e as inconsistências também saem do cidadão ("RG_<cpf>.pdf").
+            nome_original=mascarar(r.nome_original),
             tipo_mime=r.tipo_mime,
             complementacao_id=complementacao_por_sha.get(r.arquivo_sha256),
             sucesso=r.sucesso,
             metodo=r.metodo,
             conteudo_mascarado=r.para_contexto_agente(mascarar) if r.sucesso else "",
-            erro=r.erro,
-            inconsistencias=r.inconsistencias,
+            erro=mascarar(r.erro) if r.erro else None,
+            inconsistencias=[mascarar(i) for i in r.inconsistencias],
         )
         for r in extraidos
     ]
@@ -181,6 +184,7 @@ async def extrair_anexos_da_solicitacao(
         f"ocr={ocr_ativo.provedor if ocr_ativo else 'nenhum'};stt={'sim' if stt_ativo else 'nao'}"
     )
 
+    prazo = time.monotonic() + configuracao().prazo_ingestao_s
     resultados: list[ResultadoExtracao] = []
     for arquivo in solicitacao.arquivos:
         lida = await extracoes.guardada(sessao, arquivo.sha256, leitor)
@@ -207,14 +211,31 @@ async def extrair_anexos_da_solicitacao(
             )
             continue
         conteudo = await asyncio.to_thread(destino.ler, arquivo.sha256)
-        resultado = await extrair_anexo(
-            conteudo,
-            nome_original=arquivo.nome_original,
-            tipo_mime=arquivo.tipo_mime,
-            sha256=arquivo.sha256,
-            motor_ocr=ocr_ativo,
-            transcritor=stt_ativo,
-        )
+        try:
+            resultado = await asyncio.wait_for(
+                extrair_anexo(
+                    conteudo,
+                    nome_original=arquivo.nome_original,
+                    tipo_mime=arquivo.tipo_mime,
+                    sha256=arquivo.sha256,
+                    motor_ocr=ocr_ativo,
+                    transcritor=stt_ativo,
+                ),
+                timeout=max(prazo - time.monotonic(), 0),
+            )
+        except TimeoutError:
+            resultados.append(
+                ResultadoExtracao(
+                    arquivo_sha256=arquivo.sha256,
+                    nome_original=arquivo.nome_original,
+                    tipo_mime=arquivo.tipo_mime,
+                    formato=detectar_formato(arquivo.nome_original, arquivo.tipo_mime),
+                    sucesso=False,
+                    metodo="prazo",
+                    erro="a leitura não coube no tempo do processamento; confira o original",
+                )
+            )
+            continue
         await extracoes.guardar(sessao, resultado, leitor)
         resultados.append(resultado)
     return resultados
@@ -321,11 +342,9 @@ def montar_dicionario(
         protocolo=solicitacao.protocolo,
         categoria=p.categoria,
         dados_extraidos={
-            c.nome: CampoExtraido(
-                valor=c.valor,
-                origem=_origem_do_campo(c.trecho, solicitacao, extraidos),
-            )
+            c.nome: CampoExtraido(valor=c.valor, origem=origem)
             for c in p.campos
+            if (origem := _origem_do_campo(c.trecho, solicitacao, extraidos)) is not None
         },
         verificacoes=verificacoes,
         fontes=fontes,

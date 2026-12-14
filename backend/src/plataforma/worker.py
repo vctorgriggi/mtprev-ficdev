@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any, ClassVar
@@ -26,6 +27,10 @@ from plataforma.persistencia.sessao import fabrica_sessoes
 log = logging.getLogger(__name__)
 
 TENTATIVAS = 3
+PRAZO_DO_JOB_S = 300
+# Antes do prazo do arq: estourado o dele, o job morre sem nova tentativa e o pedido fica em
+# em_processamento até o resultado expirar. Estourado o nosso, vale a regra das tentativas.
+PRAZO_DO_PROCESSAMENTO_S = PRAZO_DO_JOB_S - 30
 
 
 async def ao_iniciar(ctx: dict[str, Any]) -> None:
@@ -60,15 +65,16 @@ async def iniciar_processamento(ctx: dict[str, Any], protocolo: str) -> str:
             return "em_processamento"
         tentativa = int(ctx.get("job_try", 1))
         try:
-            await processar(
-                sessao,
-                solicitacao,
-                proponente,
-                tentativa,
-                armazenamento=ctx.get("armazenamento"),
-                motor_ocr=ctx.get("motor_ocr"),
-                transcritor=ctx.get("transcritor"),
-            )
+            async with asyncio.timeout(PRAZO_DO_PROCESSAMENTO_S):
+                await processar(
+                    sessao,
+                    solicitacao,
+                    proponente,
+                    tentativa,
+                    armazenamento=ctx.get("armazenamento"),
+                    motor_ocr=ctx.get("motor_ocr"),
+                    transcritor=ctx.get("transcritor"),
+                )
         except Exception:
             if tentativa < TENTATIVAS:
                 log.warning("agente falhou em %s (tentativa %s)", protocolo, tentativa)
@@ -164,4 +170,4 @@ class Configuracoes:
     on_startup = ao_iniciar
     redis_settings = RedisSettings.from_dsn(configuracao().redis_url)
     max_tries = TENTATIVAS
-    job_timeout = 300
+    job_timeout = PRAZO_DO_JOB_S

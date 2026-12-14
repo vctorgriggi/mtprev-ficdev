@@ -124,6 +124,8 @@ class ResultadoExtracao(_Base):
     tipo_mime: str
     formato: str
     sucesso: bool
+    # Lida em parte por uma falha que pode passar (OCR em nuvem fora do ar): não vai ao cache.
+    parcial: bool = False
     metodo: str
     erro: str | None = None
     texto_completo: str = ""

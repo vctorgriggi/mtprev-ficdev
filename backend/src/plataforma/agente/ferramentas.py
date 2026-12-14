@@ -109,11 +109,12 @@ def verificar_documentacao(
             for inc in r.inconsistencias
         ]
         if falhas:
+            # As inconsistências dos anexos lidos vão junto: a falha de um não as esconde.
             verificacoes.append(
                 Verificacao(
                     regra="Leitura dos anexos (ingestão)",
                     resultado="falhou",
-                    detalhe="; ".join(falhas),
+                    detalhe="; ".join(falhas + inconsistencias),
                 )
             )
         elif inconsistencias:

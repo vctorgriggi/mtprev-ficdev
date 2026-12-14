@@ -4,21 +4,26 @@ Todos os arquivos (PDF, DOCX, XLSX, CSV, JSON, imagem e WAV) são gerados em mem
 com dados fictícios, sem depender de chaves externas nem rede.
 """
 
+import asyncio
 import io
 import math
 import struct
 import wave
 from pathlib import Path
 
+import httpx
 import pandas as pd
 import pymupdf
 import pytest
+from arq import Retry
 from docx import Document
 from httpx import AsyncClient
 from openpyxl import Workbook
 from PIL import Image, ImageDraw
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from plataforma import worker
+from plataforma.agente import processar as processar_modulo
 from plataforma.agente.contratos import (
     CampoInformado,
     Entrada,
@@ -26,11 +31,17 @@ from plataforma.agente.contratos import (
     Proposta,
     TrechoCitado,
 )
-from plataforma.agente.processar import extrair_anexos_da_solicitacao
-from plataforma.aplicacao import revisao, solicitacoes
+from plataforma.agente.ferramentas import verificar_documentacao
+from plataforma.agente.processar import (
+    extrair_anexos_da_solicitacao,
+    montar_dicionario,
+    montar_entrada,
+)
+from plataforma.aplicacao import extracoes, revisao, solicitacoes
 from plataforma.armazenamento import ArmazenamentoLocal
 from plataforma.auditoria import consultas
-from plataforma.contratos.enums import CodigoServico
+from plataforma.config import configuracao
+from plataforma.contratos.enums import Canal, CodigoServico, SituacaoSolicitacao
 from plataforma.ingestao import (
     OCRTesseract,
     ResultadoOCR,
@@ -62,7 +73,10 @@ from plataforma.ingestao import (
     rotacionar_pdf,
 )
 from plataforma.ingestao.audio import FormatoLegenda
+from plataforma.ingestao.contratos import ResultadoExtracao
+from plataforma.ingestao.ocr import OCRGemini
 from plataforma.nucleo.barreira import REGRA
+from plataforma.persistencia.modelos import SolicitacaoModelo
 from plataforma.worker import iniciar_processamento
 
 
@@ -536,3 +550,193 @@ async def test_nova_rodada_usa_a_leitura_guardada_e_troca_de_leitor_le_de_novo(
         sessao, solicitacao, armazenamento=vazio, motor_ocr=OCRTesseract()
     )
     assert outro_leitor[0].sucesso is False
+
+
+_SHA = "a" * 64
+
+
+def _lida(**campos: object) -> ResultadoExtracao:
+    base: dict[str, object] = {
+        "arquivo_sha256": _SHA,
+        "nome_original": "anexo.pdf",
+        "tipo_mime": "application/pdf",
+        "formato": "pdf",
+        "sucesso": True,
+        "metodo": "pypdf",
+    }
+    return ResultadoExtracao.model_validate({**base, **campos})
+
+
+async def test_caractere_nulo_do_anexo_nao_chega_ao_banco(sessao: AsyncSession) -> None:
+    lida = await extrair_anexo(
+        b'{"nome": "Maria\\u0000 Fict\\u00edcia", "valor": 10}',
+        nome_original="dados.json",
+        tipo_mime="application/json",
+        sha256=_SHA,
+    )
+    assert lida.sucesso is True
+    assert "\x00" not in lida.model_dump_json()
+    # Com o caractere, o JSONB recusaria a gravação e o pedido inteiro iria a erro.
+    await extracoes.guardar(sessao, lida, "leitor")
+    assert await extracoes.guardada(sessao, _SHA, "leitor") is not None
+
+
+async def test_leitura_parcial_nao_vai_ao_cache(sessao: AsyncSession) -> None:
+    await extracoes.guardar(sessao, _lida(parcial=True), "leitor")
+    assert await extracoes.guardada(sessao, _SHA, "leitor") is None
+
+
+class MotorOCRQueCai(MotorOCRFalso):
+    async def reconhecer_imagem(self, imagem: Image.Image) -> ResultadoOCR:
+        raise RuntimeError("provedor fora do ar")
+
+
+async def test_ocr_que_cai_numa_pagina_marca_a_leitura_como_parcial() -> None:
+    res = await extrair_pdf(
+        _pdf_digitalizado(),
+        sha256=_SHA,
+        nome_original="digitalizado.pdf",
+        tipo_mime="application/pdf",
+        motor_ocr=MotorOCRQueCai(),
+    )
+    assert res.sucesso is True
+    assert res.parcial is True
+
+
+def test_nome_erro_e_inconsistencias_do_anexo_chegam_mascarados_ao_modelo() -> None:
+    solicitacao = SolicitacaoModelo(
+        protocolo="MTP-2026-000001",
+        servico_codigo=CodigoServico.MTP01,
+        canal=Canal.PORTAL,
+        texto_original="Segue meu documento.",
+    )
+    lida = _lida(
+        nome_original="RG 111.222.333-00.pdf",
+        sucesso=False,
+        erro="falha ao ler 111.222.333-00",
+        inconsistencias=["linha com 111.222.333-00"],
+    )
+    anexo = montar_entrada(solicitacao, None, [lida]).anexos_extraidos[0]
+    texto = anexo.model_dump_json()
+    assert "111.222.333-00" not in texto
+    assert "[CPF]" in anexo.nome_original
+
+
+def test_falha_de_um_anexo_nao_esconde_as_inconsistencias_dos_outros() -> None:
+    falhou = _lida(nome_original="quebrado.pdf", sucesso=False, erro="corrompido")
+    duplicada = _lida(
+        arquivo_sha256="b" * 64,
+        nome_original="contribuicoes.csv",
+        formato="csv",
+        inconsistencias=["1 linha(s) duplicada(s)"],
+    )
+    leitura = next(
+        v
+        for v in verificar_documentacao(CodigoServico.MTP04, 2, [falhou, duplicada])
+        if v.regra == "Leitura dos anexos (ingestão)"
+    )
+    assert leitura.resultado == "falhou"
+    assert "quebrado.pdf" in leitura.detalhe
+    assert "duplicada" in leitura.detalhe
+
+
+def test_campo_sem_trecho_de_origem_nao_entra_no_dicionario() -> None:
+    solicitacao = SolicitacaoModelo(
+        protocolo="MTP-2026-000002",
+        servico_codigo=CodigoServico.MTP01,
+        canal=Canal.PORTAL,
+        texto_original="Quero me aposentar.",
+    )
+    proposicao = Proposicao(
+        proposta=Proposta(
+            categoria=CodigoServico.MTP01,
+            tipo_pedido="informacao",
+            campos=[
+                CampoInformado(nome="pedido", valor="aposentadoria", trecho="Quero me aposentar"),
+                CampoInformado(nome="ingresso", valor="2003", trecho="ingressei em 2003"),
+            ],
+            pendencias=[],
+            conclusao="Sem base.",
+            fundamentos=[],
+            fontes=[],
+            minuta=None,
+        )
+    )
+    dicionario = montar_dicionario(solicitacao, proposicao, 0)
+    assert set(dicionario.dados_extraidos) == {"pedido"}
+    assert dicionario.dados_extraidos["pedido"].origem.tipo == "texto_solicitacao"
+
+
+async def test_anexo_que_passa_do_prazo_vai_ao_revisor_como_nao_lido(
+    cliente: AsyncClient,
+    sessao: AsyncSession,
+    armazenamento: ArmazenamentoLocal,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = await cliente.post(
+        "/solicitacoes",
+        data={"servico": "MTP01", "texto": "Segue o requerimento em anexo."},
+        files=[("arquivos", ("requerimento.docx", _docx_teste(), "application/octet-stream"))],
+    )
+    assert r.status_code == 201, r.text
+    solicitacao = await solicitacoes.buscar(sessao, r.json()["protocolo"])
+    assert solicitacao is not None
+
+    async def leitura_lenta(*_: object, **__: object) -> ResultadoExtracao:
+        await asyncio.sleep(5)
+        raise AssertionError("o prazo deveria ter cortado a leitura")
+
+    monkeypatch.setattr(processar_modulo, "extrair_anexo", leitura_lenta)
+    monkeypatch.setattr(configuracao(), "prazo_ingestao_s", 0.05)
+    lidas = await extrair_anexos_da_solicitacao(
+        sessao, solicitacao, armazenamento=armazenamento, motor_ocr=MotorOCRFalso()
+    )
+    assert lidas[0].sucesso is False
+    assert lidas[0].metodo == "prazo"
+    assert await extracoes.guardada(sessao, lidas[0].arquivo_sha256, "qualquer") is None
+
+
+async def test_processamento_que_passa_do_prazo_segue_a_regra_das_tentativas(
+    cliente: AsyncClient,
+    sessao: AsyncSession,
+    armazenamento: ArmazenamentoLocal,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    r = await cliente.post(
+        "/solicitacoes", data={"servico": "MTP01", "texto": "Quero me aposentar."}
+    )
+    assert r.status_code == 201, r.text
+    protocolo = r.json()["protocolo"]
+
+    async def proponente_lento(entrada: Entrada) -> Proposicao:
+        await asyncio.sleep(5)
+        raise AssertionError("o prazo deveria ter cortado o agente")
+
+    monkeypatch.setattr(worker, "PRAZO_DO_PROCESSAMENTO_S", 0.05)
+    ctx = {"proponente": proponente_lento, "armazenamento": armazenamento}
+    with pytest.raises(Retry):
+        await iniciar_processamento({**ctx, "job_try": 1}, protocolo)
+    # Na última tentativa o pedido vai a erro, com o botão Reprocessar, em vez de ficar preso.
+    assert await iniciar_processamento({**ctx, "job_try": 3}, protocolo) == "erro_processamento"
+    solicitacao = await solicitacoes.buscar(sessao, protocolo)
+    assert solicitacao is not None
+    await sessao.refresh(solicitacao)
+    assert solicitacao.situacao is SituacaoSolicitacao.ERRO_PROCESSAMENTO
+
+
+async def test_chave_do_gemini_vai_no_cabecalho_e_nao_na_url(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    chamadas: list[dict[str, object]] = []
+
+    async def post_falso(self: httpx.AsyncClient, url: str, **kwargs: object) -> httpx.Response:
+        chamadas.append({"url": url, **kwargs})
+        return httpx.Response(200, json={"candidates": []}, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", post_falso)
+    await OCRGemini(api_key="chave-de-teste")._via_rest(b"png", "image/png")
+    [chamada] = chamadas
+    # O erro do httpx traz a URL, e ela vai a log e banco: a chave não pode estar nela.
+    assert "chave-de-teste" not in str(chamada["url"])
+    assert "params" not in chamada
+    assert chamada["headers"] == {"x-goog-api-key": "chave-de-teste"}
