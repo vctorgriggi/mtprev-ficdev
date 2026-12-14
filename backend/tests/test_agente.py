@@ -122,6 +122,20 @@ async def test_minuta_com_fonte_vai_para_revisao(
     )
 
 
+async def test_trecho_da_ficha_diz_que_vem_da_ficha(
+    cliente: AsyncClient, sessao: AsyncSession
+) -> None:
+    # A ficha junta linhas de vários documentos: o revisor não pode ler a linha como se estivesse,
+    # literalmente, no documento citado.
+    _, s = await _rodar(cliente, sessao, Falso())
+    d = await revisao.ultimo_dicionario(sessao, s)
+    assert d is not None
+    assert (d.fontes[0].documento_id, d.fontes[0].secao) == (
+        "MTPREV-DOC-03",
+        "Ficha do serviço MTP03, no catálogo",
+    )
+
+
 async def test_entrada_do_modelo_e_minimizada(cliente: AsyncClient, sessao: AsyncSession) -> None:
     falso = Falso()
     await _rodar(cliente, sessao, falso, {**PEDIDO, "cpf": "12345678909"})
