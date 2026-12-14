@@ -32,7 +32,7 @@ class Locutor(Protocol):
 
 
 class LocutorOpenAI:
-    def __init__(self, modelo: str, voz: str) -> None:
+    def __init__(self, modelo: str, voz: str, instrucoes: str = INSTRUCOES) -> None:
         cfg = configuracao()
         if cfg.openai_api_key is None:
             raise RuntimeError("OPENAI_API_KEY não configurada")
@@ -41,10 +41,11 @@ class LocutorOpenAI:
         )
         self._modelo = modelo
         self._voz = voz
+        self._instrucoes = instrucoes
 
     @property
     def identidade(self) -> str:
-        return f"{self._modelo}|{self._voz}|{INSTRUCOES}"
+        return f"{self._modelo}|{self._voz}|{self._instrucoes}"
 
     async def __call__(self, texto: str) -> bytes:
         audio = b""
@@ -54,7 +55,7 @@ class LocutorOpenAI:
                 model=self._modelo,
                 voice=self._voz,
                 input=trecho,
-                instructions=INSTRUCOES,
+                instructions=self._instrucoes,
                 response_format="mp3",
             )
             audio += resposta.content

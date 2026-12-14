@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.exc import StaleDataError
 
 from plataforma.aplicacao import solicitacoes
+from plataforma.auditoria.registro import anotar_decisao
 from plataforma.contratos.dicionario import DicionarioResposta, Edicao, Revisao, Verificacao
 from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
 from plataforma.nucleo import barreira
@@ -131,6 +132,15 @@ async def editar_minuta(
         }
     )
     novo = await _adicionar(sessao, solicitacao, editado)
+    anotar_decisao(
+        sessao,
+        etapa="revisao.editar",
+        responsavel=editor.login,
+        acao=f"versão {novo.versao}",
+        protocolo=solicitacao.protocolo,
+        entrada=atual.model_dump(mode="json"),
+        saida=texto,
+    )
     # A versão nova muda o que vai ser aprovado: passa pela trava otimista da solicitação, ou
     # uma aprovação da versão anterior, ao mesmo tempo, deixaria a edição por cima dela.
     solicitacao.atualizada_em = datetime.now(UTC)
@@ -182,6 +192,15 @@ async def revisar(
     )
     revisado = {**dicionario.model_dump(), "situacao": para, "revisao": revisao.model_dump()}
     linha.conteudo = DicionarioResposta.model_validate(revisado).model_dump(mode="json")
+    anotar_decisao(
+        sessao,
+        etapa="revisao.decidir",
+        responsavel=revisor.login,
+        acao=decisao,
+        protocolo=solicitacao.protocolo,
+        entrada=dicionario.model_dump(mode="json"),
+        saida=revisao.model_dump(mode="json"),
+    )
     solicitacoes.registrar_transicao(
         solicitacao,
         para,

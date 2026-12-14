@@ -8,6 +8,7 @@ no `.env`, sem inflar a imagem padrão do container.
 import asyncio
 import base64
 import importlib
+import importlib.util
 import logging
 from typing import Any, Protocol, cast
 
@@ -144,7 +145,6 @@ class OCRMistral:
         payload = {
             "model": self._modelo,
             "document": documento,
-            "table_format": "html",
         }
         headers = {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"}
         async with httpx.AsyncClient(timeout=self._timeout_s) as cliente:
@@ -154,16 +154,9 @@ class OCRMistral:
 
         paginas = corpo.get("pages") or []
         blocos_md = [str(p.get("markdown") or "").strip() for p in paginas if p.get("markdown")]
-        tabelas_html = [
-            str(t.get("content") or "")
-            for p in paginas
-            for t in (p.get("tables") or [])
-            if t.get("content")
-        ]
         return ResultadoOCR(
             texto="\n\n".join(blocos_md),
             provedor=self.provedor,
-            tabelas_html=tabelas_html,
             detalhes={"paginas": len(paginas)},
         )
 
@@ -171,12 +164,6 @@ class OCRMistral:
         b64 = imagem_para_base64(imagem, formato="PNG")
         return await self._chamar(
             {"type": "image_url", "image_url": f"data:image/png;base64,{b64}"}
-        )
-
-    async def reconhecer_pdf(self, conteudo_pdf: bytes) -> ResultadoOCR:
-        b64 = base64.b64encode(conteudo_pdf).decode("ascii")
-        return await self._chamar(
-            {"type": "document_url", "document_url": f"data:application/pdf;base64,{b64}"}
         )
 
 
@@ -395,6 +382,8 @@ def criar_motor_ocr(provedor: ProvedorOCR | None = None) -> MotorOCR:
     if alvo == "tesseract":
         return OCRTesseract(idioma=cfg.ocr_idioma)
     if alvo == "easyocr":
+        if importlib.util.find_spec("easyocr") is None:
+            raise RuntimeError("EasyOCR não instalado: uv sync --extra ocr-easyocr")
         idiomas = ["pt", "en"] if cfg.ocr_idioma.startswith("por") else [cfg.ocr_idioma]
         return OCREasyOCR(idiomas=idiomas)
     if alvo == "mistral":

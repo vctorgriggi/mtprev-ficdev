@@ -26,6 +26,8 @@ export interface Execucao {
   etapa: string;
   ferramenta: string | null;
   ator: Ator;
+  /** O login do servidor, quando o ator é humano. */
+  responsavel: string | null;
   modelo: string | null;
   versaoPrompt: string | null;
   fontes: string[];
@@ -51,6 +53,10 @@ const ROTULO_ETAPA: Partial<Record<string, string>> = {
   'agente.encaminhar': 'Encaminhamento à revisão',
   'worker.entregar': 'Entrega da resposta',
   'relatorio.gerar': 'Geração do relatório',
+  'revisao.editar': 'Minuta reescrita',
+  'revisao.decidir': 'Decisão sobre a minuta',
+  'relatorio.editar': 'Relatório reescrito',
+  'relatorio.decidir': 'Decisão sobre o relatório',
   'whatsapp.enviar': 'Envio pelo WhatsApp',
 };
 

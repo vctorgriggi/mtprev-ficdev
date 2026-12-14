@@ -3,17 +3,13 @@
 from plataforma.ingestao.audio import (
     TranscritorAudio,
     TranscritorOpenAI,
-    concatenar_audios,
     converter_audio,
-    cortar_audio,
     extrair_audio,
     ffmpeg_disponivel,
     inspecionar_audio,
-    sintetizar_fala,
     transcritor_configurado,
 )
 from plataforma.ingestao.contratos import (
-    CaixaPalavra,
     MetadadosAudio,
     ResultadoExtracao,
     ResultadoOCR,
@@ -25,14 +21,9 @@ from plataforma.ingestao.contratos import (
 from plataforma.ingestao.documentos import extrair_docx
 from plataforma.ingestao.extrator import detectar_formato, extrair_anexo, extrair_imagem
 from plataforma.ingestao.imagem import (
-    GeradorImagem,
-    GeradorImagemOpenAI,
     abrir_imagem,
     ajustar_brilho,
-    binarizar_pillow,
     corrigir_inclinacao,
-    escala_de_cinza_pillow,
-    gerador_imagem_configurado,
     preprocessar_para_ocr,
 )
 from plataforma.ingestao.ocr import (
@@ -49,24 +40,16 @@ from plataforma.ingestao.ocr import (
 )
 from plataforma.ingestao.pdf import (
     converter_paginas_para_imagens,
-    dividir_pdf,
     extrair_pdf,
-    juntar_pdfs,
     ler_metadados_pdf,
-    rotacionar_pdf,
 )
 from plataforma.ingestao.planilhas import (
-    agrupar_dataframe,
-    exportar_csv_registros,
     extrair_csv,
     extrair_json,
     extrair_xlsx,
 )
 
 __all__ = [
-    "CaixaPalavra",
-    "GeradorImagem",
-    "GeradorImagemOpenAI",
     "MetadadosAudio",
     "MotorOCR",
     "OCREasyOCR",
@@ -85,19 +68,12 @@ __all__ = [
     "TranscritorOpenAI",
     "TrechoExtraido",
     "abrir_imagem",
-    "agrupar_dataframe",
     "ajustar_brilho",
-    "binarizar_pillow",
-    "concatenar_audios",
     "converter_audio",
     "converter_paginas_para_imagens",
     "corrigir_inclinacao",
-    "cortar_audio",
     "criar_motor_ocr",
     "detectar_formato",
-    "dividir_pdf",
-    "escala_de_cinza_pillow",
-    "exportar_csv_registros",
     "extrair_anexo",
     "extrair_audio",
     "extrair_csv",
@@ -107,13 +83,9 @@ __all__ = [
     "extrair_pdf",
     "extrair_xlsx",
     "ffmpeg_disponivel",
-    "gerador_imagem_configurado",
     "inspecionar_audio",
-    "juntar_pdfs",
     "ler_metadados_pdf",
     "motor_ocr_configurado",
     "preprocessar_para_ocr",
-    "rotacionar_pdf",
-    "sintetizar_fala",
     "transcritor_configurado",
 ]

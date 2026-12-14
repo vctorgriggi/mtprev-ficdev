@@ -18,6 +18,7 @@ from pypdf import PdfReader
 
 from plataforma.armazenamento import Armazenamento
 from plataforma.contratos.anexos import FormatoAnexo, MotivoRecusa
+from plataforma.ingestao.planilhas import decodificar_texto
 
 # ZIP que se expande além disto é recusado: o limite de upload vale para o arquivo descompactado.
 _DESCOMPACTADO_MAXIMO = 50 * 1024 * 1024
@@ -129,11 +130,8 @@ def _formato_do_zip(conteudo: bytes) -> FormatoAnexo:
 def _texto(conteudo: bytes) -> str:
     if b"\x00" in conteudo:
         raise Recusado(MotivoRecusa.CORROMPIDO)
-    try:
-        return conteudo.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        # Planilha salva como CSV no Excel em português sai em Windows-1252.
-        return conteudo.decode("cp1252", errors="strict")
+    # A mesma leitura da ingestão: o que passa aqui, o extrator lê.
+    return decodificar_texto(conteudo)
 
 
 def _conferir_texto(formato: FormatoAnexo, conteudo: bytes) -> None:

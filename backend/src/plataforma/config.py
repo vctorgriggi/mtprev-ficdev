@@ -41,11 +41,8 @@ class Configuracao(BaseSettings):
     # e em `aplicacao/voz.py`, o resto não muda.
     modelo_voz: str = "gpt-4o-mini-tts"
     voz: str = "marin"
-    # Transcrição de áudio (STT) e geração de imagens institucionais.
+    # Transcrição dos anexos de áudio (STT).
     modelo_stt: str = "gpt-4o-mini-transcribe"
-    modelo_stt_legendas: str = "whisper-1"
-    modelo_stt_diarizacao: str = "gpt-4o-transcribe-diarize"
-    modelo_imagem: str = "gpt-image-2"
     # Ingestão e OCR: Tesseract local é o padrão por privacidade (plano-do-produto §6).
     ocr_provedor: ProvedorOCR = "tesseract"
     ocr_idioma: str = "por"

@@ -15,7 +15,7 @@ from plataforma.agente.modelo import proponente_configurado
 from plataforma.agente.processar import processar
 from plataforma.api.fila import FilaArq
 from plataforma.aplicacao import acervo, revisao, solicitacoes
-from plataforma.armazenamento import ArmazenamentoLocal
+from plataforma.armazenamento import dos_anexos
 from plataforma.auditoria.registro import auditar
 from plataforma.config import configuracao
 from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
@@ -36,7 +36,7 @@ PRAZO_DO_PROCESSAMENTO_S = PRAZO_DO_JOB_S - 30
 async def ao_iniciar(ctx: dict[str, Any]) -> None:
     mostrar_logs()
     cfg = configuracao()
-    ctx["armazenamento"] = ArmazenamentoLocal(cfg.arquivos_dir / "anexos")
+    ctx["armazenamento"] = dos_anexos()
     ctx["motor_ocr"] = ocr_disponivel()
     if cfg.openai_api_key is None:
         log.warning("sem OPENAI_API_KEY: as solicitações param em em_processamento")
@@ -142,6 +142,10 @@ async def atualizar_acervo(ctx: dict[str, Any], identificador: str, coletar: boo
 
 _PEDEM_O_AGENTE = {SituacaoSolicitacao.RECEBIDA, SituacaoSolicitacao.EM_CORRECAO}
 _PEDEM_PROCESSAMENTO = _PEDEM_O_AGENTE | {SituacaoSolicitacao.EM_PROCESSAMENTO}
+VARRIDAS = frozenset(_PEDEM_PROCESSAMENTO | {SituacaoSolicitacao.APROVADA})
+# Onde o pedido para até alguém agir. Reprovada não para: a revisão a leva de volta à fila do
+# analista na mesma transação.
+PARADAS = frozenset(SituacaoSolicitacao) - VARRIDAS - {SituacaoSolicitacao.REPROVADA}
 # Mais que o intervalo entre o commit da API e o enfileiramento; o id do job evita o segundo.
 PARADO_HA = timedelta(minutes=2)
 
@@ -153,9 +157,7 @@ async def varrer_parados(ctx: dict[str, Any]) -> int:
     fila = FilaArq(ctx["redis"])
     limite = datetime.now(UTC) - PARADO_HA
     async with fabrica_sessoes()() as sessao:
-        parados = await solicitacoes.paradas(
-            sessao, _PEDEM_PROCESSAMENTO | {SituacaoSolicitacao.APROVADA}, antes_de=limite
-        )
+        parados = await solicitacoes.paradas(sessao, VARRIDAS, antes_de=limite)
     for s in parados:
         if s.situacao is SituacaoSolicitacao.APROVADA:
             await fila.entregar(s.protocolo, solicitacoes.rodada(s))
