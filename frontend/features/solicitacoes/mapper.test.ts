@@ -37,6 +37,7 @@ const cru: DetalheCru = {
   arquivos: [
     {
       id: 7,
+      sha256: 'a'.repeat(64),
       nome_original: 'certidao.pdf',
       tipo_mime: 'application/pdf',
       tamanho_bytes: 2048,
@@ -45,6 +46,7 @@ const cru: DetalheCru = {
     },
     {
       id: 8,
+      sha256: 'b'.repeat(64),
       nome_original: 'vinculo.pdf',
       tipo_mime: 'application/pdf',
       tamanho_bytes: 1024,
@@ -109,6 +111,18 @@ describe('mapper de solicitações', () => {
           },
         ],
         pendencias: [{ descricao: 'Falta a certidão' }],
+        dados_extraidos: {
+          obito: {
+            valor: '02/11/2026',
+            origem: {
+              tipo: 'anexo',
+              arquivo_sha256: 'a'.repeat(64),
+              pagina: 1,
+              linha: 4,
+              trecho: 'falecido em 02/11/2026',
+            },
+          },
+        },
         revisao: {
           decisao: 'reprovada',
           responsavel_id: 'analista',
@@ -127,6 +141,19 @@ describe('mapper de solicitações', () => {
         { documento: 'MTPREV-DOC-09', pagina: null, secao: 'Art. 2º' },
       ],
       pendencias: ['Falta a certidão'],
+      dados: [
+        {
+          campo: 'obito',
+          valor: '02/11/2026',
+          origem: {
+            tipo: 'anexo',
+            arquivoSha256: 'a'.repeat(64),
+            pagina: 1,
+            linha: 4,
+            trecho: 'falecido em 02/11/2026',
+          },
+        },
+      ],
       revisao: { decisao: 'reprovada', justificativa: 'Fonte errada' },
     });
     expect(paraDetalhe(cru).minuta).toBeNull();

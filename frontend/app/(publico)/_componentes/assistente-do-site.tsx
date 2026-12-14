@@ -3,28 +3,26 @@
 import {
   createContext,
   type ReactNode,
+  useCallback,
   useContext,
-  useRef,
   useState,
-  useTransition,
 } from 'react';
 
 import { perguntar } from '@/features/orientacao/acoes';
 import {
-  MAXIMO_DE_TURNOS,
-  type Orientacao,
-  type Turno,
-} from '@/features/orientacao/tipos';
-import { erroNaPergunta } from '@/features/orientacao/validacao';
+  type Mensagem as MensagemDaConversa,
+  useConversa,
+} from '@/features/orientacao/conversa';
+import type { PedidoRegistrado } from '@/features/solicitacoes/tipos';
 
-export type Mensagem =
-  | { id: number; papel: 'cidadao'; texto: string }
-  | { id: number; papel: 'assistente'; orientacao: Orientacao };
+export type Mensagem = MensagemDaConversa<{
+  /** A chave de idempotência do pedido feito a partir desta resposta. */
+  chavePedido: string;
+}>;
 
-const turno = (m: Mensagem): Turno =>
-  m.papel === 'cidadao'
-    ? { papel: 'cidadao', texto: m.texto }
-    : { papel: 'assistente', texto: m.orientacao.texto };
+/** O pedido que saiu do cartão de uma resposta: pelo portal, com código, ou pela conta. */
+export type PedidoFeito =
+  { registrado: PedidoRegistrado } | { meuPedido: string };
 
 type Assistente = {
   /** O chat flutuante. */
@@ -41,56 +39,31 @@ type Assistente = {
   pergunta: string;
   setPergunta: (texto: string) => void;
   enviar: (texto: string) => void;
+  /** Por id da resposta. O cartão aparece na página Dúvidas e no chat flutuante escondido;
+   *  guardado aqui, o pedido feito num não fica por fazer no outro. */
+  pedidos: Readonly<Record<number, PedidoFeito>>;
+  guardarPedido: (mensagem: number, pedido: PedidoFeito) => void;
 };
 
 const ContextoAssistente = createContext<Assistente | null>(null);
 
 /**
- * Uma conversa só para o site inteiro, guardada no layout: a home, a página Dúvidas e o chat
- * flutuante só a mostram. Assim ela não se perde ao trocar de página, e a resposta que chega
- * depois de a pessoa sair da página ainda entra na conversa.
+ * Uma conversa só para o site inteiro, guardada no layout: a página Dúvidas e o chat flutuante
+ * só a mostram, e o atalho da home pergunta nela. Assim ela não se perde ao trocar de página, e
+ * a resposta que chega depois de a pessoa sair da página ainda entra na conversa.
  */
 export function ProvedorAssistente({ children }: { children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
   const [chamadaVisivel, setChamadaVisivel] = useState(false);
-  const [mensagens, setMensagens] = useState<Mensagem[]>([]);
-  const [pergunta, setPergunta] = useState('');
-  const [erro, setErro] = useState<string | null>(null);
-  const [pensando, iniciar] = useTransition();
-  const proximoId = useRef(0);
-
-  function enviar(texto: string) {
-    const limpo = texto.trim();
-    const invalida = erroNaPergunta(limpo);
-    if (invalida) return setErro(invalida);
-    if (pensando) return;
-
-    const historico = mensagens.slice(-MAXIMO_DE_TURNOS).map(turno);
-    setErro(null);
-    setPergunta('');
-    setMensagens((atual) => [
-      ...atual,
-      { id: proximoId.current++, papel: 'cidadao', texto: limpo },
-    ]);
-    iniciar(async () => {
-      const r = await perguntar(limpo, historico);
-      if (!r.ok) {
-        setErro(r.erro);
-        setPergunta(limpo);
-        // A pergunta volta para a caixa; some da conversa para não ir no histórico sem resposta.
-        setMensagens((atual) => atual.slice(0, -1));
-        return;
-      }
-      setMensagens((atual) => [
-        ...atual,
-        {
-          id: proximoId.current++,
-          papel: 'assistente',
-          orientacao: r.orientacao,
-        },
-      ]);
-    });
-  }
+  const [pedidos, setPedidos] = useState<Record<number, PedidoFeito>>({});
+  const { mensagens, pergunta, setPergunta, erro, pensando, enviar } =
+    useConversa(perguntar, () => ({ chavePedido: crypto.randomUUID() }));
+  // Estável: o cartão a chama num efeito que depende dela.
+  const guardarPedido = useCallback(
+    (mensagem: number, pedido: PedidoFeito) =>
+      setPedidos((atual) => ({ ...atual, [mensagem]: pedido })),
+    [],
+  );
 
   return (
     <ContextoAssistente
@@ -106,6 +79,8 @@ export function ProvedorAssistente({ children }: { children: ReactNode }) {
         pergunta,
         setPergunta,
         enviar,
+        pedidos,
+        guardarPedido,
       }}
     >
       {children}

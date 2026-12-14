@@ -5,8 +5,11 @@ import { useId, useState } from 'react';
 import { CONTROLE, CONTROLE_ERRO, DICA, ROTULO } from '@/core/publico/estilos';
 import {
   ANEXOS_POR_PEDIDO,
+  enumerar,
   EXTENSOES_ACEITAS,
   fraseDaRecusa,
+  LIMITE_POR_ANEXO,
+  NOMES_DOCUMENTOS,
   recusasNaEscolha,
 } from '@/features/solicitacoes/anexos';
 
@@ -19,6 +22,7 @@ export function CampoArquivos({
   rotulo,
   recusasDoServidor,
   jaAnexados = 0,
+  comGravacao = false,
   extensoes = EXTENSOES_ACEITAS,
   dica,
 }: {
@@ -26,6 +30,8 @@ export function CampoArquivos({
   recusasDoServidor?: string[];
   /** Anexos que vão antes destes no formulário: a gravação de áudio. */
   jaAnexados?: number;
+  /** O formulário tem gravador, e a gravação conta no limite de arquivos. */
+  comGravacao?: boolean;
   extensoes?: readonly string[];
   dica?: string;
 }) {
@@ -51,7 +57,7 @@ export function CampoArquivos({
       </label>
       <p id={`${id}-dica`} className={DICA}>
         {dica ??
-          `Até ${ANEXOS_POR_PEDIDO} arquivos de até 10 MB cada, contando a gravação: PDF, Word (.docx), Excel (.xlsx), CSV, JSON ou áudio.`}
+          `Até ${ANEXOS_POR_PEDIDO} arquivos de até ${LIMITE_POR_ANEXO} cada${comGravacao ? ', contando a gravação' : ''}: ${enumerar([...NOMES_DOCUMENTOS, 'áudio'])}.`}
       </p>
       <input
         id={`${id}-arquivos`}

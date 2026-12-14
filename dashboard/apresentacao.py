@@ -34,6 +34,25 @@ SITUACOES_SOLICITACAO = {
 }
 
 
+# Os cartões do topo, com rótulo curto: o título inteiro da coluna vai na dica do cartão. As
+# outras colunas (os denominadores) ficam no "Como se calcula" e na API.
+CARTOES = {
+    "resumo_solicitacoes": {
+        "recebidas": "Recebidas",
+        "pendentes": "Pendentes",
+        "taxa_reprovacao": "Reprovação",
+        "mediana_dias": "Tempo mediano",
+        "taxa_no_prazo": "No prazo da Carta",
+    },
+    "resumo_atendimentos": {
+        "atendimentos": "Atendimentos",
+        "taxa_resolucao": "Resolução",
+        "taxa_satisfacao": "Satisfação",
+        "participacao_digital": "Digital",
+    },
+}
+
+
 def mes(iso: str) -> str:
     """2026-07-01 → 07/2026."""
     return f"{iso[5:7]}/{iso[:4]}"
@@ -101,6 +120,12 @@ def colunas_numericas(quadro: Quadro) -> list[str]:
         if c["tipo"] == "inteiro"
         and all(linha.get(c["nome"]) is not None for linha in quadro["linhas"])
     ]
+
+
+def colunas_em_cartao(quadro: Quadro) -> list[tuple[Coluna, str]]:
+    """As colunas do destaque que viram cartão, com o rótulo curto; vazia se o quadro não tem."""
+    rotulos = CARTOES.get(quadro["nome"], {})
+    return [(c, rotulos[c["nome"]]) for c in quadro["colunas"] if c["nome"] in rotulos]
 
 
 def tabela(quadro: Quadro) -> list[dict[str, str | int]]:

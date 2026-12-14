@@ -4,8 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useActionState, useEffect, useId, useRef, useState } from 'react';
 
-import { AREA_DO_SEGURADO } from '@/core/auth/cookie';
-import { Aviso } from '@/core/publico/blocos';
+import { Aviso, ErroDoCampo } from '@/core/publico/blocos';
 import {
   classeBotao,
   CONTROLE,
@@ -13,6 +12,7 @@ import {
   DICA,
   ROTULO,
 } from '@/core/publico/estilos';
+import { naAreaDoSegurado } from '@/core/publico/links';
 import { registrarMeuPedidoNaConversa } from '@/features/segurado/acoes';
 import { caminhoDoPedido } from '@/features/segurado/tipos';
 import { ACOMPANHAR } from '@/features/servicos/tipos';
@@ -21,9 +21,10 @@ import {
   registrarPedidoNaConversa,
 } from '@/features/solicitacoes/acoes';
 import type { PedidoRegistrado } from '@/features/solicitacoes/tipos';
+import { TEXTO_MAXIMO } from '@/features/solicitacoes/validacao';
 
+import { useAssistente } from './assistente-do-site';
 import { CampoArquivos } from './campo-arquivos';
-import { Erro } from './formulario-pedido';
 import { GuardarDados } from './guardar-dados';
 
 /** O que o cartão precisa de cada serviço: o nome e os documentos que a ficha oficial lista. */
@@ -108,11 +109,17 @@ function RegistradoNaConta({ protocolo }: { protocolo: string }) {
  * própria pessoa, e quem registra é o clique dela, pela mesma ação do formulário do site.
  */
 export function PedidoNaConversa({
+  mensagem,
+  chave,
   servicos,
   servicoInicial,
   textoInicial,
   focar = false,
 }: {
+  /** A resposta do assistente de onde o cartão saiu. */
+  mensagem: number;
+  /** Da resposta, não do cartão: a mesma nas duas cópias da conversa, e o reenvio não duplica. */
+  chave: string;
   servicos: readonly ServicoDoPedido[];
   servicoInicial: string;
   textoInicial: string;
@@ -124,12 +131,10 @@ export function PedidoNaConversa({
   useEffect(() => {
     if (focar) primeiro.current?.focus();
   }, [focar]);
-  // Por cartão: reenviar o mesmo cartão não cria um segundo pedido.
-  const [chave] = useState(() => crypto.randomUUID());
   // O cookie da área só vai a `/minha-area`: lá dentro, o pedido sai pela conta. Fixado ao abrir,
   // para o cartão não trocar de destino se a pessoa mudar de página com ele aberto.
   const caminho = usePathname();
-  const [naArea] = useState(() => caminho.startsWith(AREA_DO_SEGURADO));
+  const [naArea] = useState(() => naAreaDoSegurado(caminho));
   const [estado, enviar, enviando] = useActionState<
     EstadoPedidoNaConversa,
     FormData
@@ -139,7 +144,20 @@ export function PedidoNaConversa({
   const [servico, setServico] = useState(servicoInicial);
   const [texto, setTexto] = useState(textoInicial);
   const [cpf, setCpf] = useState('');
+  const { pedidos, guardarPedido } = useAssistente();
+  useEffect(() => {
+    if (estado.registrado)
+      guardarPedido(mensagem, { registrado: estado.registrado });
+    else if (estado.meuPedido)
+      guardarPedido(mensagem, { meuPedido: estado.meuPedido });
+  }, [estado, mensagem, guardarPedido]);
 
+  const feito = pedidos[mensagem];
+  if (feito && 'registrado' in feito)
+    return <Registrado pedido={feito.registrado} />;
+  if (feito) return <RegistradoNaConta protocolo={feito.meuPedido} />;
+  // O registro chega um render antes do efeito que o guarda: sem isto, o formulário voltaria
+  // por um instante.
   if (estado.registrado) return <Registrado pedido={estado.registrado} />;
   if (estado.meuPedido)
     return <RegistradoNaConta protocolo={estado.meuPedido} />;
@@ -180,7 +198,7 @@ export function PedidoNaConversa({
           ))}
           <option value="OUTROS">Outro assunto</option>
         </select>
-        <Erro id={`${id}-servico-erro`} texto={erros.servico} />
+        <ErroDoCampo id={`${id}-servico-erro`} texto={erros.servico} />
         {documentos && documentos.length > 0 && (
           <div className="mt-3 rounded-card bg-surface-muted px-4 py-3">
             <p className="text-sm font-semibold text-text-strong">
@@ -209,7 +227,7 @@ export function PedidoNaConversa({
           id={`${id}-texto`}
           name="texto"
           rows={4}
-          maxLength={5000}
+          maxLength={TEXTO_MAXIMO}
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
           aria-invalid={Boolean(erros.texto)}
@@ -220,7 +238,7 @@ export function PedidoNaConversa({
           }
           className={`mt-1.5 ${CONTROLE} ${borda('texto')}`}
         />
-        <Erro id={`${id}-texto-erro`} texto={erros.texto} />
+        <ErroDoCampo id={`${id}-texto-erro`} texto={erros.texto} />
       </div>
 
       {!naArea && (
@@ -245,7 +263,7 @@ export function PedidoNaConversa({
             }
             className={`mt-1.5 max-w-xs ${CONTROLE} ${borda('cpf')}`}
           />
-          <Erro id={`${id}-cpf-erro`} texto={erros.cpf} />
+          <ErroDoCampo id={`${id}-cpf-erro`} texto={erros.cpf} />
         </div>
       )}
 

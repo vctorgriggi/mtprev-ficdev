@@ -271,3 +271,12 @@ export function LinkExterno({
     </a>
   );
 }
+
+/** A frase de erro sob um campo, ligada a ele pelo `aria-describedby`. */
+export function ErroDoCampo({ id, texto }: { id: string; texto?: string }) {
+  return texto ? (
+    <p id={id} className="mt-1.5 text-sm font-semibold text-danger">
+      {texto}
+    </p>
+  ) : null;
+}

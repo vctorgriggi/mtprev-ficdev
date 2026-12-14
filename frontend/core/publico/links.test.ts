@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { destinoDoPedido } from './links';
+import { destinoDoPedido, naAreaDoSegurado } from './links';
 
 describe('destinoDoPedido', () => {
   it('dentro da área, o pedido é o da conta', () => {
@@ -14,5 +14,16 @@ describe('destinoDoPedido', () => {
     expect(destinoDoPedido('/')).toBe('/solicitar');
     expect(destinoDoPedido('/minha-area/entrar')).toBe('/solicitar');
     expect(destinoDoPedido(null)).toBe('/solicitar');
+  });
+});
+
+describe('naAreaDoSegurado', () => {
+  it('a entrada da área não conta: ali ninguém se identificou', () => {
+    expect(naAreaDoSegurado('/minha-area/entrar')).toBe(false);
+    expect(naAreaDoSegurado('/minha-area/pedidos')).toBe(true);
+  });
+
+  it('outra rota com o mesmo começo não é a área', () => {
+    expect(naAreaDoSegurado('/minha-areas')).toBe(false);
   });
 });
