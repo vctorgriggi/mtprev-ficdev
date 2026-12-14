@@ -1,4 +1,6 @@
+import graficos
 from api import Quadro
+from apresentacao import SITUACOES_SOLICITACAO
 from graficos import especificacao
 
 
@@ -82,9 +84,14 @@ def test_situacao_da_solicitacao_tem_grupo_e_cor_fixos() -> None:
     [linha] = grafico["data"]["values"]
     assert (linha["servico_rotulo"], linha["grupo"]) == ("MTP01 · Aposentadoria", "Em análise")
     assert linha["situacao_rotulo"] == "Aguardando revisão"
-    escala = grafico["encoding"]["color"]["scale"]
-    # Com um grupo só na tela, a cor dele continua a mesma.
-    assert escala["range"][escala["domain"].index("Em análise")] == "#f47230"
+    # Com um grupo só na tela, a escala continua a dos cinco: a cor de cada grupo não muda.
+    assert grafico["encoding"]["color"]["scale"] == graficos._GRUPOS
+
+
+def test_toda_situacao_da_api_tem_grupo_no_grafico() -> None:
+    # Situação nova na API sem grupo aqui sumiria do gráfico das pendentes.
+    assert set(graficos._GRUPO_DA_SITUACAO) == set(SITUACOES_SOLICITACAO)
+    assert set(graficos._GRUPO_DA_SITUACAO.values()) == set(graficos._GRUPOS["domain"])
 
 
 def test_tempo_so_desenha_o_traco_do_prazo_onde_a_carta_tem_prazo() -> None:

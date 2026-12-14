@@ -71,9 +71,10 @@ uma segunda chance; recusada de novo, nada é gravado. O analista edita, regera,
 pede correção (`relatorios/estados.py`), e o `gestor` vê só o aprovado. Aprovar um relatório não
 aprova solicitação nenhuma.
 
-**Auditoria.** Cada execução do modelo e cada entrega gravam uma linha em `auditoria`, com
-etapa, tentativa, tempo, modelo, versão do prompt, tokens, custo e hash da entrada e da saída
-(`agente.propor`, `worker.entregar`, `relatorio.gerar`). O `auditor` a lê na ficha do pedido.
+**Auditoria.** Cada etapa do pedido e do relatório grava uma linha em `auditoria`, com etapa,
+tentativa, tempo, modelo, versão do prompt, tokens, custo e hash da entrada e da saída; a decisão
+de um servidor grava a dele com a conta de quem decidiu. As etapas estão no
+[contrato](contratos/auditoria.md). O `auditor` lê a trilha na ficha do pedido.
 
 **Acervo.** O catálogo e a curadoria ficam em `dominio/mtprev/acervo/`, revisados por PR. A
 coleta e a indexação rodam pela linha de comando (`python -m plataforma.acervo`) ou pelo
@@ -89,13 +90,13 @@ da busca sem apagar o índice.
 | Fila fora do ar quando o pedido foi gravado | `varrer_parados`, a cada minuto, reenfileira o pedido parado há mais de 2 minutos |
 | Duas decisões ao mesmo tempo | Trava otimista na solicitação (`versao_registro`); a segunda recebe 409 |
 | Modelo fora do ar ou lento | Tempo limite por chamada, até 4 chamadas de ferramenta por execução e 3 tentativas com espera crescente; depois, `erro_processamento` e o botão Reprocessar |
+| Anexo pesado (PDF digitalizado longo, áudio) | A leitura dos anexos tem 120 s por pedido (`PRAZO_INGESTAO_S`); o que não coube vai ao revisor como não lido, sem ir ao cache. O processamento inteiro tem 270 s, antes dos 300 s do job: estourado, vale a regra das tentativas, em vez de o pedido ficar preso em `em_processamento` |
+| Leitura que falhou em parte (OCR que caiu numa página) | Vai ao revisor, mas não ao cache: a próxima rodada lê de novo |
 | Duas ações no mesmo relatório (o duplo clique em regerar) | A linha do relatório fica travada até o commit; a segunda ação espera, vê a situação que a primeira deixou e recebe 409 se não couber mais |
 | Pedido do acervo perdido | Um pedido por documento; passados 20 minutos sem conclusão, o painel aceita outro |
 
-## O que ainda não existe
+## O que não existe
 
-Depende de outras trilhas ([divisão](planejamento/divisao-de-tarefas.md)):
-
-- geradores de dados sintéticos e a carga deles na `bronze` e na `silver` (B). Sem carga, o
-  dashboard e o relatório gerencial mostram quadros vazios;
-- canal WhatsApp (C).
+- Canal WhatsApp: o tipo `Canal` o prevê, mas não há envio nem recebimento.
+- Pedido da plataforma nas camadas: o dashboard e o relatório gerencial leem só o histórico
+  sintético ([limitações](entrega/relatorio-tecnico.md#5-limitações)).

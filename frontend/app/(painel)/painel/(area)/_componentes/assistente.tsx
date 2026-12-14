@@ -10,31 +10,19 @@ import IconButton from '@mui/material/IconButton';
 import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
+import { useTheme } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { useEffect, useId, useRef, useState, useTransition } from 'react';
+import useMediaQuery from '@mui/material/useMediaQuery';
+import { useEffect, useId, useRef } from 'react';
 
+import { prenderFoco } from '@/core/lib/foco';
 import { useAjuda } from '@/core/painel/ajuda';
 import { VISUALMENTE_OCULTO } from '@/core/painel/tema';
 import { perguntarNoPainel } from '@/features/orientacao/acoes';
+import { useConversa } from '@/features/orientacao/conversa';
 import { SUGESTOES_DO_PAINEL } from '@/features/orientacao/sugestoes';
-import {
-  MAXIMO_DE_TURNOS,
-  type Orientacao,
-  PERGUNTA_MAXIMO,
-  type Turno,
-} from '@/features/orientacao/tipos';
-import { erroNaPergunta } from '@/features/orientacao/validacao';
-
-type Mensagem =
-  | { id: number; papel: 'cidadao'; texto: string }
-  | { id: number; papel: 'assistente'; orientacao: Orientacao };
-
-// O contrato da API chama de "cidadao" quem pergunta; aqui é o servidor.
-const turno = (m: Mensagem): Turno =>
-  m.papel === 'cidadao'
-    ? { papel: 'cidadao', texto: m.texto }
-    : { papel: 'assistente', texto: m.orientacao.texto };
+import { type Orientacao, PERGUNTA_MAXIMO } from '@/features/orientacao/tipos';
 
 function Resposta({ orientacao }: { orientacao: Orientacao }) {
   return (
@@ -74,13 +62,11 @@ function Resposta({ orientacao }: { orientacao: Orientacao }) {
  */
 export function Assistente() {
   const id = useId();
+  const telaCheia = useMediaQuery(useTheme().breakpoints.down('md'));
   const ajuda = useAjuda();
   const aberto = ajuda?.aberto ?? false;
-  const [mensagens, setMensagens] = useState<Mensagem[]>([]);
-  const [pergunta, setPergunta] = useState('');
-  const [erro, setErro] = useState<string | null>(null);
-  const [pensando, iniciar] = useTransition();
-  const proximoId = useRef(0);
+  const { mensagens, pergunta, setPergunta, erro, pensando, enviar } =
+    useConversa(perguntarNoPainel, () => ({}));
   const campo = useRef<HTMLTextAreaElement>(null);
   const fim = useRef<HTMLDivElement>(null);
 
@@ -101,38 +87,6 @@ export function Assistente() {
 
   const fechar = () => ajuda?.fechar();
 
-  function enviar(texto: string) {
-    const limpo = texto.trim();
-    const invalida = erroNaPergunta(limpo);
-    if (invalida) return setErro(invalida);
-    if (pensando) return;
-    const historico = mensagens.slice(-MAXIMO_DE_TURNOS).map(turno);
-    setErro(null);
-    setPergunta('');
-    setMensagens((atual) => [
-      ...atual,
-      { id: proximoId.current++, papel: 'cidadao', texto: limpo },
-    ]);
-    iniciar(async () => {
-      const r = await perguntarNoPainel(limpo, historico);
-      if (!r.ok) {
-        setErro(r.erro);
-        setPergunta(limpo);
-        // A pergunta volta para a caixa; some da conversa para não ir no histórico sem resposta.
-        setMensagens((atual) => atual.slice(0, -1));
-        return;
-      }
-      setMensagens((atual) => [
-        ...atual,
-        {
-          id: proximoId.current++,
-          papel: 'assistente',
-          orientacao: r.orientacao,
-        },
-      ]);
-    });
-  }
-
   const registrar = ajuda?.registrar;
   useEffect(() => {
     registrar?.({
@@ -150,12 +104,15 @@ export function Assistente() {
       <Paper
         id={ajuda?.idPainel}
         role="dialog"
+        // No celular cobre a tela e prende o foco; no computador é uma coluna ao lado do conteúdo.
+        aria-modal={telaCheia}
         aria-labelledby={`${id}-titulo`}
         // Fechado, some sem sair da página: a conversa não se perde de uma tela para outra.
         inert={!aberto}
         elevation={8}
         onKeyDown={(e) => {
           if (e.key === 'Escape') fechar();
+          else if (telaCheia) prenderFoco(e, e.currentTarget);
         }}
         sx={{
           display: aberto ? 'flex' : 'none',

@@ -16,6 +16,7 @@ export const paraExecucao = (cru: ExecucaoCru): Execucao => ({
   etapa: cru.etapa,
   ferramenta: cru.ferramenta,
   ator: cru.ator,
+  responsavel: cru.responsavel,
   modelo: cru.modelo,
   versaoPrompt: cru.versao_prompt,
   fontes: cru.fontes,

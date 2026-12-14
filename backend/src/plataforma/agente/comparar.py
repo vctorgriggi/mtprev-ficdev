@@ -16,25 +16,12 @@ from plataforma.acervo.embeddings import embutidor_configurado
 from plataforma.acervo.indice import buscador_do_acervo
 from plataforma.agente.contratos import Metricas, Proponente
 from plataforma.agente.modelo import criar_proponente
+from plataforma.agente.precos import custo_usd
 from plataforma.agente.processar import montar_dicionario, montar_entrada
 from plataforma.config import Esforco
 from plataforma.contratos.enums import Canal, CodigoServico, SituacaoSolicitacao
 from plataforma.nucleo.barreira import REGRA
 from plataforma.persistencia.modelos import SolicitacaoModelo
-
-# US$ por 1M de tokens (entrada, entrada em cache, saída), tabela Standard de
-# https://developers.openai.com/api/docs/pricing, consultada em 2026-12-08.
-PRECOS: dict[str, tuple[float, float, float]] = {
-    "gpt-5.6-luna": (0.20, 0.02, 1.20),
-    "gpt-5.6-terra": (2.00, 0.20, 12.00),
-    "gpt-5.6-sol": (5.00, 0.50, 30.00),
-    "gpt-6-luna": (0.10, 0.01, 0.50),
-    "gpt-6-sol": (2.00, 0.20, 10.00),
-    "gpt-6.1-terra": (1.00, 0.05, 5.00),
-    "gpt-6.1-sol": (2.00, 0.10, 10.00),
-    "gpt-6.2-sol": (2.00, 0.10, 10.00),
-    "gpt-5.4-mini": (0.75, 0.075, 4.50),
-}
 
 
 @dataclass(frozen=True)
@@ -114,9 +101,7 @@ class Linha:
 
 
 def _custo(m: Metricas) -> float:
-    entrada, cache, saida = PRECOS.get(m.modelo, (0.0, 0.0, 0.0))
-    sem_cache = m.tokens_entrada - m.tokens_cache
-    return (sem_cache * entrada + m.tokens_cache * cache + m.tokens_saida * saida) / 1_000_000
+    return float(custo_usd([m]) or 0)
 
 
 async def _rodar(rotulo: str, proponente: Proponente, caso: Caso) -> Linha:

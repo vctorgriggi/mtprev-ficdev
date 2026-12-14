@@ -30,18 +30,22 @@ Faça tudo isto na véspera, na máquina da apresentação ou no servidor de dem
    docker compose exec api python -m plataforma.segurados_demo
    docker compose exec api python -m plataforma.pedidos_demo
    docker compose exec api python -m plataforma.fila_demo
+   docker compose exec api python -m plataforma.relatorios_demo
    ```
 
-   A `fila_demo` deixa 43 pedidos processados pelo agente de verdade, parte já decidida pela
+   A `fila_demo` deixa 49 pedidos processados pelo agente de verdade, parte já decidida pela
    equipe (respondidos, devolvidos, reprovado, complementação pedida e respondida). Os que estão em
    aguardando revisão são a fila de trabalho do painel, e qualquer um serve para mostrar a aprovação.
+   O `relatorios_demo` deixa 16 relatórios gerenciais em todas as situações: o `gestor` já abre
+   com 9 aprovados, e os que estão em revisão servem para mostrar a decisão no passo 13.
 
    Anote o código de acompanhamento que o `pedidos_demo` imprime para os pedidos de portal: ele
    só aparece na primeira vez.
 4. **Acervo indexado.** `python -m plataforma.acervo situacao` deve mostrar os documentos com
    trechos. Num volume novo, `coletar` e `indexar` (os embeddings são pagos).
-5. **Relatório de reserva.** Gere um relatório na véspera (passo 12): a geração leva até dois
-   minutos e depende do modelo. Na hora, gere outro, mas apresente o de reserva se demorar.
+5. **Relatório de reserva.** Os relatórios do `relatorios_demo` são a reserva do passo 12: a
+   geração leva até dois minutos e depende do modelo. Na hora, gere outro, mas apresente um deles
+   se demorar.
 6. **Ensaiar o passo 7 numa base local.** Aprovar o `MTP-2026-000001` o deixa respondido, e o
    `pedidos_demo` não o recria: a chave de idempotência marca cada pedido. Um ensaio no servidor
    gasta o único pedido do passo 7.
@@ -79,7 +83,7 @@ Nenhum caminho entrega resposta sem essa aprovação.
 | 10. O dashboard | `gestor`, Dashboard | A visão geral em cartões: solicitações recebidas, pendentes, reprovação, tempo mediano e parcela no prazo da Carta; volume de atendimentos, resolução, satisfação e participação do digital. Abra "Como se calcula" em um cartão | RF07 |
 | 11. Os detalhes | `gestor`, abas Solicitações, Atendimentos e Qualidade dos dados | Cada quadro tem tabela e gráfico. Use os filtros de período, serviço e situação. Em Qualidade dos dados, mostre os registros recusados por duplicidade, campo ausente e valor inválido. O rodapé diz a versão dos dados | RF07 |
 | 12. A minuta | `analista_gestao`, Relatórios, "Gerar relatório" | Escolha o recorte. O modelo escreve a partir dos quadros calculados, e um programa confere cada número; número inventado ou causalidade sem base viram alerta | RF08 |
-| 13. A revisão | `analista_gestao`, ficha do relatório | O texto, os alertas da conferência e os 5 quadros que o modelo recebeu, com gráfico e tabela. Edite, depois aprove. Reprovar e pedir correção exigem justificativa | RF09 |
+| 13. A revisão | `analista_gestao`, ficha do relatório | O texto, os alertas da conferência e os 10 quadros que o modelo recebeu, com gráfico e tabela. Edite, depois aprove. Reprovar e pedir correção exigem justificativa | RF09 |
 | 14. A publicação | `gestor`, Relatórios | O gestor vê só o relatório aprovado. Aprovar o relatório não aprova nenhum pedido: são perfis e tabelas diferentes | RF09 |
 
 ## Para fechar (cerca de 1 minuto)

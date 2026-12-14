@@ -1,11 +1,9 @@
 """Análise, manipulação e extração de PDFs (RF02, RF03).
 
 Combina quatro bibliotecas com papéis complementares:
-- `pypdf`: metadados rápidos, extração leve de fallback e manipulação de páginas (dividir,
-  juntar, rotacionar);
+- `pypdf`: metadados rápidos;
 - `pymupdf` (`fitz`): extração direta e ultrarrápida de texto nativo por página;
-- `pdfplumber`: preservação de layout visual, tabelas estruturadas (`extract_table`) e
-  coordenadas/caixas delimitadoras de palavras;
+- `pdfplumber`: tabelas estruturadas (`extract_table`) e o texto quando traz mais que o PyMuPDF;
 - `pdf2image`: renderização de páginas digitalizadas/escaneadas em imagem para OCR.
 """
 
@@ -18,11 +16,10 @@ import pdfplumber
 import pymupdf
 from pdf2image import convert_from_bytes
 from PIL import Image
-from pypdf import PdfReader, PdfWriter
+from pypdf import PdfReader
 
 from plataforma.config import configuracao
 from plataforma.ingestao.contratos import (
-    CaixaPalavra,
     ResultadoExtracao,
     TabelaExtraida,
     TrechoExtraido,
@@ -45,50 +42,6 @@ def ler_metadados_pdf(conteudo: bytes) -> dict[str, Any]:
     }
 
 
-def dividir_pdf(conteudo: bytes, pagina_inicio: int, pagina_fim: int) -> bytes:
-    """Recorta um intervalo inclusivo de páginas (1-indexado) com pypdf."""
-    leitor = PdfReader(io.BytesIO(conteudo))
-    total = len(leitor.pages)
-    if pagina_inicio < 1 or pagina_fim > total or pagina_inicio > pagina_fim:
-        raise ValueError(f"intervalo inválido ({pagina_inicio}..{pagina_fim}) para {total} páginas")
-    escritor = PdfWriter()
-    for indice in range(pagina_inicio - 1, pagina_fim):
-        escritor.add_page(leitor.pages[indice])
-    saida = io.BytesIO()
-    escritor.write(saida)
-    return saida.getvalue()
-
-
-def juntar_pdfs(documentos: Sequence[bytes]) -> bytes:
-    """Concatena múltiplos PDFs em um único arquivo com pypdf."""
-    if not documentos:
-        raise ValueError("informe ao menos um PDF para juntar")
-    escritor = PdfWriter()
-    for doc in documentos:
-        leitor = PdfReader(io.BytesIO(doc))
-        for pagina in leitor.pages:
-            escritor.add_page(pagina)
-    saida = io.BytesIO()
-    escritor.write(saida)
-    return saida.getvalue()
-
-
-def rotacionar_pdf(conteudo: bytes, angulo: int, paginas: Sequence[int] | None = None) -> bytes:
-    """Rotaciona páginas selecionadas (ou todas) em múltiplos de 90 graus com pypdf."""
-    if angulo % 90 != 0:
-        raise ValueError("o ângulo de rotação precisa ser múltiplo de 90")
-    leitor = PdfReader(io.BytesIO(conteudo))
-    alvo = set(paginas) if paginas is not None else set(range(1, len(leitor.pages) + 1))
-    escritor = PdfWriter()
-    for numero, pagina in enumerate(leitor.pages, start=1):
-        if numero in alvo:
-            pagina.rotate(angulo)
-        escritor.add_page(pagina)
-    saida = io.BytesIO()
-    escritor.write(saida)
-    return saida.getvalue()
-
-
 def _extrair_texto_pymupdf(conteudo: bytes) -> list[str]:
     """Extração nativa rápida página a página com PyMuPDF."""
     with pymupdf.open(stream=conteudo, filetype="pdf") as doc:
@@ -97,19 +50,15 @@ def _extrair_texto_pymupdf(conteudo: bytes) -> list[str]:
 
 def _extrair_tabelas_e_layout_pdfplumber(
     conteudo: bytes,
-    *,
-    incluir_palavras: bool = False,
-    preservar_layout: bool = False,
-) -> tuple[list[str], list[TabelaExtraida], list[CaixaPalavra]]:
-    """Extrai texto com layout, tabelas estruturadas e caixas delimitadoras com pdfplumber."""
+) -> tuple[list[str], list[TabelaExtraida]]:
+    """Extrai texto e tabelas estruturadas com pdfplumber."""
     textos: list[str] = []
     tabelas: list[TabelaExtraida] = []
-    palavras: list[CaixaPalavra] = []
     indice_tabela = 0
 
     with pdfplumber.open(io.BytesIO(conteudo)) as pdf:
         for num_pagina, pagina in enumerate(pdf.pages, start=1):
-            texto_pag = pagina.extract_text(layout=preservar_layout) or ""
+            texto_pag = pagina.extract_text() or ""
             textos.append(texto_pag.strip())
 
             for bruta in pagina.extract_tables() or []:
@@ -132,20 +81,7 @@ def _extrair_tabelas_e_layout_pdfplumber(
                     )
                 )
 
-            if incluir_palavras:
-                for p in pagina.extract_words() or []:
-                    palavras.append(
-                        CaixaPalavra(
-                            texto=str(p["text"]),
-                            x0=float(p["x0"]),
-                            y0=float(p["top"]),
-                            x1=float(p["x1"]),
-                            y1=float(p["bottom"]),
-                            pagina=num_pagina,
-                        )
-                    )
-
-    return textos, tabelas, palavras
+    return textos, tabelas
 
 
 def converter_paginas_para_imagens(
@@ -191,8 +127,6 @@ async def extrair_pdf(
     nome_original: str,
     tipo_mime: str = "application/pdf",
     motor_ocr: MotorOCR | None = None,
-    incluir_palavras: bool = False,
-    preservar_layout: bool = False,
     min_caracteres_pagina: int | None = None,
 ) -> ResultadoExtracao:
     """Extrai texto, tabelas, metadados e aplica OCR automático nas páginas escaneadas."""
@@ -205,11 +139,8 @@ async def extrair_pdf(
 
     metadados = await asyncio.to_thread(ler_metadados_pdf, conteudo)
     textos_fitz = await asyncio.to_thread(_extrair_texto_pymupdf, conteudo)
-    textos_plumber, tabelas, palavras = await asyncio.to_thread(
-        _extrair_tabelas_e_layout_pdfplumber,
-        conteudo,
-        incluir_palavras=incluir_palavras,
-        preservar_layout=preservar_layout,
+    textos_plumber, tabelas = await asyncio.to_thread(
+        _extrair_tabelas_e_layout_pdfplumber, conteudo
     )
 
     total_paginas = max(len(textos_fitz), len(textos_plumber), int(metadados["total_paginas"]))
@@ -220,9 +151,9 @@ async def extrair_pdf(
     for numero in range(1, total_paginas + 1):
         t_fitz = textos_fitz[numero - 1] if numero <= len(textos_fitz) else ""
         t_plumber = textos_plumber[numero - 1] if numero <= len(textos_plumber) else ""
-        # Quando o layout visual é pedido ou pdfplumber traz substancialmente mais conteúdo,
-        # preferimos a saída do pdfplumber; caso contrário ficamos com a extração rápida do PyMuPDF.
-        if (preservar_layout and t_plumber) or len(t_plumber) > len(t_fitz) + 20:
+        # Quando o pdfplumber traz substancialmente mais conteúdo, preferimos a saída dele; caso
+        # contrário ficamos com a extração rápida do PyMuPDF.
+        if len(t_plumber) > len(t_fitz) + 20:
             escolhido, metodo_pag = t_plumber, "pdfplumber"
             usou_pdfplumber_layout = True
         else:
@@ -247,6 +178,7 @@ async def extrair_pdf(
         paginas_para_ocr = paginas_para_ocr[: cfg.ocr_max_paginas]
 
     usou_ocr = False
+    parcial = False
     if paginas_para_ocr and motor_ocr is not None:
         imagens: dict[int, Image.Image] = {}
         try:
@@ -270,6 +202,7 @@ async def extrair_pdf(
                 resultado_ocr = await motor_ocr.reconhecer_imagem(imagem)
             except Exception as erro_ocr:
                 avisos.append(f"OCR falhou na página {numero}: {erro_ocr}")
+                parcial = True
                 continue
             texto_ocr = resultado_ocr.texto.strip()
             if texto_ocr:
@@ -292,7 +225,7 @@ async def extrair_pdf(
         inconsistencias.append("nenhum texto extraído do PDF")
 
     metodos: list[str] = ["pypdf", "pymupdf"]
-    if tabelas or usou_pdfplumber_layout or incluir_palavras:
+    if tabelas or usou_pdfplumber_layout:
         metodos.append("pdfplumber")
     if usou_ocr:
         metodos.append("pdf2image+ocr")
@@ -306,11 +239,11 @@ async def extrair_pdf(
         tipo_mime=tipo_mime,
         formato="pdf",
         sucesso=True,
+        parcial=parcial,
         metodo="+".join(metodos),
         texto_completo="\n\n".join(t.texto for t in trechos if t.texto),
         trechos=trechos,
         tabelas=tabelas,
-        palavras=palavras,
         metadados=metadados,
         inconsistencias=inconsistencias,
         avisos=avisos,

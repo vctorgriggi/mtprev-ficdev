@@ -9,6 +9,7 @@ import asyncio
 import hashlib
 import logging
 from pathlib import PurePosixPath
+from typing import Any
 
 from plataforma.ingestao.audio import TranscritorAudio, extrair_audio
 from plataforma.ingestao.contratos import ResultadoExtracao, TrechoExtraido
@@ -102,6 +103,16 @@ async def extrair_imagem(
     )
 
 
+def _sem_nulos(valor: Any) -> Any:
+    if isinstance(valor, str):
+        return valor.replace("\x00", "")
+    if isinstance(valor, list):
+        return [_sem_nulos(v) for v in valor]
+    if isinstance(valor, dict):
+        return {k: _sem_nulos(v) for k, v in valor.items()}
+    return valor
+
+
 async def extrair_anexo(
     conteudo: bytes,
     *,
@@ -110,11 +121,30 @@ async def extrair_anexo(
     sha256: str | None = None,
     motor_ocr: MotorOCR | None = None,
     transcritor: TranscritorAudio | None = None,
-    incluir_palavras_pdf: bool = False,
-    preservar_layout_pdf: bool = False,
-    diarizar_audio: bool = False,
 ) -> ResultadoExtracao:
     """Extrai conteúdo estruturado e rastreável de um anexo sem interromper o serviço em falhas."""
+    resultado = await _extrair_anexo(
+        conteudo,
+        nome_original=nome_original,
+        tipo_mime=tipo_mime,
+        sha256=sha256,
+        motor_ocr=motor_ocr,
+        transcritor=transcritor,
+    )
+    # O Postgres recusa \x00 em texto e JSONB: um PDF ou planilha com o caractere derrubaria o
+    # pedido inteiro ao gravar a leitura ou o dicionário.
+    return ResultadoExtracao.model_validate(_sem_nulos(resultado.model_dump(mode="json")))
+
+
+async def _extrair_anexo(
+    conteudo: bytes,
+    *,
+    nome_original: str,
+    tipo_mime: str,
+    sha256: str | None,
+    motor_ocr: MotorOCR | None,
+    transcritor: TranscritorAudio | None,
+) -> ResultadoExtracao:
     hash_arquivo = sha256 or hashlib.sha256(conteudo).hexdigest()
     formato = detectar_formato(nome_original, tipo_mime)
 
@@ -126,8 +156,6 @@ async def extrair_anexo(
                 nome_original=nome_original,
                 tipo_mime=tipo_mime,
                 motor_ocr=motor_ocr,
-                incluir_palavras=incluir_palavras_pdf,
-                preservar_layout=preservar_layout_pdf,
             )
         if formato == "docx":
             return await asyncio.to_thread(
@@ -168,7 +196,6 @@ async def extrair_anexo(
                 nome_original=nome_original,
                 tipo_mime=tipo_mime,
                 transcritor=transcritor,
-                diarizar=diarizar_audio,
             )
         if formato == "imagem":
             return await extrair_imagem(

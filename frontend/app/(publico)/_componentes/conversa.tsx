@@ -168,11 +168,15 @@ function Pedido({
 
 function Resposta({
   id,
+  mensagem,
+  chavePedido,
   orientacao,
   servicos,
   palavras,
 }: {
   id: string;
+  mensagem: number;
+  chavePedido: string;
   orientacao: Orientacao;
   servicos: readonly ServicoDoPedido[];
   /** O que a pessoa escreveu até esta resposta: o começo do texto do pedido. */
@@ -209,6 +213,8 @@ function Resposta({
       {pedindo && comCatalogo ? (
         <div className="mt-4 border-t border-border pt-4">
           <PedidoNaConversa
+            mensagem={mensagem}
+            chave={chavePedido}
             servicos={servicos}
             servicoInicial={
               servico && viraPedido(servico.codigo) ? servico.codigo : ''
@@ -323,6 +329,8 @@ export function Conversa({
           >
             <Resposta
               id={`${id}-${m.id}`}
+              mensagem={m.id}
+              chavePedido={m.chavePedido}
               orientacao={m.orientacao}
               servicos={servicos}
               palavras={palavrasAte(mensagens, i)}

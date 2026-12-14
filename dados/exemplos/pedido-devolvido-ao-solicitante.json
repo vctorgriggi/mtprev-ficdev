@@ -1,0 +1,131 @@
+{
+  "protocolo": "MTP-2026-000072",
+  "servico_codigo": "MTP03",
+  "situacao": "aguardando_complementacao",
+  "canal": "area_segurado",
+  "criada_em": "2026-12-13T17:53:06.112649Z",
+  "atualizada_em": "2026-12-13T17:53:36.226636Z",
+  "texto_original": "Quero incluir a minha filha de 17 anos como dependente na pensão que recebo.",
+  "historico": [
+    {
+      "de": null,
+      "para": "recebida",
+      "ator_tipo": "solicitante",
+      "perfil": null,
+      "justificativa": null,
+      "em": "2026-12-13T17:53:06.112649Z"
+    },
+    {
+      "de": "recebida",
+      "para": "em_processamento",
+      "ator_tipo": "sistema",
+      "perfil": null,
+      "justificativa": null,
+      "em": "2026-12-13T17:53:06.435979Z"
+    },
+    {
+      "de": "em_processamento",
+      "para": "aguardando_revisao",
+      "ator_tipo": "agente",
+      "perfil": null,
+      "justificativa": null,
+      "em": "2026-12-13T17:53:06.460414Z"
+    },
+    {
+      "de": "aguardando_revisao",
+      "para": "aguardando_complementacao",
+      "ator_tipo": "humano",
+      "perfil": "atendente",
+      "justificativa": "Para a análise andar, faltam os documentos listados.",
+      "em": "2026-12-13T17:53:36.226636Z"
+    }
+  ],
+  "arquivos": [],
+  "complementacoes": [],
+  "dicionario": {
+    "esquema_versao": 1,
+    "protocolo": "MTP-2026-000072",
+    "categoria": "MTP08",
+    "dados_extraidos": {
+      "idade_da_filha": {
+        "valor": "17 anos",
+        "origem": {
+          "tipo": "texto_solicitacao",
+          "arquivo_sha256": null,
+          "pagina": null,
+          "linha": null,
+          "trecho": "a minha filha de 17 anos"
+        }
+      },
+      "situacao_do_beneficio": {
+        "valor": "recebe pensão",
+        "origem": {
+          "tipo": "texto_solicitacao",
+          "arquivo_sha256": null,
+          "pagina": null,
+          "linha": null,
+          "trecho": "na pensão que recebo"
+        }
+      }
+    },
+    "verificacoes": [
+      {
+        "regra": "Documentos do checklist do serviço",
+        "resultado": "inconclusivo",
+        "detalhe": "pedido sem anexos; o checklist tem 5 itens"
+      },
+      {
+        "regra": "Serviço escolhido pelo solicitante",
+        "resultado": "inconclusivo",
+        "detalhe": "escolheu MTP03; o texto parece MTP08"
+      },
+      {
+        "regra": "Barreira: todo dado da minuta tem origem",
+        "resultado": "ok",
+        "detalhe": ""
+      }
+    ],
+    "fontes": [
+      {
+        "documento_id": "MTPREV-DOC-13",
+        "titulo": "Decreto nº 1.201, de 17 de dezembro de 2021",
+        "versao": "Consolidado até o Dec. 1.559/2025",
+        "pagina": null,
+        "secao": "Art. 2º",
+        "trecho": "I - o cônjuge, a companheira, o companheiro e o filho não emancipado, de qualquer condição, menor de 21 (vinte e um) anos ou inválido ou que tenha deficiência intelectual ou mental ou deficiência grave;"
+      }
+    ],
+    "pendencias": [],
+    "resultado_proposto": {
+      "conclusao": "O pedido trata de incluir uma dependente em pensão já recebida; a regra geral de dependência pode ser informada, mas faltam dados para confirmar a elegibilidade e o procedimento de inclusão.",
+      "fundamentos": [
+        "O serviço MTP08 é destinado a pensionistas, mas as informações disponíveis não esclarecem o procedimento específico para incluir uma dependente em pensão já concedida.",
+        "A regra consultada prevê como dependente o filho não emancipado menor de 21 anos."
+      ],
+      "leituras_divergentes": []
+    },
+    "minuta_resposta": "A regra geral considera dependente o filho não emancipado menor de 21 anos. Como você já recebe a pensão, não tenho confirmação do procedimento para incluir outra dependente depois da concessão. Para verificar o caso, precisamos saber se sua filha é filha do servidor falecido, se é emancipada e quando a pensão foi concedida.",
+    "versao": 1,
+    "situacao": "aguardando_complementacao",
+    "revisao": {
+      "decisao": "aguardando_complementacao",
+      "responsavel_id": "atendente",
+      "perfil": "atendente",
+      "em": "2026-12-13T17:53:36.229861Z",
+      "versao_revisada": 1,
+      "justificativa": "Para a análise andar, faltam os documentos listados.",
+      "pendencias": [
+        "Documentos do checklist do serviço"
+      ]
+    },
+    "edicao": null
+  },
+  "solicitante": {
+    "cpf": "00000000301",
+    "verificado": true,
+    "cadastro": {
+      "matricula": "DEMO-0003",
+      "nome": "Demonstração · Pensionista"
+    }
+  }
+}

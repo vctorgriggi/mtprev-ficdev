@@ -24,7 +24,7 @@ S = CodigoServico
 def test_monta_a_fila_com_anexos_que_o_site_aceitaria(tmp_path: Path) -> None:
     pedidos = fila_demo.montar(tmp_path, quantos=10)
 
-    assert len(pedidos) == 10 + len(fila_demo.PERGUNTAS) + 1
+    assert len(pedidos) == 10 + len(fila_demo.PERGUNTAS) + 1 + len(fila_demo.PEDIDOS_DAS_CONTAS)
     assert len({p.chave for p in pedidos}) == len(pedidos)
     com_anexo = [p for p in pedidos if p.arquivos]
     assert len(com_anexo) == 10
@@ -32,6 +32,13 @@ def test_monta_a_fila_com_anexos_que_o_site_aceitaria(tmp_path: Path) -> None:
     assert {a.tipo_mime for p in com_anexo for a in p.arquivos} == {"application/pdf"}
     assert all(p.matricula is None for p in com_anexo if p.servico is S.MTP03)
     assert any(p.matricula for p in com_anexo) and any(p.cpf for p in com_anexo)
+    # Cada conta de demonstração tem um pedido para responder e outro para avaliar.
+    contas = {p.matricula for p in fila_demo.PEDIDOS_DAS_CONTAS}
+    for conta in contas:
+        chaves = [p.chave for p in fila_demo.PEDIDOS_DAS_CONTAS if p.matricula == conta]
+        decisoes = sorted(fila_demo.ROTEIROS[c].decisao for c in chaves)
+        assert decisoes == ["aprovar", "pedir"]
+        assert all(fila_demo.ROTEIROS[c].nota is None for c in chaves)
     (recado,) = [p for p in pedidos if p.fala]
     assert recado.texto == ""
     # Intercalados: as perguntas não ficam todas no fim da fila.

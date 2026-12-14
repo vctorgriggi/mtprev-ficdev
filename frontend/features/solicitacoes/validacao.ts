@@ -7,6 +7,10 @@ import {
   PROTOCOLO,
 } from './tipos';
 
+/** O limite da API para o texto do pedido, da complementação e da minuta (`max_length`). */
+export const TEXTO_MAXIMO = 5000;
+const TEXTO_LONGO = 'Use no máximo 5.000 caracteres.';
+
 export interface CamposPedido {
   servico: string;
   texto: string;
@@ -33,7 +37,7 @@ export function validarPedido(
     erros.texto = 'Escreva o que você precisa ou envie um áudio.';
   else if (texto && texto.length < 3)
     erros.texto = 'Conte em poucas palavras o que você precisa.';
-  else if (texto.length > 5000) erros.texto = 'Use no máximo 5.000 caracteres.';
+  else if (texto.length > TEXTO_MAXIMO) erros.texto = TEXTO_LONGO;
   if (cpf && cpf.length !== 11) erros.cpf = 'O CPF tem 11 números.';
 
   if (Object.keys(erros).length > 0 || !ehCodigoServico(campos.servico))
@@ -106,7 +110,7 @@ export function erroNasPendencias(pendencias: string[]): string | null {
 export function erroNaMinuta(texto: string): string | null {
   const t = texto.trim();
   if (!t) return 'Escreva a resposta que vai para o solicitante.';
-  if (t.length > 5000) return 'Use no máximo 5.000 caracteres.';
+  if (t.length > TEXTO_MAXIMO) return TEXTO_LONGO;
   return null;
 }
 
@@ -118,6 +122,6 @@ export function erroNaComplementacao(
   const t = texto.trim();
   if (!t && arquivos === 0)
     return 'Escreva o que falta ou escolha ao menos um arquivo.';
-  if (t.length > 5000) return 'Use no máximo 5.000 caracteres.';
+  if (t.length > TEXTO_MAXIMO) return TEXTO_LONGO;
   return null;
 }

@@ -28,6 +28,7 @@ import { ROTULO_PERFIL } from '@/features/autenticacao/tipos';
 import { nomesDosServicos } from '@/features/servicos/api';
 import { obterSolicitacao } from '@/features/solicitacoes/api';
 import {
+  descreverOrigem,
   orientacao,
   resumoDasVerificacoes,
 } from '@/features/solicitacoes/ficha';
@@ -152,9 +153,11 @@ function SecaoResposta({
  */
 function SecaoConferencia({
   minuta,
+  anexos,
   decidindo,
 }: {
   minuta: Minuta;
+  anexos: Anexo[];
   decidindo: boolean;
 }) {
   const atencao = decidindo ? resumoDasVerificacoes(minuta.verificacoes) : null;
@@ -165,6 +168,38 @@ function SecaoConferencia({
           {atencao.texto}
         </Alert>
       )}
+      {minuta.dados.length > 0 && (
+        <>
+          <TituloSecao nivel="h3">Dados extraídos</TituloSecao>
+          <Stack component="dl" spacing={1.5} sx={{ m: 0 }}>
+            {minuta.dados.map((d) => (
+              <div key={d.campo}>
+                <Typography
+                  component="dt"
+                  variant="body2"
+                  color="textSecondary"
+                >
+                  {d.campo}
+                </Typography>
+                <Typography component="dd" sx={{ m: 0 }}>
+                  {d.valor === null ? '—' : String(d.valor)}
+                </Typography>
+                <Typography
+                  component="dd"
+                  variant="body2"
+                  color="textSecondary"
+                  sx={{ m: 0 }}
+                >
+                  {descreverOrigem(d.origem, anexos)}
+                  {d.origem.trecho && `: “${d.origem.trecho}”`}
+                </Typography>
+              </div>
+            ))}
+          </Stack>
+          <Divider sx={{ my: 3 }} />
+        </>
+      )}
+
       {minuta.verificacoes.length > 0 && (
         <>
           <Verificacoes verificacoes={minuta.verificacoes} />
@@ -385,6 +420,7 @@ async function Ficha({
           {s.minuta && (
             <SecaoConferencia
               minuta={s.minuta}
+              anexos={s.anexos}
               decidindo={decisoes.length > 0}
             />
           )}

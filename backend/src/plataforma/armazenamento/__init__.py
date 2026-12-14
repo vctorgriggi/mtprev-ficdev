@@ -4,6 +4,8 @@ import hashlib
 from pathlib import Path
 from typing import Protocol
 
+from plataforma.config import configuracao
+
 
 class Armazenamento(Protocol):
     def salvar(self, conteudo: bytes) -> str: ...
@@ -35,3 +37,8 @@ class ArmazenamentoLocal:
 
     def existe(self, sha256: str) -> bool:
         return self._caminho(sha256).exists()
+
+
+def dos_anexos() -> ArmazenamentoLocal:
+    """Onde a API grava e o worker lê os anexos dos pedidos."""
+    return ArmazenamentoLocal(configuracao().arquivos_dir / "anexos")

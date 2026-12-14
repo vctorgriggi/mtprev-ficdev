@@ -11,7 +11,6 @@ Usa:
 import csv
 import io
 import json
-from collections.abc import Sequence
 from typing import Any
 
 import pandas as pd
@@ -21,7 +20,9 @@ from plataforma.ingestao.contratos import ResultadoExtracao, TabelaExtraida, Tre
 _LIMITE_TRECHOS_TABULARES = 200
 
 
-def _decodificar_texto(conteudo: bytes) -> str:
+def decodificar_texto(conteudo: bytes) -> str:
+    """UTF-8, com ou sem BOM; senão Windows-1252, como o Excel em português salva o CSV. O que
+    não for nenhum dos dois levanta UnicodeDecodeError."""
     try:
         return conteudo.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -86,38 +87,6 @@ def _analisar_qualidade_dataframe(
     return resumo, inconsistencias
 
 
-def agrupar_dataframe(
-    df: pd.DataFrame,
-    coluna_grupo: str,
-    coluna_valor: str | None = None,
-) -> pd.DataFrame:
-    """Agrupa registros via pandas.groupby com contagem ou soma/média numérica."""
-    limpo = _limpar_dataframe(df)
-    if coluna_valor is None:
-        return limpo.groupby(coluna_grupo, dropna=False).size().reset_index(name="contagem")
-    return (
-        limpo.groupby(coluna_grupo, dropna=False)[coluna_valor]
-        .agg(["count", "sum", "mean"])
-        .reset_index()
-    )
-
-
-def exportar_csv_registros(
-    registros: Sequence[dict[str, Any]],
-    *,
-    delimitador: str = ";",
-) -> str:
-    """Serializa registros estruturados em CSV usando csv.DictWriter."""
-    if not registros:
-        return ""
-    campos = list(registros[0].keys())
-    saida = io.StringIO()
-    escritor = csv.DictWriter(saida, fieldnames=campos, delimiter=delimitador, lineterminator="\n")
-    escritor.writeheader()
-    escritor.writerows(registros)
-    return saida.getvalue()
-
-
 def _valor_str(valor: Any) -> str:
     if valor is None or (isinstance(valor, float) and pd.isna(valor)):
         return ""
@@ -137,7 +106,7 @@ def extrair_csv(
     tipo_mime: str = "text/csv",
 ) -> ResultadoExtracao:
     """Extrai registros de CSV com csv.DictReader (origem por linha) e análise via pandas."""
-    texto = _decodificar_texto(conteudo)
+    texto = decodificar_texto(conteudo)
     delimitador = _detectar_delimitador(texto)
     avisos: list[str] = []
 
@@ -308,7 +277,7 @@ def extrair_json(
     tipo_mime: str = "application/json",
 ) -> ResultadoExtracao:
     """Lê, valida e normaliza arquivos JSON com detecção de nulos e inconsistências."""
-    texto = _decodificar_texto(conteudo)
+    texto = decodificar_texto(conteudo)
     dado = json.loads(texto)
     trechos: list[TrechoExtraido] = []
     tabelas: list[TabelaExtraida] = []

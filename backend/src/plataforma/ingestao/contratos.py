@@ -16,17 +16,6 @@ class _Base(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class CaixaPalavra(_Base):
-    """Coordenada de palavra em página PDF (extraída via pdfplumber)."""
-
-    texto: str
-    x0: float
-    y0: float
-    x1: float
-    y1: float
-    pagina: int = Field(ge=1)
-
-
 class TabelaExtraida(_Base):
     """Tabela estruturada obtida de PDF, DOCX, CSV ou XLSX."""
 
@@ -82,7 +71,6 @@ class ResultadoOCR(_Base):
     texto: str
     provedor: str
     confianca: float | None = Field(default=None, ge=0.0, le=1.0)
-    tabelas_html: list[str] = Field(default_factory=list)
     detalhes: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -101,7 +89,6 @@ class ResultadoTranscricao(_Base):
     texto: str
     modelo: str
     formato_saida: str = "text"
-    legendas: str | None = None
     segmentos: list[SegmentoAudio] = Field(default_factory=list)
     duracao_s: float | None = Field(default=None, ge=0.0)
 
@@ -124,12 +111,13 @@ class ResultadoExtracao(_Base):
     tipo_mime: str
     formato: str
     sucesso: bool
+    # Lida em parte por uma falha que pode passar (OCR em nuvem fora do ar): não vai ao cache.
+    parcial: bool = False
     metodo: str
     erro: str | None = None
     texto_completo: str = ""
     trechos: list[TrechoExtraido] = Field(default_factory=list)
     tabelas: list[TabelaExtraida] = Field(default_factory=list)
-    palavras: list[CaixaPalavra] = Field(default_factory=list)
     metadados: dict[str, Any] = Field(default_factory=dict)
     inconsistencias: list[str] = Field(default_factory=list)
     avisos: list[str] = Field(default_factory=list)

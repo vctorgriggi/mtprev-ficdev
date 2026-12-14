@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any, ClassVar
@@ -14,7 +15,7 @@ from plataforma.agente.modelo import proponente_configurado
 from plataforma.agente.processar import processar
 from plataforma.api.fila import FilaArq
 from plataforma.aplicacao import acervo, revisao, solicitacoes
-from plataforma.armazenamento import ArmazenamentoLocal
+from plataforma.armazenamento import dos_anexos
 from plataforma.auditoria.registro import auditar
 from plataforma.canais.whatsapp.config import config_whatsapp
 from plataforma.canais.whatsapp.tarefas import atender_whatsapp, avisar_whatsapp
@@ -28,12 +29,16 @@ from plataforma.persistencia.sessao import fabrica_sessoes
 log = logging.getLogger(__name__)
 
 TENTATIVAS = 3
+PRAZO_DO_JOB_S = 300
+# Antes do prazo do arq: estourado o dele, o job morre sem nova tentativa e o pedido fica em
+# em_processamento até o resultado expirar. Estourado o nosso, vale a regra das tentativas.
+PRAZO_DO_PROCESSAMENTO_S = PRAZO_DO_JOB_S - 30
 
 
 async def ao_iniciar(ctx: dict[str, Any]) -> None:
     mostrar_logs()
     cfg = configuracao()
-    ctx["armazenamento"] = ArmazenamentoLocal(cfg.arquivos_dir / "anexos")
+    ctx["armazenamento"] = dos_anexos()
     ctx["motor_ocr"] = ocr_disponivel()
     if cfg.openai_api_key is None:
         log.warning("sem OPENAI_API_KEY: as solicitações param em em_processamento")
@@ -62,15 +67,16 @@ async def iniciar_processamento(ctx: dict[str, Any], protocolo: str) -> str:
             return "em_processamento"
         tentativa = int(ctx.get("job_try", 1))
         try:
-            await processar(
-                sessao,
-                solicitacao,
-                proponente,
-                tentativa,
-                armazenamento=ctx.get("armazenamento"),
-                motor_ocr=ctx.get("motor_ocr"),
-                transcritor=ctx.get("transcritor"),
-            )
+            async with asyncio.timeout(PRAZO_DO_PROCESSAMENTO_S):
+                await processar(
+                    sessao,
+                    solicitacao,
+                    proponente,
+                    tentativa,
+                    armazenamento=ctx.get("armazenamento"),
+                    motor_ocr=ctx.get("motor_ocr"),
+                    transcritor=ctx.get("transcritor"),
+                )
         except Exception:
             if tentativa < TENTATIVAS:
                 log.warning("agente falhou em %s (tentativa %s)", protocolo, tentativa)
@@ -149,6 +155,10 @@ async def atualizar_acervo(ctx: dict[str, Any], identificador: str, coletar: boo
 
 _PEDEM_O_AGENTE = {SituacaoSolicitacao.RECEBIDA, SituacaoSolicitacao.EM_CORRECAO}
 _PEDEM_PROCESSAMENTO = _PEDEM_O_AGENTE | {SituacaoSolicitacao.EM_PROCESSAMENTO}
+VARRIDAS = frozenset(_PEDEM_PROCESSAMENTO | {SituacaoSolicitacao.APROVADA})
+# Onde o pedido para até alguém agir. Reprovada não para: a revisão a leva de volta à fila do
+# analista na mesma transação.
+PARADAS = frozenset(SituacaoSolicitacao) - VARRIDAS - {SituacaoSolicitacao.REPROVADA}
 # Mais que o intervalo entre o commit da API e o enfileiramento; o id do job evita o segundo.
 PARADO_HA = timedelta(minutes=2)
 
@@ -160,9 +170,7 @@ async def varrer_parados(ctx: dict[str, Any]) -> int:
     fila = FilaArq(ctx["redis"])
     limite = datetime.now(UTC) - PARADO_HA
     async with fabrica_sessoes()() as sessao:
-        parados = await solicitacoes.paradas(
-            sessao, _PEDEM_PROCESSAMENTO | {SituacaoSolicitacao.APROVADA}, antes_de=limite
-        )
+        parados = await solicitacoes.paradas(sessao, VARRIDAS, antes_de=limite)
     for s in parados:
         if s.situacao is SituacaoSolicitacao.APROVADA:
             await fila.entregar(s.protocolo, solicitacoes.rodada(s))
@@ -183,4 +191,4 @@ class Configuracoes:
     on_startup = ao_iniciar
     redis_settings = RedisSettings.from_dsn(configuracao().redis_url)
     max_tries = TENTATIVAS
-    job_timeout = 300
+    job_timeout = PRAZO_DO_JOB_S

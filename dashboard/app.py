@@ -12,6 +12,7 @@ from api import COOKIE_SESSAO, Cliente, Falha, FalhaDaApi, Filtros, Quadro, Resu
 from apresentacao import (
     SITUACOES,
     SITUACOES_SOLICITACAO,
+    colunas_em_cartao,
     colunas_numericas,
     destaque,
     link_na_mesma_aba,
@@ -110,17 +111,20 @@ def como_se_calcula(quadro: Quadro) -> None:
 
 def mostrar_destaque(quadro: Quadro) -> None:
     """Uma linha de cartões, um por coluna do quadro; o número já vem calculado da API."""
+    cartoes = colunas_em_cartao(quadro)
+    if not cartoes:
+        # Destaque novo na API sem rótulos aqui: sai como tabela em vez de derrubar a página.
+        mostrar(quadro)
+        return
     st.subheader(quadro["titulo"])
     st.caption(quadro["descricao"])
     if not quadro["linhas"]:
         st.info("Sem dados para este recorte.")
         return
     [linha] = quadro["linhas"]
-    rotulos = _CARTOES.get(quadro["nome"], {})
-    colunas = [c for c in quadro["colunas"] if c["nome"] in rotulos]
-    for coluna, lugar in zip(colunas, st.columns(len(colunas)), strict=True):
+    for (coluna, rotulo), lugar in zip(cartoes, st.columns(len(cartoes)), strict=True):
         lugar.metric(
-            rotulos[coluna["nome"]],
+            rotulo,
             destaque(linha.get(coluna["nome"]), coluna),
             help=coluna["titulo"],
             border=True,
@@ -155,24 +159,6 @@ def mostrar(quadro: Quadro) -> None:
 _LEGENDAS = {
     "solicitacoes_por_situacao": "O gráfico mostra só as não respondidas; a tabela traz todas.",
     "tempo_de_processamento": "Barra: mediana de dias. Traço: prazo da Carta, quando há.",
-}
-
-# Os cartões do topo, com rótulo curto: o título inteiro da coluna vai na dica do cartão. As
-# outras colunas (os denominadores) ficam no "Como se calcula" e na API.
-_CARTOES = {
-    "resumo_solicitacoes": {
-        "recebidas": "Recebidas",
-        "pendentes": "Pendentes",
-        "taxa_reprovacao": "Reprovação",
-        "mediana_dias": "Tempo mediano",
-        "taxa_no_prazo": "No prazo da Carta",
-    },
-    "resumo_atendimentos": {
-        "atendimentos": "Atendimentos",
-        "taxa_resolucao": "Resolução",
-        "taxa_satisfacao": "Satisfação",
-        "participacao_digital": "Digital",
-    },
 }
 
 

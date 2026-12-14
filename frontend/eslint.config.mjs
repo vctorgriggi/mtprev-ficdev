@@ -95,4 +95,14 @@ export default defineConfig([
       ],
     },
   },
+  // A mesma regra substitui a anterior em vez de somar: core/publico leva as duas proibições.
+  {
+    files: ['core/publico/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [ESQUEMA_CRU, MUI_NO_PUBLICO, FEATURES_EM_CORE] },
+      ],
+    },
+  },
 ]);

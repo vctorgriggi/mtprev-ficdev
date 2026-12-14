@@ -28,6 +28,22 @@ export const EXTENSOES_ACEITAS = [
   ...EXTENSOES_AUDIO,
 ] as const;
 
+/** "a, b ou c". */
+export const enumerar = (itens: readonly string[]): string =>
+  itens.length < 2
+    ? (itens[0] ?? '')
+    : `${itens.slice(0, -1).join(', ')} ou ${itens.at(-1)}`;
+
+/** O limite de cada anexo como a tela o diz: "10 MB". */
+export const LIMITE_POR_ANEXO = `${ANEXO_MAX_BYTES / (1024 * 1024)} MB`;
+export const NOMES_DOCUMENTOS = [
+  'PDF',
+  'Word (.docx)',
+  'Excel (.xlsx)',
+  'CSV',
+  'JSON',
+] as const;
+
 export const MOTIVOS_RECUSA = [
   'formato_nao_aceito',
   'extensao_nao_confere',
@@ -40,12 +56,11 @@ export const MOTIVOS_RECUSA = [
 export type MotivoRecusa = (typeof MOTIVOS_RECUSA)[number];
 
 const FRASE_MOTIVO: Record<MotivoRecusa, string> = {
-  formato_nao_aceito:
-    'formato não aceito. Envie PDF, Word (.docx), Excel (.xlsx), CSV, JSON ou áudio.',
+  formato_nao_aceito: `formato não aceito. Envie ${enumerar([...NOMES_DOCUMENTOS, 'áudio'])}.`,
   extensao_nao_confere:
     'o conteúdo não é do tipo que o nome indica. Salve de novo no formato certo.',
   vazio: 'o arquivo está vazio.',
-  grande_demais: 'passa de 10 MB.',
+  grande_demais: `passa de ${LIMITE_POR_ANEXO}.`,
   corrompido: 'não foi possível abrir o arquivo. Ele pode estar corrompido.',
   protegido_por_senha: 'o arquivo tem senha. Envie uma cópia sem senha.',
   muitos_arquivos: `passa do limite de ${ANEXOS_POR_PEDIDO} arquivos por pedido.`,

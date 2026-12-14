@@ -9,7 +9,6 @@ Os requisitos estão em [requisitos/](../requisitos/projeto-final-requisitos.md)
 | **Portal público** (Next.js) | Cidadão sem login | Catálogo de serviços, página de cada serviço gerada do acervo (documentos exigidos, prazo, canal, fonte), simulador de aposentadoria, chatbot de orientação, consulta de andamento por protocolo com verificação de identidade |
 | **Área do segurado** (mesmo Next, com login) | Segurado, com o CPF do cadastro | Nova solicitação (texto, áudio e anexos), minhas solicitações com linha do tempo, complementar pendência, ler e ouvir a resposta aprovada (TTS), avaliar o atendimento |
 | **Painel privado** (Next, `/painel`) | Servidores do MTPrev, por perfil (seção 2) | Fila de solicitações, ficha com extração e origem, verificações, fontes do RAG, dicionário de resposta, minuta editável, decisão; dashboard; relatório gerencial; acervo; auditoria |
-| **WhatsApp** (Evolution API → FastAPI) | Cidadão | O mesmo agente do site: orientação pelo RAG, andamento por protocolo com verificação, aviso de resposta aprovada, envio de áudio e de documento para uma solicitação existente. Só na demonstração |
 
 O login do segurado imita o MT Login/gov.br com contas fictícias; não integra com nenhum serviço real.
 
@@ -39,15 +38,14 @@ A aprovação de relatório não aprova solicitação individual (RF09). São pe
 
 ```
 recebida → em_processamento → aguardando_revisao → aprovada → respondida
-              │      ▲                 │
-              ▼      │                 ├─→ reprovada / em_correcao ─┐
-  aguardando_complementacao ←──────────┘                           │
-              │                                                     │
-              └──── complementação ──→ em_processamento ←──────────┘
-  qualquer etapa automática ──falha──→ erro_processamento ──retomada──→ em_processamento
+em_processamento → aguardando_complementacao          (o agente vê que falta documento)
+aguardando_revisao → aguardando_complementacao → em_processamento   (a complementação chega)
+aguardando_revisao → em_correcao → em_processamento
+aguardando_revisao → reprovada → aguardando_revisao   (sem a minuta do agente; o analista escreve)
+etapa automática que falha → erro_processamento → em_processamento   (retomada)
 ```
 
-O agente propõe e o código transiciona. Só um humano com perfil `analista_beneficios` move para `aprovada`; só `aprovada` libera a entrega. Editar depois da aprovação gera nova versão e volta para `aguardando_revisao` (RF10).
+O agente propõe e o código transiciona. Só um humano com perfil `analista_beneficios` move para `aprovada`; só `aprovada` libera a entrega, e a entrega sai na hora. Toda edição da minuta acontece antes, em `aguardando_revisao`, e gera nova versão que pede nova aprovação (RF10).
 
 **Relatório gerencial:** filtros → indicadores calculados por SQL → minuta (o modelo só comenta os números que recebe) → fila do `analista_gestao` → aprovado ou reprovado → disponível ao `gestor`.
 
@@ -55,23 +53,9 @@ O agente propõe e o código transiciona. Só um humano com perfil `analista_ben
 
 ## 4. Agente (Agno)
 
-Um agente coordena e as ferramentas fazem o trabalho. Cada ferramenta tem contrato Pydantic de entrada e saída, docstring e teste sem modelo (RF11, Agentes 1 Etapa 2).
-
-| Ferramenta | O que faz | Determinística? |
-|---|---|---|
-| `validar_arquivo` | Formato, tamanho, integridade | Sim |
-| `extrair_conteudo` | Texto, tabelas e campos com origem (página, linha); OCR; transcrição de áudio | Parcial (OCR/STT) |
-| `classificar_solicitacao` | Serviço MTP01–MTP10 ou `outros`/`revisao`, com campos extraídos e ausentes | Modelo, validado por esquema |
-| `consultar_segurado` | Dados funcionais minimizados: sem CPF nem contato para o modelo | Sim |
-| `consultar_solicitacao` | Estado e histórico por protocolo | Sim |
-| `verificar_documentacao` | Checklist do serviço contra os anexos recebidos | Sim (regras em `dominio/`) |
-| `simular_aposentadoria` | Regras de concessão parametrizadas | Sim (YAML da pesquisa) |
-| `buscar_acervo` | Recuperação top-k com metadados e vigência | Sim |
-| `responder_com_fontes` | Geração fundamentada, com abstenção e status de conflito | Modelo |
-| `montar_dicionario_resposta` | Dicionário de resposta versionado (Final §9) | Sim |
-| `gerar_minuta` | Texto da resposta a partir do dicionário | Modelo |
-| `encaminhar_revisao` | Coloca na fila do perfil certo, com motivo | Sim |
-| `calcular_indicadores` / `gerar_minuta_relatorio` | Dashboard e relatório | Sim / Modelo |
+O modelo chama duas ferramentas, `consultar_servico` e `buscar_acervo`; o código faz o resto antes
+e depois dele (extração dos anexos, checklist, barreira, encaminhamento à revisão). A tabela das
+ferramentas, com contrato, teste e evento de auditoria, está em [agente](../agente.md#ferramentas).
 
 Barreira no código, como na Agentes 1 Etapa 3: todo dado que entra na minuta precisa constar da solicitação, dos anexos, das ferramentas ou dos trechos recuperados. Prazo, valor, idade e percentual, em algarismos ou por extenso, precisam constar com o mesmo número e a mesma unidade ("dias corridos" não vira "dias úteis") num trecho citado. Se não constar, a minuta não chega ao revisor e o caso vai para a análise manual.
 
@@ -96,25 +80,28 @@ Há 53 documentos oficiais no manifesto (`dominio/mtprev/acervo/manifesto.yaml`)
 
 ### 5.2 Base operacional: sintética
 
-Criada por nós com gerador de semente fixa, com parâmetros lidos nas fontes. A massa de segurados é 1:1 com a real; as proporções vêm da pesquisa.
+Criada por nós com gerador de semente fixa (`plataforma.geradores`), com os parâmetros lidos nas
+fontes em `dados/geradores/parametros.yaml`. A massa de segurados é 1:1 com a real; as proporções
+vêm da pesquisa.
 
-| Conjunto | Volume proposto | Calibrado por |
+| Conjunto | Volume | Calibrado por |
 |---|---|---|
-| Segurados (cadastro funcional) | **88.371** (1:1 com a massa real): 50.281 ativos, 30.012 aposentados/inativos, 8.078 pensionistas | DRAA 2025: plano, sexo, faixa etária, Poder/órgão, carreira, remuneração e benefício |
-| Vida funcional | Vínculos, tempos e averbações de cada ativo | Distribuições do DRAA; tempo de contribuição sem fonte (lacuna, por isso parametrizado) |
-| Dependentes | Para aposentados e pensionistas | Pensionistas por idade (o tipo de dependente é lacuna) |
-| Solicitações com histórico de estados | ~24 meses (jan/2025–dez/2026), na escala de ~4,3 mil processos/ano mais CTC (~1,6 mil/ano) e averbações (~1,1 mil/ano) | Concessões por tipo, revisões, CTC e averbações por trimestre |
-| Atendimentos (metadados) | ~100 mil, por canal e assunto | 60.177 em 2025, divididos por canal e por assunto |
-| Avaliações de atendimento com texto | Alguns milhares, uma parte com texto gerado por modelo | Satisfação publicada por canal |
-| Casos ricos com arquivos reais | ~300 solicitações com anexos de verdade: PDF textual, PDF digitalizado com ruído, DOCX, XLSX, CSV, JSON, áudio | Checklists de documentos de cada serviço |
-| Conjunto de avaliação com gabarito | ~60 casos: cada serviço × completo, incompleto, ambíguo e adversarial; perguntas de RAG respondíveis, sem resposta e com conflito | Gabarito escrito antes de rodar o modelo (IA Gen 2 §6) |
+| Segurados (cadastro funcional) | **88.371** (1:1 com a massa real): ativos, aposentados e pensionistas | DRAA 2025: plano, sexo, faixa etária, Poder/órgão, carreira, remuneração e benefício |
+| Atendimentos (metadados e avaliação) | 24 meses, por canal, assunto e desfecho | 60.177 em 2025, divididos por canal e por assunto; satisfação publicada por canal |
+| Solicitações com histórico | 24 meses, por serviço e situação | Concessões por tipo, revisões, CTC e averbações por trimestre |
+| Casos com arquivos | 60 por padrão: o pedido de um segurado da massa e os formulários oficiais do serviço preenchidos, digitalizados (PDF ou PNG) ou fotografados (JPEG) | Formulários e checklists de cada serviço |
+| Conjunto de avaliação com gabarito | 22 pedidos e 25 perguntas de RAG (`dados/avaliacao/`): completos, incompletos, ambíguos, adversariais, sem resposta e com conflito | Gabarito escrito antes de rodar o modelo (IA Gen 2 §6) |
+
+Vida funcional e dependentes não são gerados: o tempo de contribuição e o tipo de dependente são
+lacunas da pesquisa.
 
 Regras do gerador:
 
-- nomes, endereços e telefones vêm do Faker `pt_BR`;
-- os CPFs têm dígito verificador **inválido de propósito**, como na Agentes 1, para não coincidir com pessoa real;
-- municípios e órgãos são os reais de MT;
-- textos livres (relatos, reclamações, áudios) são gerados por modelo a partir de fichas estruturadas, e a ficha é o gabarito.
+- nomes vêm de listas em `parametros.yaml`; o que a massa não tem (RG, endereço, telefone, e-mail)
+  é sorteado só no caso com arquivos, com telefone no bloco 90000 e e-mail em `example.com`;
+- os CPFs têm dígito verificador **inválido de propósito**, como na Agentes 1, para não coincidir
+  com pessoa real;
+- municípios e órgãos são os reais de MT.
 
 ## 6. Arquitetura
 
@@ -130,7 +117,6 @@ Monólito modular, não microsserviços. O RF11 exige que estados, permissões e
 | `postgres` | PostgreSQL + pgvector: base operacional, acervo vetorial, camadas de dados, auditoria |
 | `redis` | Fila e cache |
 | volume `arquivos` | Originais preservados (RF02), endereçados por sha256, atrás da interface `armazenamento` (trocável por S3). A imagem `minio/minio` não está mais publicada no Docker Hub |
-| `evolution` | Evolution API v2.3.8, só na demonstração ([canal](../pesquisa/canal-whatsapp.md)) |
 
 ### Camadas de dados
 
@@ -156,18 +142,18 @@ das camadas: o RF11 exige que a mudança de situação seja transação da aplic
 | API OpenAI (LLM, embeddings, STT, TTS) | Sim | Chave do usuário; `gpt-6-luna` no agente (escolha medida com `python -m plataforma.agente.comparar`); `text-embedding-3-large` reduzido a 1536 dimensões, com trechos de 1200 caracteres e 200 de sobreposição (escolha medida com `python -m plataforma.acervo.avaliar`) |
 | Streamlit | Sim | Exigência da disciplina para o dashboard (RF07), sobre as mesmas views `gold`, só leitura: lê `/indicadores` da API com o token do painel, e o perfil é decidido pela API. A revisão da minuta (RF09) fica no painel |
 | Superset | Não | O dashboard é em Streamlit, exigência da disciplina |
-| n8n | Não | A Evolution liga direto no FastAPI; o nó da comunidade não tem trigger no n8n 2.x |
+| n8n | Não | O worker do arq cobre a fila e a varredura; não há canal externo para integrar |
 | MongoDB, Hop, Beam, OpenMetadata | Não | JSONB no Postgres cobre o semiestruturado; as camadas de dados são schemas do Postgres e um comando Python, sem orquestrador |
 
 ## 7. Cobertura dos requisitos
 
 | RF | Onde |
 |---|---|
-| RF01 | Área do segurado, protocolo, consulta com verificação, WhatsApp |
-| RF02–RF03 | `worker` + `validar_arquivo`/`extrair_conteudo` + casos ricos |
+| RF01 | Portal e área do segurado, protocolo, consulta com verificação |
+| RF02–RF03 | Validação na API (`aplicacao/anexos.py`) + `extrair_anexo` no `worker` + casos com formulários |
 | RF04 | Postgres + volume de arquivos por sha256; acervo separado da base operacional |
-| RF05 | Pipeline do acervo + `buscar_acervo`/`responder_com_fontes` |
-| RF06 | Chatbot no portal e no WhatsApp |
+| RF05 | Pipeline do acervo + `buscar_acervo` + barreira |
+| RF06 | Chatbot no portal e na área do segurado |
 | RF07 | Dashboard em Streamlit: 5 tabelas, 5 gráficos, filtros de período, categoria e situação, sobre as views `gold` |
 | RF08–RF09 | Relatório gerencial com fila do `analista_gestao` |
 | RF10 | Dicionário de resposta versionado + aprovação do `analista_beneficios` |

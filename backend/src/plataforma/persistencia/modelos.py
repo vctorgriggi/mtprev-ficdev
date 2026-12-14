@@ -453,6 +453,8 @@ class EventoAuditoriaModelo(Base):
     etapa: Mapped[str] = mapped_column(String(60))
     ferramenta: Mapped[str | None] = mapped_column(String(80))
     ator: Mapped[TipoAtor] = mapped_column(_enum(TipoAtor, "ator"))
+    # O login do servidor quando o ator é humano: quem decidiu ou reescreveu.
+    responsavel: Mapped[str | None] = mapped_column(String(80))
     modelo: Mapped[str | None] = mapped_column(String(60))
     versao_prompt: Mapped[str | None] = mapped_column(String(40))
     # Identificadores dos documentos do acervo que a etapa usou; nunca o texto.

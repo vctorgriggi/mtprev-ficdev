@@ -1,0 +1,2592 @@
+[
+  {
+    "nome": "resumo_solicitacoes",
+    "titulo": "Solicitações em números",
+    "descricao": "Entrada, pendências, decisões do revisor, tempo até a resposta e prazo da Carta.",
+    "usa_filtros": true,
+    "conjunto": "solicitacoes",
+    "forma": "destaque",
+    "colunas": [
+      {
+        "nome": "recebidas",
+        "titulo": "Recebidas",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "pendentes",
+        "titulo": "Pendentes",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "aguardando_complementacao",
+        "titulo": "Aguardando complementação",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "aprovacoes",
+        "titulo": "Aprovações",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "reprovacoes",
+        "titulo": "Reprovações",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "taxa_reprovacao",
+        "titulo": "Taxa de reprovação",
+        "tipo": "taxa"
+      },
+      {
+        "nome": "mediana_dias",
+        "titulo": "Mediana até a resposta (dias)",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "respondidas_com_prazo",
+        "titulo": "Respondidas com prazo na Carta",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "no_prazo",
+        "titulo": "Respondidas no prazo",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "taxa_no_prazo",
+        "titulo": "Taxa no prazo",
+        "tipo": "taxa"
+      }
+    ],
+    "linhas": [
+      {
+        "recebidas": 12701,
+        "pendentes": 866,
+        "aguardando_complementacao": 171,
+        "aprovacoes": 11935,
+        "reprovacoes": 839,
+        "taxa_reprovacao": 0.0657,
+        "mediana_dias": 39,
+        "respondidas_com_prazo": 2618,
+        "no_prazo": 1983,
+        "taxa_no_prazo": 0.7574
+      }
+    ],
+    "denominador": "taxa_reprovacao = reprovações / (aprovações + reprovações); mediana_dias sobre as respondidas; taxa_no_prazo = respondidas no prazo / respondidas de serviço cuja Carta dá o prazo em dias corridos.",
+    "tratamento": "Protocolo repetido e registro que falha no contrato (como data de resposta em pedido não respondido) ficam na silver.rejeitados e não entram na conta. O mês é o do recebimento. As mesmas contas dos quadros de detalhe, sobre o recorte inteiro; serviço sem prazo em dias corridos fica fora da taxa no prazo.",
+    "filtros": {
+      "de": null,
+      "ate": null,
+      "categoria": null,
+      "situacao": null,
+      "servico": null,
+      "situacao_solicitacao": null
+    },
+    "versao_dados": "solicitacoes: 1 lote(s), último 82c7e180280e",
+    "calculado_em": "2026-12-14T01:52:12.549388Z"
+  },
+  {
+    "nome": "resumo_atendimentos",
+    "titulo": "Atendimento em números",
+    "descricao": "Volume, resolução, satisfação e participação do digital no recorte.",
+    "usa_filtros": true,
+    "conjunto": "atendimentos",
+    "forma": "destaque",
+    "colunas": [
+      {
+        "nome": "atendimentos",
+        "titulo": "Atendimentos",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "taxa_resolucao",
+        "titulo": "Taxa de resolução",
+        "tipo": "taxa"
+      },
+      {
+        "nome": "taxa_satisfacao",
+        "titulo": "Taxa de satisfação",
+        "tipo": "taxa"
+      },
+      {
+        "nome": "participacao_digital",
+        "titulo": "Participação do digital",
+        "tipo": "taxa"
+      }
+    ],
+    "linhas": [
+      {
+        "atendimentos": 116879,
+        "taxa_resolucao": 0.898,
+        "taxa_satisfacao": 0.9311,
+        "participacao_digital": 0.4275
+      }
+    ],
+    "denominador": "taxa_resolucao = resolvidos / com desfecho informado; taxa_satisfacao = satisfeitos (ótimo ou bom) / avaliados; participacao_digital = digitais / atendimentos.",
+    "tratamento": "Duplicados (mesmo identificador) e registros que falham no contrato ficam na silver.rejeitados e não entram na conta; o quadro qualidade_dos_dados os mostra. As mesmas contas dos quadros de detalhe, sobre o recorte inteiro.",
+    "filtros": {
+      "de": null,
+      "ate": null,
+      "categoria": null,
+      "situacao": null,
+      "servico": null,
+      "situacao_solicitacao": null
+    },
+    "versao_dados": "atendimentos: 2 lote(s), último 275f697edbf2",
+    "calculado_em": "2026-12-14T01:52:12.593577Z"
+  },
+  {
+    "nome": "atendimentos_por_canal",
+    "titulo": "Atendimentos por mês e canal",
+    "descricao": "Volume, resolução e satisfação de cada canal, mês a mês.",
+    "usa_filtros": true,
+    "conjunto": "atendimentos",
+    "forma": "detalhe",
+    "colunas": [
+      {
+        "nome": "mes",
+        "titulo": "Mês",
+        "tipo": "mes"
+      },
+      {
+        "nome": "canal",
+        "titulo": "Canal",
+        "tipo": "texto"
+      },
+      {
+        "nome": "atendimentos",
+        "titulo": "Atendimentos",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "com_resolucao_informada",
+        "titulo": "Com desfecho informado",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "resolvidos",
+        "titulo": "Resolvidos",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "taxa_resolucao",
+        "titulo": "Taxa de resolução",
+        "tipo": "taxa"
+      },
+      {
+        "nome": "avaliados",
+        "titulo": "Avaliados",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "satisfeitos",
+        "titulo": "Satisfeitos",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "taxa_satisfacao",
+        "titulo": "Taxa de satisfação",
+        "tipo": "taxa"
+      }
+    ],
+    "linhas": [
+      {
+        "mes": "2025-01-01",
+        "canal": "digital",
+        "atendimentos": 2306,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2025-01-01",
+        "canal": "presencial",
+        "atendimentos": 1400,
+        "com_resolucao_informada": 1400,
+        "resolvidos": 1283,
+        "taxa_resolucao": 0.9164,
+        "avaliados": 244,
+        "satisfeitos": 242,
+        "taxa_satisfacao": 0.9918
+      },
+      {
+        "mes": "2025-01-01",
+        "canal": "telefone",
+        "atendimentos": 1297,
+        "com_resolucao_informada": 1297,
+        "resolvidos": 1132,
+        "taxa_resolucao": 0.8728,
+        "avaliados": 383,
+        "satisfeitos": 348,
+        "taxa_satisfacao": 0.9086
+      },
+      {
+        "mes": "2025-02-01",
+        "canal": "digital",
+        "atendimentos": 2477,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2025-02-01",
+        "canal": "presencial",
+        "atendimentos": 1395,
+        "com_resolucao_informada": 1395,
+        "resolvidos": 1266,
+        "taxa_resolucao": 0.9075,
+        "avaliados": 250,
+        "satisfeitos": 249,
+        "taxa_satisfacao": 0.996
+      },
+      {
+        "mes": "2025-02-01",
+        "canal": "telefone",
+        "atendimentos": 1326,
+        "com_resolucao_informada": 1326,
+        "resolvidos": 1166,
+        "taxa_resolucao": 0.8793,
+        "avaliados": 397,
+        "satisfeitos": 357,
+        "taxa_satisfacao": 0.8992
+      },
+      {
+        "mes": "2025-03-01",
+        "canal": "digital",
+        "atendimentos": 2421,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2025-03-01",
+        "canal": "presencial",
+        "atendimentos": 1396,
+        "com_resolucao_informada": 1396,
+        "resolvidos": 1289,
+        "taxa_resolucao": 0.9234,
+        "avaliados": 237,
+        "satisfeitos": 234,
+        "taxa_satisfacao": 0.9873
+      },
+      {
+        "mes": "2025-03-01",
+        "canal": "telefone",
+        "atendimentos": 1338,
+        "com_resolucao_informada": 1338,
+        "resolvidos": 1172,
+        "taxa_resolucao": 0.8759,
+        "avaliados": 427,
+        "satisfeitos": 380,
+        "taxa_satisfacao": 0.8899
+      },
+      {
+        "mes": "2025-04-01",
+        "canal": "digital",
+        "atendimentos": 2057,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2025-04-01",
+        "canal": "presencial",
+        "atendimentos": 1210,
+        "com_resolucao_informada": 1210,
+        "resolvidos": 1115,
+        "taxa_resolucao": 0.9215,
+        "avaliados": 200,
+        "satisfeitos": 195,
+        "taxa_satisfacao": 0.975
+      },
+      {
+        "mes": "2025-04-01",
+        "canal": "telefone",
+        "atendimentos": 1092,
+        "com_resolucao_informada": 1092,
+        "resolvidos": 972,
+        "taxa_resolucao": 0.8901,
+        "avaliados": 343,
+        "satisfeitos": 309,
+        "taxa_satisfacao": 0.9009
+      },
+      {
+        "mes": "2025-05-01",
+        "canal": "digital",
+        "atendimentos": 3201,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2025-05-01",
+        "canal": "presencial",
+        "atendimentos": 1871,
+        "com_resolucao_informada": 1871,
+        "resolvidos": 1721,
+        "taxa_resolucao": 0.9198,
+        "avaliados": 308,
+        "satisfeitos": 303,
+        "taxa_satisfacao": 0.9838
+      },
+      {
+        "mes": "2025-05-01",
+        "canal": "telefone",
+        "atendimentos": 1770,
+        "com_resolucao_informada": 1770,
+        "resolvidos": 1554,
+        "taxa_resolucao": 0.878,
+        "avaliados": 486,
+        "satisfeitos": 451,
+        "taxa_satisfacao": 0.928
+      },
+      {
+        "mes": "2025-06-01",
+        "canal": "digital",
+        "atendimentos": 1954,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2025-06-01",
+        "canal": "presencial",
+        "atendimentos": 1111,
+        "com_resolucao_informada": 1111,
+        "resolvidos": 1016,
+        "taxa_resolucao": 0.9145,
+        "avaliados": 172,
+        "satisfeitos": 170,
+        "taxa_satisfacao": 0.9884
+      },
+      {
+        "mes": "2025-06-01",
+        "canal": "telefone",
+        "atendimentos": 1096,
+        "com_resolucao_informada": 1096,
+        "resolvidos": 960,
+        "taxa_resolucao": 0.8759,
+        "avaliados": 358,
+        "satisfeitos": 328,
+        "taxa_satisfacao": 0.9162
+      },
+      {
+        "mes": "2025-07-01",
+        "canal": "digital",
+        "atendimentos": 2338,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2025-07-01",
+        "canal": "presencial",
+        "atendimentos": 1386,
+        "com_resolucao_informada": 1386,
+        "resolvidos": 1275,
+        "taxa_resolucao": 0.9199,
+        "avaliados": 229,
+        "satisfeitos": 224,
+        "taxa_satisfacao": 0.9782
+      },
+      {
+        "mes": "2025-07-01",
+        "canal": "telefone",
+        "atendimentos": 1312,
+        "com_resolucao_informada": 1312,
+        "resolvidos": 1164,
+        "taxa_resolucao": 0.8872,
+        "avaliados": 409,
+        "satisfeitos": 377,
+        "taxa_satisfacao": 0.9218
+      },
+      {
+        "mes": "2025-08-01",
+        "canal": "digital",
+        "atendimentos": 2435,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2025-08-01",
+        "canal": "presencial",
+        "atendimentos": 1410,
+        "com_resolucao_informada": 1410,
+        "resolvidos": 1300,
+        "taxa_resolucao": 0.922,
+        "avaliados": 226,
+        "satisfeitos": 223,
+        "taxa_satisfacao": 0.9867
+      },
+      {
+        "mes": "2025-08-01",
+        "canal": "telefone",
+        "atendimentos": 1310,
+        "com_resolucao_informada": 1310,
+        "resolvidos": 1133,
+        "taxa_resolucao": 0.8649,
+        "avaliados": 411,
+        "satisfeitos": 375,
+        "taxa_satisfacao": 0.9124
+      },
+      {
+        "mes": "2025-09-01",
+        "canal": "digital",
+        "atendimentos": 2408,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2025-09-01",
+        "canal": "presencial",
+        "atendimentos": 1380,
+        "com_resolucao_informada": 1380,
+        "resolvidos": 1272,
+        "taxa_resolucao": 0.9217,
+        "avaliados": 216,
+        "satisfeitos": 215,
+        "taxa_satisfacao": 0.9954
+      },
+      {
+        "mes": "2025-09-01",
+        "canal": "telefone",
+        "atendimentos": 1328,
+        "com_resolucao_informada": 1328,
+        "resolvidos": 1168,
+        "taxa_resolucao": 0.8795,
+        "avaliados": 378,
+        "satisfeitos": 340,
+        "taxa_satisfacao": 0.8995
+      },
+      {
+        "mes": "2025-10-01",
+        "canal": "digital",
+        "atendimentos": 2194,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2025-10-01",
+        "canal": "presencial",
+        "atendimentos": 1280,
+        "com_resolucao_informada": 1280,
+        "resolvidos": 1193,
+        "taxa_resolucao": 0.932,
+        "avaliados": 218,
+        "satisfeitos": 216,
+        "taxa_satisfacao": 0.9908
+      },
+      {
+        "mes": "2025-10-01",
+        "canal": "telefone",
+        "atendimentos": 1189,
+        "com_resolucao_informada": 1189,
+        "resolvidos": 1036,
+        "taxa_resolucao": 0.8713,
+        "avaliados": 356,
+        "satisfeitos": 332,
+        "taxa_satisfacao": 0.9326
+      },
+      {
+        "mes": "2025-11-01",
+        "canal": "digital",
+        "atendimentos": 2125,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2025-11-01",
+        "canal": "presencial",
+        "atendimentos": 1277,
+        "com_resolucao_informada": 1277,
+        "resolvidos": 1165,
+        "taxa_resolucao": 0.9123,
+        "avaliados": 192,
+        "satisfeitos": 189,
+        "taxa_satisfacao": 0.9844
+      },
+      {
+        "mes": "2025-11-01",
+        "canal": "telefone",
+        "atendimentos": 1267,
+        "com_resolucao_informada": 1267,
+        "resolvidos": 1111,
+        "taxa_resolucao": 0.8769,
+        "avaliados": 396,
+        "satisfeitos": 363,
+        "taxa_satisfacao": 0.9167
+      },
+      {
+        "mes": "2025-12-01",
+        "canal": "digital",
+        "atendimentos": 2262,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2025-12-01",
+        "canal": "presencial",
+        "atendimentos": 1271,
+        "com_resolucao_informada": 1271,
+        "resolvidos": 1151,
+        "taxa_resolucao": 0.9056,
+        "avaliados": 203,
+        "satisfeitos": 203,
+        "taxa_satisfacao": 1.0
+      },
+      {
+        "mes": "2025-12-01",
+        "canal": "telefone",
+        "atendimentos": 1160,
+        "com_resolucao_informada": 1160,
+        "resolvidos": 1026,
+        "taxa_resolucao": 0.8845,
+        "avaliados": 352,
+        "satisfeitos": 313,
+        "taxa_satisfacao": 0.8892
+      },
+      {
+        "mes": "2026-01-01",
+        "canal": "digital",
+        "atendimentos": 1903,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2026-01-01",
+        "canal": "presencial",
+        "atendimentos": 1336,
+        "com_resolucao_informada": 1336,
+        "resolvidos": 1229,
+        "taxa_resolucao": 0.9199,
+        "avaliados": 236,
+        "satisfeitos": 231,
+        "taxa_satisfacao": 0.9788
+      },
+      {
+        "mes": "2026-01-01",
+        "canal": "telefone",
+        "atendimentos": 1535,
+        "com_resolucao_informada": 1535,
+        "resolvidos": 1366,
+        "taxa_resolucao": 0.8899,
+        "avaliados": 471,
+        "satisfeitos": 432,
+        "taxa_satisfacao": 0.9172
+      },
+      {
+        "mes": "2026-02-01",
+        "canal": "digital",
+        "atendimentos": 2199,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2026-02-01",
+        "canal": "presencial",
+        "atendimentos": 1483,
+        "com_resolucao_informada": 1483,
+        "resolvidos": 1362,
+        "taxa_resolucao": 0.9184,
+        "avaliados": 247,
+        "satisfeitos": 242,
+        "taxa_satisfacao": 0.9798
+      },
+      {
+        "mes": "2026-02-01",
+        "canal": "telefone",
+        "atendimentos": 1686,
+        "com_resolucao_informada": 1686,
+        "resolvidos": 1487,
+        "taxa_resolucao": 0.882,
+        "avaliados": 502,
+        "satisfeitos": 453,
+        "taxa_satisfacao": 0.9024
+      },
+      {
+        "mes": "2026-03-01",
+        "canal": "digital",
+        "atendimentos": 2233,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2026-03-01",
+        "canal": "presencial",
+        "atendimentos": 1475,
+        "com_resolucao_informada": 1475,
+        "resolvidos": 1342,
+        "taxa_resolucao": 0.9098,
+        "avaliados": 243,
+        "satisfeitos": 239,
+        "taxa_satisfacao": 0.9835
+      },
+      {
+        "mes": "2026-03-01",
+        "canal": "telefone",
+        "atendimentos": 1719,
+        "com_resolucao_informada": 1719,
+        "resolvidos": 1517,
+        "taxa_resolucao": 0.8825,
+        "avaliados": 528,
+        "satisfeitos": 492,
+        "taxa_satisfacao": 0.9318
+      },
+      {
+        "mes": "2026-04-01",
+        "canal": "digital",
+        "atendimentos": 1692,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2026-04-01",
+        "canal": "presencial",
+        "atendimentos": 1418,
+        "com_resolucao_informada": 1418,
+        "resolvidos": 1312,
+        "taxa_resolucao": 0.9252,
+        "avaliados": 241,
+        "satisfeitos": 237,
+        "taxa_satisfacao": 0.9834
+      },
+      {
+        "mes": "2026-04-01",
+        "canal": "telefone",
+        "atendimentos": 1474,
+        "com_resolucao_informada": 1474,
+        "resolvidos": 1310,
+        "taxa_resolucao": 0.8887,
+        "avaliados": 467,
+        "satisfeitos": 426,
+        "taxa_satisfacao": 0.9122
+      },
+      {
+        "mes": "2026-05-01",
+        "canal": "digital",
+        "atendimentos": 1716,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2026-05-01",
+        "canal": "presencial",
+        "atendimentos": 1332,
+        "com_resolucao_informada": 1332,
+        "resolvidos": 1226,
+        "taxa_resolucao": 0.9204,
+        "avaliados": 264,
+        "satisfeitos": 260,
+        "taxa_satisfacao": 0.9848
+      },
+      {
+        "mes": "2026-05-01",
+        "canal": "telefone",
+        "atendimentos": 1470,
+        "com_resolucao_informada": 1470,
+        "resolvidos": 1299,
+        "taxa_resolucao": 0.8837,
+        "avaliados": 465,
+        "satisfeitos": 410,
+        "taxa_satisfacao": 0.8817
+      },
+      {
+        "mes": "2026-06-01",
+        "canal": "digital",
+        "atendimentos": 1697,
+        "com_resolucao_informada": 0,
+        "resolvidos": 0,
+        "taxa_resolucao": null,
+        "avaliados": 0,
+        "satisfeitos": 0,
+        "taxa_satisfacao": null
+      },
+      {
+        "mes": "2026-06-01",
+        "canal": "presencial",
+        "atendimentos": 1380,
+        "com_resolucao_informada": 1380,
+        "resolvidos": 1270,
+        "taxa_resolucao": 0.9203,
+        "avaliados": 267,
+        "satisfeitos": 263,
+        "taxa_satisfacao": 0.985
+      },
+      {
+        "mes": "2026-06-01",
+        "canal": "telefone",
+        "atendimentos": 1500,
+        "com_resolucao_informada": 1500,
+        "resolvidos": 1321,
+        "taxa_resolucao": 0.8807,
+        "avaliados": 468,
+        "satisfeitos": 423,
+        "taxa_satisfacao": 0.9038
+      },
+      {
+        "mes": "2026-07-01",
+        "canal": "digital",
+        "atendimentos": 1705,
+        "com_resolucao_informada": 36,
+        "resolvidos": 31,
+        "taxa_resolucao": 0.8611,
+        "avaliados": 24,
+        "satisfeitos": 15,
+        "taxa_satisfacao": 0.625
+      },
+      {
+        "mes": "2026-07-01",
+        "canal": "presencial",
+        "atendimentos": 1263,
+        "com_resolucao_informada": 1258,
+        "resolvidos": 1164,
+        "taxa_resolucao": 0.9253,
+        "avaliados": 234,
+        "satisfeitos": 226,
+        "taxa_satisfacao": 0.9658
+      },
+      {
+        "mes": "2026-07-01",
+        "canal": "telefone",
+        "atendimentos": 1631,
+        "com_resolucao_informada": 1629,
+        "resolvidos": 1444,
+        "taxa_resolucao": 0.8864,
+        "avaliados": 497,
+        "satisfeitos": 454,
+        "taxa_satisfacao": 0.9135
+      },
+      {
+        "mes": "2026-08-01",
+        "canal": "digital",
+        "atendimentos": 1672,
+        "com_resolucao_informada": 22,
+        "resolvidos": 16,
+        "taxa_resolucao": 0.7273,
+        "avaliados": 12,
+        "satisfeitos": 9,
+        "taxa_satisfacao": 0.75
+      },
+      {
+        "mes": "2026-08-01",
+        "canal": "presencial",
+        "atendimentos": 1341,
+        "com_resolucao_informada": 1331,
+        "resolvidos": 1211,
+        "taxa_resolucao": 0.9098,
+        "avaliados": 257,
+        "satisfeitos": 246,
+        "taxa_satisfacao": 0.9572
+      },
+      {
+        "mes": "2026-08-01",
+        "canal": "telefone",
+        "atendimentos": 1602,
+        "com_resolucao_informada": 1598,
+        "resolvidos": 1398,
+        "taxa_resolucao": 0.8748,
+        "avaliados": 453,
+        "satisfeitos": 404,
+        "taxa_satisfacao": 0.8918
+      },
+      {
+        "mes": "2026-09-01",
+        "canal": "digital",
+        "atendimentos": 1768,
+        "com_resolucao_informada": 31,
+        "resolvidos": 26,
+        "taxa_resolucao": 0.8387,
+        "avaliados": 19,
+        "satisfeitos": 13,
+        "taxa_satisfacao": 0.6842
+      },
+      {
+        "mes": "2026-09-01",
+        "canal": "presencial",
+        "atendimentos": 1270,
+        "com_resolucao_informada": 1268,
+        "resolvidos": 1159,
+        "taxa_resolucao": 0.914,
+        "avaliados": 224,
+        "satisfeitos": 217,
+        "taxa_satisfacao": 0.9688
+      },
+      {
+        "mes": "2026-09-01",
+        "canal": "telefone",
+        "atendimentos": 1522,
+        "com_resolucao_informada": 1519,
+        "resolvidos": 1326,
+        "taxa_resolucao": 0.8729,
+        "avaliados": 464,
+        "satisfeitos": 409,
+        "taxa_satisfacao": 0.8815
+      },
+      {
+        "mes": "2026-10-01",
+        "canal": "digital",
+        "atendimentos": 1765,
+        "com_resolucao_informada": 40,
+        "resolvidos": 33,
+        "taxa_resolucao": 0.825,
+        "avaliados": 27,
+        "satisfeitos": 23,
+        "taxa_satisfacao": 0.8519
+      },
+      {
+        "mes": "2026-10-01",
+        "canal": "presencial",
+        "atendimentos": 1249,
+        "com_resolucao_informada": 1243,
+        "resolvidos": 1135,
+        "taxa_resolucao": 0.9131,
+        "avaliados": 239,
+        "satisfeitos": 225,
+        "taxa_satisfacao": 0.9414
+      },
+      {
+        "mes": "2026-10-01",
+        "canal": "telefone",
+        "atendimentos": 1599,
+        "com_resolucao_informada": 1599,
+        "resolvidos": 1405,
+        "taxa_resolucao": 0.8787,
+        "avaliados": 523,
+        "satisfeitos": 479,
+        "taxa_satisfacao": 0.9159
+      },
+      {
+        "mes": "2026-11-01",
+        "canal": "digital",
+        "atendimentos": 1728,
+        "com_resolucao_informada": 39,
+        "resolvidos": 37,
+        "taxa_resolucao": 0.9487,
+        "avaliados": 22,
+        "satisfeitos": 14,
+        "taxa_satisfacao": 0.6364
+      },
+      {
+        "mes": "2026-11-01",
+        "canal": "presencial",
+        "atendimentos": 1303,
+        "com_resolucao_informada": 1298,
+        "resolvidos": 1192,
+        "taxa_resolucao": 0.9183,
+        "avaliados": 233,
+        "satisfeitos": 221,
+        "taxa_satisfacao": 0.9485
+      },
+      {
+        "mes": "2026-11-01",
+        "canal": "telefone",
+        "atendimentos": 1517,
+        "com_resolucao_informada": 1516,
+        "resolvidos": 1347,
+        "taxa_resolucao": 0.8885,
+        "avaliados": 453,
+        "satisfeitos": 408,
+        "taxa_satisfacao": 0.9007
+      },
+      {
+        "mes": "2026-12-01",
+        "canal": "digital",
+        "atendimentos": 1707,
+        "com_resolucao_informada": 52,
+        "resolvidos": 44,
+        "taxa_resolucao": 0.8462,
+        "avaliados": 34,
+        "satisfeitos": 27,
+        "taxa_satisfacao": 0.7941
+      },
+      {
+        "mes": "2026-12-01",
+        "canal": "presencial",
+        "atendimentos": 1315,
+        "com_resolucao_informada": 1308,
+        "resolvidos": 1191,
+        "taxa_resolucao": 0.9106,
+        "avaliados": 247,
+        "satisfeitos": 239,
+        "taxa_satisfacao": 0.9676
+      },
+      {
+        "mes": "2026-12-01",
+        "canal": "telefone",
+        "atendimentos": 1624,
+        "com_resolucao_informada": 1624,
+        "resolvidos": 1410,
+        "taxa_resolucao": 0.8682,
+        "avaliados": 504,
+        "satisfeitos": 463,
+        "taxa_satisfacao": 0.9187
+      }
+    ],
+    "denominador": "taxa_resolucao = resolvidos / com_resolucao_informada; taxa_satisfacao = satisfeitos (ótimo ou bom) / avaliados.",
+    "tratamento": "Duplicados (mesmo identificador) e registros que falham no contrato ficam na silver.rejeitados e não entram na conta; o quadro qualidade_dos_dados os mostra. Sem desfecho informado ou sem avaliação, o atendimento conta no volume e fica fora do denominador da taxa; sem denominador, a taxa é nula, não zero.",
+    "filtros": {
+      "de": null,
+      "ate": null,
+      "categoria": null,
+      "situacao": null,
+      "servico": null,
+      "situacao_solicitacao": null
+    },
+    "versao_dados": "atendimentos: 2 lote(s), último 275f697edbf2",
+    "calculado_em": "2026-12-14T01:52:12.629398Z"
+  },
+  {
+    "nome": "atendimentos_por_assunto",
+    "titulo": "Atendimentos por assunto",
+    "descricao": "Distribuição por categoria (assunto) e a resolução de cada uma.",
+    "usa_filtros": true,
+    "conjunto": "atendimentos",
+    "forma": "detalhe",
+    "colunas": [
+      {
+        "nome": "assunto",
+        "titulo": "Assunto",
+        "tipo": "texto"
+      },
+      {
+        "nome": "atendimentos",
+        "titulo": "Atendimentos",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "participacao",
+        "titulo": "Participação",
+        "tipo": "taxa"
+      },
+      {
+        "nome": "com_resolucao_informada",
+        "titulo": "Com desfecho informado",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "resolvidos",
+        "titulo": "Resolvidos",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "taxa_resolucao",
+        "titulo": "Taxa de resolução",
+        "tipo": "taxa"
+      }
+    ],
+    "linhas": [
+      {
+        "assunto": "protocolo_geral",
+        "atendimentos": 25085,
+        "participacao": 0.2146,
+        "com_resolucao_informada": 9842,
+        "resolvidos": 9026,
+        "taxa_resolucao": 0.9171
+      },
+      {
+        "assunto": "consulta_processo",
+        "atendimentos": 16110,
+        "participacao": 0.1378,
+        "com_resolucao_informada": 6381,
+        "resolvidos": 5871,
+        "taxa_resolucao": 0.9201
+      },
+      {
+        "assunto": "outros",
+        "atendimentos": 15049,
+        "participacao": 0.1288,
+        "com_resolucao_informada": 11815,
+        "resolvidos": 10496,
+        "taxa_resolucao": 0.8884
+      },
+      {
+        "assunto": "holerite",
+        "atendimentos": 10691,
+        "participacao": 0.0915,
+        "com_resolucao_informada": 4291,
+        "resolvidos": 3956,
+        "taxa_resolucao": 0.9219
+      },
+      {
+        "assunto": "ctc",
+        "atendimentos": 10405,
+        "participacao": 0.089,
+        "com_resolucao_informada": 4196,
+        "resolvidos": 3825,
+        "taxa_resolucao": 0.9116
+      },
+      {
+        "assunto": "outras_duvidas",
+        "atendimentos": 5992,
+        "participacao": 0.0513,
+        "com_resolucao_informada": 5992,
+        "resolvidos": 5256,
+        "taxa_resolucao": 0.8772
+      },
+      {
+        "assunto": "telefone_mudo",
+        "atendimentos": 5880,
+        "participacao": 0.0503,
+        "com_resolucao_informada": 5880,
+        "resolvidos": 5168,
+        "taxa_resolucao": 0.8789
+      },
+      {
+        "assunto": "concessao_aposentadoria",
+        "atendimentos": 5189,
+        "participacao": 0.0444,
+        "com_resolucao_informada": 3273,
+        "resolvidos": 2892,
+        "taxa_resolucao": 0.8836
+      },
+      {
+        "assunto": "censo_mt_ms",
+        "atendimentos": 3999,
+        "participacao": 0.0342,
+        "com_resolucao_informada": 1602,
+        "resolvidos": 1475,
+        "taxa_resolucao": 0.9207
+      },
+      {
+        "assunto": "censo_prova_de_vida",
+        "atendimentos": 3743,
+        "participacao": 0.032,
+        "com_resolucao_informada": 3743,
+        "resolvidos": 3327,
+        "taxa_resolucao": 0.8889
+      },
+      {
+        "assunto": "alteracao_cadastral",
+        "atendimentos": 2980,
+        "participacao": 0.0255,
+        "com_resolucao_informada": 1173,
+        "resolvidos": 1082,
+        "taxa_resolucao": 0.9224
+      },
+      {
+        "assunto": "isencao_ir",
+        "atendimentos": 2865,
+        "participacao": 0.0245,
+        "com_resolucao_informada": 1115,
+        "resolvidos": 1012,
+        "taxa_resolucao": 0.9076
+      },
+      {
+        "assunto": "retorno",
+        "atendimentos": 1860,
+        "participacao": 0.0159,
+        "com_resolucao_informada": 1860,
+        "resolvidos": 1631,
+        "taxa_resolucao": 0.8769
+      },
+      {
+        "assunto": "pensao",
+        "atendimentos": 1745,
+        "participacao": 0.0149,
+        "com_resolucao_informada": 687,
+        "resolvidos": 635,
+        "taxa_resolucao": 0.9243
+      },
+      {
+        "assunto": "resultado_ctc",
+        "atendimentos": 1705,
+        "participacao": 0.0146,
+        "com_resolucao_informada": 1705,
+        "resolvidos": 1488,
+        "taxa_resolucao": 0.8727
+      },
+      {
+        "assunto": "concessao_beneficios",
+        "atendimentos": 1588,
+        "participacao": 0.0136,
+        "com_resolucao_informada": 1588,
+        "resolvidos": 1409,
+        "taxa_resolucao": 0.8873
+      },
+      {
+        "assunto": "formulario_ctc",
+        "atendimentos": 1563,
+        "participacao": 0.0134,
+        "com_resolucao_informada": 1563,
+        "resolvidos": 1380,
+        "taxa_resolucao": 0.8829
+      },
+      {
+        "assunto": "aposentadoria",
+        "atendimentos": 117,
+        "participacao": 0.001,
+        "com_resolucao_informada": 105,
+        "resolvidos": 89,
+        "taxa_resolucao": 0.8476
+      },
+      {
+        "assunto": "pensao_por_morte",
+        "atendimentos": 74,
+        "participacao": 0.0006,
+        "com_resolucao_informada": 72,
+        "resolvidos": 60,
+        "taxa_resolucao": 0.8333
+      },
+      {
+        "assunto": "recadastramento",
+        "atendimentos": 73,
+        "participacao": 0.0006,
+        "com_resolucao_informada": 64,
+        "resolvidos": 54,
+        "taxa_resolucao": 0.8438
+      },
+      {
+        "assunto": "averbacao",
+        "atendimentos": 36,
+        "participacao": 0.0003,
+        "com_resolucao_informada": 26,
+        "resolvidos": 22,
+        "taxa_resolucao": 0.8462
+      },
+      {
+        "assunto": "contribuicao",
+        "atendimentos": 34,
+        "participacao": 0.0003,
+        "com_resolucao_informada": 31,
+        "resolvidos": 24,
+        "taxa_resolucao": 0.7742
+      },
+      {
+        "assunto": "revisao_beneficio",
+        "atendimentos": 33,
+        "participacao": 0.0003,
+        "com_resolucao_informada": 30,
+        "resolvidos": 25,
+        "taxa_resolucao": 0.8333
+      },
+      {
+        "assunto": "informe_rendimentos",
+        "atendimentos": 29,
+        "participacao": 0.0002,
+        "com_resolucao_informada": 28,
+        "resolvidos": 22,
+        "taxa_resolucao": 0.7857
+      },
+      {
+        "assunto": "certidao",
+        "atendimentos": 19,
+        "participacao": 0.0002,
+        "com_resolucao_informada": 15,
+        "resolvidos": 13,
+        "taxa_resolucao": 0.8667
+      },
+      {
+        "assunto": "abono_permanencia",
+        "atendimentos": 15,
+        "participacao": 0.0001,
+        "com_resolucao_informada": 14,
+        "resolvidos": 12,
+        "taxa_resolucao": 0.8571
+      }
+    ],
+    "denominador": "participacao = atendimentos do assunto / atendimentos de todos os assuntos no filtro; taxa_resolucao = resolvidos / com_resolucao_informada.",
+    "tratamento": "Duplicados (mesmo identificador) e registros que falham no contrato ficam na silver.rejeitados e não entram na conta; o quadro qualidade_dos_dados os mostra. Ordenado do assunto mais procurado ao menos procurado.",
+    "filtros": {
+      "de": null,
+      "ate": null,
+      "categoria": null,
+      "situacao": null,
+      "servico": null,
+      "situacao_solicitacao": null
+    },
+    "versao_dados": "atendimentos: 2 lote(s), último 275f697edbf2",
+    "calculado_em": "2026-12-14T01:52:12.662396Z"
+  },
+  {
+    "nome": "satisfacao_mensal",
+    "titulo": "Satisfação mês a mês",
+    "descricao": "Quantos avaliaram o atendimento e quantos o acharam ótimo ou bom.",
+    "usa_filtros": true,
+    "conjunto": "atendimentos",
+    "forma": "detalhe",
+    "colunas": [
+      {
+        "nome": "mes",
+        "titulo": "Mês",
+        "tipo": "mes"
+      },
+      {
+        "nome": "atendimentos",
+        "titulo": "Atendimentos",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "sem_avaliacao",
+        "titulo": "Sem avaliação",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "avaliados",
+        "titulo": "Avaliados",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "satisfeitos",
+        "titulo": "Satisfeitos",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "taxa_satisfacao",
+        "titulo": "Taxa de satisfação",
+        "tipo": "taxa"
+      }
+    ],
+    "linhas": [
+      {
+        "mes": "2025-01-01",
+        "atendimentos": 5003,
+        "sem_avaliacao": 4376,
+        "avaliados": 627,
+        "satisfeitos": 590,
+        "taxa_satisfacao": 0.941
+      },
+      {
+        "mes": "2025-02-01",
+        "atendimentos": 5198,
+        "sem_avaliacao": 4551,
+        "avaliados": 647,
+        "satisfeitos": 606,
+        "taxa_satisfacao": 0.9366
+      },
+      {
+        "mes": "2025-03-01",
+        "atendimentos": 5155,
+        "sem_avaliacao": 4491,
+        "avaliados": 664,
+        "satisfeitos": 614,
+        "taxa_satisfacao": 0.9247
+      },
+      {
+        "mes": "2025-04-01",
+        "atendimentos": 4359,
+        "sem_avaliacao": 3816,
+        "avaliados": 543,
+        "satisfeitos": 504,
+        "taxa_satisfacao": 0.9282
+      },
+      {
+        "mes": "2025-05-01",
+        "atendimentos": 6842,
+        "sem_avaliacao": 6048,
+        "avaliados": 794,
+        "satisfeitos": 754,
+        "taxa_satisfacao": 0.9496
+      },
+      {
+        "mes": "2025-06-01",
+        "atendimentos": 4161,
+        "sem_avaliacao": 3631,
+        "avaliados": 530,
+        "satisfeitos": 498,
+        "taxa_satisfacao": 0.9396
+      },
+      {
+        "mes": "2025-07-01",
+        "atendimentos": 5036,
+        "sem_avaliacao": 4398,
+        "avaliados": 638,
+        "satisfeitos": 601,
+        "taxa_satisfacao": 0.942
+      },
+      {
+        "mes": "2025-08-01",
+        "atendimentos": 5155,
+        "sem_avaliacao": 4518,
+        "avaliados": 637,
+        "satisfeitos": 598,
+        "taxa_satisfacao": 0.9388
+      },
+      {
+        "mes": "2025-09-01",
+        "atendimentos": 5116,
+        "sem_avaliacao": 4522,
+        "avaliados": 594,
+        "satisfeitos": 555,
+        "taxa_satisfacao": 0.9343
+      },
+      {
+        "mes": "2025-10-01",
+        "atendimentos": 4663,
+        "sem_avaliacao": 4089,
+        "avaliados": 574,
+        "satisfeitos": 548,
+        "taxa_satisfacao": 0.9547
+      },
+      {
+        "mes": "2025-11-01",
+        "atendimentos": 4669,
+        "sem_avaliacao": 4081,
+        "avaliados": 588,
+        "satisfeitos": 552,
+        "taxa_satisfacao": 0.9388
+      },
+      {
+        "mes": "2025-12-01",
+        "atendimentos": 4693,
+        "sem_avaliacao": 4138,
+        "avaliados": 555,
+        "satisfeitos": 516,
+        "taxa_satisfacao": 0.9297
+      },
+      {
+        "mes": "2026-01-01",
+        "atendimentos": 4774,
+        "sem_avaliacao": 4067,
+        "avaliados": 707,
+        "satisfeitos": 663,
+        "taxa_satisfacao": 0.9378
+      },
+      {
+        "mes": "2026-02-01",
+        "atendimentos": 5368,
+        "sem_avaliacao": 4619,
+        "avaliados": 749,
+        "satisfeitos": 695,
+        "taxa_satisfacao": 0.9279
+      },
+      {
+        "mes": "2026-03-01",
+        "atendimentos": 5427,
+        "sem_avaliacao": 4656,
+        "avaliados": 771,
+        "satisfeitos": 731,
+        "taxa_satisfacao": 0.9481
+      },
+      {
+        "mes": "2026-04-01",
+        "atendimentos": 4584,
+        "sem_avaliacao": 3876,
+        "avaliados": 708,
+        "satisfeitos": 663,
+        "taxa_satisfacao": 0.9364
+      },
+      {
+        "mes": "2026-05-01",
+        "atendimentos": 4518,
+        "sem_avaliacao": 3789,
+        "avaliados": 729,
+        "satisfeitos": 670,
+        "taxa_satisfacao": 0.9191
+      },
+      {
+        "mes": "2026-06-01",
+        "atendimentos": 4577,
+        "sem_avaliacao": 3842,
+        "avaliados": 735,
+        "satisfeitos": 686,
+        "taxa_satisfacao": 0.9333
+      },
+      {
+        "mes": "2026-07-01",
+        "atendimentos": 4599,
+        "sem_avaliacao": 3844,
+        "avaliados": 755,
+        "satisfeitos": 695,
+        "taxa_satisfacao": 0.9205
+      },
+      {
+        "mes": "2026-08-01",
+        "atendimentos": 4615,
+        "sem_avaliacao": 3893,
+        "avaliados": 722,
+        "satisfeitos": 659,
+        "taxa_satisfacao": 0.9127
+      },
+      {
+        "mes": "2026-09-01",
+        "atendimentos": 4560,
+        "sem_avaliacao": 3853,
+        "avaliados": 707,
+        "satisfeitos": 639,
+        "taxa_satisfacao": 0.9038
+      },
+      {
+        "mes": "2026-10-01",
+        "atendimentos": 4613,
+        "sem_avaliacao": 3824,
+        "avaliados": 789,
+        "satisfeitos": 727,
+        "taxa_satisfacao": 0.9214
+      },
+      {
+        "mes": "2026-11-01",
+        "atendimentos": 4548,
+        "sem_avaliacao": 3840,
+        "avaliados": 708,
+        "satisfeitos": 643,
+        "taxa_satisfacao": 0.9082
+      },
+      {
+        "mes": "2026-12-01",
+        "atendimentos": 4646,
+        "sem_avaliacao": 3861,
+        "avaliados": 785,
+        "satisfeitos": 729,
+        "taxa_satisfacao": 0.9287
+      }
+    ],
+    "denominador": "taxa_satisfacao = satisfeitos (ótimo ou bom) / avaliados.",
+    "tratamento": "Duplicados (mesmo identificador) e registros que falham no contrato ficam na silver.rejeitados e não entram na conta; o quadro qualidade_dos_dados os mostra. Quem não avaliou aparece em sem_avaliacao e fica fora da taxa.",
+    "filtros": {
+      "de": null,
+      "ate": null,
+      "categoria": null,
+      "situacao": null,
+      "servico": null,
+      "situacao_solicitacao": null
+    },
+    "versao_dados": "atendimentos: 2 lote(s), último 275f697edbf2",
+    "calculado_em": "2026-12-14T01:52:12.693991Z"
+  },
+  {
+    "nome": "canal_digital",
+    "titulo": "Participação do atendimento digital",
+    "descricao": "Indicador do domínio: quanto do atendimento já passa por WhatsApp e e-mail.",
+    "usa_filtros": true,
+    "conjunto": "atendimentos",
+    "forma": "detalhe",
+    "colunas": [
+      {
+        "nome": "mes",
+        "titulo": "Mês",
+        "tipo": "mes"
+      },
+      {
+        "nome": "atendimentos",
+        "titulo": "Atendimentos",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "digitais",
+        "titulo": "Digitais",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "whatsapp",
+        "titulo": "WhatsApp",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "email",
+        "titulo": "E-mail",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "participacao_digital",
+        "titulo": "Participação do digital",
+        "tipo": "taxa"
+      }
+    ],
+    "linhas": [
+      {
+        "mes": "2025-01-01",
+        "atendimentos": 5003,
+        "digitais": 2306,
+        "whatsapp": 1910,
+        "email": 396,
+        "participacao_digital": 0.4609
+      },
+      {
+        "mes": "2025-02-01",
+        "atendimentos": 5198,
+        "digitais": 2477,
+        "whatsapp": 2044,
+        "email": 433,
+        "participacao_digital": 0.4765
+      },
+      {
+        "mes": "2025-03-01",
+        "atendimentos": 5155,
+        "digitais": 2421,
+        "whatsapp": 1974,
+        "email": 447,
+        "participacao_digital": 0.4696
+      },
+      {
+        "mes": "2025-04-01",
+        "atendimentos": 4359,
+        "digitais": 2057,
+        "whatsapp": 1683,
+        "email": 374,
+        "participacao_digital": 0.4719
+      },
+      {
+        "mes": "2025-05-01",
+        "atendimentos": 6842,
+        "digitais": 3201,
+        "whatsapp": 2614,
+        "email": 587,
+        "participacao_digital": 0.4678
+      },
+      {
+        "mes": "2025-06-01",
+        "atendimentos": 4161,
+        "digitais": 1954,
+        "whatsapp": 1598,
+        "email": 356,
+        "participacao_digital": 0.4696
+      },
+      {
+        "mes": "2025-07-01",
+        "atendimentos": 5036,
+        "digitais": 2338,
+        "whatsapp": 1883,
+        "email": 455,
+        "participacao_digital": 0.4643
+      },
+      {
+        "mes": "2025-08-01",
+        "atendimentos": 5155,
+        "digitais": 2435,
+        "whatsapp": 1990,
+        "email": 445,
+        "participacao_digital": 0.4724
+      },
+      {
+        "mes": "2025-09-01",
+        "atendimentos": 5116,
+        "digitais": 2408,
+        "whatsapp": 1958,
+        "email": 450,
+        "participacao_digital": 0.4707
+      },
+      {
+        "mes": "2025-10-01",
+        "atendimentos": 4663,
+        "digitais": 2194,
+        "whatsapp": 1785,
+        "email": 409,
+        "participacao_digital": 0.4705
+      },
+      {
+        "mes": "2025-11-01",
+        "atendimentos": 4669,
+        "digitais": 2125,
+        "whatsapp": 1756,
+        "email": 369,
+        "participacao_digital": 0.4551
+      },
+      {
+        "mes": "2025-12-01",
+        "atendimentos": 4693,
+        "digitais": 2262,
+        "whatsapp": 1869,
+        "email": 393,
+        "participacao_digital": 0.482
+      },
+      {
+        "mes": "2026-01-01",
+        "atendimentos": 4774,
+        "digitais": 1903,
+        "whatsapp": 1559,
+        "email": 344,
+        "participacao_digital": 0.3986
+      },
+      {
+        "mes": "2026-02-01",
+        "atendimentos": 5368,
+        "digitais": 2199,
+        "whatsapp": 1794,
+        "email": 405,
+        "participacao_digital": 0.4096
+      },
+      {
+        "mes": "2026-03-01",
+        "atendimentos": 5427,
+        "digitais": 2233,
+        "whatsapp": 1833,
+        "email": 400,
+        "participacao_digital": 0.4115
+      },
+      {
+        "mes": "2026-04-01",
+        "atendimentos": 4584,
+        "digitais": 1692,
+        "whatsapp": 1376,
+        "email": 316,
+        "participacao_digital": 0.3691
+      },
+      {
+        "mes": "2026-05-01",
+        "atendimentos": 4518,
+        "digitais": 1716,
+        "whatsapp": 1402,
+        "email": 314,
+        "participacao_digital": 0.3798
+      },
+      {
+        "mes": "2026-06-01",
+        "atendimentos": 4577,
+        "digitais": 1697,
+        "whatsapp": 1375,
+        "email": 322,
+        "participacao_digital": 0.3708
+      },
+      {
+        "mes": "2026-07-01",
+        "atendimentos": 4599,
+        "digitais": 1705,
+        "whatsapp": 1382,
+        "email": 323,
+        "participacao_digital": 0.3707
+      },
+      {
+        "mes": "2026-08-01",
+        "atendimentos": 4615,
+        "digitais": 1672,
+        "whatsapp": 1392,
+        "email": 280,
+        "participacao_digital": 0.3623
+      },
+      {
+        "mes": "2026-09-01",
+        "atendimentos": 4560,
+        "digitais": 1768,
+        "whatsapp": 1461,
+        "email": 307,
+        "participacao_digital": 0.3877
+      },
+      {
+        "mes": "2026-10-01",
+        "atendimentos": 4613,
+        "digitais": 1765,
+        "whatsapp": 1448,
+        "email": 317,
+        "participacao_digital": 0.3826
+      },
+      {
+        "mes": "2026-11-01",
+        "atendimentos": 4548,
+        "digitais": 1728,
+        "whatsapp": 1397,
+        "email": 331,
+        "participacao_digital": 0.3799
+      },
+      {
+        "mes": "2026-12-01",
+        "atendimentos": 4646,
+        "digitais": 1707,
+        "whatsapp": 1364,
+        "email": 343,
+        "participacao_digital": 0.3674
+      }
+    ],
+    "denominador": "participacao_digital = digitais / atendimentos de todos os canais.",
+    "tratamento": "Duplicados (mesmo identificador) e registros que falham no contrato ficam na silver.rejeitados e não entram na conta; o quadro qualidade_dos_dados os mostra. O contrato exige o meio no canal digital, então digitais = whatsapp + email.",
+    "filtros": {
+      "de": null,
+      "ate": null,
+      "categoria": null,
+      "situacao": null,
+      "servico": null,
+      "situacao_solicitacao": null
+    },
+    "versao_dados": "atendimentos: 2 lote(s), último 275f697edbf2",
+    "calculado_em": "2026-12-14T01:52:12.725415Z"
+  },
+  {
+    "nome": "qualidade_dos_dados",
+    "titulo": "Qualidade dos dados de atendimento",
+    "descricao": "Do recebido na bronze ao aceito na silver, e os campos que vieram vazios.",
+    "usa_filtros": false,
+    "conjunto": "atendimentos",
+    "forma": "detalhe",
+    "colunas": [
+      {
+        "nome": "medida",
+        "titulo": "Medida",
+        "tipo": "texto"
+      },
+      {
+        "nome": "quantidade",
+        "titulo": "Quantidade",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "denominador",
+        "titulo": "Denominador",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "proporcao",
+        "titulo": "Proporção",
+        "tipo": "taxa"
+      }
+    ],
+    "linhas": [
+      {
+        "medida": "recebidos",
+        "quantidade": 118134,
+        "denominador": 118134,
+        "proporcao": 1.0
+      },
+      {
+        "medida": "aceitos",
+        "quantidade": 116879,
+        "denominador": 118134,
+        "proporcao": 0.9894
+      },
+      {
+        "medida": "recusados_duplicados",
+        "quantidade": 1005,
+        "denominador": 118134,
+        "proporcao": 0.0085
+      },
+      {
+        "medida": "recusados_campo_ausente",
+        "quantidade": 0,
+        "denominador": 118134,
+        "proporcao": 0.0
+      },
+      {
+        "medida": "recusados_invalidos",
+        "quantidade": 250,
+        "denominador": 118134,
+        "proporcao": 0.0021
+      },
+      {
+        "medida": "aguardando_refino",
+        "quantidade": 0,
+        "denominador": 118134,
+        "proporcao": 0.0
+      },
+      {
+        "medida": "sem_resolucao_informada",
+        "quantidade": 49788,
+        "denominador": 116879,
+        "proporcao": 0.426
+      },
+      {
+        "medida": "sem_avaliacao",
+        "quantidade": 100623,
+        "denominador": 116879,
+        "proporcao": 0.8609
+      }
+    ],
+    "denominador": "Etapas do refino sobre os registros recebidos; sem_resolucao_informada e sem_avaliacao sobre os aceitos.",
+    "tratamento": "Duplicado: identificador que já tinha chegado. Campo ausente: faltou campo obrigatório. Inválido: o resto (valor fora do contrato, campo a mais, JSON quebrado). Registro recusado não tem data confiável, por isso os filtros não se aplicam.",
+    "filtros": {
+      "de": null,
+      "ate": null,
+      "categoria": null,
+      "situacao": null,
+      "servico": null,
+      "situacao_solicitacao": null
+    },
+    "versao_dados": "atendimentos: 2 lote(s), último 275f697edbf2",
+    "calculado_em": "2026-12-14T01:52:12.737457Z"
+  },
+  {
+    "nome": "solicitacoes_por_situacao",
+    "titulo": "Solicitações por serviço e situação",
+    "descricao": "Quantas solicitações cada serviço recebeu e onde cada uma está hoje.",
+    "usa_filtros": true,
+    "conjunto": "solicitacoes",
+    "forma": "detalhe",
+    "colunas": [
+      {
+        "nome": "servico",
+        "titulo": "Código",
+        "tipo": "texto"
+      },
+      {
+        "nome": "servico_nome",
+        "titulo": "Serviço",
+        "tipo": "texto"
+      },
+      {
+        "nome": "situacao",
+        "titulo": "Situação",
+        "tipo": "texto"
+      },
+      {
+        "nome": "solicitacoes",
+        "titulo": "Solicitações",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "participacao_no_servico",
+        "titulo": "Participação no serviço",
+        "tipo": "taxa"
+      }
+    ],
+    "linhas": [
+      {
+        "servico": "MTP01",
+        "servico_nome": "Aposentadoria",
+        "situacao": "respondida",
+        "solicitacoes": 1636,
+        "participacao_no_servico": 0.8744
+      },
+      {
+        "servico": "MTP01",
+        "servico_nome": "Aposentadoria",
+        "situacao": "aguardando_revisao",
+        "solicitacoes": 69,
+        "participacao_no_servico": 0.0369
+      },
+      {
+        "servico": "MTP01",
+        "servico_nome": "Aposentadoria",
+        "situacao": "aguardando_complementacao",
+        "solicitacoes": 54,
+        "participacao_no_servico": 0.0289
+      },
+      {
+        "servico": "MTP01",
+        "servico_nome": "Aposentadoria",
+        "situacao": "aprovada",
+        "solicitacoes": 36,
+        "participacao_no_servico": 0.0192
+      },
+      {
+        "servico": "MTP01",
+        "servico_nome": "Aposentadoria",
+        "situacao": "em_processamento",
+        "solicitacoes": 31,
+        "participacao_no_servico": 0.0166
+      },
+      {
+        "servico": "MTP01",
+        "servico_nome": "Aposentadoria",
+        "situacao": "recebida",
+        "solicitacoes": 22,
+        "participacao_no_servico": 0.0118
+      },
+      {
+        "servico": "MTP01",
+        "servico_nome": "Aposentadoria",
+        "situacao": "em_correcao",
+        "solicitacoes": 13,
+        "participacao_no_servico": 0.0069
+      },
+      {
+        "servico": "MTP01",
+        "servico_nome": "Aposentadoria",
+        "situacao": "erro_processamento",
+        "solicitacoes": 10,
+        "participacao_no_servico": 0.0053
+      },
+      {
+        "servico": "MTP03",
+        "servico_nome": "Pensão por morte",
+        "situacao": "respondida",
+        "solicitacoes": 982,
+        "participacao_no_servico": 0.983
+      },
+      {
+        "servico": "MTP03",
+        "servico_nome": "Pensão por morte",
+        "situacao": "aguardando_revisao",
+        "solicitacoes": 5,
+        "participacao_no_servico": 0.005
+      },
+      {
+        "servico": "MTP03",
+        "servico_nome": "Pensão por morte",
+        "situacao": "em_correcao",
+        "solicitacoes": 3,
+        "participacao_no_servico": 0.003
+      },
+      {
+        "servico": "MTP03",
+        "servico_nome": "Pensão por morte",
+        "situacao": "aguardando_complementacao",
+        "solicitacoes": 2,
+        "participacao_no_servico": 0.002
+      },
+      {
+        "servico": "MTP03",
+        "servico_nome": "Pensão por morte",
+        "situacao": "aprovada",
+        "solicitacoes": 2,
+        "participacao_no_servico": 0.002
+      },
+      {
+        "servico": "MTP03",
+        "servico_nome": "Pensão por morte",
+        "situacao": "erro_processamento",
+        "solicitacoes": 2,
+        "participacao_no_servico": 0.002
+      },
+      {
+        "servico": "MTP03",
+        "servico_nome": "Pensão por morte",
+        "situacao": "recebida",
+        "solicitacoes": 2,
+        "participacao_no_servico": 0.002
+      },
+      {
+        "servico": "MTP03",
+        "servico_nome": "Pensão por morte",
+        "situacao": "em_processamento",
+        "solicitacoes": 1,
+        "participacao_no_servico": 0.001
+      },
+      {
+        "servico": "MTP04",
+        "servico_nome": "Averbação de tempo de contribuição",
+        "situacao": "respondida",
+        "solicitacoes": 2095,
+        "participacao_no_servico": 0.9579
+      },
+      {
+        "servico": "MTP04",
+        "servico_nome": "Averbação de tempo de contribuição",
+        "situacao": "aguardando_revisao",
+        "solicitacoes": 37,
+        "participacao_no_servico": 0.0169
+      },
+      {
+        "servico": "MTP04",
+        "servico_nome": "Averbação de tempo de contribuição",
+        "situacao": "em_processamento",
+        "solicitacoes": 17,
+        "participacao_no_servico": 0.0078
+      },
+      {
+        "servico": "MTP04",
+        "servico_nome": "Averbação de tempo de contribuição",
+        "situacao": "aguardando_complementacao",
+        "solicitacoes": 14,
+        "participacao_no_servico": 0.0064
+      },
+      {
+        "servico": "MTP04",
+        "servico_nome": "Averbação de tempo de contribuição",
+        "situacao": "aprovada",
+        "solicitacoes": 9,
+        "participacao_no_servico": 0.0041
+      },
+      {
+        "servico": "MTP04",
+        "servico_nome": "Averbação de tempo de contribuição",
+        "situacao": "em_correcao",
+        "solicitacoes": 7,
+        "participacao_no_servico": 0.0032
+      },
+      {
+        "servico": "MTP04",
+        "servico_nome": "Averbação de tempo de contribuição",
+        "situacao": "recebida",
+        "solicitacoes": 6,
+        "participacao_no_servico": 0.0027
+      },
+      {
+        "servico": "MTP04",
+        "servico_nome": "Averbação de tempo de contribuição",
+        "situacao": "erro_processamento",
+        "solicitacoes": 2,
+        "participacao_no_servico": 0.0009
+      },
+      {
+        "servico": "MTP05",
+        "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+        "situacao": "respondida",
+        "solicitacoes": 3033,
+        "participacao_no_servico": 0.9544
+      },
+      {
+        "servico": "MTP05",
+        "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+        "situacao": "aguardando_revisao",
+        "solicitacoes": 59,
+        "participacao_no_servico": 0.0186
+      },
+      {
+        "servico": "MTP05",
+        "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+        "situacao": "em_processamento",
+        "solicitacoes": 27,
+        "participacao_no_servico": 0.0085
+      },
+      {
+        "servico": "MTP05",
+        "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+        "situacao": "aguardando_complementacao",
+        "solicitacoes": 24,
+        "participacao_no_servico": 0.0076
+      },
+      {
+        "servico": "MTP05",
+        "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+        "situacao": "aprovada",
+        "solicitacoes": 13,
+        "participacao_no_servico": 0.0041
+      },
+      {
+        "servico": "MTP05",
+        "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+        "situacao": "em_correcao",
+        "solicitacoes": 11,
+        "participacao_no_servico": 0.0035
+      },
+      {
+        "servico": "MTP05",
+        "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+        "situacao": "erro_processamento",
+        "solicitacoes": 7,
+        "participacao_no_servico": 0.0022
+      },
+      {
+        "servico": "MTP05",
+        "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+        "situacao": "recebida",
+        "solicitacoes": 4,
+        "participacao_no_servico": 0.0013
+      },
+      {
+        "servico": "MTP08",
+        "servico_nome": "Revisão de benefício",
+        "situacao": "respondida",
+        "solicitacoes": 4089,
+        "participacao_no_servico": 0.9156
+      },
+      {
+        "servico": "MTP08",
+        "servico_nome": "Revisão de benefício",
+        "situacao": "aguardando_revisao",
+        "solicitacoes": 113,
+        "participacao_no_servico": 0.0253
+      },
+      {
+        "servico": "MTP08",
+        "servico_nome": "Revisão de benefício",
+        "situacao": "em_processamento",
+        "solicitacoes": 89,
+        "participacao_no_servico": 0.0199
+      },
+      {
+        "servico": "MTP08",
+        "servico_nome": "Revisão de benefício",
+        "situacao": "aguardando_complementacao",
+        "solicitacoes": 77,
+        "participacao_no_servico": 0.0172
+      },
+      {
+        "servico": "MTP08",
+        "servico_nome": "Revisão de benefício",
+        "situacao": "aprovada",
+        "solicitacoes": 40,
+        "participacao_no_servico": 0.009
+      },
+      {
+        "servico": "MTP08",
+        "servico_nome": "Revisão de benefício",
+        "situacao": "recebida",
+        "solicitacoes": 21,
+        "participacao_no_servico": 0.0047
+      },
+      {
+        "servico": "MTP08",
+        "servico_nome": "Revisão de benefício",
+        "situacao": "erro_processamento",
+        "solicitacoes": 19,
+        "participacao_no_servico": 0.0043
+      },
+      {
+        "servico": "MTP08",
+        "servico_nome": "Revisão de benefício",
+        "situacao": "em_correcao",
+        "solicitacoes": 18,
+        "participacao_no_servico": 0.004
+      }
+    ],
+    "denominador": "participacao_no_servico = solicitações na situação / solicitações do serviço.",
+    "tratamento": "Protocolo repetido e registro que falha no contrato (como data de resposta em pedido não respondido) ficam na silver.rejeitados e não entram na conta. O mês é o do recebimento. A situação é a de hoje: a solicitação aparece uma vez.",
+    "filtros": {
+      "de": null,
+      "ate": null,
+      "categoria": null,
+      "situacao": null,
+      "servico": null,
+      "situacao_solicitacao": null
+    },
+    "versao_dados": "solicitacoes: 1 lote(s), último 82c7e180280e",
+    "calculado_em": "2026-12-14T01:52:12.741781Z"
+  },
+  {
+    "nome": "solicitacoes_mensais",
+    "titulo": "Solicitações mês a mês: entrada, resposta e decisões",
+    "descricao": "Recebidas no mês, quantas já foram respondidas, as pendentes e as decisões do revisor sobre a resposta proposta.",
+    "usa_filtros": true,
+    "conjunto": "solicitacoes",
+    "forma": "detalhe",
+    "colunas": [
+      {
+        "nome": "mes",
+        "titulo": "Mês",
+        "tipo": "mes"
+      },
+      {
+        "nome": "recebidas",
+        "titulo": "Recebidas",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "respondidas",
+        "titulo": "Respondidas",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "pendentes",
+        "titulo": "Pendentes",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "aguardando_complementacao",
+        "titulo": "Aguardando complementação",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "aprovacoes",
+        "titulo": "Aprovações",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "reprovacoes",
+        "titulo": "Reprovações",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "taxa_reprovacao",
+        "titulo": "Taxa de reprovação",
+        "tipo": "taxa"
+      }
+    ],
+    "linhas": [
+      {
+        "mes": "2025-01-01",
+        "recebidas": 611,
+        "respondidas": 611,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 611,
+        "reprovacoes": 41,
+        "taxa_reprovacao": 0.0629
+      },
+      {
+        "mes": "2025-02-01",
+        "recebidas": 545,
+        "respondidas": 545,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 545,
+        "reprovacoes": 38,
+        "taxa_reprovacao": 0.0652
+      },
+      {
+        "mes": "2025-03-01",
+        "recebidas": 577,
+        "respondidas": 577,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 577,
+        "reprovacoes": 40,
+        "taxa_reprovacao": 0.0648
+      },
+      {
+        "mes": "2025-04-01",
+        "recebidas": 550,
+        "respondidas": 550,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 550,
+        "reprovacoes": 28,
+        "taxa_reprovacao": 0.0484
+      },
+      {
+        "mes": "2025-05-01",
+        "recebidas": 615,
+        "respondidas": 615,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 615,
+        "reprovacoes": 41,
+        "taxa_reprovacao": 0.0625
+      },
+      {
+        "mes": "2025-06-01",
+        "recebidas": 612,
+        "respondidas": 612,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 612,
+        "reprovacoes": 40,
+        "taxa_reprovacao": 0.0613
+      },
+      {
+        "mes": "2025-07-01",
+        "recebidas": 569,
+        "respondidas": 569,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 569,
+        "reprovacoes": 45,
+        "taxa_reprovacao": 0.0733
+      },
+      {
+        "mes": "2025-08-01",
+        "recebidas": 656,
+        "respondidas": 656,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 656,
+        "reprovacoes": 48,
+        "taxa_reprovacao": 0.0682
+      },
+      {
+        "mes": "2025-09-01",
+        "recebidas": 554,
+        "respondidas": 554,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 554,
+        "reprovacoes": 29,
+        "taxa_reprovacao": 0.0497
+      },
+      {
+        "mes": "2025-10-01",
+        "recebidas": 603,
+        "respondidas": 603,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 603,
+        "reprovacoes": 28,
+        "taxa_reprovacao": 0.0444
+      },
+      {
+        "mes": "2025-11-01",
+        "recebidas": 563,
+        "respondidas": 563,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 563,
+        "reprovacoes": 32,
+        "taxa_reprovacao": 0.0538
+      },
+      {
+        "mes": "2025-12-01",
+        "recebidas": 605,
+        "respondidas": 605,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 605,
+        "reprovacoes": 45,
+        "taxa_reprovacao": 0.0692
+      },
+      {
+        "mes": "2026-01-01",
+        "recebidas": 536,
+        "respondidas": 536,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 536,
+        "reprovacoes": 34,
+        "taxa_reprovacao": 0.0596
+      },
+      {
+        "mes": "2026-02-01",
+        "recebidas": 487,
+        "respondidas": 487,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 487,
+        "reprovacoes": 36,
+        "taxa_reprovacao": 0.0688
+      },
+      {
+        "mes": "2026-03-01",
+        "recebidas": 573,
+        "respondidas": 572,
+        "pendentes": 1,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 572,
+        "reprovacoes": 34,
+        "taxa_reprovacao": 0.0561
+      },
+      {
+        "mes": "2026-04-01",
+        "recebidas": 478,
+        "respondidas": 478,
+        "pendentes": 0,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 478,
+        "reprovacoes": 24,
+        "taxa_reprovacao": 0.0478
+      },
+      {
+        "mes": "2026-05-01",
+        "recebidas": 503,
+        "respondidas": 500,
+        "pendentes": 3,
+        "aguardando_complementacao": 0,
+        "aprovacoes": 500,
+        "reprovacoes": 37,
+        "taxa_reprovacao": 0.0689
+      },
+      {
+        "mes": "2026-06-01",
+        "recebidas": 462,
+        "respondidas": 458,
+        "pendentes": 4,
+        "aguardando_complementacao": 4,
+        "aprovacoes": 458,
+        "reprovacoes": 41,
+        "taxa_reprovacao": 0.0822
+      },
+      {
+        "mes": "2026-07-01",
+        "recebidas": 534,
+        "respondidas": 518,
+        "pendentes": 16,
+        "aguardando_complementacao": 1,
+        "aprovacoes": 524,
+        "reprovacoes": 37,
+        "taxa_reprovacao": 0.066
+      },
+      {
+        "mes": "2026-08-01",
+        "recebidas": 538,
+        "respondidas": 487,
+        "pendentes": 51,
+        "aguardando_complementacao": 6,
+        "aprovacoes": 495,
+        "reprovacoes": 45,
+        "taxa_reprovacao": 0.0833
+      },
+      {
+        "mes": "2026-09-01",
+        "recebidas": 485,
+        "respondidas": 395,
+        "pendentes": 90,
+        "aguardando_complementacao": 12,
+        "aprovacoes": 410,
+        "reprovacoes": 26,
+        "taxa_reprovacao": 0.0596
+      },
+      {
+        "mes": "2026-10-01",
+        "recebidas": 528,
+        "respondidas": 302,
+        "pendentes": 226,
+        "aguardando_complementacao": 51,
+        "aprovacoes": 323,
+        "reprovacoes": 27,
+        "taxa_reprovacao": 0.0771
+      },
+      {
+        "mes": "2026-11-01",
+        "recebidas": 517,
+        "respondidas": 42,
+        "pendentes": 475,
+        "aguardando_complementacao": 97,
+        "aprovacoes": 92,
+        "reprovacoes": 43,
+        "taxa_reprovacao": 0.3185
+      }
+    ],
+    "denominador": "pendentes = recebidas no mês que ainda não foram respondidas; taxa_reprovacao = reprovações / (aprovações + reprovações), ou seja, sobre as decisões do revisor. Aprovação conta a solicitação aprovada ou respondida; reprovação conta cada minuta reprovada ou devolvida para correção.",
+    "tratamento": "Protocolo repetido e registro que falha no contrato (como data de resposta em pedido não respondido) ficam na silver.rejeitados e não entram na conta. O mês é o do recebimento. Uma solicitação reprovada e depois aprovada conta nas duas colunas; aprovar o relatório gerencial não entra aqui.",
+    "filtros": {
+      "de": null,
+      "ate": null,
+      "categoria": null,
+      "situacao": null,
+      "servico": null,
+      "situacao_solicitacao": null
+    },
+    "versao_dados": "solicitacoes: 1 lote(s), último 82c7e180280e",
+    "calculado_em": "2026-12-14T01:52:12.746050Z"
+  },
+  {
+    "nome": "tempo_de_processamento",
+    "titulo": "Tempo até a resposta e prazo da Carta de Serviços",
+    "descricao": "Dias corridos do recebimento à resposta, por serviço, e quantas respostas saíram dentro do prazo publicado na Carta (indicador do domínio).",
+    "usa_filtros": true,
+    "conjunto": "solicitacoes",
+    "forma": "detalhe",
+    "colunas": [
+      {
+        "nome": "servico",
+        "titulo": "Código",
+        "tipo": "texto"
+      },
+      {
+        "nome": "servico_nome",
+        "titulo": "Serviço",
+        "tipo": "texto"
+      },
+      {
+        "nome": "respondidas",
+        "titulo": "Respondidas",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "em_aberto",
+        "titulo": "Em aberto",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "mediana_dias",
+        "titulo": "Mediana (dias)",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "p90_dias",
+        "titulo": "90% em até (dias)",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "prazo_dias",
+        "titulo": "Prazo da Carta (dias)",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "no_prazo",
+        "titulo": "Respondidas no prazo",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "taxa_no_prazo",
+        "titulo": "Taxa no prazo",
+        "tipo": "taxa"
+      }
+    ],
+    "linhas": [
+      {
+        "servico": "MTP01",
+        "servico_nome": "Aposentadoria",
+        "respondidas": 1636,
+        "em_aberto": 235,
+        "mediana_dias": 82,
+        "p90_dias": 141,
+        "prazo_dias": 120,
+        "no_prazo": 1334,
+        "taxa_no_prazo": 0.8154
+      },
+      {
+        "servico": "MTP03",
+        "servico_nome": "Pensão por morte",
+        "respondidas": 982,
+        "em_aberto": 17,
+        "mediana_dias": 25,
+        "p90_dias": 43,
+        "prazo_dias": 30,
+        "no_prazo": 649,
+        "taxa_no_prazo": 0.6609
+      },
+      {
+        "servico": "MTP04",
+        "servico_nome": "Averbação de tempo de contribuição",
+        "respondidas": 2095,
+        "em_aberto": 92,
+        "mediana_dias": 28,
+        "p90_dias": 48,
+        "prazo_dias": null,
+        "no_prazo": null,
+        "taxa_no_prazo": null
+      },
+      {
+        "servico": "MTP05",
+        "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+        "respondidas": 3033,
+        "em_aberto": 145,
+        "mediana_dias": 24,
+        "p90_dias": 43,
+        "prazo_dias": null,
+        "no_prazo": null,
+        "taxa_no_prazo": null
+      },
+      {
+        "servico": "MTP08",
+        "servico_nome": "Revisão de benefício",
+        "respondidas": 4089,
+        "em_aberto": 377,
+        "mediana_dias": 58,
+        "p90_dias": 99,
+        "prazo_dias": null,
+        "no_prazo": null,
+        "taxa_no_prazo": null
+      }
+    ],
+    "denominador": "mediana_dias e p90_dias sobre as respondidas; taxa_no_prazo = respondidas em até prazo_dias / respondidas.",
+    "tratamento": "Protocolo repetido e registro que falha no contrato (como data de resposta em pedido não respondido) ficam na silver.rejeitados e não entram na conta. O mês é o do recebimento. Em aberto fica fora da mediana e é contada à parte. Mediana, e não média, porque a espera por complementação alonga poucos pedidos. O prazo só vale para serviço cuja Carta diz quantos dias corridos: sem prazo assim, as colunas de prazo ficam vazias, não zero.",
+    "filtros": {
+      "de": null,
+      "ate": null,
+      "categoria": null,
+      "situacao": null,
+      "servico": null,
+      "situacao_solicitacao": null
+    },
+    "versao_dados": "solicitacoes: 1 lote(s), último 82c7e180280e",
+    "calculado_em": "2026-12-14T01:52:12.750979Z"
+  }
+]
