@@ -89,6 +89,8 @@ da busca sem apagar o índice.
 | Fila fora do ar quando o pedido foi gravado | `varrer_parados`, a cada minuto, reenfileira o pedido parado há mais de 2 minutos |
 | Duas decisões ao mesmo tempo | Trava otimista na solicitação (`versao_registro`); a segunda recebe 409 |
 | Modelo fora do ar ou lento | Tempo limite por chamada, até 4 chamadas de ferramenta por execução e 3 tentativas com espera crescente; depois, `erro_processamento` e o botão Reprocessar |
+| Anexo pesado (PDF digitalizado longo, áudio) | A leitura dos anexos tem 120 s por pedido (`PRAZO_INGESTAO_S`); o que não coube vai ao revisor como não lido, sem ir ao cache. O processamento inteiro tem 270 s, antes dos 300 s do job: estourado, vale a regra das tentativas, em vez de o pedido ficar preso em `em_processamento` |
+| Leitura que falhou em parte (OCR que caiu numa página) | Vai ao revisor, mas não ao cache: a próxima rodada lê de novo |
 | Duas ações no mesmo relatório (o duplo clique em regerar) | A linha do relatório fica travada até o commit; a segunda ação espera, vê a situação que a primeira deixou e recebe 409 se não couber mais |
 | Pedido do acervo perdido | Um pedido por documento; passados 20 minutos sem conclusão, o painel aceita outro |
 

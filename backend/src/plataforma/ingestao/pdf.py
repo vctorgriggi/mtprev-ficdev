@@ -247,6 +247,7 @@ async def extrair_pdf(
         paginas_para_ocr = paginas_para_ocr[: cfg.ocr_max_paginas]
 
     usou_ocr = False
+    parcial = False
     if paginas_para_ocr and motor_ocr is not None:
         imagens: dict[int, Image.Image] = {}
         try:
@@ -270,6 +271,7 @@ async def extrair_pdf(
                 resultado_ocr = await motor_ocr.reconhecer_imagem(imagem)
             except Exception as erro_ocr:
                 avisos.append(f"OCR falhou na página {numero}: {erro_ocr}")
+                parcial = True
                 continue
             texto_ocr = resultado_ocr.texto.strip()
             if texto_ocr:
@@ -306,6 +308,7 @@ async def extrair_pdf(
         tipo_mime=tipo_mime,
         formato="pdf",
         sucesso=True,
+        parcial=parcial,
         metodo="+".join(metodos),
         texto_completo="\n\n".join(t.texto for t in trechos if t.texto),
         trechos=trechos,
