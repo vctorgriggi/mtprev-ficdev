@@ -1,0 +1,230 @@
+{
+  "protocolo": "MTP-2026-000025",
+  "servico_codigo": "MTP03",
+  "situacao": "respondida",
+  "canal": "portal",
+  "criada_em": "2026-12-13T17:19:39.828497Z",
+  "atualizada_em": "2026-12-14T01:51:30.062518Z",
+  "texto_original": "Venho requerer a pensão por morte na qualidade de filho da servidora aposentada Luciana Arruda Lima, matrícula SIM-074342, falecida em 30/03/2026. Envio o requerimento e o termo assinados; os demais documentos levo ao protocolo.",
+  "historico": [
+    {
+      "de": null,
+      "para": "recebida",
+      "ator_tipo": "solicitante",
+      "perfil": null,
+      "justificativa": null,
+      "em": "2026-12-13T17:19:39.828497Z"
+    },
+    {
+      "de": "recebida",
+      "para": "em_processamento",
+      "ator_tipo": "sistema",
+      "perfil": null,
+      "justificativa": null,
+      "em": "2026-12-13T17:19:39.968259Z"
+    },
+    {
+      "de": "em_processamento",
+      "para": "aguardando_revisao",
+      "ator_tipo": "agente",
+      "perfil": null,
+      "justificativa": null,
+      "em": "2026-12-13T17:19:44.035546Z"
+    },
+    {
+      "de": "aguardando_revisao",
+      "para": "aprovada",
+      "ator_tipo": "humano",
+      "perfil": "analista_beneficios",
+      "justificativa": null,
+      "em": "2026-12-14T01:51:29.830224Z"
+    },
+    {
+      "de": "aprovada",
+      "para": "respondida",
+      "ator_tipo": "sistema",
+      "perfil": null,
+      "justificativa": null,
+      "em": "2026-12-14T01:51:30.062518Z"
+    }
+  ],
+  "arquivos": [
+    {
+      "id": 4,
+      "sha256": "c2ba5ce86d6897b36cae0ac3e3d1685a0ed348d7fd8a54d95c4d3b66c3edd9ac",
+      "nome_original": "requerimento.pdf",
+      "tipo_mime": "application/pdf",
+      "tamanho_bytes": 167061,
+      "criado_em": "2026-12-13T17:19:39.828497Z",
+      "complementacao_id": null
+    },
+    {
+      "id": 5,
+      "sha256": "23d3849fe17198c1cc3daa5c23bdfacff8d176d09ae542f33e209b55abdfe863",
+      "nome_original": "termo-lgpd.pdf",
+      "tipo_mime": "application/pdf",
+      "tamanho_bytes": 135381,
+      "criado_em": "2026-12-13T17:19:39.828497Z",
+      "complementacao_id": null
+    }
+  ],
+  "complementacoes": [],
+  "dicionario": {
+    "esquema_versao": 1,
+    "protocolo": "MTP-2026-000025",
+    "categoria": "MTP03",
+    "dados_extraidos": {
+      "data_do_obito": {
+        "valor": "30/03/2026",
+        "origem": {
+          "tipo": "texto_solicitacao",
+          "arquivo_sha256": null,
+          "pagina": null,
+          "linha": null,
+          "trecho": "falecida em 30/03/2026"
+        }
+      },
+      "nome_da_falecida": {
+        "valor": "Luciana Arruda Lima",
+        "origem": {
+          "tipo": "texto_solicitacao",
+          "arquivo_sha256": null,
+          "pagina": null,
+          "linha": null,
+          "trecho": "Luciana Arruda Lima"
+        }
+      },
+      "vinculo_com_falecida": {
+        "valor": "filho",
+        "origem": {
+          "tipo": "texto_solicitacao",
+          "arquivo_sha256": null,
+          "pagina": null,
+          "linha": null,
+          "trecho": "na qualidade de filho da servidora aposentada Luciana Arruda Lima"
+        }
+      },
+      "situacao_funcional_da_falecida": {
+        "valor": "aposentada",
+        "origem": {
+          "tipo": "texto_solicitacao",
+          "arquivo_sha256": null,
+          "pagina": null,
+          "linha": null,
+          "trecho": "servidora aposentada Luciana Arruda Lima"
+        }
+      }
+    },
+    "verificacoes": [
+      {
+        "regra": "Documentos do checklist do serviço",
+        "resultado": "inconclusivo",
+        "detalhe": "2 anexos recebidos (2/2 lido(s) pela ingestão); autenticidade e conferência final com o servidor"
+      },
+      {
+        "regra": "Leitura dos anexos (ingestão)",
+        "resultado": "ok",
+        "detalhe": "2 anexo(s) extraído(s) com rastreabilidade"
+      },
+      {
+        "regra": "Barreira: todo dado da minuta tem origem",
+        "resultado": "ok",
+        "detalhe": ""
+      }
+    ],
+    "fontes": [
+      {
+        "documento_id": "MTPREV-DOC-35",
+        "titulo": "Requerimento Pensão Por Morte",
+        "versao": null,
+        "pagina": 2,
+        "secao": null,
+        "trecho": "2. Fotocópia da certidão de óbito (AUTENTICADA EM CARTÓRIO);"
+      },
+      {
+        "documento_id": "MTPREV-DOC-35",
+        "titulo": "Requerimento Pensão Por Morte",
+        "versao": null,
+        "pagina": 2,
+        "secao": null,
+        "trecho": "3. Fotocópia autenticada dos documentos pessoais do falecido (Carteira de Identidade e CPF);"
+      },
+      {
+        "documento_id": "MTPREV-DOC-35",
+        "titulo": "Requerimento Pensão Por Morte",
+        "versao": null,
+        "pagina": 2,
+        "secao": null,
+        "trecho": "4. Fotocópia autenticada dos documentos pessoais do requerente (Carteira de Identidade e CPF);"
+      },
+      {
+        "documento_id": "MTPREV-DOC-35",
+        "titulo": "Requerimento Pensão Por Morte",
+        "versao": null,
+        "pagina": 3,
+        "secao": null,
+        "trecho": "11. Comprovante de endereço do(s) beneficiário(s);"
+      },
+      {
+        "documento_id": "MTPREV-DOC-35",
+        "titulo": "Requerimento Pensão Por Morte",
+        "versao": null,
+        "pagina": 3,
+        "secao": null,
+        "trecho": "13. Declaração do beneficiário de NÃO ACÚMULO ILEGAL de pensões (com assinatura obrigatória do interessado ou curador) ou a Declaração de ACÚMULO LÍCITO, no caso de recebimento de duas pensões, anexar o comprovante de rendimentos."
+      },
+      {
+        "documento_id": "MTPREV-DOC-15",
+        "titulo": "Regras de Aposentadoria e Pensão por Morte – Nova Previdência de Mato Grosso (Cartilha)",
+        "versao": "ATUALIZAÇÃO: FEVEREIRO/2026",
+        "pagina": 34,
+        "secao": null,
+        "trecho": "Filhos não emancipados, menores de 21 anos"
+      }
+    ],
+    "pendencias": [
+      {
+        "descricao": "Certidão de óbito da servidora falecida.",
+        "campo": null
+      },
+      {
+        "descricao": "RG e CPF da servidora falecida.",
+        "campo": null
+      },
+      {
+        "descricao": "RG, CPF e comprovante de endereço do requerente.",
+        "campo": null
+      },
+      {
+        "descricao": "Declaração de acúmulo ou não acúmulo de pensão.",
+        "campo": null
+      }
+    ],
+    "resultado_proposto": {
+      "conclusao": "Os anexos extraídos contêm o requerimento e o termo de consentimento assinados; a minuta informa os documentos ainda não identificados e a regra de dependência aplicável a filhos, cabendo ao servidor conferir a autenticidade e a validade dos documentos.",
+      "fundamentos": [
+        "A relação de documentos para instruir o pedido inclui documentos da pessoa falecida, do requerente, comprovante de endereço e declaração sobre acúmulo de pensão.",
+        "A Cartilha indica como dependentes os filhos não emancipados menores de 21 anos."
+      ],
+      "leituras_divergentes": []
+    },
+    "minuta_resposta": "Identificamos nos anexos o requerimento e o termo de consentimento que você informou ter assinado. Para instruir seu pedido, leve também a certidão de óbito e o RG e CPF da servidora falecida; seu RG, CPF e comprovante de endereço; e a declaração de acúmulo ou não acúmulo de pensão. A Cartilha prevê como dependentes os filhos não emancipados menores de 21 anos. A conferência da autenticidade e da validade dos documentos será feita pelo MTPrev.",
+    "versao": 1,
+    "situacao": "respondida",
+    "revisao": {
+      "decisao": "aprovada",
+      "responsavel_id": "analista_beneficios",
+      "perfil": "analista_beneficios",
+      "em": "2026-12-14T01:51:29.849041Z",
+      "versao_revisada": 1,
+      "justificativa": null,
+      "pendencias": []
+    },
+    "edicao": null
+  },
+  "solicitante": {
+    "cpf": "01000000100",
+    "verificado": false,
+    "cadastro": null
+  }
+}

@@ -38,4 +38,6 @@ cria a própria no primeiro acesso.
 Servidor de demonstração: [`docs/deploy.md`](docs/deploy.md). Comandos de verificação e regras do
 código: [`AGENTS.md`](AGENTS.md). Arquitetura em
 [`docs/arquitetura.md`](docs/arquitetura.md) e o agente, com o quadro PEAS, em
-[`docs/agente.md`](docs/agente.md).
+[`docs/agente.md`](docs/agente.md). Exemplos do que a plataforma produz (pedidos, minutas,
+decisões, relatório, dashboard e trilha de auditoria), sem subir o ambiente:
+[`dados/exemplos/`](dados/exemplos/).

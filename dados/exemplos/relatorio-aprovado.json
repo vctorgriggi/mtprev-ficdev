@@ -1,0 +1,1343 @@
+{
+  "id": 6,
+  "situacao": "aprovado",
+  "filtros": {
+    "de": "2026-10-01",
+    "ate": "2026-11-30",
+    "categoria": null,
+    "situacao": null,
+    "servico": null,
+    "situacao_solicitacao": null
+  },
+  "versao_dados": "atendimentos: 2 lote(s), último 275f697edbf2; solicitacoes: 1 lote(s), último 82c7e180280e",
+  "versao_atual": 1,
+  "criado_por": "Demonstração · Gestão estratégica",
+  "criado_em": "2026-12-13T18:06:47.225825Z",
+  "atualizado_em": "2026-12-14T01:52:10.081712Z",
+  "texto": "## Escopo\nPeríodo de outubro a novembro de 2026, sem recorte por assunto, desfecho do atendimento, serviço ou situação da solicitação. Versão dos dados: atendimentos com 2 lotes, último 275f697edbf2; solicitações com 1 lote, último 82c7e180280e.\n\n## Volume e canais\nForam registrados 9.161 atendimentos. Em outubro, foram 1.765 digitais, 1.249 presenciais e 1.599 por telefone; em novembro, 1.728 digitais, 1.303 presenciais e 1.517 por telefone. Entre os atendimentos com desfecho informado, a resolução foi de 82,5% no digital (40), 91,31% no presencial (1.243) e 87,87% no telefone (1.599), em outubro. Em novembro, foi de 94,87% no digital (39), 91,83% no presencial (1.298) e 88,85% no telefone (1.516).\n\n## Assuntos mais procurados\nOs assuntos com maior volume foram protocolo geral, com 1.784 atendimentos (participação de 19,47% no total de atendimentos por assunto); outros, com 1.238 (13,51%); consulta de processo, com 1.169 (12,76%); e holerite, com 834 (9,1%).\n\n## Satisfação\nEm outubro, a satisfação foi de 92,14% entre os 789 que avaliaram; em novembro, foi de 90,82% entre os 708 avaliados. Não avaliaram 3.824 atendimentos em outubro e 3.840 em novembro.\n\n## Atendimento digital\nA participação digital passou de 38,26% em outubro, entre 4.613 atendimentos, para 37,99% em novembro, entre 4.548. Em outubro, foram 1.448 atendimentos por WhatsApp e 317 por e-mail; em novembro, 1.397 por WhatsApp e 331 por e-mail.\n\n## Solicitações: situação por serviço, aprovações e reprovações do revisor, tempo até a resposta e respostas no prazo da Carta\nForam recebidas 1.045 solicitações; 701 estavam pendentes e 148 aguardavam complementação. Por serviço, destacam-se: Aposentadoria, com 42 aguardando revisão, 40 aguardando complementação e 19 aprovadas; Pensão por morte, com 33 respondidas e 5 aguardando revisão; Averbação de tempo de contribuição, com 102 respondidas e 36 aguardando revisão; CTC, com 159 respondidas e 59 aguardando revisão; e Revisão de benefício, com 95 aguardando revisão, 69 em processamento e 68 aguardando complementação. As situações incluem também solicitações recebidas, em correção e com erro de processamento.\n\nO revisor aprovou 415 respostas e reprovou 70. Essas aprovações e reprovações se referem às respostas das solicitações, não à aprovação deste relatório. A mediana até a resposta foi de 24 dias entre as solicitações respondidas. Por serviço, a mediana foi de 32 dias entre 4 respostas de Aposentadoria, 20 dias entre 33 respostas de Pensão por morte, 24 dias entre 102 respostas de Averbação, 22 dias entre 159 respostas de CTC e 36 dias entre 46 respostas de Revisão de benefício.\n\nNa Carta de Serviços, Aposentadoria teve 4 respostas no prazo de 120 dias: 100% entre as 4 respondidas. Pensão por morte teve 24 respostas no prazo de 30 dias: 72,73% entre as 33 respondidas. Para Averbação, CTC e Revisão de benefício, não há base para a taxa no prazo neste quadro, pois não há prazo em dias corridos informado na Carta para esses serviços.\n\n## Pendências e limitações\nNo atendimento, os dados de qualidade, que não têm recorte de período por falta de data confiável para registros recusados, apontam 1.005 duplicados e 250 registros inválidos recusados; não houve recusas por campo obrigatório ausente. Entre os registros aceitos, 49.788 estavam sem desfecho informado e 100.623 sem avaliação. No recorte mensal, a falta de avaliação está registrada acima; o quadro não fornece uma contagem agregada de atendimentos sem desfecho para o período. Os quadros descrevem volumes e resultados, mas não permitem afirmar as causas. Também não cobrem, por si, os motivos das pendências ou das avaliações.",
+  "alertas": [],
+  "quadros": [
+    {
+      "nome": "resumo_solicitacoes",
+      "titulo": "Solicitações em números",
+      "descricao": "Entrada, pendências, decisões do revisor, tempo até a resposta e prazo da Carta.",
+      "usa_filtros": true,
+      "conjunto": "solicitacoes",
+      "forma": "destaque",
+      "colunas": [
+        {
+          "nome": "recebidas",
+          "titulo": "Recebidas",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "pendentes",
+          "titulo": "Pendentes",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "aguardando_complementacao",
+          "titulo": "Aguardando complementação",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "aprovacoes",
+          "titulo": "Aprovações",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "reprovacoes",
+          "titulo": "Reprovações",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "taxa_reprovacao",
+          "titulo": "Taxa de reprovação",
+          "tipo": "taxa"
+        },
+        {
+          "nome": "mediana_dias",
+          "titulo": "Mediana até a resposta (dias)",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "respondidas_com_prazo",
+          "titulo": "Respondidas com prazo na Carta",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "no_prazo",
+          "titulo": "Respondidas no prazo",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "taxa_no_prazo",
+          "titulo": "Taxa no prazo",
+          "tipo": "taxa"
+        }
+      ],
+      "linhas": [
+        {
+          "no_prazo": 28,
+          "pendentes": 701,
+          "recebidas": 1045,
+          "aprovacoes": 415,
+          "reprovacoes": 70,
+          "mediana_dias": 24,
+          "taxa_no_prazo": 0.7568,
+          "taxa_reprovacao": 0.1443,
+          "respondidas_com_prazo": 37,
+          "aguardando_complementacao": 148
+        }
+      ],
+      "denominador": "taxa_reprovacao = reprovações / (aprovações + reprovações); mediana_dias sobre as respondidas; taxa_no_prazo = respondidas no prazo / respondidas de serviço cuja Carta dá o prazo em dias corridos.",
+      "tratamento": "Protocolo repetido e registro que falha no contrato (como data de resposta em pedido não respondido) ficam na silver.rejeitados e não entram na conta. O mês é o do recebimento. As mesmas contas dos quadros de detalhe, sobre o recorte inteiro; serviço sem prazo em dias corridos fica fora da taxa no prazo.",
+      "filtros": {
+        "de": "2026-10-01",
+        "ate": "2026-11-30",
+        "categoria": null,
+        "situacao": null,
+        "servico": null,
+        "situacao_solicitacao": null
+      },
+      "versao_dados": "solicitacoes: 1 lote(s), último 82c7e180280e",
+      "calculado_em": "2026-12-13T18:06:47.240814Z"
+    },
+    {
+      "nome": "resumo_atendimentos",
+      "titulo": "Atendimento em números",
+      "descricao": "Volume, resolução, satisfação e participação do digital no recorte.",
+      "usa_filtros": true,
+      "conjunto": "atendimentos",
+      "forma": "destaque",
+      "colunas": [
+        {
+          "nome": "atendimentos",
+          "titulo": "Atendimentos",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "taxa_resolucao",
+          "titulo": "Taxa de resolução",
+          "tipo": "taxa"
+        },
+        {
+          "nome": "taxa_satisfacao",
+          "titulo": "Taxa de satisfação",
+          "tipo": "taxa"
+        },
+        {
+          "nome": "participacao_digital",
+          "titulo": "Participação do digital",
+          "tipo": "taxa"
+        }
+      ],
+      "linhas": [
+        {
+          "atendimentos": 9161,
+          "taxa_resolucao": 0.8978,
+          "taxa_satisfacao": 0.9152,
+          "participacao_digital": 0.3813
+        }
+      ],
+      "denominador": "taxa_resolucao = resolvidos / com desfecho informado; taxa_satisfacao = satisfeitos (ótimo ou bom) / avaliados; participacao_digital = digitais / atendimentos.",
+      "tratamento": "Duplicados (mesmo identificador) e registros que falham no contrato ficam na silver.rejeitados e não entram na conta; o quadro qualidade_dos_dados os mostra. As mesmas contas dos quadros de detalhe, sobre o recorte inteiro.",
+      "filtros": {
+        "de": "2026-10-01",
+        "ate": "2026-11-30",
+        "categoria": null,
+        "situacao": null,
+        "servico": null,
+        "situacao_solicitacao": null
+      },
+      "versao_dados": "atendimentos: 2 lote(s), último 275f697edbf2",
+      "calculado_em": "2026-12-13T18:06:47.264412Z"
+    },
+    {
+      "nome": "atendimentos_por_canal",
+      "titulo": "Atendimentos por mês e canal",
+      "descricao": "Volume, resolução e satisfação de cada canal, mês a mês.",
+      "usa_filtros": true,
+      "conjunto": "atendimentos",
+      "forma": "detalhe",
+      "colunas": [
+        {
+          "nome": "mes",
+          "titulo": "Mês",
+          "tipo": "mes"
+        },
+        {
+          "nome": "canal",
+          "titulo": "Canal",
+          "tipo": "texto"
+        },
+        {
+          "nome": "atendimentos",
+          "titulo": "Atendimentos",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "com_resolucao_informada",
+          "titulo": "Com desfecho informado",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "resolvidos",
+          "titulo": "Resolvidos",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "taxa_resolucao",
+          "titulo": "Taxa de resolução",
+          "tipo": "taxa"
+        },
+        {
+          "nome": "avaliados",
+          "titulo": "Avaliados",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "satisfeitos",
+          "titulo": "Satisfeitos",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "taxa_satisfacao",
+          "titulo": "Taxa de satisfação",
+          "tipo": "taxa"
+        }
+      ],
+      "linhas": [
+        {
+          "mes": "2026-10-01",
+          "canal": "digital",
+          "avaliados": 27,
+          "resolvidos": 33,
+          "satisfeitos": 23,
+          "atendimentos": 1765,
+          "taxa_resolucao": 0.825,
+          "taxa_satisfacao": 0.8519,
+          "com_resolucao_informada": 40
+        },
+        {
+          "mes": "2026-10-01",
+          "canal": "presencial",
+          "avaliados": 239,
+          "resolvidos": 1135,
+          "satisfeitos": 225,
+          "atendimentos": 1249,
+          "taxa_resolucao": 0.9131,
+          "taxa_satisfacao": 0.9414,
+          "com_resolucao_informada": 1243
+        },
+        {
+          "mes": "2026-10-01",
+          "canal": "telefone",
+          "avaliados": 523,
+          "resolvidos": 1405,
+          "satisfeitos": 479,
+          "atendimentos": 1599,
+          "taxa_resolucao": 0.8787,
+          "taxa_satisfacao": 0.9159,
+          "com_resolucao_informada": 1599
+        },
+        {
+          "mes": "2026-11-01",
+          "canal": "digital",
+          "avaliados": 22,
+          "resolvidos": 37,
+          "satisfeitos": 14,
+          "atendimentos": 1728,
+          "taxa_resolucao": 0.9487,
+          "taxa_satisfacao": 0.6364,
+          "com_resolucao_informada": 39
+        },
+        {
+          "mes": "2026-11-01",
+          "canal": "presencial",
+          "avaliados": 233,
+          "resolvidos": 1192,
+          "satisfeitos": 221,
+          "atendimentos": 1303,
+          "taxa_resolucao": 0.9183,
+          "taxa_satisfacao": 0.9485,
+          "com_resolucao_informada": 1298
+        },
+        {
+          "mes": "2026-11-01",
+          "canal": "telefone",
+          "avaliados": 453,
+          "resolvidos": 1347,
+          "satisfeitos": 408,
+          "atendimentos": 1517,
+          "taxa_resolucao": 0.8885,
+          "taxa_satisfacao": 0.9007,
+          "com_resolucao_informada": 1516
+        }
+      ],
+      "denominador": "taxa_resolucao = resolvidos / com_resolucao_informada; taxa_satisfacao = satisfeitos (ótimo ou bom) / avaliados.",
+      "tratamento": "Duplicados (mesmo identificador) e registros que falham no contrato ficam na silver.rejeitados e não entram na conta; o quadro qualidade_dos_dados os mostra. Sem desfecho informado ou sem avaliação, o atendimento conta no volume e fica fora do denominador da taxa; sem denominador, a taxa é nula, não zero.",
+      "filtros": {
+        "de": "2026-10-01",
+        "ate": "2026-11-30",
+        "categoria": null,
+        "situacao": null,
+        "servico": null,
+        "situacao_solicitacao": null
+      },
+      "versao_dados": "atendimentos: 2 lote(s), último 275f697edbf2",
+      "calculado_em": "2026-12-13T18:06:47.285548Z"
+    },
+    {
+      "nome": "atendimentos_por_assunto",
+      "titulo": "Atendimentos por assunto",
+      "descricao": "Distribuição por categoria (assunto) e a resolução de cada uma.",
+      "usa_filtros": true,
+      "conjunto": "atendimentos",
+      "forma": "detalhe",
+      "colunas": [
+        {
+          "nome": "assunto",
+          "titulo": "Assunto",
+          "tipo": "texto"
+        },
+        {
+          "nome": "atendimentos",
+          "titulo": "Atendimentos",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "participacao",
+          "titulo": "Participação",
+          "tipo": "taxa"
+        },
+        {
+          "nome": "com_resolucao_informada",
+          "titulo": "Com desfecho informado",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "resolvidos",
+          "titulo": "Resolvidos",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "taxa_resolucao",
+          "titulo": "Taxa de resolução",
+          "tipo": "taxa"
+        }
+      ],
+      "linhas": [
+        {
+          "assunto": "protocolo_geral",
+          "resolvidos": 662,
+          "atendimentos": 1784,
+          "participacao": 0.1947,
+          "taxa_resolucao": 0.9285,
+          "com_resolucao_informada": 713
+        },
+        {
+          "assunto": "outros",
+          "resolvidos": 911,
+          "atendimentos": 1238,
+          "participacao": 0.1351,
+          "taxa_resolucao": 0.881,
+          "com_resolucao_informada": 1034
+        },
+        {
+          "assunto": "consulta_processo",
+          "resolvidos": 465,
+          "atendimentos": 1169,
+          "participacao": 0.1276,
+          "taxa_resolucao": 0.8994,
+          "com_resolucao_informada": 517
+        },
+        {
+          "assunto": "holerite",
+          "resolvidos": 323,
+          "atendimentos": 834,
+          "participacao": 0.091,
+          "taxa_resolucao": 0.9176,
+          "com_resolucao_informada": 352
+        },
+        {
+          "assunto": "ctc",
+          "resolvidos": 330,
+          "atendimentos": 747,
+          "participacao": 0.0815,
+          "taxa_resolucao": 0.927,
+          "com_resolucao_informada": 356
+        },
+        {
+          "assunto": "telefone_mudo",
+          "resolvidos": 491,
+          "atendimentos": 558,
+          "participacao": 0.0609,
+          "taxa_resolucao": 0.8799,
+          "com_resolucao_informada": 558
+        },
+        {
+          "assunto": "outras_duvidas",
+          "resolvidos": 434,
+          "atendimentos": 491,
+          "participacao": 0.0536,
+          "taxa_resolucao": 0.8839,
+          "com_resolucao_informada": 491
+        },
+        {
+          "assunto": "concessao_aposentadoria",
+          "resolvidos": 253,
+          "atendimentos": 406,
+          "participacao": 0.0443,
+          "taxa_resolucao": 0.8972,
+          "com_resolucao_informada": 282
+        },
+        {
+          "assunto": "censo_prova_de_vida",
+          "resolvidos": 298,
+          "atendimentos": 328,
+          "participacao": 0.0358,
+          "taxa_resolucao": 0.9085,
+          "com_resolucao_informada": 328
+        },
+        {
+          "assunto": "censo_mt_ms",
+          "resolvidos": 105,
+          "atendimentos": 281,
+          "participacao": 0.0307,
+          "taxa_resolucao": 0.913,
+          "com_resolucao_informada": 115
+        },
+        {
+          "assunto": "alteracao_cadastral",
+          "resolvidos": 99,
+          "atendimentos": 228,
+          "participacao": 0.0249,
+          "taxa_resolucao": 0.9429,
+          "com_resolucao_informada": 105
+        },
+        {
+          "assunto": "isencao_ir",
+          "resolvidos": 74,
+          "atendimentos": 216,
+          "participacao": 0.0236,
+          "taxa_resolucao": 0.881,
+          "com_resolucao_informada": 84
+        },
+        {
+          "assunto": "resultado_ctc",
+          "resolvidos": 144,
+          "atendimentos": 170,
+          "participacao": 0.0186,
+          "taxa_resolucao": 0.8471,
+          "com_resolucao_informada": 170
+        },
+        {
+          "assunto": "retorno",
+          "resolvidos": 140,
+          "atendimentos": 157,
+          "participacao": 0.0171,
+          "taxa_resolucao": 0.8917,
+          "com_resolucao_informada": 157
+        },
+        {
+          "assunto": "formulario_ctc",
+          "resolvidos": 135,
+          "atendimentos": 150,
+          "participacao": 0.0164,
+          "taxa_resolucao": 0.9,
+          "com_resolucao_informada": 150
+        },
+        {
+          "assunto": "concessao_beneficios",
+          "resolvidos": 127,
+          "atendimentos": 141,
+          "participacao": 0.0154,
+          "taxa_resolucao": 0.9007,
+          "com_resolucao_informada": 141
+        },
+        {
+          "assunto": "pensao",
+          "resolvidos": 50,
+          "atendimentos": 122,
+          "participacao": 0.0133,
+          "taxa_resolucao": 0.9091,
+          "com_resolucao_informada": 55
+        },
+        {
+          "assunto": "aposentadoria",
+          "resolvidos": 29,
+          "atendimentos": 41,
+          "participacao": 0.0045,
+          "taxa_resolucao": 0.8529,
+          "com_resolucao_informada": 34
+        },
+        {
+          "assunto": "pensao_por_morte",
+          "resolvidos": 21,
+          "atendimentos": 25,
+          "participacao": 0.0027,
+          "taxa_resolucao": 0.84,
+          "com_resolucao_informada": 25
+        },
+        {
+          "assunto": "recadastramento",
+          "resolvidos": 15,
+          "atendimentos": 20,
+          "participacao": 0.0022,
+          "taxa_resolucao": 0.8824,
+          "com_resolucao_informada": 17
+        },
+        {
+          "assunto": "contribuicao",
+          "resolvidos": 12,
+          "atendimentos": 13,
+          "participacao": 0.0014,
+          "taxa_resolucao": 0.9231,
+          "com_resolucao_informada": 13
+        },
+        {
+          "assunto": "revisao_beneficio",
+          "resolvidos": 11,
+          "atendimentos": 13,
+          "participacao": 0.0014,
+          "taxa_resolucao": 0.9167,
+          "com_resolucao_informada": 12
+        },
+        {
+          "assunto": "averbacao",
+          "resolvidos": 7,
+          "atendimentos": 11,
+          "participacao": 0.0012,
+          "taxa_resolucao": 0.7778,
+          "com_resolucao_informada": 9
+        },
+        {
+          "assunto": "informe_rendimentos",
+          "resolvidos": 7,
+          "atendimentos": 11,
+          "participacao": 0.0012,
+          "taxa_resolucao": 0.6364,
+          "com_resolucao_informada": 11
+        },
+        {
+          "assunto": "certidao",
+          "resolvidos": 4,
+          "atendimentos": 5,
+          "participacao": 0.0005,
+          "taxa_resolucao": 1.0,
+          "com_resolucao_informada": 4
+        },
+        {
+          "assunto": "abono_permanencia",
+          "resolvidos": 2,
+          "atendimentos": 2,
+          "participacao": 0.0002,
+          "taxa_resolucao": 1.0,
+          "com_resolucao_informada": 2
+        }
+      ],
+      "denominador": "participacao = atendimentos do assunto / atendimentos de todos os assuntos no filtro; taxa_resolucao = resolvidos / com_resolucao_informada.",
+      "tratamento": "Duplicados (mesmo identificador) e registros que falham no contrato ficam na silver.rejeitados e não entram na conta; o quadro qualidade_dos_dados os mostra. Ordenado do assunto mais procurado ao menos procurado.",
+      "filtros": {
+        "de": "2026-10-01",
+        "ate": "2026-11-30",
+        "categoria": null,
+        "situacao": null,
+        "servico": null,
+        "situacao_solicitacao": null
+      },
+      "versao_dados": "atendimentos: 2 lote(s), último 275f697edbf2",
+      "calculado_em": "2026-12-13T18:06:47.303649Z"
+    },
+    {
+      "nome": "satisfacao_mensal",
+      "titulo": "Satisfação mês a mês",
+      "descricao": "Quantos avaliaram o atendimento e quantos o acharam ótimo ou bom.",
+      "usa_filtros": true,
+      "conjunto": "atendimentos",
+      "forma": "detalhe",
+      "colunas": [
+        {
+          "nome": "mes",
+          "titulo": "Mês",
+          "tipo": "mes"
+        },
+        {
+          "nome": "atendimentos",
+          "titulo": "Atendimentos",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "sem_avaliacao",
+          "titulo": "Sem avaliação",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "avaliados",
+          "titulo": "Avaliados",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "satisfeitos",
+          "titulo": "Satisfeitos",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "taxa_satisfacao",
+          "titulo": "Taxa de satisfação",
+          "tipo": "taxa"
+        }
+      ],
+      "linhas": [
+        {
+          "mes": "2026-10-01",
+          "avaliados": 789,
+          "satisfeitos": 727,
+          "atendimentos": 4613,
+          "sem_avaliacao": 3824,
+          "taxa_satisfacao": 0.9214
+        },
+        {
+          "mes": "2026-11-01",
+          "avaliados": 708,
+          "satisfeitos": 643,
+          "atendimentos": 4548,
+          "sem_avaliacao": 3840,
+          "taxa_satisfacao": 0.9082
+        }
+      ],
+      "denominador": "taxa_satisfacao = satisfeitos (ótimo ou bom) / avaliados.",
+      "tratamento": "Duplicados (mesmo identificador) e registros que falham no contrato ficam na silver.rejeitados e não entram na conta; o quadro qualidade_dos_dados os mostra. Quem não avaliou aparece em sem_avaliacao e fica fora da taxa.",
+      "filtros": {
+        "de": "2026-10-01",
+        "ate": "2026-11-30",
+        "categoria": null,
+        "situacao": null,
+        "servico": null,
+        "situacao_solicitacao": null
+      },
+      "versao_dados": "atendimentos: 2 lote(s), último 275f697edbf2",
+      "calculado_em": "2026-12-13T18:06:47.321002Z"
+    },
+    {
+      "nome": "canal_digital",
+      "titulo": "Participação do atendimento digital",
+      "descricao": "Indicador do domínio: quanto do atendimento já passa por WhatsApp e e-mail.",
+      "usa_filtros": true,
+      "conjunto": "atendimentos",
+      "forma": "detalhe",
+      "colunas": [
+        {
+          "nome": "mes",
+          "titulo": "Mês",
+          "tipo": "mes"
+        },
+        {
+          "nome": "atendimentos",
+          "titulo": "Atendimentos",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "digitais",
+          "titulo": "Digitais",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "whatsapp",
+          "titulo": "WhatsApp",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "email",
+          "titulo": "E-mail",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "participacao_digital",
+          "titulo": "Participação do digital",
+          "tipo": "taxa"
+        }
+      ],
+      "linhas": [
+        {
+          "mes": "2026-10-01",
+          "email": 317,
+          "digitais": 1765,
+          "whatsapp": 1448,
+          "atendimentos": 4613,
+          "participacao_digital": 0.3826
+        },
+        {
+          "mes": "2026-11-01",
+          "email": 331,
+          "digitais": 1728,
+          "whatsapp": 1397,
+          "atendimentos": 4548,
+          "participacao_digital": 0.3799
+        }
+      ],
+      "denominador": "participacao_digital = digitais / atendimentos de todos os canais.",
+      "tratamento": "Duplicados (mesmo identificador) e registros que falham no contrato ficam na silver.rejeitados e não entram na conta; o quadro qualidade_dos_dados os mostra. O contrato exige o meio no canal digital, então digitais = whatsapp + email.",
+      "filtros": {
+        "de": "2026-10-01",
+        "ate": "2026-11-30",
+        "categoria": null,
+        "situacao": null,
+        "servico": null,
+        "situacao_solicitacao": null
+      },
+      "versao_dados": "atendimentos: 2 lote(s), último 275f697edbf2",
+      "calculado_em": "2026-12-13T18:06:47.338056Z"
+    },
+    {
+      "nome": "qualidade_dos_dados",
+      "titulo": "Qualidade dos dados de atendimento",
+      "descricao": "Do recebido na bronze ao aceito na silver, e os campos que vieram vazios.",
+      "usa_filtros": false,
+      "conjunto": "atendimentos",
+      "forma": "detalhe",
+      "colunas": [
+        {
+          "nome": "medida",
+          "titulo": "Medida",
+          "tipo": "texto"
+        },
+        {
+          "nome": "quantidade",
+          "titulo": "Quantidade",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "denominador",
+          "titulo": "Denominador",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "proporcao",
+          "titulo": "Proporção",
+          "tipo": "taxa"
+        }
+      ],
+      "linhas": [
+        {
+          "medida": "recebidos",
+          "proporcao": 1.0,
+          "quantidade": 118134,
+          "denominador": 118134
+        },
+        {
+          "medida": "aceitos",
+          "proporcao": 0.9894,
+          "quantidade": 116879,
+          "denominador": 118134
+        },
+        {
+          "medida": "recusados_duplicados",
+          "proporcao": 0.0085,
+          "quantidade": 1005,
+          "denominador": 118134
+        },
+        {
+          "medida": "recusados_campo_ausente",
+          "proporcao": 0.0,
+          "quantidade": 0,
+          "denominador": 118134
+        },
+        {
+          "medida": "recusados_invalidos",
+          "proporcao": 0.0021,
+          "quantidade": 250,
+          "denominador": 118134
+        },
+        {
+          "medida": "aguardando_refino",
+          "proporcao": 0.0,
+          "quantidade": 0,
+          "denominador": 118134
+        },
+        {
+          "medida": "sem_resolucao_informada",
+          "proporcao": 0.426,
+          "quantidade": 49788,
+          "denominador": 116879
+        },
+        {
+          "medida": "sem_avaliacao",
+          "proporcao": 0.8609,
+          "quantidade": 100623,
+          "denominador": 116879
+        }
+      ],
+      "denominador": "Etapas do refino sobre os registros recebidos; sem_resolucao_informada e sem_avaliacao sobre os aceitos.",
+      "tratamento": "Duplicado: identificador que já tinha chegado. Campo ausente: faltou campo obrigatório. Inválido: o resto (valor fora do contrato, campo a mais, JSON quebrado). Registro recusado não tem data confiável, por isso os filtros não se aplicam.",
+      "filtros": {
+        "de": null,
+        "ate": null,
+        "categoria": null,
+        "situacao": null,
+        "servico": null,
+        "situacao_solicitacao": null
+      },
+      "versao_dados": "atendimentos: 2 lote(s), último 275f697edbf2",
+      "calculado_em": "2026-12-13T18:06:47.346367Z"
+    },
+    {
+      "nome": "solicitacoes_por_situacao",
+      "titulo": "Solicitações por serviço e situação",
+      "descricao": "Quantas solicitações cada serviço recebeu e onde cada uma está hoje.",
+      "usa_filtros": true,
+      "conjunto": "solicitacoes",
+      "forma": "detalhe",
+      "colunas": [
+        {
+          "nome": "servico",
+          "titulo": "Código",
+          "tipo": "texto"
+        },
+        {
+          "nome": "servico_nome",
+          "titulo": "Serviço",
+          "tipo": "texto"
+        },
+        {
+          "nome": "situacao",
+          "titulo": "Situação",
+          "tipo": "texto"
+        },
+        {
+          "nome": "solicitacoes",
+          "titulo": "Solicitações",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "participacao_no_servico",
+          "titulo": "Participação no serviço",
+          "tipo": "taxa"
+        }
+      ],
+      "linhas": [
+        {
+          "servico": "MTP01",
+          "situacao": "aguardando_revisao",
+          "servico_nome": "Aposentadoria",
+          "solicitacoes": 42,
+          "participacao_no_servico": 0.2917
+        },
+        {
+          "servico": "MTP01",
+          "situacao": "aguardando_complementacao",
+          "servico_nome": "Aposentadoria",
+          "solicitacoes": 40,
+          "participacao_no_servico": 0.2778
+        },
+        {
+          "servico": "MTP01",
+          "situacao": "aprovada",
+          "servico_nome": "Aposentadoria",
+          "solicitacoes": 19,
+          "participacao_no_servico": 0.1319
+        },
+        {
+          "servico": "MTP01",
+          "situacao": "em_processamento",
+          "servico_nome": "Aposentadoria",
+          "solicitacoes": 18,
+          "participacao_no_servico": 0.125
+        },
+        {
+          "servico": "MTP01",
+          "situacao": "recebida",
+          "servico_nome": "Aposentadoria",
+          "solicitacoes": 11,
+          "participacao_no_servico": 0.0764
+        },
+        {
+          "servico": "MTP01",
+          "situacao": "erro_processamento",
+          "servico_nome": "Aposentadoria",
+          "solicitacoes": 7,
+          "participacao_no_servico": 0.0486
+        },
+        {
+          "servico": "MTP01",
+          "situacao": "respondida",
+          "servico_nome": "Aposentadoria",
+          "solicitacoes": 4,
+          "participacao_no_servico": 0.0278
+        },
+        {
+          "servico": "MTP01",
+          "situacao": "em_correcao",
+          "servico_nome": "Aposentadoria",
+          "solicitacoes": 3,
+          "participacao_no_servico": 0.0208
+        },
+        {
+          "servico": "MTP03",
+          "situacao": "respondida",
+          "servico_nome": "Pensão por morte",
+          "solicitacoes": 33,
+          "participacao_no_servico": 0.66
+        },
+        {
+          "servico": "MTP03",
+          "situacao": "aguardando_revisao",
+          "servico_nome": "Pensão por morte",
+          "solicitacoes": 5,
+          "participacao_no_servico": 0.1
+        },
+        {
+          "servico": "MTP03",
+          "situacao": "em_correcao",
+          "servico_nome": "Pensão por morte",
+          "solicitacoes": 3,
+          "participacao_no_servico": 0.06
+        },
+        {
+          "servico": "MTP03",
+          "situacao": "aguardando_complementacao",
+          "servico_nome": "Pensão por morte",
+          "solicitacoes": 2,
+          "participacao_no_servico": 0.04
+        },
+        {
+          "servico": "MTP03",
+          "situacao": "aprovada",
+          "servico_nome": "Pensão por morte",
+          "solicitacoes": 2,
+          "participacao_no_servico": 0.04
+        },
+        {
+          "servico": "MTP03",
+          "situacao": "erro_processamento",
+          "servico_nome": "Pensão por morte",
+          "solicitacoes": 2,
+          "participacao_no_servico": 0.04
+        },
+        {
+          "servico": "MTP03",
+          "situacao": "recebida",
+          "servico_nome": "Pensão por morte",
+          "solicitacoes": 2,
+          "participacao_no_servico": 0.04
+        },
+        {
+          "servico": "MTP03",
+          "situacao": "em_processamento",
+          "servico_nome": "Pensão por morte",
+          "solicitacoes": 1,
+          "participacao_no_servico": 0.02
+        },
+        {
+          "servico": "MTP04",
+          "situacao": "respondida",
+          "servico_nome": "Averbação de tempo de contribuição",
+          "solicitacoes": 102,
+          "participacao_no_servico": 0.5313
+        },
+        {
+          "servico": "MTP04",
+          "situacao": "aguardando_revisao",
+          "servico_nome": "Averbação de tempo de contribuição",
+          "solicitacoes": 36,
+          "participacao_no_servico": 0.1875
+        },
+        {
+          "servico": "MTP04",
+          "situacao": "em_processamento",
+          "servico_nome": "Averbação de tempo de contribuição",
+          "solicitacoes": 17,
+          "participacao_no_servico": 0.0885
+        },
+        {
+          "servico": "MTP04",
+          "situacao": "aguardando_complementacao",
+          "servico_nome": "Averbação de tempo de contribuição",
+          "solicitacoes": 14,
+          "participacao_no_servico": 0.0729
+        },
+        {
+          "servico": "MTP04",
+          "situacao": "aprovada",
+          "servico_nome": "Averbação de tempo de contribuição",
+          "solicitacoes": 9,
+          "participacao_no_servico": 0.0469
+        },
+        {
+          "servico": "MTP04",
+          "situacao": "em_correcao",
+          "servico_nome": "Averbação de tempo de contribuição",
+          "solicitacoes": 6,
+          "participacao_no_servico": 0.0313
+        },
+        {
+          "servico": "MTP04",
+          "situacao": "recebida",
+          "servico_nome": "Averbação de tempo de contribuição",
+          "solicitacoes": 6,
+          "participacao_no_servico": 0.0313
+        },
+        {
+          "servico": "MTP04",
+          "situacao": "erro_processamento",
+          "servico_nome": "Averbação de tempo de contribuição",
+          "solicitacoes": 2,
+          "participacao_no_servico": 0.0104
+        },
+        {
+          "servico": "MTP05",
+          "situacao": "respondida",
+          "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+          "solicitacoes": 159,
+          "participacao_no_servico": 0.523
+        },
+        {
+          "servico": "MTP05",
+          "situacao": "aguardando_revisao",
+          "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+          "solicitacoes": 59,
+          "participacao_no_servico": 0.1941
+        },
+        {
+          "servico": "MTP05",
+          "situacao": "em_processamento",
+          "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+          "solicitacoes": 27,
+          "participacao_no_servico": 0.0888
+        },
+        {
+          "servico": "MTP05",
+          "situacao": "aguardando_complementacao",
+          "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+          "solicitacoes": 24,
+          "participacao_no_servico": 0.0789
+        },
+        {
+          "servico": "MTP05",
+          "situacao": "aprovada",
+          "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+          "solicitacoes": 13,
+          "participacao_no_servico": 0.0428
+        },
+        {
+          "servico": "MTP05",
+          "situacao": "em_correcao",
+          "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+          "solicitacoes": 11,
+          "participacao_no_servico": 0.0362
+        },
+        {
+          "servico": "MTP05",
+          "situacao": "erro_processamento",
+          "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+          "solicitacoes": 7,
+          "participacao_no_servico": 0.023
+        },
+        {
+          "servico": "MTP05",
+          "situacao": "recebida",
+          "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+          "solicitacoes": 4,
+          "participacao_no_servico": 0.0132
+        },
+        {
+          "servico": "MTP08",
+          "situacao": "aguardando_revisao",
+          "servico_nome": "Revisão de benefício",
+          "solicitacoes": 95,
+          "participacao_no_servico": 0.2676
+        },
+        {
+          "servico": "MTP08",
+          "situacao": "em_processamento",
+          "servico_nome": "Revisão de benefício",
+          "solicitacoes": 69,
+          "participacao_no_servico": 0.1944
+        },
+        {
+          "servico": "MTP08",
+          "situacao": "aguardando_complementacao",
+          "servico_nome": "Revisão de benefício",
+          "solicitacoes": 68,
+          "participacao_no_servico": 0.1915
+        },
+        {
+          "servico": "MTP08",
+          "situacao": "respondida",
+          "servico_nome": "Revisão de benefício",
+          "solicitacoes": 46,
+          "participacao_no_servico": 0.1296
+        },
+        {
+          "servico": "MTP08",
+          "situacao": "aprovada",
+          "servico_nome": "Revisão de benefício",
+          "solicitacoes": 28,
+          "participacao_no_servico": 0.0789
+        },
+        {
+          "servico": "MTP08",
+          "situacao": "recebida",
+          "servico_nome": "Revisão de benefício",
+          "solicitacoes": 19,
+          "participacao_no_servico": 0.0535
+        },
+        {
+          "servico": "MTP08",
+          "situacao": "em_correcao",
+          "servico_nome": "Revisão de benefício",
+          "solicitacoes": 15,
+          "participacao_no_servico": 0.0423
+        },
+        {
+          "servico": "MTP08",
+          "situacao": "erro_processamento",
+          "servico_nome": "Revisão de benefício",
+          "solicitacoes": 15,
+          "participacao_no_servico": 0.0423
+        }
+      ],
+      "denominador": "participacao_no_servico = solicitações na situação / solicitações do serviço.",
+      "tratamento": "Protocolo repetido e registro que falha no contrato (como data de resposta em pedido não respondido) ficam na silver.rejeitados e não entram na conta. O mês é o do recebimento. A situação é a de hoje: a solicitação aparece uma vez.",
+      "filtros": {
+        "de": "2026-10-01",
+        "ate": "2026-11-30",
+        "categoria": null,
+        "situacao": null,
+        "servico": null,
+        "situacao_solicitacao": null
+      },
+      "versao_dados": "solicitacoes: 1 lote(s), último 82c7e180280e",
+      "calculado_em": "2026-12-13T18:06:47.350457Z"
+    },
+    {
+      "nome": "solicitacoes_mensais",
+      "titulo": "Solicitações mês a mês: entrada, resposta e decisões",
+      "descricao": "Recebidas no mês, quantas já foram respondidas, as pendentes e as decisões do revisor sobre a resposta proposta.",
+      "usa_filtros": true,
+      "conjunto": "solicitacoes",
+      "forma": "detalhe",
+      "colunas": [
+        {
+          "nome": "mes",
+          "titulo": "Mês",
+          "tipo": "mes"
+        },
+        {
+          "nome": "recebidas",
+          "titulo": "Recebidas",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "respondidas",
+          "titulo": "Respondidas",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "pendentes",
+          "titulo": "Pendentes",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "aguardando_complementacao",
+          "titulo": "Aguardando complementação",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "aprovacoes",
+          "titulo": "Aprovações",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "reprovacoes",
+          "titulo": "Reprovações",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "taxa_reprovacao",
+          "titulo": "Taxa de reprovação",
+          "tipo": "taxa"
+        }
+      ],
+      "linhas": [
+        {
+          "mes": "2026-10-01",
+          "pendentes": 226,
+          "recebidas": 528,
+          "aprovacoes": 323,
+          "reprovacoes": 27,
+          "respondidas": 302,
+          "taxa_reprovacao": 0.0771,
+          "aguardando_complementacao": 51
+        },
+        {
+          "mes": "2026-11-01",
+          "pendentes": 475,
+          "recebidas": 517,
+          "aprovacoes": 92,
+          "reprovacoes": 43,
+          "respondidas": 42,
+          "taxa_reprovacao": 0.3185,
+          "aguardando_complementacao": 97
+        }
+      ],
+      "denominador": "pendentes = recebidas no mês que ainda não foram respondidas; taxa_reprovacao = reprovações / (aprovações + reprovações), ou seja, sobre as decisões do revisor. Aprovação conta a solicitação aprovada ou respondida; reprovação conta cada minuta reprovada ou devolvida para correção.",
+      "tratamento": "Protocolo repetido e registro que falha no contrato (como data de resposta em pedido não respondido) ficam na silver.rejeitados e não entram na conta. O mês é o do recebimento. Uma solicitação reprovada e depois aprovada conta nas duas colunas; aprovar o relatório gerencial não entra aqui.",
+      "filtros": {
+        "de": "2026-10-01",
+        "ate": "2026-11-30",
+        "categoria": null,
+        "situacao": null,
+        "servico": null,
+        "situacao_solicitacao": null
+      },
+      "versao_dados": "solicitacoes: 1 lote(s), último 82c7e180280e",
+      "calculado_em": "2026-12-13T18:06:47.354373Z"
+    },
+    {
+      "nome": "tempo_de_processamento",
+      "titulo": "Tempo até a resposta e prazo da Carta de Serviços",
+      "descricao": "Dias corridos do recebimento à resposta, por serviço, e quantas respostas saíram dentro do prazo publicado na Carta (indicador do domínio).",
+      "usa_filtros": true,
+      "conjunto": "solicitacoes",
+      "forma": "detalhe",
+      "colunas": [
+        {
+          "nome": "servico",
+          "titulo": "Código",
+          "tipo": "texto"
+        },
+        {
+          "nome": "servico_nome",
+          "titulo": "Serviço",
+          "tipo": "texto"
+        },
+        {
+          "nome": "respondidas",
+          "titulo": "Respondidas",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "em_aberto",
+          "titulo": "Em aberto",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "mediana_dias",
+          "titulo": "Mediana (dias)",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "p90_dias",
+          "titulo": "90% em até (dias)",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "prazo_dias",
+          "titulo": "Prazo da Carta (dias)",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "no_prazo",
+          "titulo": "Respondidas no prazo",
+          "tipo": "inteiro"
+        },
+        {
+          "nome": "taxa_no_prazo",
+          "titulo": "Taxa no prazo",
+          "tipo": "taxa"
+        }
+      ],
+      "linhas": [
+        {
+          "servico": "MTP01",
+          "no_prazo": 4,
+          "p90_dias": 41,
+          "em_aberto": 140,
+          "prazo_dias": 120,
+          "respondidas": 4,
+          "mediana_dias": 32,
+          "servico_nome": "Aposentadoria",
+          "taxa_no_prazo": 1.0
+        },
+        {
+          "servico": "MTP03",
+          "no_prazo": 24,
+          "p90_dias": 35,
+          "em_aberto": 17,
+          "prazo_dias": 30,
+          "respondidas": 33,
+          "mediana_dias": 20,
+          "servico_nome": "Pensão por morte",
+          "taxa_no_prazo": 0.7273
+        },
+        {
+          "servico": "MTP04",
+          "no_prazo": null,
+          "p90_dias": 38,
+          "em_aberto": 90,
+          "prazo_dias": null,
+          "respondidas": 102,
+          "mediana_dias": 24,
+          "servico_nome": "Averbação de tempo de contribuição",
+          "taxa_no_prazo": null
+        },
+        {
+          "servico": "MTP05",
+          "no_prazo": null,
+          "p90_dias": 36,
+          "em_aberto": 145,
+          "prazo_dias": null,
+          "respondidas": 159,
+          "mediana_dias": 22,
+          "servico_nome": "Certidão de Tempo de Contribuição (CTC)",
+          "taxa_no_prazo": null
+        },
+        {
+          "servico": "MTP08",
+          "no_prazo": null,
+          "p90_dias": 52,
+          "em_aberto": 309,
+          "prazo_dias": null,
+          "respondidas": 46,
+          "mediana_dias": 36,
+          "servico_nome": "Revisão de benefício",
+          "taxa_no_prazo": null
+        }
+      ],
+      "denominador": "mediana_dias e p90_dias sobre as respondidas; taxa_no_prazo = respondidas em até prazo_dias / respondidas.",
+      "tratamento": "Protocolo repetido e registro que falha no contrato (como data de resposta em pedido não respondido) ficam na silver.rejeitados e não entram na conta. O mês é o do recebimento. Em aberto fica fora da mediana e é contada à parte. Mediana, e não média, porque a espera por complementação alonga poucos pedidos. O prazo só vale para serviço cuja Carta diz quantos dias corridos: sem prazo assim, as colunas de prazo ficam vazias, não zero.",
+      "filtros": {
+        "de": "2026-10-01",
+        "ate": "2026-11-30",
+        "categoria": null,
+        "situacao": null,
+        "servico": null,
+        "situacao_solicitacao": null
+      },
+      "versao_dados": "solicitacoes: 1 lote(s), último 82c7e180280e",
+      "calculado_em": "2026-12-13T18:06:47.357947Z"
+    }
+  ],
+  "versoes": [
+    {
+      "numero": 1,
+      "texto": "## Escopo\nPeríodo de outubro a novembro de 2026, sem recorte por assunto, desfecho do atendimento, serviço ou situação da solicitação. Versão dos dados: atendimentos com 2 lotes, último 275f697edbf2; solicitações com 1 lote, último 82c7e180280e.\n\n## Volume e canais\nForam registrados 9.161 atendimentos. Em outubro, foram 1.765 digitais, 1.249 presenciais e 1.599 por telefone; em novembro, 1.728 digitais, 1.303 presenciais e 1.517 por telefone. Entre os atendimentos com desfecho informado, a resolução foi de 82,5% no digital (40), 91,31% no presencial (1.243) e 87,87% no telefone (1.599), em outubro. Em novembro, foi de 94,87% no digital (39), 91,83% no presencial (1.298) e 88,85% no telefone (1.516).\n\n## Assuntos mais procurados\nOs assuntos com maior volume foram protocolo geral, com 1.784 atendimentos (participação de 19,47% no total de atendimentos por assunto); outros, com 1.238 (13,51%); consulta de processo, com 1.169 (12,76%); e holerite, com 834 (9,1%).\n\n## Satisfação\nEm outubro, a satisfação foi de 92,14% entre os 789 que avaliaram; em novembro, foi de 90,82% entre os 708 avaliados. Não avaliaram 3.824 atendimentos em outubro e 3.840 em novembro.\n\n## Atendimento digital\nA participação digital passou de 38,26% em outubro, entre 4.613 atendimentos, para 37,99% em novembro, entre 4.548. Em outubro, foram 1.448 atendimentos por WhatsApp e 317 por e-mail; em novembro, 1.397 por WhatsApp e 331 por e-mail.\n\n## Solicitações: situação por serviço, aprovações e reprovações do revisor, tempo até a resposta e respostas no prazo da Carta\nForam recebidas 1.045 solicitações; 701 estavam pendentes e 148 aguardavam complementação. Por serviço, destacam-se: Aposentadoria, com 42 aguardando revisão, 40 aguardando complementação e 19 aprovadas; Pensão por morte, com 33 respondidas e 5 aguardando revisão; Averbação de tempo de contribuição, com 102 respondidas e 36 aguardando revisão; CTC, com 159 respondidas e 59 aguardando revisão; e Revisão de benefício, com 95 aguardando revisão, 69 em processamento e 68 aguardando complementação. As situações incluem também solicitações recebidas, em correção e com erro de processamento.\n\nO revisor aprovou 415 respostas e reprovou 70. Essas aprovações e reprovações se referem às respostas das solicitações, não à aprovação deste relatório. A mediana até a resposta foi de 24 dias entre as solicitações respondidas. Por serviço, a mediana foi de 32 dias entre 4 respostas de Aposentadoria, 20 dias entre 33 respostas de Pensão por morte, 24 dias entre 102 respostas de Averbação, 22 dias entre 159 respostas de CTC e 36 dias entre 46 respostas de Revisão de benefício.\n\nNa Carta de Serviços, Aposentadoria teve 4 respostas no prazo de 120 dias: 100% entre as 4 respondidas. Pensão por morte teve 24 respostas no prazo de 30 dias: 72,73% entre as 33 respondidas. Para Averbação, CTC e Revisão de benefício, não há base para a taxa no prazo neste quadro, pois não há prazo em dias corridos informado na Carta para esses serviços.\n\n## Pendências e limitações\nNo atendimento, os dados de qualidade, que não têm recorte de período por falta de data confiável para registros recusados, apontam 1.005 duplicados e 250 registros inválidos recusados; não houve recusas por campo obrigatório ausente. Entre os registros aceitos, 49.788 estavam sem desfecho informado e 100.623 sem avaliação. No recorte mensal, a falta de avaliação está registrada acima; o quadro não fornece uma contagem agregada de atendimentos sem desfecho para o período. Os quadros descrevem volumes e resultados, mas não permitem afirmar as causas. Também não cobrem, por si, os motivos das pendências ou das avaliações.",
+      "autor": "agente",
+      "editado_por": null,
+      "modelo": "gpt-6-luna",
+      "alertas": [],
+      "criada_em": "2026-12-13T18:06:47.225825Z"
+    }
+  ],
+  "revisoes": [
+    {
+      "versao": 1,
+      "decisao": "aprovar",
+      "justificativa": null,
+      "revisor": "Demonstração · Gestão estratégica",
+      "em": "2026-12-14T01:52:10.081712Z"
+    }
+  ]
+}
