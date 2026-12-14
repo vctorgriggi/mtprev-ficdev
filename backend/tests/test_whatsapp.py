@@ -19,7 +19,8 @@ from plataforma.canais.whatsapp.atendimento import Dependencias, atender, avisar
 from plataforma.canais.whatsapp.config import ConfigWhatsApp
 from plataforma.canais.whatsapp.evolution import EvolutionFalsa
 from plataforma.canais.whatsapp.mensagens import MensagemRecebida, TipoMensagem, ler_webhook
-from plataforma.canais.whatsapp.rotas import obter_config_whatsapp
+from plataforma.canais.whatsapp.rotas import EntradaWhatsApp, obter_config_whatsapp
+from plataforma.canais.whatsapp.tarefas import atender_whatsapp
 from plataforma.contratos.enums import Perfil, SituacaoSolicitacao
 from plataforma.contratos.orientacao import (
     MAXIMO_DE_TURNOS,
@@ -51,6 +52,7 @@ class MemoriaLocal:
         self.pendentes: dict[str, list[tuple[AnexoGuardado, str]]] = {}
         self.avisos: dict[str, str] = {}
         self.avisados: set[str] = set()
+        self.mensagens: dict[str, MensagemRecebida] = {}
 
     async def primeiro_contato(self, jid: str) -> bool:
         novo = jid not in self.avisados
@@ -61,6 +63,12 @@ class MemoriaLocal:
         visto = mensagem_id in self.vistos
         self.vistos.add(mensagem_id)
         return visto
+
+    async def guardar_mensagem(self, msg: MensagemRecebida) -> None:
+        self.mensagens[msg.id] = msg
+
+    async def tirar_mensagem(self, mensagem_id: str) -> MensagemRecebida | None:
+        return self.mensagens.pop(mensagem_id, None)
 
     async def historico(self, jid: str) -> list[TurnoConversa]:
         return list(self.conversas.get(jid, []))
@@ -256,6 +264,32 @@ async def test_rota_some_com_o_canal_desligado(app: FastAPI, cliente: AsyncClien
         headers={"x-mtprev-segredo": SEGREDO},
     )
     assert resposta.status_code == 404
+
+
+class RedisDoArq:
+    """Guarda os jobs como o arq os receberia."""
+
+    def __init__(self) -> None:
+        self.jobs: list[tuple[str, tuple[Any, ...], dict[str, Any]]] = []
+
+    async def enqueue_job(self, funcao: str, *args: Any, **opcoes: Any) -> None:
+        self.jobs.append((funcao, args, opcoes))
+
+
+async def test_numero_nao_vai_nos_argumentos_do_job(canal: Canal) -> None:
+    # O arq escreve os argumentos de cada job no log do worker.
+    redis = RedisDoArq()
+    entrada = EntradaWhatsApp(redis, canal.memoria)  # type: ignore[arg-type]  # falso do arq
+    msg = MensagemRecebida(id="MSG-LOG", jid=JID, tipo=TipoMensagem.TEXTO, texto="Oi")
+
+    await entrada.enfileirar(msg)
+
+    assert redis.jobs == [("atender_whatsapp", ("MSG-LOG",), {"_job_id": "whatsapp:MSG-LOG"})]
+    ctx: dict[str, Any] = {"whatsapp": canal.d}
+    assert await atender_whatsapp(ctx, "MSG-LOG") == "boas_vindas"
+    assert canal.evolution.enviadas[-1] == (JID, textos.BOAS_VINDAS)
+    # Lida uma vez: a reentrega do mesmo job não responde de novo.
+    assert await atender_whatsapp(ctx, "MSG-LOG") == "mensagem expirada"
 
 
 # ── Orientação: o mesmo chatbot do site ──────────────────────────────────────────────────────

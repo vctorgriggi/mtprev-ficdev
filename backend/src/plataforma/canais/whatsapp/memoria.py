@@ -14,6 +14,7 @@ from redis.asyncio import Redis
 
 from plataforma.aplicacao.anexos import AnexoGuardado
 from plataforma.canais.whatsapp.config import ConfigWhatsApp
+from plataforma.canais.whatsapp.mensagens import MensagemRecebida
 from plataforma.contratos.orientacao import MAXIMO_DE_TURNOS, TurnoConversa
 
 
@@ -23,6 +24,10 @@ def hash_do_numero(jid: str) -> str:
 
 class Memoria(Protocol):
     async def ja_visto(self, mensagem_id: str) -> bool: ...
+
+    async def guardar_mensagem(self, msg: MensagemRecebida) -> None: ...
+
+    async def tirar_mensagem(self, mensagem_id: str) -> MensagemRecebida | None: ...
 
     async def primeiro_contato(self, jid: str) -> bool: ...
 
@@ -60,6 +65,10 @@ def _lista(resposta: object) -> Awaitable[list[bytes]]:
     return cast(Awaitable[list[bytes]], resposta)
 
 
+def _chave_da_mensagem(mensagem_id: str) -> str:
+    return f"whatsapp:mensagem:{mensagem_id}"
+
+
 class MemoriaRedis:
     def __init__(self, redis: Redis, cfg: ConfigWhatsApp) -> None:
         self.redis = redis
@@ -74,6 +83,13 @@ class MemoriaRedis:
         # A Evolution reenvia o webhook que não recebeu 200 a tempo: o mesmo id, uma vez só.
         novo = await self.redis.set(f"whatsapp:visto:{mensagem_id}", 1, nx=True, ex=86400)
         return not novo
+
+    async def guardar_mensagem(self, msg: MensagemRecebida) -> None:
+        await self.redis.set(_chave_da_mensagem(msg.id), msg.model_dump_json(), ex=86400)
+
+    async def tirar_mensagem(self, mensagem_id: str) -> MensagemRecebida | None:
+        guardada = _texto(await self.redis.getdel(_chave_da_mensagem(mensagem_id)))
+        return None if guardada is None else MensagemRecebida.model_validate_json(guardada)
 
     async def primeiro_contato(self, jid: str) -> bool:
         # Marca quem já leu o aviso de teste; some com a conversa, então volta depois de um tempo.

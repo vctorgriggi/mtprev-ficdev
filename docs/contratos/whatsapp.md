@@ -24,7 +24,7 @@ A Evolution é configurada pelo comando `conectar` com `events: [MESSAGES_UPSERT
 
 | Job | Quando | Idempotência |
 | --- | --- | --- |
-| `atender_whatsapp(dados)` | Cada mensagem aceita pelo webhook | id do job `whatsapp:{key.id}` |
+| `atender_whatsapp(mensagem_id)` | Cada mensagem aceita pelo webhook, que a guarda no Redis: o arq escreve os argumentos do job no log, e a mensagem traz o número | id do job `whatsapp:{key.id}`; a mensagem é lida uma vez |
 | `avisar_whatsapp(protocolo, rodada)` | Depois de `entregar_resposta`, se o canal está ligado | id do job `aviso:{protocolo}:{rodada}` e chave de auditoria `whatsapp.aviso:{protocolo}:{rodada}` |
 
 O aviso roda num job próprio: o WhatsApp fora do ar não desfaz nem repete a entrega.
@@ -48,6 +48,7 @@ As conversas de orientação não entram na auditoria, como no chatbot do site.
 | `whatsapp:aviso:{protocolo}` | O número a avisar | 30 dias |
 | `whatsapp:{hash}:avisos` | Protocolos com aviso deste número, para o SAIR | 30 dias |
 | `whatsapp:visto:{key.id}` | Mensagem já recebida | 1 dia |
+| `whatsapp:mensagem:{key.id}` | A mensagem até o worker atendê-la | 1 dia, ou até ser lida |
 
 `{hash}` é o sha256 do número, cortado em 24 caracteres.
 
