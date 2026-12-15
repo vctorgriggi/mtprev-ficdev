@@ -13,7 +13,7 @@ import { useId } from 'react';
 import {
   DESCRICAO_PERFIL,
   type Perfil,
-  PERFIS,
+  PERFIS_DE_CONTA,
   ROTULO_PERFIL,
 } from '@/features/autenticacao/tipos';
 
@@ -44,7 +44,7 @@ export function OpcoesPerfil({
           ? { value: valor, onChange: (_e, v) => aoMudar(v as Perfil) }
           : { defaultValue: valor })}
       >
-        {PERFIS.map((p) => (
+        {PERFIS_DE_CONTA.map((p) => (
           <FormControlLabel
             key={p}
             value={p}

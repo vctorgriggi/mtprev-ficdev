@@ -34,7 +34,7 @@ import {
 } from '@/features/relatorios/apresentacao';
 import {
   type Relatorio,
-  REVISA_RELATORIO,
+  REVISAM_RELATORIO,
   ROTULO_ATENDIMENTO,
   ROTULO_DECISAO,
   ROTULO_SITUACAO,
@@ -127,7 +127,7 @@ async function Ficha({
     return <EstadoErro falha={r.falha} />;
   }
   const rel = r.dados;
-  const revisa = eu.ok && eu.dados.perfil === REVISA_RELATORIO;
+  const revisa = eu.ok && REVISAM_RELATORIO.includes(eu.dados.perfil);
   const aviso = revisa ? AVISO_DA_SITUACAO[rel.situacao] : undefined;
   // Aprovado e reprovado já foram decididos: o alerta fica como registro, não como pendência.
   const decidir = AGUARDAM_DECISAO.includes(rel.situacao);

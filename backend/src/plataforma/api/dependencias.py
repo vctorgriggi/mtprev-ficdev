@@ -11,7 +11,7 @@ from plataforma.api.fila import Fila
 from plataforma.aplicacao import autenticacao, contas_segurado
 from plataforma.aplicacao.voz import Locutor
 from plataforma.armazenamento import Armazenamento, dos_anexos
-from plataforma.contratos.enums import Perfil
+from plataforma.contratos.enums import Perfil, perfil_autoriza
 from plataforma.persistencia.modelos import SeguradoModelo, UsuarioModelo
 from plataforma.persistencia.sessao import obter_sessao
 
@@ -97,7 +97,7 @@ UsuarioLiberado = Annotated[UsuarioModelo, Depends(usuario_liberado)]
 
 def exigir_perfil(*perfis: Perfil) -> Callable[[UsuarioModelo], Awaitable[UsuarioModelo]]:
     async def verificar(usuario: UsuarioLiberado) -> UsuarioModelo:
-        if usuario.perfil not in perfis:
+        if not perfil_autoriza(usuario.perfil, perfis):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "perfil sem acesso a este recurso")
         return usuario
 

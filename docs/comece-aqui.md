@@ -93,8 +93,8 @@ vezes fica de fora; rodar de novo tenta só as que faltam.
    fontes e as verificações. O atendente pode pedir complementação, mas não aprova. O botão "Dúvidas", no canto de toda tela do painel, abre o
    assistente de consulta: responde dúvidas de regra e procedimento com os documentos do acervo e
    não vê pedidos.
-4. **Painel, como analista.** No menu da conta, em "Trocar de perfil", escolha Análise de
-   benefícios. Na mesma ficha você pode editar a minuta e decidir: aprovar e enviar, devolver
+4. **Painel, como analista.** Saia e entre como `analista_beneficios` (ou como `coringa`, que age
+   como qualquer perfil). Na mesma ficha você pode editar a minuta e decidir: aprovar e enviar, devolver
    para correção (o agente refaz com a sua observação), pedir complementação ou reprovar.
 5. **Resposta.** Depois de aprovar, volte ao acompanhamento do passo 2: a resposta aparece com as
    fontes.
@@ -108,7 +108,7 @@ vezes fica de fora; rodar de novo tenta só as que faltam.
 8. **Acervo.** Entre como `curador_acervo` para ver os 53 documentos, o estado de cada um no
    índice e o que dá para fazer com eles.
 
-9. **Dashboard.** Entre como `gestor` (ou troque para Gestão no menu da conta) e abra
+9. **Dashboard.** Entre como `gestor` (ou `coringa`) e abra
    "Dashboard", na seção Gestão do menu: cartões de solicitações e de atendimento na Visão geral;
    solicitações por serviço e situação, mês a mês e tempo até a resposta contra o prazo da Carta;
    atendimentos por canal e assunto, satisfação, canal digital e qualidade dos dados. Os filtros

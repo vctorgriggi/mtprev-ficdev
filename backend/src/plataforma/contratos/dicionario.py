@@ -5,7 +5,12 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from plataforma.contratos.enums import CodigoServico, Perfil, SituacaoSolicitacao
+from plataforma.contratos.enums import (
+    CodigoServico,
+    Perfil,
+    SituacaoSolicitacao,
+    perfil_autoriza,
+)
 
 Valor = str | int | float | bool | None
 
@@ -78,7 +83,8 @@ class Revisao(_Base):
 
     @model_validator(mode="after")
     def _regras(self) -> Self:
-        if self.perfil is not Perfil.ANALISTA_BENEFICIOS and self.decisao == "aprovada":
+        aprova = perfil_autoriza(self.perfil, [Perfil.ANALISTA_BENEFICIOS])
+        if self.decisao == "aprovada" and not aprova:
             raise ValueError("só analista_beneficios aprova resposta individual")
         if self.decisao != "aprovada" and not (self.justificativa or "").strip():
             raise ValueError(f"decisão {self.decisao} exige justificativa")

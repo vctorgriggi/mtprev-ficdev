@@ -1,4 +1,4 @@
-import { type Perfil, PERFIS } from '@/features/autenticacao/tipos';
+import { type Perfil, PERFIS_DE_CONTA } from '@/features/autenticacao/tipos';
 import { erroNoNome } from '@/features/autenticacao/validacao';
 
 import { LOGIN, type NovaConta } from './tipos';
@@ -11,7 +11,7 @@ export interface CamposConta {
 export type ErrosConta = Partial<Record<keyof CamposConta, string>>;
 
 const ehPerfil = (v: string): v is Perfil =>
-  (PERFIS as readonly string[]).includes(v);
+  (PERFIS_DE_CONTA as readonly string[]).includes(v);
 
 /** As regras da API (`NovaConta`), com o login já em minúsculas. */
 export function validarConta(

@@ -2,7 +2,7 @@
 
 import { refresh } from 'next/cache';
 
-import { type Perfil, PERFIS } from '@/features/autenticacao/tipos';
+import { type Perfil, PERFIS_DE_CONTA } from '@/features/autenticacao/tipos';
 import { erroNoNome } from '@/features/autenticacao/validacao';
 
 import { alterarConta, criarConta, redefinirSenha } from './api';
@@ -60,7 +60,8 @@ export async function mudarPerfil(
   login: string,
   perfil: Perfil,
 ): Promise<ResultadoAcao> {
-  if (!PERFIS.includes(perfil)) return { ok: false, erro: 'Perfil inválido.' };
+  if (!PERFIS_DE_CONTA.includes(perfil))
+    return { ok: false, erro: 'Perfil inválido.' };
   const r = await alterarConta(login, { perfil });
   if (!r.ok) return { ok: false, erro: r.falha.mensagem };
   refresh();

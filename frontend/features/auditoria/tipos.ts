@@ -3,7 +3,7 @@ import type { Perfil } from '@/features/autenticacao/tipos';
 import type { Ator } from '@/features/solicitacoes/tipos';
 
 /** Quem lê a trilha de execuções: o controle interno (plano do produto, §2). A API decide. */
-export const LE_A_TRILHA: Perfil = 'auditor';
+export const LEEM_A_TRILHA: readonly Perfil[] = ['auditor', 'coringa'];
 
 export const STATUS_EXECUCAO = ['ok', 'erro', 'abortado'] as const;
 export type StatusExecucao = (typeof STATUS_EXECUCAO)[number];

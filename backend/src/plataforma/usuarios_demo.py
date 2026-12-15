@@ -1,6 +1,6 @@
 """Um usuário fictício por perfil, para a demonstração local.
 
-`docker compose exec api python -m plataforma.usuarios_demo` cria ou atualiza os sete; o login é o
+`docker compose exec api python -m plataforma.usuarios_demo` cria ou atualiza os oito; o login é o
 nome do perfil e a senha vem de SENHA_DEMO no .env. Rodar de novo troca a senha.
 """
 
@@ -20,6 +20,7 @@ NOMES = {
     Perfil.CURADOR_ACERVO: "Demonstração · Curadoria do acervo",
     Perfil.AUDITOR: "Demonstração · Controle interno",
     Perfil.ADMIN: "Demonstração · Administração",
+    Perfil.CORINGA: "Apresentação · Coringa",
 }
 
 

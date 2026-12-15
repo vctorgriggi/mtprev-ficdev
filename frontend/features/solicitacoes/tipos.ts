@@ -134,17 +134,22 @@ export const ROTULO_DECISAO: Record<Decisao, string> = {
 
 /** Espelha a tabela de transições da API (`nucleo/estados.py`), que é quem decide. */
 /** Quem reescreve a minuta; a API (`PUT /solicitacoes/{protocolo}/minuta`) decide. */
-export const EDITA_MINUTA: Perfil = 'analista_beneficios';
+export const EDITAM_MINUTA: readonly Perfil[] = [
+  'analista_beneficios',
+  'coringa',
+];
 
 export const DECISOES_DO_PERFIL: Partial<Record<Perfil, readonly Decisao[]>> = {
   analista_beneficios: DECISOES,
   atendente: ['aguardando_complementacao'],
+  coringa: DECISOES,
 };
 
 /** Quem põe de volta na fila o pedido em erro de processamento; a API decide. */
 export const REPROCESSAM: readonly Perfil[] = [
   'atendente',
   'analista_beneficios',
+  'coringa',
 ];
 
 export interface FonteCitada {

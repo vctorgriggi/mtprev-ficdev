@@ -4,7 +4,10 @@ import type { CodigoServico } from '@/features/servicos/tipos';
 import type { Situacao } from '@/features/solicitacoes/tipos';
 
 /** Quem gera, edita e decide o relatório; o gestor só lê os aprovados. A API decide. */
-export const REVISA_RELATORIO: Perfil = 'analista_gestao';
+export const REVISAM_RELATORIO: readonly Perfil[] = [
+  'analista_gestao',
+  'coringa',
+];
 
 export const SITUACOES_DO_RELATORIO = [
   'em_revisao',

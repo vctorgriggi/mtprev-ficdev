@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from enum import StrEnum
 
 
@@ -45,6 +46,13 @@ class Perfil(StrEnum):
     CURADOR_ACERVO = "curador_acervo"
     AUDITOR = "auditor"
     ADMIN = "admin"
+    # Exceção à regra de ouro, só para a apresentação (AGENTS.md): age como qualquer perfil.
+    CORINGA = "coringa"
+
+
+def perfil_autoriza(perfil: Perfil | None, permitidos: Iterable[Perfil]) -> bool:
+    """Se o perfil pode o que só `permitidos` podem; o coringa pode tudo."""
+    return perfil is Perfil.CORINGA or perfil in set(permitidos)
 
 
 class Canal(StrEnum):

@@ -23,7 +23,7 @@ import {
 } from '@/core/painel/ficha';
 import { EstadoErro, TituloSecao, ValorRotulado } from '@/core/painel/textos';
 import { acompanharAgente } from '@/features/auditoria/api';
-import { LE_A_TRILHA } from '@/features/auditoria/tipos';
+import { LEEM_A_TRILHA } from '@/features/auditoria/tipos';
 import { usuarioAtual } from '@/features/autenticacao/api';
 import { ROTULO_PERFIL } from '@/features/autenticacao/tipos';
 import { nomesDosServicos } from '@/features/servicos/api';
@@ -38,7 +38,7 @@ import {
   type Anexo,
   type Complementacao,
   DECISOES_DO_PERFIL,
-  EDITA_MINUTA,
+  EDITAM_MINUTA,
   type Minuta,
   REPROCESSAM,
   ROTULO_ATOR,
@@ -422,7 +422,9 @@ async function Ficha({
                     protocolo={s.protocolo}
                     versao={s.minuta.versao}
                     texto={s.minuta.texto}
-                    podeEditar={eu.ok && eu.dados.perfil === EDITA_MINUTA}
+                    podeEditar={
+                      eu.ok && EDITAM_MINUTA.includes(eu.dados.perfil)
+                    }
                     decisoes={decisoes}
                     pendenciasPropostas={s.minuta.pendencias}
                   />
@@ -437,7 +439,7 @@ async function Ficha({
               decidindo={decisoes.length > 0}
             />
           )}
-          {eu.ok && eu.dados.perfil === LE_A_TRILHA && (
+          {eu.ok && LEEM_A_TRILHA.includes(eu.dados.perfil) && (
             <Suspense
               fallback={
                 <Cartao>

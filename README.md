@@ -30,8 +30,8 @@ segurados fictícios e 24 meses de atendimentos); na primeira vez isso leva uns 
 consome a fila do Redis.
 
 No painel, o usuário é o nome do perfil (`atendente`, `analista_beneficios`, `gestor`…) e a
-senha é a `SENHA_DEMO` do `.env`. Entrando com qualquer um deles, o menu da conta troca para os
-outros perfis sem novo login; contas criadas pelo `admin` não trocam.
+senha é a `SENHA_DEMO` do `.env`. Para apresentar, `coringa` age como qualquer perfil e abre todas
+as áreas (exceção da Regra de ouro, em `AGENTS.md`).
 O `admin` cria as demais contas em "Contas do painel"; cada uma entra com uma senha temporária e
 cria a própria no primeiro acesso.
 

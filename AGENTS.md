@@ -25,6 +25,9 @@ Servidor de demonstração: `compose.producao.yaml`, passo a passo em `docs/depl
 `aplicacao.solicitacoes.transicionar` (ou `registrar_transicao`, dentro de uma transação maior),
 e só humano com perfil `analista_beneficios` aprova resposta.** O agente, o LLM e o worker sugerem; nenhum grava situação direto no modelo nem
 entrega resposta sem revisão. `nucleo/estados.py` é a tabela de transições e os testes a cobram.
+Exceção, para a apresentação: o perfil `coringa` passa em toda checagem de
+perfil (`perfil_autoriza`), e o histórico o registra como `coringa`. Só `usuarios_demo` o cria;
+o admin não o atribui.
 
 ## Estrutura
 
