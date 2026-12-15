@@ -22,6 +22,7 @@ import {
   GradeFicha,
 } from '@/core/painel/ficha';
 import { EstadoErro, TituloSecao, ValorRotulado } from '@/core/painel/textos';
+import { agenteDoRelatorio } from '@/features/auditoria/api';
 import { usuarioAtual } from '@/features/autenticacao/api';
 import { obterRelatorio } from '@/features/relatorios/api';
 import {
@@ -41,6 +42,8 @@ import {
 } from '@/features/relatorios/tipos';
 import { nomesDosServicos } from '@/features/servicos/api';
 import { ROTULO_SITUACAO as ROTULO_PEDIDO } from '@/features/solicitacoes/tipos';
+
+import { AgenteTrabalhando } from '../../_componentes/agente-trabalhando';
 
 import { QuadroDoRelatorio } from './_componentes/quadro-do-relatorio';
 import { RevisaoRelatorio } from './_componentes/revisao-relatorio';
@@ -113,10 +116,11 @@ async function Ficha({
   params: PageProps<'/painel/relatorios/[id]'>['params'];
 }) {
   const { id } = await params;
-  const [r, eu, nomes] = await Promise.all([
+  const [r, eu, nomes, agente] = await Promise.all([
     obterRelatorio(id),
     usuarioAtual(),
     nomesDosServicos(),
+    agenteDoRelatorio(id),
   ]);
   if (!r.ok) {
     if (r.falha.tipo === 'nao_encontrado') notFound();
@@ -173,6 +177,10 @@ async function Ficha({
             <TituloSecao>{`Texto (versão ${rel.versaoAtual})`}</TituloSecao>
             <TextoDoRelatorio texto={rel.texto} />
           </Cartao>
+          {agente.ok && agente.dados.passos.length > 0 && (
+            // Regerado, a ficha relida traz outra geração: o cartão recomeça dela.
+            <AgenteTrabalhando key={rel.versaoAtual} inicial={agente.dados} />
+          )}
           <Cartao>
             <TituloSecao>Indicadores usados</TituloSecao>
             <Typography variant="body2" color="textSecondary" sx={{ mb: 3 }}>

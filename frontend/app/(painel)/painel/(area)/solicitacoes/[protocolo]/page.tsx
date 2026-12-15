@@ -22,6 +22,7 @@ import {
   LinhaVazia,
 } from '@/core/painel/ficha';
 import { EstadoErro, TituloSecao, ValorRotulado } from '@/core/painel/textos';
+import { acompanharAgente } from '@/features/auditoria/api';
 import { LE_A_TRILHA } from '@/features/auditoria/tipos';
 import { usuarioAtual } from '@/features/autenticacao/api';
 import { ROTULO_PERFIL } from '@/features/autenticacao/tipos';
@@ -47,6 +48,7 @@ import {
   TOM_SITUACAO,
 } from '@/features/solicitacoes/tipos';
 
+import { AgenteTrabalhando } from '../../_componentes/agente-trabalhando';
 import { TirarDuvida } from '../../_componentes/tirar-duvida';
 
 import { Anexos } from './_componentes/anexos';
@@ -324,10 +326,11 @@ async function Ficha({
   params: PageProps<'/painel/solicitacoes/[protocolo]'>['params'];
 }) {
   const { protocolo } = await params;
-  const [r, nomes, eu] = await Promise.all([
+  const [r, nomes, eu, agente] = await Promise.all([
     obterSolicitacao(protocolo),
     nomesDosServicos(),
     usuarioAtual(),
+    acompanharAgente(protocolo),
   ]);
   if (!r.ok) {
     if (r.falha.tipo === 'nao_encontrado') notFound();
@@ -400,6 +403,16 @@ async function Ficha({
               </>
             )}
           </Cartao>
+          {agente.ok &&
+            (agente.dados.emAndamento || agente.dados.passos.length > 0) && (
+              <AgenteTrabalhando
+                // A ficha relida depois do agente traz outra situação: o cartão recomeça dela.
+                key={`${s.situacao}-${s.atualizadaEm}`}
+                endereco={`/painel/solicitacoes/${s.protocolo}/agente`}
+                inicial={agente.dados}
+                releAoTerminar
+              />
+            )}
           {s.minuta && (
             <SecaoResposta
               minuta={s.minuta}

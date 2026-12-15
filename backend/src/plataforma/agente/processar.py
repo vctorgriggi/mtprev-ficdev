@@ -4,7 +4,7 @@ O modelo propõe; quem grava e transiciona é o código."""
 import asyncio
 import logging
 import time
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,6 +18,7 @@ from plataforma.agente.contratos import (
     Metricas,
     Proponente,
     Proposicao,
+    Proposta,
     ServicoListado,
 )
 from plataforma.agente.ferramentas import (
@@ -29,7 +30,12 @@ from plataforma.agente.precos import custo_usd
 from plataforma.aplicacao import extracoes, revisao
 from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.armazenamento import Armazenamento, dos_anexos
-from plataforma.auditoria.registro import auditar, registrar_chamadas
+from plataforma.auditoria.registro import (
+    auditar,
+    chamadas_ao_vivo,
+    registrar_chamadas,
+    registrar_passo,
+)
 from plataforma.config import configuracao
 from plataforma.contratos.dicionario import (
     CampoExtraido,
@@ -50,6 +56,21 @@ from plataforma.nucleo.minimizacao import mascarar
 from plataforma.persistencia.modelos import ArquivoModelo, SolicitacaoModelo
 
 log = logging.getLogger(__name__)
+
+PROBLEMA_MAX = 300
+
+
+def _resumo_da_proposta(p: Proposta, rodadas: int) -> dict[str, object]:
+    """O que a ficha conta da proposta: contagens e o serviço, nenhum texto do modelo."""
+    return {
+        "categoria": p.categoria.value,
+        "tipo_pedido": p.tipo_pedido,
+        "minuta": p.minuta is not None,
+        "fontes": len(p.fontes),
+        "pendencias": len(p.pendencias),
+        "campos": len(p.campos),
+        "rodadas": rodadas,
+    }
 
 
 def _normalizar(texto: str) -> str:
@@ -274,13 +295,17 @@ async def propor(
     entrada: Entrada,
     proponente: Proponente,
     extraidos: Sequence[ResultadoExtracao] = (),
+    ao_barrar: Callable[[list[str]], Awaitable[None]] | None = None,
 ) -> tuple[Proposicao, list[Metricas]]:
     """Uma citação mal copiada derrubaria a minuta inteira: o modelo tem uma chance de corrigir,
-    com o que a barreira achou, e a correção passa pela mesma barreira. Abstenção não se repete."""
+    com o que a barreira achou, e a correção passa pela mesma barreira. Abstenção não se repete.
+    `ao_barrar` fica sabendo dos problemas que pediram a segunda chance."""
     proposicao = await proponente(entrada)
     metricas = [proposicao.metricas] if proposicao.metricas else []
     problemas = problemas_da_proposta(solicitacao, proposicao, extraidos)
     if problemas and proposicao.proposta.minuta is not None:
+        if ao_barrar is not None:
+            await ao_barrar(problemas)
         primeira = proposicao
         proposicao = await proponente(entrada.model_copy(update={"revisar": problemas}))
         metricas += [proposicao.metricas] if proposicao.metricas else []
@@ -402,6 +427,18 @@ async def processar(
                     for r in extraidos
                 ]
             }
+            execucao_ingestao.resumo = {
+                "anexos": [
+                    {
+                        "formato": r.formato,
+                        "metodo": r.metodo,
+                        "sucesso": r.sucesso,
+                        "trechos": len(r.trechos),
+                        "tabelas": len(r.tabelas),
+                    }
+                    for r in extraidos
+                ]
+            }
 
     entrada = montar_entrada(
         solicitacao,
@@ -412,8 +449,27 @@ async def processar(
         "agente.propor", ator=TipoAtor.AGENTE, protocolo=solicitacao.protocolo, tentativa=tentativa
     ) as execucao:
         execucao.entrada = entrada.model_dump(mode="json")
-        proposicao, metricas = await propor(solicitacao, entrada, proponente, extraidos)
+
+        barradas: list[list[str]] = []
+
+        async def barrada(problemas: list[str]) -> None:
+            barradas.append(problemas)
+            await registrar_passo(
+                "agente.barreira",
+                protocolo=solicitacao.protocolo,
+                tentativa=tentativa,
+                ferramenta="barreira",
+                resumo={"problemas": [mascarar(p)[:PROBLEMA_MAX] for p in problemas[:5]]},
+            )
+
+        async with chamadas_ao_vivo(
+            protocolo=solicitacao.protocolo, tentativa=tentativa
+        ) as gravadas:
+            proposicao, metricas = await propor(
+                solicitacao, entrada, proponente, extraidos, ao_barrar=barrada
+            )
         execucao.saida = proposicao.proposta.model_dump(mode="json")
+        execucao.resumo = _resumo_da_proposta(proposicao.proposta, 1 + len(barradas))
         execucao.fontes = sorted({f.documento_id for f in proposicao.proposta.fontes})
         if metricas:
             execucao.modelo, execucao.versao_prompt = (
@@ -424,7 +480,7 @@ async def processar(
             execucao.tokens_saida = sum(m.tokens_saida for m in metricas)
             execucao.custo_usd = custo_usd(metricas)
     await registrar_chamadas(
-        proposicao.chamadas, protocolo=solicitacao.protocolo, tentativa=tentativa
+        gravadas.faltam(proposicao.chamadas), protocolo=solicitacao.protocolo, tentativa=tentativa
     )
     anexos = await sessao.scalar(
         select(func.count()).where(ArquivoModelo.solicitacao_id == solicitacao.id)
@@ -435,10 +491,17 @@ async def processar(
         verificacao.ferramenta = "verificar_documentacao, barreira"
         dicionario = montar_dicionario(solicitacao, proposicao, anexos or 0, extraidos)
         verificacao.saida = [v.model_dump(mode="json") for v in dicionario.verificacoes]
+        verificacao.resumo = {
+            "verificacoes": [
+                {"regra": v.regra, "resultado": v.resultado} for v in dicionario.verificacoes
+            ],
+            "minuta": dicionario.minuta_resposta is not None,
+        }
     log.info("agente %s em %d tentativa(s): %s", solicitacao.protocolo, len(metricas), metricas)
     async with auditar(
         "agente.encaminhar", protocolo=solicitacao.protocolo, tentativa=tentativa
     ) as encaminhamento:
         encaminhamento.ferramenta = "revisao.propor_minuta"
         encaminhamento.entrada = dicionario.model_dump(mode="json")
+        encaminhamento.resumo = {"para": SituacaoSolicitacao.AGUARDANDO_REVISAO.value}
         return await revisao.propor_minuta(sessao, solicitacao, dicionario)

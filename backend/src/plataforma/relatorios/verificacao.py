@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 
 from plataforma.indicadores.esquemas import Filtros, Quadro, Valor
-from plataforma.nucleo.quantidades import numeros, sem_acento
+from plataforma.nucleo.quantidades import Numero, numeros, sem_acento
 
 _DATA_ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 # Identificador com letras e algarismos, como o hash do último lote em `versao_dados`.
@@ -97,12 +97,18 @@ def _permitir(p: Permitidos, tipo: str, valor: Valor) -> None:
                 p.digitos.add(n.digitos)
 
 
+def conferiveis(texto: str) -> list[Numero]:
+    # "um", "uma": artigo, quase sempre. Por extenso de dois em diante é conferido.
+    return [
+        n
+        for n in numeros(texto)
+        if not (n.por_extenso and n.digitos == "1" and n.quantidade is None)
+    ]
+
+
 def numeros_sem_origem(texto: str, p: Permitidos) -> list[str]:
     faltam: list[str] = []
-    for n in numeros(texto):
-        # "um", "uma": artigo, quase sempre. Por extenso de dois em diante é conferido.
-        if n.por_extenso and n.digitos == "1" and n.quantidade is None:
-            continue
+    for n in conferiveis(texto):
         if n.quantidade is not None and n.quantidade.unidade == "%":
             if n.quantidade.valor.normalize() not in p.percentuais:
                 faltam.append(str(n.quantidade))
@@ -127,6 +133,8 @@ class Verificacao:
     numeros_sem_origem: list[str]
     # Só avisam o revisor.
     causas: list[str]
+    # Quantos números do texto foram conferidos contra os quadros.
+    conferidos: int = 0
 
     @property
     def problemas(self) -> list[str]:
@@ -147,4 +155,6 @@ def verificar(
     sem_hash = texto
     for identificador in _IDENTIFICADOR.findall(versao_dados):
         sem_hash = sem_hash.replace(identificador, " ")
-    return Verificacao(numeros_sem_origem(sem_hash, p), afirmacoes_de_causa(texto))
+    return Verificacao(
+        numeros_sem_origem(sem_hash, p), afirmacoes_de_causa(texto), len(conferiveis(sem_hash))
+    )

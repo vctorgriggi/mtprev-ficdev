@@ -17,9 +17,9 @@ faz o que exige ler texto, e o código faz o que precisa ser garantido.
 | Papel do RF11 | Quem faz |
 |---|---|
 | Identificar a tarefa | O modelo: `categoria` (o serviço de que o pedido trata de fato) e `tipo_pedido` (informação ou requerimento) |
-| Selecionar ferramentas | O modelo, entre as que o código oferece, com no máximo 4 chamadas por execução; cada chamada vira um evento `agente.ferramenta` na auditoria, com a ferramenta, o resumo dos argumentos e as fontes devolvidas |
+| Selecionar ferramentas | O modelo, entre as que o código oferece, com no máximo 4 chamadas por execução; cada chamada vira um evento `agente.ferramenta` na auditoria assim que termina, com a ferramenta, os argumentos mascarados (no `resumo`; é dali que a ficha mostra o que o agente buscou no acervo) e as fontes devolvidas |
 | Interpretar os resultados | O modelo propõe campos, pendências, fundamentos e fontes; a barreira confere cada dado contra o que as ferramentas devolveram |
-| Acompanhar o estado | O código: o worker decide quando o agente roda, e `aplicacao.solicitacoes.transicionar` muda a situação. A trilha de auditoria do pedido mostra cada passo na ordem: leitura dos anexos, proposta, ferramentas, verificação e encaminhamento |
+| Acompanhar o estado | O código: o worker decide quando o agente roda, e `aplicacao.solicitacoes.transicionar` muda a situação. A trilha de auditoria do pedido mostra cada passo na ordem: leitura dos anexos, proposta, ferramentas, barreira na primeira tentativa (`agente.barreira`), verificação e encaminhamento. A ficha os traduz em frases (`auditoria/passos.py`, `GET /solicitacoes/{protocolo}/agente`) e os acompanha ao vivo |
 | Encaminhar exceções | O código, a partir do que o modelo propõe: sem base (`minuta` nula), minuta barrada ou serviço diferente do escolhido viram verificações que o revisor vê na ficha. Nenhuma resposta sai sem o `analista_beneficios` |
 
 ## PEAS do agente de pedidos
@@ -53,7 +53,11 @@ faz o que exige ler texto, e o código faz o que precisa ser garantido.
 
 O cálculo de indicadores (`indicadores.consultas.calcular`) é ferramenta do relatório
 gerencial, não do agente de pedidos: o redator recebe os quadros já calculados
-(`relatorios/minuta.py`) e entra na auditoria como `relatorio.gerar`.
+(`relatorios/minuta.py`). Uma geração grava `relatorio.calcular`, `relatorio.gerar` e
+`relatorio.conferir` por tentativa e `relatorio.gravar`, todos com a mesma `geracao` no `resumo`;
+`auditoria/passos_relatorio.py` os traduz. A tela cria a chave da geração e a manda em
+`POST /relatorios?geracao=`, porque o relatório só existe depois do commit: enquanto o pedido
+não volta, ela acompanha por `GET /relatorios/geracoes/{geracao}/agente`.
 
 Toda devolução de ferramenta vira evidência (`Proposicao.evidencias`). A barreira só aceita o
 que está nas evidências ou no que o solicitante escreveu, e no chatbot nem o que o cidadão

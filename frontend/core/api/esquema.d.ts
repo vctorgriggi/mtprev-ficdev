@@ -276,6 +276,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/solicitacoes/{protocolo}/agente": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Acompanhar Agente
+         * @description O agente trabalhando no pedido: os passos da última rodada, lidos da trilha. A ficha
+         *     pergunta de novo enquanto `em_andamento`.
+         */
+        get: operations["acompanhar_agente_solicitacoes__protocolo__agente_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/solicitacoes/{protocolo}/arquivos/{arquivo_id}": {
         parameters: {
             query?: never;
@@ -779,6 +800,47 @@ export interface paths {
         put?: never;
         /** Regerar */
         post: operations["regerar_relatorios__relatorio_id__regerar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/relatorios/geracoes/{geracao}/agente": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Acompanhar Geracao
+         * @description A geração enquanto roda: a tela pergunta de novo até ela terminar. Chave sem nada
+         *     gravado ainda é geração que começou agora, não 404.
+         */
+        get: operations["acompanhar_geracao_relatorios_geracoes__geracao__agente_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/relatorios/{relatorio_id}/agente": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Acompanhar Agente
+         * @description A última geração do relatório, para a ficha reproduzir.
+         */
+        get: operations["acompanhar_agente_relatorios__relatorio_id__agente_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1321,6 +1383,17 @@ export interface components {
              */
             em: string;
         };
+        /** ExecucaoDoAgente */
+        ExecucaoDoAgente: {
+            /** Em Andamento */
+            em_andamento: boolean;
+            /** Desde */
+            desde: string | null;
+            /** Agora */
+            agora: string | null;
+            /** Passos */
+            passos: components["schemas"]["PassoDoAgente"][];
+        };
         /** FichaDoAcervo */
         FichaDoAcervo: {
             documento: components["schemas"]["DocumentoAcervo"];
@@ -1596,6 +1669,40 @@ export interface components {
             itens: components["schemas"]["SolicitacaoResumo"][];
             /** Total */
             total: number;
+        };
+        /**
+         * PassoDoAgente
+         * @description Um passo da última rodada do agente, em palavras para a ficha do pedido ou do relatório.
+         */
+        PassoDoAgente: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "leitura" | "ficha" | "busca" | "calculo" | "redacao" | "barreira" | "verificacao" | "encaminhamento" | "erro";
+            /** Titulo */
+            titulo: string;
+            /** Detalhe */
+            detalhe: string | null;
+            /** Fontes */
+            fontes: string[];
+            /**
+             * Inicio
+             * Format: date-time
+             */
+            inicio: string;
+            /**
+             * Fim
+             * Format: date-time
+             */
+            fim: string;
+            /** Duracao Ms */
+            duracao_ms: number;
+            status: components["schemas"]["StatusEvento"];
+            /** Tentativa */
+            tentativa: number;
+            /** Modelo */
+            modelo: string | null;
         };
         /** PedidoDeAtualizacao */
         PedidoDeAtualizacao: {
@@ -2764,6 +2871,37 @@ export interface operations {
             };
         };
     };
+    acompanhar_agente_solicitacoes__protocolo__agente_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                protocolo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecucaoDoAgente"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     baixar_arquivo_solicitacoes__protocolo__arquivos__arquivo_id__get: {
         parameters: {
             query?: never;
@@ -3661,7 +3799,10 @@ export interface operations {
     };
     gerar_relatorios_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Chave da geração, para acompanhá-la em /relatorios/geracoes/{geracao}/agente */
+                geracao?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3851,7 +3992,10 @@ export interface operations {
     };
     regerar_relatorios__relatorio_id__regerar_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Chave da geração, para acompanhá-la em /relatorios/geracoes/{geracao}/agente */
+                geracao?: string | null;
+            };
             header?: never;
             path: {
                 relatorio_id: number;
@@ -3912,6 +4056,75 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    acompanhar_geracao_relatorios_geracoes__geracao__agente_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                geracao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecucaoDoAgente"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acompanhar_agente_relatorios__relatorio_id__agente_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relatorio_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecucaoDoAgente"];
+                };
+            };
+            /** @description Relatório inexistente */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

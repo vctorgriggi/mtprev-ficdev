@@ -87,9 +87,10 @@ vezes fica de fora; rodar de novo tenta só as que faltam.
 2. **Acompanhar.** Em "Acompanhar pedido", com o protocolo e o código, o pedido aparece "Em
    análise" assim que o worker roda o agente, em segundos.
 3. **Painel, como atendente.** Em http://localhost:3000/painel, o usuário é `atendente` e a senha
-   é a `SENHA_DEMO`. A fila mostra quem espera há mais tempo primeiro. Na ficha estão o texto, os
-   anexos, quem pediu, a minuta do agente com as fontes e as verificações. O atendente pode pedir
-   complementação, mas não aprova. O botão "Dúvidas", no canto de toda tela do painel, abre o
+   é a `SENHA_DEMO`. A fila mostra quem espera há mais tempo primeiro. Na ficha, o cartão "O que
+   o agente fez" mostra os passos dele ("Reproduzir" refaz a rodada) e, num pedido novo, os
+   acompanha ao vivo. Estão ali também o texto, os anexos, quem pediu, a minuta do agente com as
+   fontes e as verificações. O atendente pode pedir complementação, mas não aprova. O botão "Dúvidas", no canto de toda tela do painel, abre o
    assistente de consulta: responde dúvidas de regra e procedimento com os documentos do acervo e
    não vê pedidos.
 4. **Painel, como analista.** No menu da conta, em "Trocar de perfil", escolha Análise de
