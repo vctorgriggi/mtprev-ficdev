@@ -70,3 +70,20 @@ class ExecucaoDoAgente(BaseModel):
     # O que o agente faz agora, enquanto o pedido está com ele.
     agora: str | None
     passos: list[PassoDoAgente]
+
+
+class PassoDoAssistente(BaseModel):
+    """Um passo do agente no pedido como o solicitante o vê: o que foi lido e consultado e a ida
+    ao servidor. Sem minuta, barreira, correção, tempo de cada etapa nem texto de erro."""
+
+    titulo: str
+    detalhe: str | None = None
+    em: datetime
+
+
+class AssistenteNoPedido(BaseModel):
+    """O agente na página de acompanhamento, que pergunta de novo enquanto `trabalhando`."""
+
+    trabalhando: bool = False
+    agora: str | None = None
+    passos: list[PassoDoAssistente] = []

@@ -45,16 +45,41 @@ function Fontes({ orientacao }: { orientacao: Orientacao }) {
   return (
     <div className="mt-4 border-t border-border pt-3">
       <p className="text-sm font-semibold text-text-muted">Com base em</p>
-      <ul className="mt-1 space-y-1 text-sm">
+      <ul className="mt-1 space-y-2 text-sm">
         {orientacao.fontes.map((f) => (
           <li key={f.documento}>
             <LinkExterno href={f.url}>{f.titulo}</LinkExterno>
             {f.lugares.length > 0 && (
               <span className="text-text-muted"> · {f.lugares.join(', ')}</span>
             )}
+            {f.trechos.length > 0 && (
+              <details className="group mt-1">
+                <summary className="cursor-pointer text-text-muted underline-offset-2 hover:underline">
+                  Ver o que o documento diz
+                </summary>
+                <ul className="mt-2 space-y-2">
+                  {f.trechos.map((t) => (
+                    <li key={t.texto}>
+                      <blockquote className="border-l-2 border-accent pl-3 text-pretty text-text-strong">
+                        “{t.texto}”
+                      </blockquote>
+                      {t.lugar && (
+                        <p className="mt-0.5 pl-3.5 text-xs text-text-muted">
+                          {t.lugar}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </li>
         ))}
       </ul>
+      <p className={`mt-2 ${DICA}`}>
+        Os trechos são copiados do documento oficial; um programa confere que
+        cada um está lá antes de a resposta aparecer.
+      </p>
     </div>
   );
 }

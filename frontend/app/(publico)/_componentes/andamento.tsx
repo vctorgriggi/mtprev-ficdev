@@ -12,6 +12,7 @@ import {
   TOM_ETAPA,
 } from '@/features/solicitacoes/tipos';
 
+import { AssistenteNoPedido } from './assistente-no-pedido';
 import {
   type AcaoComplementacao,
   FormularioComplementacao,
@@ -20,9 +21,9 @@ import {
 /** O que acontece a seguir, em cada etapa; na complementação, o formulário diz. */
 const PROXIMO_PASSO: Partial<Record<Etapa, string>> = {
   protocolado:
-    'O pedido chegou ao MTPrev e entra na fila de análise. Um servidor confere tudo antes de responder.',
+    'O pedido chegou ao MTPrev. O assistente do MTPrev lê o pedido e os arquivos e prepara o material; um servidor confere tudo antes de responder.',
   em_analise:
-    'Um servidor do MTPrev está analisando o pedido. Se faltar algum documento, o pedido aparece aqui como "Aguardando complementação". A resposta também aparece aqui.',
+    'Um servidor do MTPrev analisa o pedido com o material que o assistente preparou. Se faltar algum documento, o pedido aparece aqui como "Aguardando complementação". A resposta também aparece aqui.',
 };
 
 export function ComplementacaoEnviada() {
@@ -143,6 +144,9 @@ export function DetalhesDoPedido({
           <FormularioComplementacao acao={complementar} />
         </FichaSecao>
       )}
+      <div className="mt-subsection">
+        <AssistenteNoPedido assistente={a.assistente} />
+      </div>
       <FichaSecao id="etapas" titulo="Etapas">
         <ol className="space-y-4 border-l-2 border-border pl-5">
           {a.etapas.map((e, i) => (

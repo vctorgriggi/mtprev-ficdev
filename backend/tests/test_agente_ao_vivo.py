@@ -10,11 +10,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.agente.contratos import ChamadaFerramenta
 from plataforma.agente.modelo import ferramentas
-from plataforma.auditoria import consultas, passos
+from plataforma.auditoria import consultas, passos, passos_publicos
 from plataforma.auditoria.registro import chamadas_ao_vivo
 from plataforma.contratos.enums import Perfil, SituacaoSolicitacao, StatusEvento
 from plataforma.nucleo.barreira import Evidencia
 from plataforma.persistencia.modelos import EventoAuditoriaModelo
+from plataforma.worker import iniciar_processamento
 from tests.test_agente import PEDIDO, Falso, _proposta, _rodar
 
 S = SituacaoSolicitacao
@@ -246,3 +247,115 @@ async def test_rota_do_agente_exige_perfil_da_fila(
     gestor = await entrar_como(Perfil.GESTOR)
     r = await cliente.get(f"/solicitacoes/{s.protocolo}/agente", headers=gestor)
     assert r.status_code == 403
+
+
+# O agente na página de acompanhamento do solicitante (auditoria/passos_publicos.py).
+
+
+def _publico(
+    situacao: SituacaoSolicitacao, eventos: list[EventoAuditoriaModelo], **extra: Any
+) -> Any:
+    return passos_publicos.montar(
+        situacao,
+        desde=extra.get("desde", INICIO),
+        ultima_e_dele=extra.get("ultima_e_dele", True),
+        eventos=eventos,
+        tem_anexos=extra.get("tem_anexos", False),
+        servicos={"MTP03": "Pensão por morte"},
+    )
+
+
+ANEXOS = {
+    "anexos": [
+        {"formato": "audio", "sucesso": True, "metodo": "stt:openai", "trechos": 3},
+        {"formato": "pdf", "sucesso": True, "metodo": "ocr:tesseract", "trechos": 9},
+    ]
+}
+
+
+def test_solicitante_ve_o_que_foi_lido_e_consultado_nunca_a_barreira() -> None:
+    eventos = [
+        _evento("ingestao.extrair", 0, resumo=ANEXOS),
+        _evento("agente.ferramenta", 2, ferramenta="consultar_servico", resumo={"codigo": "MTP03"}),
+        _evento("agente.ferramenta", 3, ferramenta="buscar_acervo", resumo={"pergunta": "prazo"}),
+        _evento("agente.barreira", 5, resumo={"problemas": ["Dado sem origem: 45 dias"]}),
+        _evento("agente.ferramenta", 6, ferramenta="buscar_acervo", resumo={"pergunta": "x"}),
+        _evento("agente.propor", 1, duracao=8, resumo={"minuta": True, "fontes": 2}),
+        _evento("agente.verificar", 10, resumo={"verificacoes": []}),
+        _evento("agente.encaminhar", 11),
+    ]
+    a = _publico(S.AGUARDANDO_REVISAO, eventos)
+    assert not a.trabalhando and a.agora is None
+    assert [p.titulo for p in a.passos] == [
+        "O assistente leu os arquivos que você mandou",
+        "Conferiu as regras do serviço pedido",
+        "Consultou a legislação e as normas do MTPrev",
+        "Seu pedido foi para um servidor do MTPrev",
+    ]
+    assert a.passos[0].detalhe == (
+        "Áudio transcrito; PDF digitalizado lido pelo reconhecimento de texto"
+    )
+    assert a.passos[1].detalhe == "Pensão por morte"
+    # Nada do que só o servidor vê: nem a busca do modelo, nem a barreira, nem a minuta.
+    texto = a.model_dump_json()
+    for interno in ("prazo", "45 dias", "minuta", "barreira", "tentativa"):
+        assert interno not in texto.lower()
+
+
+def test_solicitante_ve_o_assistente_trabalhando_e_a_fila() -> None:
+    fila = _publico(S.RECEBIDA, [])
+    assert fila.trabalhando and fila.agora == "Seu pedido está na fila do assistente"
+    lendo = _publico(S.EM_PROCESSAMENTO, [], tem_anexos=True)
+    assert lendo.agora == "O assistente está lendo os arquivos que você mandou"
+    lido = _publico(S.EM_PROCESSAMENTO, [_evento("ingestao.extrair", 0, resumo=ANEXOS)])
+    assert lido.trabalhando and lido.agora == "O assistente está analisando seu pedido"
+    # Falha de etapa não aparece: o solicitante só vê o que deu certo.
+    falhou = _publico(S.EM_PROCESSAMENTO, [_evento("agente.propor", 1, status=StatusEvento.ERRO)])
+    assert falhou.passos == []
+
+
+def test_correcao_nao_e_rodada_nova_para_o_solicitante() -> None:
+    t = [INICIO + timedelta(minutes=m) for m in range(4)]
+    historico = [
+        (None, S.RECEBIDA, t[0]),
+        (S.RECEBIDA, S.EM_PROCESSAMENTO, t[1]),
+        (S.EM_PROCESSAMENTO, S.AGUARDANDO_REVISAO, t[2]),
+        (S.AGUARDANDO_REVISAO, S.EM_CORRECAO, t[3]),
+        (S.EM_CORRECAO, S.EM_PROCESSAMENTO, t[3]),
+    ]
+    desde, ultima_e_dele = passos_publicos.rodada(historico)
+    assert (desde, ultima_e_dele) == (t[1], False)
+    # O agente refaz a minuta, mas a página do solicitante não volta a dizer que ele trabalha.
+    refazendo = _publico(
+        S.EM_PROCESSAMENTO,
+        [_evento("agente.encaminhar", 60)],
+        desde=desde,
+        ultima_e_dele=ultima_e_dele,
+    )
+    assert not refazendo.trabalhando
+    assert [p.titulo for p in refazendo.passos] == ["Seu pedido foi para um servidor do MTPrev"]
+    # A complementação é do solicitante: aí a rodada é nova.
+    complementado = [*historico, (S.AGUARDANDO_COMPLEMENTACAO, S.EM_PROCESSAMENTO, t[3])]
+    assert passos_publicos.rodada(complementado) == (t[3], True)
+
+
+async def test_acompanhamento_mostra_o_assistente_sem_a_segunda_chance(
+    cliente: AsyncClient, sessao: AsyncSession
+) -> None:
+    criada = (await cliente.post("/solicitacoes", data=PEDIDO)).json()
+    falso = Falso(_proposta(minuta="O prazo é de 45 dias."), depois=_proposta())
+    await iniciar_processamento({"proponente": falso, "job_try": 1}, criada["protocolo"])
+
+    r = await cliente.post(
+        "/solicitacoes/andamento",
+        json={"protocolo": criada["protocolo"], "codigo": criada["codigo_acompanhamento"]},
+    )
+    assert r.status_code == 200, r.text
+    assistente = r.json()["assistente"]
+    assert assistente["trabalhando"] is False
+    # A primeira rodada foi barrada e refeita; o solicitante vê uma consulta e a ida ao servidor.
+    assert [p["titulo"] for p in assistente["passos"]] == [
+        "Conferiu as regras do serviço pedido",
+        "Seu pedido foi para um servidor do MTPrev",
+    ]
+    assert "45 dias" not in r.text

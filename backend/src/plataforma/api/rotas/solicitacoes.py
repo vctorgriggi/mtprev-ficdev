@@ -45,7 +45,7 @@ from plataforma.api.fila import Fila
 from plataforma.aplicacao import anexos, limites, revisao, solicitacoes
 from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.armazenamento import Armazenamento
-from plataforma.auditoria import consultas, passos
+from plataforma.auditoria import consultas, passos, passos_publicos
 from plataforma.auditoria.esquemas import ExecucaoDoAgente
 from plataforma.config import configuracao
 from plataforma.contratos.anexos import AnexoRecusado, MotivoRecusa, RecusaDeAnexos
@@ -147,6 +147,17 @@ async def montar_andamento(
     sessao: AsyncSession, solicitacao: SolicitacaoModelo
 ) -> AndamentoPublico:
     """O que o solicitante vê do pedido, pelo código ou pela área logada."""
+    desde, ultima_e_dele = passos_publicos.rodada(
+        [(h.de, h.para, h.em) for h in solicitacao.historico]
+    )
+    assistente = passos_publicos.montar(
+        solicitacao.situacao,
+        desde=desde,
+        ultima_e_dele=ultima_e_dele,
+        eventos=await consultas.trilha(sessao, protocolo=solicitacao.protocolo),
+        tem_anexos=bool(solicitacao.arquivos),
+        servicos={s.codigo.value: s.nome for s in carregar_catalogo().servicos},
+    )
     andamento = AndamentoPublico(
         protocolo=solicitacao.protocolo,
         servico_codigo=solicitacao.servico_codigo,
@@ -156,6 +167,7 @@ async def montar_andamento(
             EtapaAndamento(etapa=etapa, em=em)
             for etapa, em in etapas_publicas((h.para, h.em) for h in solicitacao.historico)
         ],
+        assistente=assistente,
     )
     dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
     if dicionario is None:

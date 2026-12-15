@@ -142,6 +142,7 @@ async def test_andamento_publico_nao_expoe_texto_nem_quem_mexeu(cliente: AsyncCl
         "resposta",
         "fontes",
         "pendencias",
+        "assistente",
     }
     assert andamento["etapa"] == "em_analise"
     assert [e["etapa"] for e in andamento["etapas"]] == ["protocolado", "em_analise"]

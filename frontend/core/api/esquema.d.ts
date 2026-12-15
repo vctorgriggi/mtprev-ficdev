@@ -866,6 +866,7 @@ export interface components {
             fontes?: string[];
             /** Pendencias */
             pendencias?: string[];
+            assistente?: components["schemas"]["AssistenteNoPedido"];
         };
         /** AnexoRecusado */
         AnexoRecusado: {
@@ -894,6 +895,24 @@ export interface components {
             criado_em: string;
             /** Complementacao Id */
             complementacao_id: number | null;
+        };
+        /**
+         * AssistenteNoPedido
+         * @description O agente na página de acompanhamento, que pergunta de novo enquanto `trabalhando`.
+         */
+        AssistenteNoPedido: {
+            /**
+             * Trabalhando
+             * @default false
+             */
+            trabalhando: boolean;
+            /** Agora */
+            agora?: string | null;
+            /**
+             * Passos
+             * @default []
+             */
+            passos: components["schemas"]["PassoDoAssistente"][];
         };
         /**
          * Avaliacao
@@ -1514,6 +1533,7 @@ export interface components {
             fontes?: string[];
             /** Pendencias */
             pendencias?: string[];
+            assistente?: components["schemas"]["AssistenteNoPedido"];
             avaliacao?: components["schemas"]["AvaliacaoDoAtendimento"] | null;
         };
         /**
@@ -1682,6 +1702,22 @@ export interface components {
             tentativa: number;
             /** Modelo */
             modelo: string | null;
+        };
+        /**
+         * PassoDoAssistente
+         * @description Um passo do agente no pedido como o solicitante o vê: o que foi lido e consultado e a ida
+         *     ao servidor. Sem minuta, barreira, correção, tempo de cada etapa nem texto de erro.
+         */
+        PassoDoAssistente: {
+            /** Titulo */
+            titulo: string;
+            /** Detalhe */
+            detalhe?: string | null;
+            /**
+             * Em
+             * Format: date-time
+             */
+            em: string;
         };
         /** PedidoDeAtualizacao */
         PedidoDeAtualizacao: {
