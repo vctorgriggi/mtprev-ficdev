@@ -12,6 +12,7 @@ from api import COOKIE_SESSAO, Cliente, Falha, FalhaDaApi, Filtros, Quadro, Resu
 from apresentacao import (
     SITUACOES,
     SITUACOES_SOLICITACAO,
+    ajuda_do_cartao,
     colunas_em_cartao,
     colunas_numericas,
     destaque,
@@ -126,7 +127,7 @@ def mostrar_destaque(quadro: Quadro) -> None:
         lugar.metric(
             rotulo,
             destaque(linha.get(coluna["nome"]), coluna),
-            help=coluna["titulo"],
+            help=ajuda_do_cartao(quadro, coluna),
             border=True,
         )
     como_se_calcula(quadro)
