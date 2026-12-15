@@ -11,6 +11,7 @@ from pydantic import (
     model_validator,
 )
 
+from plataforma.auditoria.esquemas import AssistenteNoPedido
 from plataforma.contratos.acervo import AcaoAcervo, DocumentoAcervo, SituacaoAcervo
 from plataforma.contratos.anexos import AnexoResumo, ComplementacaoResumo
 from plataforma.contratos.atendimento import Avaliacao
@@ -229,6 +230,8 @@ class AndamentoPublico(BaseModel):
     resposta: str | None = None
     fontes: list[str] = Field(default_factory=list)
     pendencias: list[str] = Field(default_factory=list)
+    # De `auditoria.passos_publicos`: o agente no pedido, sem nada do que só o servidor vê.
+    assistente: AssistenteNoPedido = Field(default_factory=AssistenteNoPedido)
 
 
 class Credenciais(BaseModel):

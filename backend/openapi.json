@@ -2734,6 +2734,9 @@
             },
             "type": "array",
             "title": "Pendencias"
+          },
+          "assistente": {
+            "$ref": "#/components/schemas/AssistenteNoPedido"
           }
         },
         "type": "object",
@@ -2819,6 +2822,37 @@
           "complementacao_id"
         ],
         "title": "AnexoResumo"
+      },
+      "AssistenteNoPedido": {
+        "properties": {
+          "trabalhando": {
+            "type": "boolean",
+            "title": "Trabalhando",
+            "default": false
+          },
+          "agora": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agora"
+          },
+          "passos": {
+            "items": {
+              "$ref": "#/components/schemas/PassoDoAssistente"
+            },
+            "type": "array",
+            "title": "Passos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "AssistenteNoPedido",
+        "description": "O agente na página de acompanhamento, que pergunta de novo enquanto `trabalhando`."
       },
       "Avaliacao": {
         "type": "string",
@@ -4562,6 +4596,9 @@
             "type": "array",
             "title": "Pendencias"
           },
+          "assistente": {
+            "$ref": "#/components/schemas/AssistenteNoPedido"
+          },
           "avaliacao": {
             "anyOf": [
               {
@@ -4989,6 +5026,37 @@
         ],
         "title": "PassoDoAgente",
         "description": "Um passo da última rodada do agente, em palavras para a ficha do pedido ou do relatório."
+      },
+      "PassoDoAssistente": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "detalhe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detalhe"
+          },
+          "em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "titulo",
+          "em"
+        ],
+        "title": "PassoDoAssistente",
+        "description": "Um passo do agente no pedido como o solicitante o vê: o que foi lido e consultado e a ida\nao servidor. Sem minuta, barreira, correção, tempo de cada etapa nem texto de erro."
       },
       "PedidoDeAtualizacao": {
         "properties": {

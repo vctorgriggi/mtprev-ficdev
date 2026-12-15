@@ -41,6 +41,11 @@ describe('mapper da orientação', () => {
         versao: null,
         url: 'https://www.mtprev.mt.gov.br/cartilha.pdf',
         lugares: ['p. 2', 'p. 3'],
+        trechos: [
+          { lugar: 'p. 2', texto: 'certidão de óbito' },
+          { lugar: 'p. 2', texto: 'documento de identificação' },
+          { lugar: 'p. 3', texto: 'laudo pericial' },
+        ],
       },
       {
         documento: 'MTPREV-DOC-13',
@@ -48,6 +53,7 @@ describe('mapper da orientação', () => {
         versao: null,
         url: 'https://www.mtprev.mt.gov.br/cartilha.pdf',
         lugares: ['Art. 16'],
+        trechos: [{ lugar: 'Art. 16', texto: 'certidão de óbito' }],
       },
     ]);
   });

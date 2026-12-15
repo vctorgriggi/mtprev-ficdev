@@ -21,6 +21,8 @@ export interface FonteOrientacao {
   versao: string | null;
   url: string;
   lugares: string[];
+  /** O que a resposta citou do documento, palavra por palavra; a barreira confere a origem. */
+  trechos: { lugar: string | null; texto: string }[];
 }
 
 export interface Orientacao {

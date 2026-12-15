@@ -160,4 +160,13 @@ export const paraAndamento = (cru: AndamentoCru): Andamento => ({
   // Só quando o pedido espera o cidadão; antes disso a lista ainda não passou por revisão.
   pendencias:
     cru.etapa === 'aguardando_complementacao' ? (cru.pendencias ?? []) : [],
+  assistente: {
+    trabalhando: cru.assistente?.trabalhando ?? false,
+    agora: cru.assistente?.agora ?? null,
+    passos: (cru.assistente?.passos ?? []).map((p) => ({
+      titulo: p.titulo,
+      detalhe: p.detalhe ?? null,
+      em: p.em,
+    })),
+  },
 });

@@ -251,7 +251,25 @@ export interface Andamento {
   resposta: string | null;
   fontes: string[];
   pendencias: string[];
+  assistente: AssistenteNoPedido;
 }
+
+/** Um passo do assistente no pedido, como o solicitante o vê: o que leu e consultou. */
+export interface PassoDoAssistente {
+  titulo: string;
+  detalhe: string | null;
+  em: string;
+}
+
+export interface AssistenteNoPedido {
+  /** A página pergunta de novo enquanto o assistente trabalha. */
+  trabalhando: boolean;
+  agora: string | null;
+  passos: PassoDoAssistente[];
+}
+
+/** De quanto em quanto a página de acompanhamento se atualiza enquanto o assistente trabalha. */
+export const INTERVALO_DO_ACOMPANHAMENTO_MS = 2000;
 
 export interface NovaSolicitacao {
   servico: CodigoServico;
