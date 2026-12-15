@@ -6,6 +6,7 @@ import {
   jsonLegivel,
   previaDe,
   tabelaCsv,
+  tipoDoArquivo,
 } from './previa';
 
 const bytes = (valores: number[]) => new Uint8Array(valores).buffer;
@@ -66,4 +67,17 @@ describe('tabelaCsv', () => {
 it('JSON indentado, ou o texto como veio', () => {
   expect(jsonLegivel('{"a":1}')).toBe('{\n  "a": 1\n}');
   expect(jsonLegivel('{quebrado')).toBe('{quebrado');
+});
+
+describe('tipoDoArquivo', () => {
+  it('sai da extensão, em qualquer caixa', () => {
+    expect(tipoDoArquivo('Certidão.PDF')).toBe('application/pdf');
+    expect(tipoDoArquivo('proventos.csv')).toBe('text/csv');
+    expect(previaDe(tipoDoArquivo('recado.ogg') ?? '')).toBe('audio');
+  });
+
+  it('formato que o site não aceita não tem tipo', () => {
+    expect(tipoDoArquivo('foto.png')).toBeNull();
+    expect(tipoDoArquivo('sem-extensao')).toBeNull();
+  });
 });

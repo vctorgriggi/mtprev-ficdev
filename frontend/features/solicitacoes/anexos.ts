@@ -74,7 +74,7 @@ export interface AnexoRecusado {
 export const fraseDaRecusa = (r: AnexoRecusado): string =>
   `${r.nome}: ${FRASE_MOTIVO[r.motivo]}`;
 
-const extensao = (nome: string): string => {
+export const extensao = (nome: string): string => {
   const ponto = nome.lastIndexOf('.');
   return ponto < 0 ? '' : nome.slice(ponto).toLowerCase();
 };
@@ -97,6 +97,21 @@ export const arquivosEscolhidos = (form: FormData): File[] =>
         a instanceof File &&
         !(a.size === 0 && (a.name === '' || a.name === 'undefined')),
     );
+
+interface ArquivoNoAparelho {
+  name: string;
+  size: number;
+  lastModified: number;
+}
+
+/** Escolher de novo soma à lista, sem repetir o arquivo que já está nela. */
+export function juntarArquivos<T extends ArquivoNoAparelho>(
+  atuais: readonly T[],
+  novos: readonly T[],
+): T[] {
+  const chave = (a: T) => `${a.name}|${a.size}|${a.lastModified}`;
+  return [...new Map([...atuais, ...novos].map((a) => [chave(a), a])).values()];
+}
 
 /**
  * O que dá para saber sem abrir o arquivo: quantidade, tamanho e extensão. `jaAnexados` conta o
