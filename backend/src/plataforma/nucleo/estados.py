@@ -3,7 +3,13 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from plataforma.contratos.enums import EtapaPublica, Perfil, SituacaoSolicitacao, TipoAtor
+from plataforma.contratos.enums import (
+    EtapaPublica,
+    Perfil,
+    SituacaoSolicitacao,
+    TipoAtor,
+    perfil_autoriza,
+)
 
 S = SituacaoSolicitacao
 A = TipoAtor
@@ -64,7 +70,7 @@ def validar_transicao(
         raise TransicaoInvalida(f"transição {de} → {para} não existe")
     if ator not in regra.atores:
         raise TransicaoInvalida(f"{ator} não pode mover {de} → {para}")
-    if ator is TipoAtor.HUMANO and perfil not in regra.perfis:
+    if ator is TipoAtor.HUMANO and not perfil_autoriza(perfil, regra.perfis):
         raise TransicaoInvalida(f"perfil {perfil} não pode mover {de} → {para}")
     if regra.exige_justificativa and not (justificativa or "").strip():
         raise TransicaoInvalida(f"{de} → {para} exige justificativa")

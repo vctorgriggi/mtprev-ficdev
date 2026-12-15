@@ -51,6 +51,11 @@ describe('o que cada perfil faz', () => {
     ]);
   });
 
+  it('o coringa da apresentação faz tudo, fora da tabela', () => {
+    expect(CAPACIDADES.every((c) => c.pode('coringa'))).toBe(true);
+    expect(PERFIS_COM_TELA).not.toContain('coringa');
+  });
+
   it('todo perfil com área no painel faz algo na tabela', () => {
     for (const p of PERFIS_COM_TELA)
       expect(CAPACIDADES.some((c) => c.pode(p))).toBe(true);

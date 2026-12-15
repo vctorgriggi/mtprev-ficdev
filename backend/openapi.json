@@ -71,59 +71,6 @@
         }
       }
     },
-    "/autenticacao/demonstracao": {
-      "post": {
-        "tags": [
-          "autenticacao"
-        ],
-        "summary": "Trocar De Perfil",
-        "description": "Contas de `usuarios_demo` passam de um perfil a outro sem novo login. A sessão atual\nacaba e a nova é da conta do outro perfil: a regra de cada perfil continua valendo.",
-        "operationId": "trocar_de_perfil_autenticacao_demonstracao_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TrocaDeDemonstracao"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SessaoAberta"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "A conta não é de demonstração"
-          },
-          "404": {
-            "description": "Não há conta de demonstração ativa com esse perfil"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
     "/autenticacao/eu": {
       "get": {
         "tags": [
@@ -5153,7 +5100,8 @@
           "gestor",
           "curador_acervo",
           "auditor",
-          "admin"
+          "admin",
+          "coringa"
         ],
         "title": "Perfil"
       },
@@ -6312,19 +6260,6 @@
         ],
         "title": "TipoAtor"
       },
-      "TrocaDeDemonstracao": {
-        "properties": {
-          "perfil": {
-            "$ref": "#/components/schemas/Perfil"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "perfil"
-        ],
-        "title": "TrocaDeDemonstracao"
-      },
       "TrocaSenha": {
         "properties": {
           "atual": {
@@ -6389,10 +6324,6 @@
           "troca_senha_pendente": {
             "type": "boolean",
             "title": "Troca Senha Pendente"
-          },
-          "demonstracao": {
-            "type": "boolean",
-            "title": "Demonstracao"
           }
         },
         "type": "object",
@@ -6400,8 +6331,7 @@
           "login",
           "nome",
           "perfil",
-          "troca_senha_pendente",
-          "demonstracao"
+          "troca_senha_pendente"
         ],
         "title": "UsuarioLogado"
       },

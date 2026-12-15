@@ -36,7 +36,8 @@ async def test_sem_sessao_e_401(cliente: AsyncClient) -> None:
     assert (await cliente.get("/contas")).status_code == 401
 
 
-@pytest.mark.parametrize("perfil", [p for p in Perfil if p is not Perfil.ADMIN])
+# O coringa abre tudo por exceção (tests/test_coringa.py).
+@pytest.mark.parametrize("perfil", [p for p in Perfil if p not in {Perfil.ADMIN, Perfil.CORINGA}])
 async def test_so_admin_gere_contas(
     cliente: AsyncClient, entrar_como: EntrarComo, perfil: Perfil
 ) -> None:

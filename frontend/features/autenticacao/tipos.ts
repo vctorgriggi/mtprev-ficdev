@@ -6,6 +6,7 @@ export const PERFIS = [
   'curador_acervo',
   'auditor',
   'admin',
+  'coringa',
 ] as const;
 export type Perfil = (typeof PERFIS)[number];
 
@@ -18,6 +19,7 @@ export const ROTULO_PERFIL: Record<Perfil, string> = {
   curador_acervo: 'Curadoria do acervo',
   auditor: 'Controle interno',
   admin: 'Administração',
+  coringa: 'Coringa (apresentação)',
 };
 
 /** O que cada perfil faz, do plano do produto (§2); aparece onde o perfil é escolhido. */
@@ -34,6 +36,8 @@ export const DESCRICAO_PERFIL: Record<Perfil, string> = {
   auditor:
     'Somente leitura: trilha por protocolo, execuções do agente e custos.',
   admin: 'Cria contas do painel e define o perfil de cada uma.',
+  coringa:
+    'Conta da apresentação: age como qualquer perfil, exceção aberta à regra de que só a análise de benefícios aprova.',
 };
 
 /**
@@ -48,6 +52,12 @@ export const AREAS_DO_PERFIL: Record<Perfil, readonly string[]> = {
   analista_gestao: ['/painel/relatorios'],
   gestor: ['/painel/relatorios'],
   curador_acervo: ['/painel/acervo'],
+  coringa: [
+    '/painel/solicitacoes',
+    '/painel/relatorios',
+    '/painel/acervo',
+    '/painel/contas',
+  ],
 };
 
 /**
@@ -57,7 +67,13 @@ export const AREAS_DO_PERFIL: Record<Perfil, readonly string[]> = {
 export const VEEM_O_DASHBOARD: readonly Perfil[] = [
   'gestor',
   'analista_gestao',
+  'coringa',
 ];
+
+/** Os perfis que o admin atribui; o coringa é só da conta que `usuarios_demo` cria. */
+export const PERFIS_DE_CONTA: readonly Perfil[] = PERFIS.filter(
+  (p) => p !== 'coringa',
+);
 
 export const inicioDoPerfil = (perfil: Perfil): string =>
   AREAS_DO_PERFIL[perfil][0] ?? '/painel';
@@ -87,8 +103,6 @@ export interface UsuarioLogado {
   nome: string;
   perfil: Perfil;
   trocaSenhaPendente: boolean;
-  /** Conta de demonstração: troca de perfil pelo menu, sem novo login. */
-  demonstracao: boolean;
 }
 
 export interface SessaoAberta {

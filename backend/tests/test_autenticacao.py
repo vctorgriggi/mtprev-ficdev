@@ -73,7 +73,6 @@ async def test_entrar_devolve_token_e_usuario(cliente: AsyncClient, sessao: Asyn
         "nome": "Maria",
         "perfil": "atendente",
         "troca_senha_pendente": False,
-        "demonstracao": False,
     }
     assert len(corpo["token"]) >= 40
     eu = await cliente.get(
@@ -189,45 +188,11 @@ async def test_demo_cria_um_usuario_por_perfil(cliente: AsyncClient) -> None:
         assert (await cliente.get("/autenticacao/eu", headers=cabecalho)).json()["perfil"] == perfil
 
 
-async def _trocar(cliente: AsyncClient, cabecalho: dict[str, str], perfil: str) -> int:
-    r = await cliente.post("/autenticacao/demonstracao", json={"perfil": perfil}, headers=cabecalho)
-    return r.status_code
-
-
-async def test_conta_de_demonstracao_troca_de_perfil(cliente: AsyncClient) -> None:
+async def test_troca_de_perfil_nao_existe_mais(cliente: AsyncClient) -> None:
+    # A apresentação usa a conta coringa; ninguém passa de um perfil a outro sem novo login.
     await semear("senha-demo-de-teste")
     cabecalho = await _entrar(cliente, "atendente", "senha-demo-de-teste")
-    assert (await cliente.get("/autenticacao/eu", headers=cabecalho)).json()["demonstracao"]
     r = await cliente.post(
         "/autenticacao/demonstracao", json={"perfil": "analista_beneficios"}, headers=cabecalho
     )
-    assert r.status_code == 200, r.text
-    assert r.json()["usuario"]["login"] == "analista_beneficios"
-    novo = {"authorization": f"Bearer {r.json()['token']}"}
-    eu = (await cliente.get("/autenticacao/eu", headers=novo)).json()
-    assert eu["perfil"] == "analista_beneficios"
-    # A sessão anterior acaba: cada ação fica registrada com um perfil só.
-    assert (await cliente.get("/autenticacao/eu", headers=cabecalho)).status_code == 401
-
-
-async def test_conta_comum_nao_troca_de_perfil(cliente: AsyncClient, sessao: AsyncSession) -> None:
-    await semear("senha-demo-de-teste")
-    await _criar(sessao, Perfil.ADMIN)
-    cabecalho = await _entrar(cliente, "maria.teste")
-    assert await _trocar(cliente, cabecalho, "analista_beneficios") == 403
-    assert (await cliente.get("/autenticacao/eu", headers=cabecalho)).json()["perfil"] == "admin"
-
-
-async def test_troca_so_para_conta_de_demonstracao_ativa(
-    cliente: AsyncClient, sessao: AsyncSession
-) -> None:
-    await semear("senha-demo-de-teste")
-    await _criar(sessao, Perfil.GESTOR)
-    await sessao.execute(
-        update(UsuarioModelo).where(UsuarioModelo.login == "gestor").values(ativo=False)
-    )
-    await sessao.commit()
-    cabecalho = await _entrar(cliente, "atendente", "senha-demo-de-teste")
-    # A conta comum com o perfil gestor não serve de destino.
-    assert await _trocar(cliente, cabecalho, "gestor") == 404
-    assert (await cliente.get("/autenticacao/eu", headers=cabecalho)).status_code == 200
+    assert r.status_code in {404, 405}
