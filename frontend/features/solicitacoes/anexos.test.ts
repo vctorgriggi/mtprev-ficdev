@@ -4,6 +4,7 @@ import {
   ANEXO_MAX_BYTES,
   arquivosEscolhidos,
   fraseDaRecusa,
+  juntarArquivos,
   recusasNaEscolha,
   tamanhoLegivel,
 } from './anexos';
@@ -82,5 +83,22 @@ describe('arquivosEscolhidos', () => {
       'certidao.pdf',
       'vazio.pdf',
     ]);
+  });
+});
+
+describe('juntarArquivos', () => {
+  const a = { name: 'a.pdf', size: 10, lastModified: 1 };
+  const b = { name: 'b.pdf', size: 20, lastModified: 2 };
+
+  it('soma a escolha nova à anterior, na ordem', () => {
+    expect(juntarArquivos([a], [b])).toEqual([a, b]);
+  });
+
+  it('o mesmo arquivo escolhido duas vezes entra uma vez', () => {
+    expect(juntarArquivos([a, b], [{ ...a }])).toEqual([a, b]);
+  });
+
+  it('mesmo nome com outro conteúdo é outro arquivo', () => {
+    expect(juntarArquivos([a], [{ ...a, size: 11 }])).toHaveLength(2);
   });
 });

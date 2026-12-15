@@ -39,7 +39,7 @@ import {
 export interface EstadoPedido {
   erros?: ErrosPedido;
   erro?: string;
-  /** Uma frase por arquivo recusado; o navegador limpa a escolha, o cidadão escolhe de novo. */
+  /** Uma frase por arquivo recusado; a lista fica na tela, e o cidadão troca só o que falhou. */
   recusas?: string[];
   campos?: CamposPedido;
 }

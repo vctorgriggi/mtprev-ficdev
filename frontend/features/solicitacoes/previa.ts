@@ -1,3 +1,5 @@
+import { extensao, EXTENSOES_AUDIO } from './anexos';
+
 /**
  * Como o painel mostra um anexo sem baixar. O tipo vem da API, que o leu do conteúdo; DOCX e XLSX
  * não têm prévia sem conversor, ficam só no download.
@@ -23,6 +25,25 @@ const FORMATO: Record<string, string> = {
 
 export const formatoLegivel = (tipoMime: string): string =>
   FORMATO[tipoMime] ?? (tipoMime.startsWith('audio/') ? 'Áudio' : tipoMime);
+
+const TIPO_DA_EXTENSAO: Record<string, string> = {
+  '.pdf': 'application/pdf',
+  '.docx':
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.csv': 'text/csv',
+  '.json': 'application/json',
+};
+
+/**
+ * O tipo de um arquivo que ainda está no aparelho, para a prévia antes de enviar. Sai da extensão
+ * porque o tipo que o navegador dá muda com o sistema (CSV vira Excel no Windows).
+ */
+export function tipoDoArquivo(nome: string): string | null {
+  const ext = extensao(nome);
+  if ((EXTENSOES_AUDIO as readonly string[]).includes(ext)) return 'audio/*';
+  return TIPO_DA_EXTENSAO[ext] ?? null;
+}
 
 /** A API aceita CSV em UTF-8 ou em Windows-1252 (o do Excel em português): a prévia também. */
 export function decodificar(bytes: ArrayBuffer): string {
