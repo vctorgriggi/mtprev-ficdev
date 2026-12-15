@@ -2,8 +2,16 @@ from datetime import datetime
 from typing import Annotated, Literal, Self
 
 from fastapi import UploadFile
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
+from plataforma.auditoria.esquemas import AssistenteNoPedido
 from plataforma.contratos.acervo import AcaoAcervo, DocumentoAcervo, SituacaoAcervo
 from plataforma.contratos.anexos import AnexoResumo, ComplementacaoResumo
 from plataforma.contratos.atendimento import Avaliacao
@@ -222,6 +230,8 @@ class AndamentoPublico(BaseModel):
     resposta: str | None = None
     fontes: list[str] = Field(default_factory=list)
     pendencias: list[str] = Field(default_factory=list)
+    # De `auditoria.passos_publicos`: o agente no pedido, sem nada do que só o servidor vê.
+    assistente: AssistenteNoPedido = Field(default_factory=AssistenteNoPedido)
 
 
 class Credenciais(BaseModel):
@@ -238,13 +248,6 @@ class UsuarioLogado(BaseModel):
     nome: str
     perfil: Perfil
     troca_senha_pendente: bool
-    demonstracao: bool
-
-
-class TrocaDeDemonstracao(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    perfil: Perfil
 
 
 class NovoNome(BaseModel):
@@ -272,19 +275,29 @@ class ContaPainel(BaseModel):
     criado_em: datetime
 
 
+def _perfil_de_conta(perfil: Perfil) -> Perfil:
+    # O coringa é só da conta de apresentação, que `usuarios_demo` cria: o admin não o distribui.
+    if perfil is Perfil.CORINGA:
+        raise ValueError("o perfil coringa não se atribui pelo painel")
+    return perfil
+
+
+PerfilDeConta = Annotated[Perfil, AfterValidator(_perfil_de_conta)]
+
+
 class NovaConta(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     login: str = Field(pattern=r"^[a-z0-9][a-z0-9._-]{2,59}$")
     nome: str = Field(min_length=3, max_length=120)
-    perfil: Perfil
+    perfil: PerfilDeConta
 
 
 class AlteracaoConta(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     nome: str | None = Field(default=None, min_length=3, max_length=120)
-    perfil: Perfil | None = None
+    perfil: PerfilDeConta | None = None
     ativo: bool | None = None
 
 

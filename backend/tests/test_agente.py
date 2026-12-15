@@ -1,5 +1,6 @@
 """O agente sem modelo: um proponente falso no lugar do Agno, e o resto de verdade."""
 
+import asyncio
 from datetime import UTC, datetime
 from typing import Any
 
@@ -8,6 +9,7 @@ from arq import Retry
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from plataforma.acervo.indice import TrechoEncontrado
 from plataforma.agente.contratos import (
     CampoInformado,
     ChamadaFerramenta,
@@ -262,6 +264,31 @@ def test_ferramenta_do_modelo_anota_a_chamada_com_as_fontes() -> None:
     assert "MTPREV-DOC-03" in achou.fontes
     assert achou.inicio <= achou.fim
     assert (nao_achou.argumentos, nao_achou.fontes) == ({"codigo": "MTP99"}, [])
+
+
+async def test_chamadas_em_paralelo_levam_so_as_proprias_fontes() -> None:
+    # O modelo pede as duas de uma vez: a ficha entra nas evidências enquanto a busca espera.
+    buscando = asyncio.Event()
+
+    async def buscador(pergunta: str) -> list[TrechoEncontrado]:
+        buscando.set()
+        await asyncio.sleep(0.05)
+        return [TrechoEncontrado("MTPREV-DOC-99", "Cartilha", "v1", 3, None, "trecho", 0.1)]
+
+    evidencias: list[Evidencia] = []
+    chamadas: list[ChamadaFerramenta] = []
+    consultar, buscar = ferramentas(evidencias, buscador, chamadas)
+
+    async def consultar_durante_a_busca() -> None:
+        await buscando.wait()
+        await asyncio.to_thread(consultar, "MTP03")
+
+    await asyncio.gather(buscar("documentos da pensão"), consultar_durante_a_busca())
+    busca, ficha = sorted(chamadas, key=lambda c: c.nome)
+    assert busca.fontes == ["MTPREV-DOC-99"]
+    assert "MTPREV-DOC-99" not in ficha.fontes and "MTPREV-DOC-03" in ficha.fontes
+    # A barreira continua vendo tudo o que as duas devolveram.
+    assert {d for e in evidencias for d in e.documentos} == {*ficha.fontes, "MTPREV-DOC-99"}
 
 
 async def test_ferramenta_que_falha_fica_anotada_com_o_erro() -> None:

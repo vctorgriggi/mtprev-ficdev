@@ -15,11 +15,12 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from functools import wraps
 from time import perf_counter
+from typing import Any
 
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from plataforma.agente.contratos import ChamadaFerramenta
+from plataforma.agente.contratos import ANOTAR_CHAMADA, ChamadaFerramenta
 from plataforma.contratos.enums import StatusEvento, TipoAtor
 from plataforma.nucleo.minimizacao import mascarar
 from plataforma.persistencia.modelos import EventoAuditoriaModelo
@@ -43,6 +44,8 @@ class Execucao:
     custo_usd: Decimal | None = None
     entrada: object = None
     saida: object = None
+    # O que a ficha mostra do passo; dados curtos, já mascarados por quem os monta.
+    resumo: dict[str, Any] | None = None
 
 
 def resumo(conteudo: object) -> str | None:
@@ -94,6 +97,7 @@ async def registrar_evento(
         "custo_usd": e.custo_usd,
         "hash_entrada": resumo(e.entrada),
         "hash_saida": resumo(e.saida),
+        "resumo": e.resumo,
         # Só o sucesso ocupa a chave: tentativa que falhou não pode impedir a próxima de gravar.
         "chave_idempotencia": chave_idempotencia if status is StatusEvento.OK else None,
     }
@@ -221,10 +225,89 @@ async def registrar_chamadas(
                     protocolo=protocolo,
                     tentativa=tentativa,
                     erro=c.erro,
-                    execucao=Execucao(ferramenta=c.nome, fontes=c.fontes, entrada=c.argumentos),
+                    execucao=Execucao(
+                        ferramenta=c.nome,
+                        fontes=c.fontes,
+                        entrada=c.argumentos,
+                        resumo=_argumentos_legiveis(c.argumentos),
+                    ),
                 )
     except Exception:
         log.exception("não gravou as chamadas de ferramenta de %s", protocolo)
+
+
+ARGUMENTO_MAX = 200
+
+
+def _argumentos_legiveis(argumentos: dict[str, str]) -> dict[str, Any]:
+    # A busca é texto do modelo, escrito a partir do pedido já mascarado: mascara de novo.
+    return {nome: mascarar(valor)[:ARGUMENTO_MAX] for nome, valor in argumentos.items()}
+
+
+class ChamadasGravadas(list[ChamadaFerramenta]):
+    def faltam(self, chamadas: Iterable[ChamadaFerramenta]) -> list[ChamadaFerramenta]:
+        """As chamadas que a gravação ao vivo não viu (as de um proponente que não anota)."""
+        return [c for c in chamadas if not any(c is g for g in self)]
+
+
+@asynccontextmanager
+async def chamadas_ao_vivo(
+    *, protocolo: str, tentativa: int = 1
+) -> AsyncIterator[ChamadasGravadas]:
+    """Grava cada chamada de ferramenta assim que ela termina, para a ficha mostrar o agente
+    trabalhando enquanto ele roda. Devolve as que já gravou: as outras ficam para o fim."""
+    laco = asyncio.get_running_loop()
+    tarefas: set[asyncio.Task[None]] = set()
+    gravadas = ChamadasGravadas()
+
+    def gravar(chamada: ChamadaFerramenta) -> None:
+        gravacao = registrar_chamadas([chamada], protocolo=protocolo, tentativa=tentativa)
+        tarefas.add(laco.create_task(gravacao))
+
+    def anotar(chamada: ChamadaFerramenta) -> None:
+        gravadas.append(chamada)
+        # A ferramenta síncrona pode rodar em outra thread: a gravação volta ao laço.
+        laco.call_soon_threadsafe(gravar, chamada)
+
+    marca = ANOTAR_CHAMADA.set(anotar)
+    try:
+        yield gravadas
+    finally:
+        ANOTAR_CHAMADA.reset(marca)
+        # Deixa rodar o que outra thread agendou antes de a execução terminar.
+        await asyncio.sleep(0)
+        await asyncio.gather(*tarefas, return_exceptions=True)
+
+
+async def registrar_passo(
+    etapa: str,
+    *,
+    protocolo: str | None = None,
+    relatorio_id: int | None = None,
+    tentativa: int = 1,
+    ferramenta: str | None = None,
+    resumo: dict[str, Any] | None = None,
+    ator: TipoAtor = TipoAtor.SISTEMA,
+) -> None:
+    """Um instante da execução que não é uma etapa medida (a barreira que pediu a segunda
+    chance). Sessão própria, como `auditar`."""
+    agora = _agora()
+    try:
+        async with fabrica_sessoes()() as sessao:
+            await registrar_evento(
+                sessao,
+                etapa=etapa,
+                ator=ator,
+                status=StatusEvento.OK,
+                inicio=agora,
+                fim=agora,
+                protocolo=protocolo,
+                relatorio_id=relatorio_id,
+                tentativa=tentativa,
+                execucao=Execucao(ferramenta=ferramenta, resumo=resumo),
+            )
+    except Exception:
+        log.exception("não gravou o passo %s de %s", etapa, protocolo or relatorio_id)
 
 
 def auditado[**P, R](

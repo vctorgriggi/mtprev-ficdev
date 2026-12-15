@@ -19,7 +19,10 @@ def test_so_humano_aprova(ator: TipoAtor) -> None:
         validar_transicao(S.AGUARDANDO_REVISAO, S.APROVADA, ator)
 
 
-@pytest.mark.parametrize("perfil", [p for p in Perfil if p is not Perfil.ANALISTA_BENEFICIOS])
+# O coringa aprova por exceção (tests/test_coringa.py).
+@pytest.mark.parametrize(
+    "perfil", [p for p in Perfil if p not in {Perfil.ANALISTA_BENEFICIOS, Perfil.CORINGA}]
+)
 def test_so_analista_de_beneficios_aprova(perfil: Perfil) -> None:
     with pytest.raises(TransicaoInvalida):
         validar_transicao(S.AGUARDANDO_REVISAO, S.APROVADA, TipoAtor.HUMANO, perfil)

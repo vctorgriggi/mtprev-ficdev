@@ -18,7 +18,7 @@ import {
   filtroDaUrl,
   urlDaLista,
 } from '@/features/relatorios/lista';
-import { REVISA_RELATORIO } from '@/features/relatorios/tipos';
+import { REVISAM_RELATORIO } from '@/features/relatorios/tipos';
 import { nomesDosServicos } from '@/features/servicos/api';
 
 import { GerarRelatorio } from './_componentes/gerar-relatorio';
@@ -81,7 +81,7 @@ async function Gerar() {
 
 async function Pagina(props: PageProps<'/painel/relatorios'>) {
   const eu = await usuarioAtual();
-  const revisa = eu.ok && eu.dados.perfil === REVISA_RELATORIO;
+  const revisa = eu.ok && REVISAM_RELATORIO.includes(eu.dados.perfil);
   return (
     <Stack spacing={3}>
       <CabecalhoPagina

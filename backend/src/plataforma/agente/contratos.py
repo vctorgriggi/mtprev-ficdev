@@ -1,6 +1,7 @@
 """O que entra no modelo e o que ele devolve. A saída é proposta: o código confere e decide."""
 
 from collections.abc import Awaitable, Callable
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Literal
@@ -115,6 +116,13 @@ class ChamadaFerramenta:
     # Os documentos do acervo que a devolução trouxe; nunca o texto.
     fontes: list[str] = field(default_factory=list)
     erro: str | None = None
+
+
+# Quem quer saber de cada chamada assim que ela termina (a auditoria ao vivo do worker). Contexto,
+# e não argumento, para o proponente seguir com a mesma assinatura nos testes e no placar.
+ANOTAR_CHAMADA: ContextVar[Callable[[ChamadaFerramenta], None] | None] = ContextVar(
+    "anotar_chamada", default=None
+)
 
 
 @dataclass

@@ -23,9 +23,13 @@ function porDocumento(fontes: FonteCru[]): FonteOrientacao[] {
       versao: f.versao,
       url: f.url,
       lugares: [],
+      trechos: [],
     };
     const l = lugar(f);
     if (l && !grupo.lugares.includes(l)) grupo.lugares.push(l);
+    const texto = f.trecho.trim();
+    if (texto && !grupo.trechos.some((t) => t.texto === texto))
+      grupo.trechos.push({ lugar: l ?? null, texto });
     grupos.set(f.documento_id, grupo);
   }
   return [...grupos.values()];

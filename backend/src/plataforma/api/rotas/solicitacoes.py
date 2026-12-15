@@ -43,7 +43,10 @@ from plataforma.api.esquemas import (
 )
 from plataforma.api.fila import Fila
 from plataforma.aplicacao import anexos, limites, revisao, solicitacoes
+from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.armazenamento import Armazenamento
+from plataforma.auditoria import consultas, passos, passos_publicos
+from plataforma.auditoria.esquemas import ExecucaoDoAgente
 from plataforma.config import configuracao
 from plataforma.contratos.anexos import AnexoRecusado, MotivoRecusa, RecusaDeAnexos
 from plataforma.contratos.enums import Canal, CodigoServico, Perfil, SituacaoSolicitacao
@@ -144,6 +147,17 @@ async def montar_andamento(
     sessao: AsyncSession, solicitacao: SolicitacaoModelo
 ) -> AndamentoPublico:
     """O que o solicitante vê do pedido, pelo código ou pela área logada."""
+    desde, ultima_e_dele = passos_publicos.rodada(
+        [(h.de, h.para, h.em) for h in solicitacao.historico]
+    )
+    assistente = passos_publicos.montar(
+        solicitacao.situacao,
+        desde=desde,
+        ultima_e_dele=ultima_e_dele,
+        eventos=await consultas.trilha(sessao, protocolo=solicitacao.protocolo),
+        tem_anexos=bool(solicitacao.arquivos),
+        servicos={s.codigo.value: s.nome for s in carregar_catalogo().servicos},
+    )
     andamento = AndamentoPublico(
         protocolo=solicitacao.protocolo,
         servico_codigo=solicitacao.servico_codigo,
@@ -153,6 +167,7 @@ async def montar_andamento(
             EtapaAndamento(etapa=etapa, em=em)
             for etapa, em in etapas_publicas((h.para, h.em) for h in solicitacao.historico)
         ],
+        assistente=assistente,
     )
     dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
     if dicionario is None:
@@ -344,6 +359,25 @@ async def obter_solicitacao(protocolo: str, sessao: Sessao) -> SolicitacaoDetalh
     if solicitacao is None:
         raise HTTPException(404, "protocolo não encontrado")
     return await detalhar(sessao, solicitacao)
+
+
+@roteador.get("/{protocolo}/agente", dependencies=[Depends(LEEM_SOLICITACOES)])
+async def acompanhar_agente(protocolo: str, sessao: Sessao) -> ExecucaoDoAgente:
+    """O agente trabalhando no pedido: os passos da última rodada, lidos da trilha. A ficha
+    pergunta de novo enquanto `em_andamento`."""
+    solicitacao = await solicitacoes.buscar(sessao, protocolo)
+    if solicitacao is None:
+        raise HTTPException(404, "protocolo não encontrado")
+    entradas = [
+        h.em for h in solicitacao.historico if h.para is SituacaoSolicitacao.EM_PROCESSAMENTO
+    ]
+    return passos.montar(
+        solicitacao.situacao,
+        desde=max(entradas) if entradas else None,
+        eventos=await consultas.trilha(sessao, protocolo=protocolo),
+        tem_anexos=bool(solicitacao.arquivos),
+        servicos={s.codigo.value: s.nome for s in carregar_catalogo().servicos},
+    )
 
 
 @roteador.get(

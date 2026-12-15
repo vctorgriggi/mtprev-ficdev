@@ -134,17 +134,22 @@ export const ROTULO_DECISAO: Record<Decisao, string> = {
 
 /** Espelha a tabela de transições da API (`nucleo/estados.py`), que é quem decide. */
 /** Quem reescreve a minuta; a API (`PUT /solicitacoes/{protocolo}/minuta`) decide. */
-export const EDITA_MINUTA: Perfil = 'analista_beneficios';
+export const EDITAM_MINUTA: readonly Perfil[] = [
+  'analista_beneficios',
+  'coringa',
+];
 
 export const DECISOES_DO_PERFIL: Partial<Record<Perfil, readonly Decisao[]>> = {
   analista_beneficios: DECISOES,
   atendente: ['aguardando_complementacao'],
+  coringa: DECISOES,
 };
 
 /** Quem põe de volta na fila o pedido em erro de processamento; a API decide. */
 export const REPROCESSAM: readonly Perfil[] = [
   'atendente',
   'analista_beneficios',
+  'coringa',
 ];
 
 export interface FonteCitada {
@@ -246,7 +251,25 @@ export interface Andamento {
   resposta: string | null;
   fontes: string[];
   pendencias: string[];
+  assistente: AssistenteNoPedido;
 }
+
+/** Um passo do assistente no pedido, como o solicitante o vê: o que leu e consultou. */
+export interface PassoDoAssistente {
+  titulo: string;
+  detalhe: string | null;
+  em: string;
+}
+
+export interface AssistenteNoPedido {
+  /** A página pergunta de novo enquanto o assistente trabalha. */
+  trabalhando: boolean;
+  agora: string | null;
+  passos: PassoDoAssistente[];
+}
+
+/** De quanto em quanto a página de acompanhamento se atualiza enquanto o assistente trabalha. */
+export const INTERVALO_DO_ACOMPANHAMENTO_MS = 2000;
 
 export interface NovaSolicitacao {
   servico: CodigoServico;

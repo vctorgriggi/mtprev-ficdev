@@ -474,6 +474,9 @@ class EventoAuditoriaModelo(Base):
     # sha256 do que entrou e saiu: prova qual foi o conteúdo sem guardá-lo aqui.
     hash_entrada: Mapped[str | None] = mapped_column(String(64))
     hash_saida: Mapped[str | None] = mapped_column(String(64))
+    # O que a etapa fez, em dados curtos que o código monta e mascara, para a ficha mostrar o
+    # agente trabalhando. Do texto do modelo, só a busca que ele fez no acervo.
+    resumo: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     # Etapa que não pode rodar duas vezes (ex.: "entrega:<protocolo>:<rodada>").
     chave_idempotencia: Mapped[str | None] = mapped_column(String(120), unique=True)
 

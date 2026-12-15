@@ -4,7 +4,10 @@ import type { CodigoServico } from '@/features/servicos/tipos';
 import type { Situacao } from '@/features/solicitacoes/tipos';
 
 /** Quem gera, edita e decide o relatório; o gestor só lê os aprovados. A API decide. */
-export const REVISA_RELATORIO: Perfil = 'analista_gestao';
+export const REVISAM_RELATORIO: readonly Perfil[] = [
+  'analista_gestao',
+  'coringa',
+];
 
 export const SITUACOES_DO_RELATORIO = [
   'em_revisao',
@@ -125,3 +128,8 @@ export interface Relatorio extends ResumoRelatorio {
 
 /** O id na URL: só número entra na consulta à API. */
 export const ID_RELATORIO = /^[1-9]\d{0,9}$/;
+
+/** A chave que a tela dá à geração, para acompanhar os passos antes de o relatório existir. */
+export const GERACAO = /^[0-9a-f]{32}$/;
+export const novaGeracao = (): string =>
+  crypto.randomUUID().replaceAll('-', '');

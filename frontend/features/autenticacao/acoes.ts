@@ -14,16 +14,10 @@ import {
   abrirSessao,
   encerrarSessao,
   renomear,
-  trocarParaDemonstracao,
   trocarSenha,
   usuarioAtual,
 } from './api';
-import {
-  destinoAposEntrar,
-  inicioDoPerfil,
-  type Perfil,
-  PERFIS,
-} from './tipos';
+import { destinoAposEntrar, inicioDoPerfil } from './tipos';
 import { erroNoNome, type ErrosSenha, validarTrocaSenha } from './validacao';
 
 export interface EstadoEntrada {
@@ -55,17 +49,6 @@ export async function sairDoPainel(): Promise<void> {
   await encerrarSessao();
   await apagarSessao();
   redirect(ENTRAR_NO_PAINEL);
-}
-
-/** Só contas de demonstração: a API recusa as outras. */
-export async function verComoPerfil(
-  perfil: Perfil,
-): Promise<{ erro?: string }> {
-  if (!PERFIS.includes(perfil)) return { erro: 'Perfil desconhecido.' };
-  const r = await trocarParaDemonstracao(perfil);
-  if (!r.ok) return { erro: r.falha.mensagem };
-  await gravarSessao(r.dados.token, r.dados.expiraEm);
-  redirect(inicioDoPerfil(perfil));
 }
 
 export interface EstadoSenha {

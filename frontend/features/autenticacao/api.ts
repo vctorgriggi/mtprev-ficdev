@@ -19,13 +19,11 @@ import {
   paraSessao,
   paraUsuario,
   type SessaoCru,
-  type TrocaDeDemonstracaoCru,
   type TrocaSenhaCru,
   type UsuarioCru,
 } from './mapper';
 import {
   AREAS_DO_PERFIL,
-  type Perfil,
   type SessaoAberta,
   type UsuarioLogado,
   VEEM_O_DASHBOARD,
@@ -102,24 +100,6 @@ export async function trocarSenha(
   // A nova já passou pela validação da tela (presa ao esquema por teste): um 422 aqui é a senha atual.
   return !r.ok && r.falha.tipo === 'invalido'
     ? falha({ tipo: 'invalido', mensagem: 'A senha atual não confere.' })
-    : r;
-}
-
-/** Conta de demonstração: a API encerra esta sessão e abre uma na conta do outro perfil. */
-export async function trocarParaDemonstracao(
-  perfil: Perfil,
-): Promise<Resultado<SessaoAberta>> {
-  const corpo: TrocaDeDemonstracaoCru = { perfil };
-  const r = await chamarApiDoPainel<SessaoCru>('/autenticacao/demonstracao', {
-    method: 'POST',
-    body: JSON.stringify(corpo),
-  });
-  if (r.ok) return sucesso(paraSessao(r.dados));
-  return r.falha.tipo === 'nao_encontrado'
-    ? falha({
-        tipo: 'nao_encontrado',
-        mensagem: 'Não há conta de demonstração ativa com esse perfil.',
-      })
     : r;
 }
 

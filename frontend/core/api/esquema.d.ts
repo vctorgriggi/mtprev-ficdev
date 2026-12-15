@@ -38,27 +38,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/autenticacao/demonstracao": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Trocar De Perfil
-         * @description Contas de `usuarios_demo` passam de um perfil a outro sem novo login. A sessão atual
-         *     acaba e a nova é da conta do outro perfil: a regra de cada perfil continua valendo.
-         */
-        post: operations["trocar_de_perfil_autenticacao_demonstracao_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/autenticacao/eu": {
         parameters: {
             query?: never;
@@ -268,6 +247,27 @@ export interface paths {
         };
         /** Obter Solicitacao */
         get: operations["obter_solicitacao_solicitacoes__protocolo__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/solicitacoes/{protocolo}/agente": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Acompanhar Agente
+         * @description O agente trabalhando no pedido: os passos da última rodada, lidos da trilha. A ficha
+         *     pergunta de novo enquanto `em_andamento`.
+         */
+        get: operations["acompanhar_agente_solicitacoes__protocolo__agente_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -785,6 +785,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/relatorios/geracoes/{geracao}/agente": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Acompanhar Geracao
+         * @description A geração enquanto roda: a tela pergunta de novo até ela terminar. Chave sem nada
+         *     gravado ainda é geração que começou agora, não 404.
+         */
+        get: operations["acompanhar_geracao_relatorios_geracoes__geracao__agente_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/relatorios/{relatorio_id}/agente": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Acompanhar Agente
+         * @description A última geração do relatório, para a ficha reproduzir.
+         */
+        get: operations["acompanhar_agente_relatorios__relatorio_id__agente_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -825,6 +866,7 @@ export interface components {
             fontes?: string[];
             /** Pendencias */
             pendencias?: string[];
+            assistente?: components["schemas"]["AssistenteNoPedido"];
         };
         /** AnexoRecusado */
         AnexoRecusado: {
@@ -853,6 +895,24 @@ export interface components {
             criado_em: string;
             /** Complementacao Id */
             complementacao_id: number | null;
+        };
+        /**
+         * AssistenteNoPedido
+         * @description O agente na página de acompanhamento, que pergunta de novo enquanto `trabalhando`.
+         */
+        AssistenteNoPedido: {
+            /**
+             * Trabalhando
+             * @default false
+             */
+            trabalhando: boolean;
+            /** Agora */
+            agora?: string | null;
+            /**
+             * Passos
+             * @default []
+             */
+            passos: components["schemas"]["PassoDoAssistente"][];
         };
         /**
          * Avaliacao
@@ -1321,6 +1381,17 @@ export interface components {
              */
             em: string;
         };
+        /** ExecucaoDoAgente */
+        ExecucaoDoAgente: {
+            /** Em Andamento */
+            em_andamento: boolean;
+            /** Desde */
+            desde: string | null;
+            /** Agora */
+            agora: string | null;
+            /** Passos */
+            passos: components["schemas"]["PassoDoAgente"][];
+        };
         /** FichaDoAcervo */
         FichaDoAcervo: {
             documento: components["schemas"]["DocumentoAcervo"];
@@ -1462,6 +1533,7 @@ export interface components {
             fontes?: string[];
             /** Pendencias */
             pendencias?: string[];
+            assistente?: components["schemas"]["AssistenteNoPedido"];
             avaliacao?: components["schemas"]["AvaliacaoDoAtendimento"] | null;
         };
         /**
@@ -1597,6 +1669,56 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * PassoDoAgente
+         * @description Um passo da última rodada do agente, em palavras para a ficha do pedido ou do relatório.
+         */
+        PassoDoAgente: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "leitura" | "ficha" | "busca" | "calculo" | "redacao" | "barreira" | "verificacao" | "encaminhamento" | "erro";
+            /** Titulo */
+            titulo: string;
+            /** Detalhe */
+            detalhe: string | null;
+            /** Fontes */
+            fontes: string[];
+            /**
+             * Inicio
+             * Format: date-time
+             */
+            inicio: string;
+            /**
+             * Fim
+             * Format: date-time
+             */
+            fim: string;
+            /** Duracao Ms */
+            duracao_ms: number;
+            status: components["schemas"]["StatusEvento"];
+            /** Tentativa */
+            tentativa: number;
+            /** Modelo */
+            modelo: string | null;
+        };
+        /**
+         * PassoDoAssistente
+         * @description Um passo do agente no pedido como o solicitante o vê: o que foi lido e consultado e a ida
+         *     ao servidor. Sem minuta, barreira, correção, tempo de cada etapa nem texto de erro.
+         */
+        PassoDoAssistente: {
+            /** Titulo */
+            titulo: string;
+            /** Detalhe */
+            detalhe?: string | null;
+            /**
+             * Em
+             * Format: date-time
+             */
+            em: string;
+        };
         /** PedidoDeAtualizacao */
         PedidoDeAtualizacao: {
             /**
@@ -1651,7 +1773,7 @@ export interface components {
          * Perfil
          * @enum {string}
          */
-        Perfil: "atendente" | "analista_beneficios" | "analista_gestao" | "gestor" | "curador_acervo" | "auditor" | "admin";
+        Perfil: "atendente" | "analista_beneficios" | "analista_gestao" | "gestor" | "curador_acervo" | "auditor" | "admin" | "coringa";
         /** Provento */
         Provento: {
             /**
@@ -2124,10 +2246,6 @@ export interface components {
          * @enum {string}
          */
         TipoAtor: "sistema" | "agente" | "humano" | "solicitante";
-        /** TrocaDeDemonstracao */
-        TrocaDeDemonstracao: {
-            perfil: components["schemas"]["Perfil"];
-        };
         /** TrocaSenha */
         TrocaSenha: {
             /** Atual */
@@ -2154,8 +2272,6 @@ export interface components {
             perfil: components["schemas"]["Perfil"];
             /** Troca Senha Pendente */
             troca_senha_pendente: boolean;
-            /** Demonstracao */
-            demonstracao: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -2256,53 +2372,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SessaoAberta"];
                 };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    trocar_de_perfil_autenticacao_demonstracao_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TrocaDeDemonstracao"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SessaoAberta"];
-                };
-            };
-            /** @description A conta não é de demonstração */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Não há conta de demonstração ativa com esse perfil */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -2751,6 +2820,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SolicitacaoDetalhe"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acompanhar_agente_solicitacoes__protocolo__agente_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                protocolo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecucaoDoAgente"];
                 };
             };
             /** @description Validation Error */
@@ -3661,7 +3761,10 @@ export interface operations {
     };
     gerar_relatorios_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Chave da geração, para acompanhá-la em /relatorios/geracoes/{geracao}/agente */
+                geracao?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3851,7 +3954,10 @@ export interface operations {
     };
     regerar_relatorios__relatorio_id__regerar_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Chave da geração, para acompanhá-la em /relatorios/geracoes/{geracao}/agente */
+                geracao?: string | null;
+            };
             header?: never;
             path: {
                 relatorio_id: number;
@@ -3912,6 +4018,75 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    acompanhar_geracao_relatorios_geracoes__geracao__agente_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                geracao: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecucaoDoAgente"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acompanhar_agente_relatorios__relatorio_id__agente_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relatorio_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecucaoDoAgente"];
+                };
+            };
+            /** @description Relatório inexistente */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
