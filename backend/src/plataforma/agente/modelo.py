@@ -16,6 +16,7 @@ from pydantic import BaseModel
 from plataforma.acervo.embeddings import embutidor_configurado
 from plataforma.acervo.indice import Buscador, buscador_do_acervo
 from plataforma.agente.contratos import (
+    ANOTAR_CHAMADA,
     ChamadaFerramenta,
     Consulta,
     Entrada,
@@ -56,21 +57,28 @@ def _anotar(
     evidencias: list[Evidencia],
     nome: str,
     **argumentos: str,
-) -> Iterator[None]:
-    """Anota a chamada com as fontes que ela juntou às evidências, dê certo ou não."""
-    antes, inicio = len(evidencias), datetime.now(UTC)
+) -> Iterator[list[Evidencia]]:
+    """Anota a chamada com as fontes que ela devolveu, dê certo ou não. A ferramenta põe as suas
+    evidências na lista que recebe: as chamadas correm em paralelo, e o que entra em `evidencias`
+    enquanto uma roda pode ser de outra."""
+    minhas: list[Evidencia] = []
+    inicio = datetime.now(UTC)
     erro = None
     try:
-        yield
+        yield minhas
     except Exception as excecao:
         erro = f"{type(excecao).__name__}: {excecao}"
         raise
     finally:
+        evidencias.extend(minhas)
         if chamadas is not None:
-            fontes = {d for e in evidencias[antes:] for d in e.documentos}
-            chamadas.append(
-                ChamadaFerramenta(nome, argumentos, inicio, datetime.now(UTC), sorted(fontes), erro)
+            fontes = {d for e in minhas for d in e.documentos}
+            chamada = ChamadaFerramenta(
+                nome, argumentos, inicio, datetime.now(UTC), sorted(fontes), erro
             )
+            chamadas.append(chamada)
+            if (anotar := ANOTAR_CHAMADA.get()) is not None:
+                anotar(chamada)
 
 
 def ferramentas(
@@ -88,14 +96,14 @@ def ferramentas(
         Args:
             codigo: código do serviço, de MTP01 a MTP10.
         """
-        with _anotar(chamadas, evidencias, "consultar_servico", codigo=codigo):
+        with _anotar(chamadas, evidencias, "consultar_servico", codigo=codigo) as minhas:
             try:
                 ficha = ficha_do_servico(CodigoServico(codigo.strip().upper()))
             except ValueError:
                 ficha = None
             if ficha is None:
                 return f"Não há serviço com o código {codigo}."
-            evidencias.append(ficha.evidencia())
+            minhas.append(ficha.evidencia())
             return ficha.texto
 
     if buscador is None:
@@ -109,9 +117,9 @@ def ferramentas(
         Args:
             pergunta: o que procurar, numa frase curta e específica.
         """
-        with _anotar(chamadas, evidencias, "buscar_acervo", pergunta=pergunta):
+        with _anotar(chamadas, evidencias, "buscar_acervo", pergunta=pergunta) as minhas:
             texto, achadas = resultado_da_busca(await buscador(pergunta))
-            evidencias.extend(achadas)
+            minhas.extend(achadas)
             return texto
 
     return [consultar_servico, buscar_acervo]

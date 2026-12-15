@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from plataforma.agente.contratos import Metricas
 from plataforma.aplicacao.autenticacao import gravar_usuario
 from plataforma.auditoria import consultas as auditoria
+from plataforma.auditoria import passos_relatorio
 from plataforma.camadas import bronze, silver
 from plataforma.camadas.conjuntos import CONJUNTOS
 from plataforma.contratos.enums import (
@@ -155,12 +156,16 @@ async def test_gerar_congela_os_quadros_e_audita(
     # O modelo recebeu os mesmos quadros que ficaram gravados.
     assert [q.model_dump(mode="json") for q in redator.entradas[0].quadros] == r.indicadores
 
-    [evento] = await auditoria.trilha(sessao, relatorio_id=r.id)
-    assert (evento.etapa, evento.status, evento.tokens_saida) == (
+    trilha = await auditoria.trilha(sessao, relatorio_id=r.id)
+    # Os passos da geração, que a ficha do relatório mostra, na ordem em que começaram.
+    assert [e.etapa for e in trilha] == [
+        "relatorio.calcular",
         "relatorio.gerar",
-        StatusEvento.OK,
-        50,
-    )
+        "relatorio.conferir",
+        "relatorio.gravar",
+    ]
+    [evento] = [e for e in trilha if e.etapa == "relatorio.gerar"]
+    assert (evento.status, evento.tokens_saida) == (StatusEvento.OK, 50)
 
 
 @pytest.mark.usefixtures("carregados")
@@ -176,7 +181,7 @@ async def test_numero_inventado_ganha_uma_segunda_chance(
         "Número que não está nos indicadores: 83%",
     ]
     eventos = await auditoria.trilha(sessao, relatorio_id=r.id)
-    assert [(e.tentativa, e.status) for e in eventos] == [
+    assert [(e.tentativa, e.status) for e in eventos if e.etapa == "relatorio.gerar"] == [
         (1, StatusEvento.ERRO),
         (2, StatusEvento.OK),
     ]
@@ -190,8 +195,11 @@ async def test_inventado_duas_vezes_nao_cria_relatorio(
         await servico.gerar(sessao, RedatorFalso(INVENTADO, INVENTADO), analista, Filtros())
 
     assert await sessao.scalar(select(func.count()).select_from(RelatorioModelo)) == 0
-    falhas = await auditoria.do_dia(sessao, date.today())
-    assert [e.status for e in falhas] == [StatusEvento.ERRO, StatusEvento.ERRO]
+    eventos = await auditoria.do_dia(sessao, date.today())
+    redacoes = [e.status for e in eventos if e.etapa == "relatorio.gerar"]
+    assert redacoes == [StatusEvento.ERRO, StatusEvento.ERRO]
+    # A conferência recusou as duas, e nenhuma versão foi gravada.
+    assert "relatorio.gravar" not in {e.etapa for e in eventos}
 
 
 @pytest.mark.usefixtures("carregados")
@@ -360,7 +368,9 @@ async def test_trilha_do_relatorio_traz_o_custo_da_chamada(
     sessao: AsyncSession, analista: UsuarioModelo
 ) -> None:
     r = await servico.gerar(sessao, RedatorFalso(BOM, modelo="gpt-6-luna"), analista, Filtros())
-    [evento] = await auditoria.trilha(sessao, relatorio_id=r.id)
+    [evento] = [
+        e for e in await auditoria.trilha(sessao, relatorio_id=r.id) if e.etapa == "relatorio.gerar"
+    ]
     # 100 tokens de entrada a US$ 0,10/1M e 50 de saída a US$ 0,50/1M.
     assert evento.custo_usd == Decimal("0.000035")
 
@@ -383,3 +393,125 @@ async def test_decisoes_do_relatorio_entram_na_trilha_com_quem_decidiu(
         ("relatorio.editar", "versão 2", "ana.gestao"),
         ("relatorio.decidir", "aprovar", "ana.gestao"),
     ]
+
+
+# O agente trabalhando no relatório: os passos de uma geração e a rota que os acompanha.
+
+GERACAO = "0123456789abcdef0123456789abcdef"
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_geracao_vira_passos_com_a_segunda_chance(
+    sessao: AsyncSession, analista: UsuarioModelo
+) -> None:
+    r = await servico.gerar(sessao, RedatorFalso(INVENTADO, BOM), analista, Filtros(), GERACAO)
+    eventos = passos_relatorio.da_geracao(await auditoria.trilha(sessao, relatorio_id=r.id))
+    execucao = passos_relatorio.montar(eventos, ao_vivo=False)
+
+    assert not execucao.em_andamento
+    assert [p.tipo for p in execucao.passos] == [
+        "calculo",
+        "redacao",
+        "barreira",
+        "redacao",
+        "verificacao",
+        "encaminhamento",
+    ]
+    calculo, _, barreira, de_novo, conferencia, gravada = execucao.passos
+    assert calculo.titulo == f"Calculou {len(QUADROS)} quadros dos indicadores"
+    assert len(calculo.fontes) == len(QUADROS)
+    assert barreira.titulo.endswith("o modelo refaz") and "83%" in (barreira.detalhe or "")
+    assert de_novo.titulo == "Redigiu o relatório de novo"
+    assert conferencia.titulo.startswith("Conferiu ") and "todos têm origem" in conferencia.titulo
+    assert gravada.titulo == "Gravou a versão 1 para revisão"
+    # A redação recusada saiu do modelo: não aparece como falha.
+    assert all(p.status == "ok" for p in execucao.passos)
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_a_ficha_mostra_so_a_ultima_geracao(
+    sessao: AsyncSession, analista: UsuarioModelo
+) -> None:
+    redator = RedatorFalso(BOM, BOM)
+    r = await servico.gerar(sessao, redator, analista, Filtros())
+    await servico.decidir(sessao, r, analista, DecisaoRelatorio.REPROVAR, "Refaça.")
+    reprovado = await servico.obter(sessao, r.id, Perfil.ANALISTA_GESTAO, para_gravar=True)
+    r = await servico.regerar(sessao, redator, reprovado)
+    eventos = passos_relatorio.da_geracao(await auditoria.trilha(sessao, relatorio_id=r.id))
+    passos = passos_relatorio.montar(eventos, ao_vivo=False).passos
+    # A reprovação recalcula os quadros; a geração anterior fica na trilha, fora da ficha.
+    assert passos[-1].titulo == "Gravou a versão 2 para revisão"
+    assert [p.tipo for p in passos].count("calculo") == 1
+
+
+class RedatorEsperando(RedatorFalso):
+    """Segura a redação até o teste olhar a geração no meio."""
+
+    def __init__(self, *textos: str) -> None:
+        super().__init__(*textos)
+        self.redigindo, self.pode_seguir = asyncio.Event(), asyncio.Event()
+
+    async def __call__(self, entrada: EntradaMinuta) -> Redigida:
+        self.redigindo.set()
+        await self.pode_seguir.wait()
+        return await super().__call__(entrada)
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_rota_acompanha_a_geracao_enquanto_o_modelo_redige(
+    app: FastAPI, cliente: AsyncClient, entrar_como: Callable[[Perfil], Awaitable[dict[str, str]]]
+) -> None:
+    quem_gera = await entrar_como(Perfil.ANALISTA_GESTAO)
+    redator = RedatorEsperando(BOM)
+    app.dependency_overrides[obter_redator] = lambda: redator
+    acompanhar = f"/relatorios/geracoes/{GERACAO}/agente"
+
+    antes = (await cliente.get(acompanhar, headers=quem_gera)).json()
+    assert antes["em_andamento"] and antes["agora"] == "Calculando os quadros dos indicadores"
+
+    gerando = asyncio.create_task(
+        cliente.post(f"/relatorios?geracao={GERACAO}", json={}, headers=quem_gera)
+    )
+    await asyncio.wait_for(redator.redigindo.wait(), 5)
+    meio = (await cliente.get(acompanhar, headers=quem_gera)).json()
+    assert meio["em_andamento"]
+    assert meio["agora"] == "O modelo está redigindo o relatório a partir dos quadros"
+    assert [p["tipo"] for p in meio["passos"]] == ["calculo"]
+
+    redator.pode_seguir.set()
+    criado = await gerando
+    assert criado.status_code == 201, criado.text
+    fim = (await cliente.get(acompanhar, headers=quem_gera)).json()
+    assert not fim["em_andamento"] and fim["passos"][-1]["tipo"] == "encaminhamento"
+
+    ficha = await cliente.get(f"/relatorios/{criado.json()['id']}/agente", headers=quem_gera)
+    assert ficha.json()["passos"] == fim["passos"]
+
+
+async def test_acompanhar_exige_perfil_e_chave_bem_formada(
+    app: FastAPI, cliente: AsyncClient, entrar_como: Callable[[Perfil], Awaitable[dict[str, str]]]
+) -> None:
+    gestor = await entrar_como(Perfil.GESTOR)
+    quem_gera = await entrar_como(Perfil.ANALISTA_GESTAO)
+    app.dependency_overrides[obter_redator] = lambda: RedatorFalso(BOM)
+    acompanhar = f"/relatorios/geracoes/{GERACAO}/agente"
+    assert (await cliente.get(acompanhar, headers=gestor)).status_code == 403
+    malformada = await cliente.get("/relatorios/geracoes/nada/agente", headers=quem_gera)
+    assert malformada.status_code == 422
+    gerar = await cliente.post("/relatorios?geracao=nada", json={}, headers=quem_gera)
+    assert gerar.status_code == 422
+
+
+@pytest.mark.usefixtures("carregados")
+async def test_correcao_comeca_pelos_quadros_reaproveitados(
+    sessao: AsyncSession, analista: UsuarioModelo
+) -> None:
+    redator = RedatorFalso(BOM, BOM)
+    r = await servico.gerar(sessao, redator, analista, Filtros())
+    await servico.decidir(sessao, r, analista, D.SOLICITAR_CORRECAO, "Fale da qualidade.")
+    pedida = await servico.obter(sessao, r.id, Perfil.ANALISTA_GESTAO, para_gravar=True)
+    await servico.regerar(sessao, redator, pedida, GERACAO)
+
+    eventos = passos_relatorio.da_geracao(await auditoria.trilha(sessao, relatorio_id=r.id))
+    primeiro, *_ = passos_relatorio.montar(eventos, ao_vivo=False).passos
+    assert primeiro.titulo == f"Usou os mesmos {len(QUADROS)} quadros da versão revisada"

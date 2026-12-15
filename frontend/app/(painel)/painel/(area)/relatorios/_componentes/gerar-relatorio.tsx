@@ -10,12 +10,16 @@ import TextField from '@mui/material/TextField';
 import { useState, useTransition } from 'react';
 
 import { DialogoFormulario } from '@/core/painel/dialogo-formulario';
+import { GERACAO_COMECANDO } from '@/features/auditoria/agente';
 import { gerar } from '@/features/relatorios/acoes';
 import { legivel } from '@/features/relatorios/apresentacao';
 import {
+  novaGeracao,
   ROTULO_ATENDIMENTO,
   SITUACOES_DO_ATENDIMENTO,
 } from '@/features/relatorios/tipos';
+
+import { AgenteTrabalhando } from '../../_componentes/agente-trabalhando';
 
 const VAZIO = { de: '', ate: '', categoria: '', situacao: '' };
 
@@ -25,6 +29,9 @@ export function GerarRelatorio({ assuntos }: { assuntos: string[] }) {
   const [campos, setCampos] = useState(VAZIO);
   const [erro, setErro] = useState<string | null>(null);
   const [gerando, iniciar] = useTransition();
+  // A chave da geração em curso ou da última que falhou: os passos ficam à vista até fechar.
+  const [geracao, setGeracao] = useState<string | null>(null);
+  const [falhou, setFalhou] = useState(false);
 
   const mudar =
     (campo: keyof typeof VAZIO) => (e: { target: { value: string } }) => {
@@ -32,12 +39,20 @@ export function GerarRelatorio({ assuntos }: { assuntos: string[] }) {
       setErro(null);
     };
 
-  const confirmar = () =>
+  const confirmar = () => {
+    const g = novaGeracao();
+    setGeracao(g);
+    setFalhou(false);
+    setErro(null);
     iniciar(async () => {
       // Certo, a ação leva ao relatório novo; só a falha volta para cá.
-      const r = await gerar(campos);
-      if (!r.ok) setErro(r.erro);
+      const r = await gerar(campos, g);
+      if (!r.ok) {
+        setErro(r.erro);
+        setFalhou(true);
+      }
     });
+  };
 
   return (
     <>
@@ -47,6 +62,7 @@ export function GerarRelatorio({ assuntos }: { assuntos: string[] }) {
         onClick={() => {
           setCampos(VAZIO);
           setErro(null);
+          setGeracao(null);
           setAberto(true);
         }}
       >
@@ -79,7 +95,19 @@ export function GerarRelatorio({ assuntos }: { assuntos: string[] }) {
             Gerando a minuta. Não feche esta janela.
           </Alert>
         )}
-        <Stack spacing={2.5} sx={{ mt: 2.5 }}>
+        {geracao && (
+          <AgenteTrabalhando
+            key={geracao}
+            endereco={`/painel/relatorios/geracoes/${geracao}/agente`}
+            inicial={GERACAO_COMECANDO}
+            parado={falhou}
+            semCartao
+          />
+        )}
+        <Stack
+          spacing={2.5}
+          sx={{ mt: 2.5, display: gerando ? 'none' : undefined }}
+        >
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <TextField
               type="month"

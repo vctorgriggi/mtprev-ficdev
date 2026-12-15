@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -32,3 +33,40 @@ class EventoAuditoria(BaseModel):
     custo_usd: Decimal | None
     hash_entrada: str | None
     hash_saida: str | None
+
+
+TipoPasso = Literal[
+    "leitura",
+    "ficha",
+    "busca",
+    "calculo",
+    "redacao",
+    "barreira",
+    "verificacao",
+    "encaminhamento",
+    "erro",
+]
+
+
+class PassoDoAgente(BaseModel):
+    """Um passo da última rodada do agente, em palavras para a ficha do pedido ou do relatório."""
+
+    tipo: TipoPasso
+    titulo: str
+    detalhe: str | None
+    fontes: list[str]
+    inicio: datetime
+    fim: datetime
+    duracao_ms: int
+    status: StatusEvento
+    tentativa: int
+    modelo: str | None
+
+
+class ExecucaoDoAgente(BaseModel):
+    em_andamento: bool
+    # Quando o pedido entrou em processamento pela última vez.
+    desde: datetime | None
+    # O que o agente faz agora, enquanto o pedido está com ele.
+    agora: str | None
+    passos: list[PassoDoAgente]

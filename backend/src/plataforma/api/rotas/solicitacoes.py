@@ -43,7 +43,10 @@ from plataforma.api.esquemas import (
 )
 from plataforma.api.fila import Fila
 from plataforma.aplicacao import anexos, limites, revisao, solicitacoes
+from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.armazenamento import Armazenamento
+from plataforma.auditoria import consultas, passos
+from plataforma.auditoria.esquemas import ExecucaoDoAgente
 from plataforma.config import configuracao
 from plataforma.contratos.anexos import AnexoRecusado, MotivoRecusa, RecusaDeAnexos
 from plataforma.contratos.enums import Canal, CodigoServico, Perfil, SituacaoSolicitacao
@@ -344,6 +347,25 @@ async def obter_solicitacao(protocolo: str, sessao: Sessao) -> SolicitacaoDetalh
     if solicitacao is None:
         raise HTTPException(404, "protocolo não encontrado")
     return await detalhar(sessao, solicitacao)
+
+
+@roteador.get("/{protocolo}/agente", dependencies=[Depends(LEEM_SOLICITACOES)])
+async def acompanhar_agente(protocolo: str, sessao: Sessao) -> ExecucaoDoAgente:
+    """O agente trabalhando no pedido: os passos da última rodada, lidos da trilha. A ficha
+    pergunta de novo enquanto `em_andamento`."""
+    solicitacao = await solicitacoes.buscar(sessao, protocolo)
+    if solicitacao is None:
+        raise HTTPException(404, "protocolo não encontrado")
+    entradas = [
+        h.em for h in solicitacao.historico if h.para is SituacaoSolicitacao.EM_PROCESSAMENTO
+    ]
+    return passos.montar(
+        solicitacao.situacao,
+        desde=max(entradas) if entradas else None,
+        eventos=await consultas.trilha(sessao, protocolo=protocolo),
+        tem_anexos=bool(solicitacao.arquivos),
+        servicos={s.codigo.value: s.nome for s in carregar_catalogo().servicos},
+    )
 
 
 @roteador.get(

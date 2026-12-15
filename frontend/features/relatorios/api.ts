@@ -16,6 +16,7 @@ import {
 import {
   type Decisao,
   type Filtros,
+  GERACAO,
   ID_RELATORIO,
   type Relatorio,
   type ResumoRelatorio,
@@ -48,6 +49,11 @@ const fora = () => falha(falhaPorStatus(404));
 // O id chega de uma server action: o tipo `number` não vale em tempo de execução, e um texto
 // no lugar mudaria o caminho na API.
 const idValido = (id: unknown) => ID_RELATORIO.test(String(id));
+// A chave também chega de uma server action; fora do formato, a geração segue sem ela.
+const naConsulta = (geracao: unknown) =>
+  typeof geracao === 'string' && GERACAO.test(geracao)
+    ? `?${new URLSearchParams({ geracao })}`
+    : '';
 
 export async function listarRelatorios(): Promise<
   Resultado<ResumoRelatorio[]>
@@ -80,9 +86,10 @@ export async function assuntosDosDados(): Promise<Resultado<string[]>> {
 
 export async function gerarRelatorio(
   filtros: Filtros,
+  geracao?: string,
 ): Promise<Resultado<Relatorio>> {
   return naGeracao(
-    await chamarApiDoPainel<RelatorioCru>('/relatorios', {
+    await chamarApiDoPainel<RelatorioCru>(`/relatorios${naConsulta(geracao)}`, {
       method: 'POST',
       body: JSON.stringify(paraCru(filtros)),
     }),
@@ -91,12 +98,16 @@ export async function gerarRelatorio(
 
 export async function regerarRelatorio(
   id: number,
+  geracao?: string,
 ): Promise<Resultado<Relatorio>> {
   if (!idValido(id)) return fora();
   return naGeracao(
-    await chamarApiDoPainel<RelatorioCru>(`/relatorios/${id}/regerar`, {
-      method: 'POST',
-    }),
+    await chamarApiDoPainel<RelatorioCru>(
+      `/relatorios/${id}/regerar${naConsulta(geracao)}`,
+      {
+        method: 'POST',
+      },
+    ),
   );
 }
 

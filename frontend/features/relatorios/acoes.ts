@@ -37,28 +37,37 @@ const situacaoDoFormulario = (v: string): SituacaoAtendimento | null =>
     : null;
 
 /** Gera a minuta e abre o relatório; a geração leva o tempo do modelo. */
-export async function gerar(campos: {
-  de: string;
-  ate: string;
-  categoria: string;
-  situacao: string;
-}): Promise<ResultadoAcao> {
+export async function gerar(
+  campos: {
+    de: string;
+    ate: string;
+    categoria: string;
+    situacao: string;
+  },
+  geracao?: string,
+): Promise<ResultadoAcao> {
   const periodo = periodoDoFormulario(campos.de, campos.ate);
   if (!periodo.ok) return { ok: false, erro: periodo.erro };
-  const r = await gerarRelatorio({
-    de: periodo.de,
-    ate: periodo.ate,
-    categoria: campos.categoria.trim() || null,
-    situacao: situacaoDoFormulario(campos.situacao),
-    servico: null,
-    situacaoSolicitacao: null,
-  });
+  const r = await gerarRelatorio(
+    {
+      de: periodo.de,
+      ate: periodo.ate,
+      categoria: campos.categoria.trim() || null,
+      situacao: situacaoDoFormulario(campos.situacao),
+      servico: null,
+      situacaoSolicitacao: null,
+    },
+    geracao,
+  );
   if (!r.ok) return { ok: false, erro: r.falha.mensagem };
   redirect(`/painel/relatorios/${r.dados.id}`);
 }
 
-export async function regerar(id: number): Promise<ResultadoAcao> {
-  return concluir(regerarRelatorio(id));
+export async function regerar(
+  id: number,
+  geracao?: string,
+): Promise<ResultadoAcao> {
+  return concluir(regerarRelatorio(id, geracao));
 }
 
 export async function salvarTexto(

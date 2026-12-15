@@ -14,11 +14,13 @@ import { type ReactNode, useState, useTransition } from 'react';
 import { avisarSucesso } from '@/core/painel/avisos';
 import { DialogoFormulario } from '@/core/painel/dialogo-formulario';
 import { BarraDoRodape } from '@/core/painel/rodape-da-pagina';
+import { GERACAO_COMECANDO } from '@/features/auditoria/agente';
 import { decidir, regerar, salvarTexto } from '@/features/relatorios/acoes';
 import {
   DECIDE_EM,
   type Decisao,
   EDITA_EM,
+  novaGeracao,
   REGERA_EM,
   ROTULO_DECISAO,
   type SituacaoRelatorio,
@@ -28,6 +30,8 @@ import {
   erroNoTexto,
   TEXTO_MAXIMO,
 } from '@/features/relatorios/validacao';
+
+import { AgenteTrabalhando } from '../../../_componentes/agente-trabalhando';
 
 const ICONE: Record<Decisao, ReactNode> = {
   aprovar: <CheckIcon />,
@@ -70,6 +74,9 @@ export function RevisaoRelatorio({
   const [editando, setEditando] = useState(false);
   const [rascunho, setRascunho] = useState('');
   const [regerando, setRegerando] = useState(false);
+  // A geração pedida no diálogo de regerar, para acompanhar os passos.
+  const [geracao, setGeracao] = useState<string | null>(null);
+  const [falhou, setFalhou] = useState(false);
   const [escolhida, setEscolhida] = useState<Decisao | null>(null);
   // A última escolhida segue desenhada enquanto o diálogo fecha, sem esvaziar na animação.
   const [mostrada, setMostrada] = useState<Decisao>('aprovar');
@@ -103,14 +110,22 @@ export function RevisaoRelatorio({
     });
   };
 
-  const confirmarRegerar = () =>
+  const confirmarRegerar = () => {
+    const g = novaGeracao();
+    setGeracao(g);
+    setFalhou(false);
+    setErro(null);
     iniciar(async () => {
-      const r = await regerar(id);
+      const r = await regerar(id, g);
       if (r.ok) {
         setRegerando(false);
         avisarSucesso(`Versão ${versao + 1} gerada. Revise a minuta nova.`);
-      } else setErro(r.erro);
+      } else {
+        setErro(r.erro);
+        setFalhou(true);
+      }
     });
+  };
 
   const confirmar = () => {
     if (!escolhida) return;
@@ -150,6 +165,7 @@ export function RevisaoRelatorio({
           startIcon={<AutorenewRoundedIcon />}
           onClick={() => {
             limpar();
+            setGeracao(null);
             setRegerando(true);
           }}
         >
@@ -249,10 +265,19 @@ export function RevisaoRelatorio({
             {erro}
           </Alert>
         )}
-        {executando && (
+        {executando && geracao && (
           <Alert severity="info" sx={{ mt: 2 }}>
             Gerando a minuta. Não feche esta janela.
           </Alert>
+        )}
+        {regerando && geracao && (
+          <AgenteTrabalhando
+            key={geracao}
+            endereco={`/painel/relatorios/geracoes/${geracao}/agente`}
+            inicial={GERACAO_COMECANDO}
+            parado={falhou}
+            semCartao
+          />
         )}
       </DialogoFormulario>
       <DialogoFormulario

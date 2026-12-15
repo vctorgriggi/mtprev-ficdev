@@ -125,3 +125,8 @@ export interface Relatorio extends ResumoRelatorio {
 
 /** O id na URL: só número entra na consulta à API. */
 export const ID_RELATORIO = /^[1-9]\d{0,9}$/;
+
+/** A chave que a tela dá à geração, para acompanhar os passos antes de o relatório existir. */
+export const GERACAO = /^[0-9a-f]{32}$/;
+export const novaGeracao = (): string =>
+  crypto.randomUUID().replaceAll('-', '');

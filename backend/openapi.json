@@ -838,6 +838,54 @@
         }
       }
     },
+    "/solicitacoes/{protocolo}/agente": {
+      "get": {
+        "tags": [
+          "solicitacoes"
+        ],
+        "summary": "Acompanhar Agente",
+        "description": "O agente trabalhando no pedido: os passos da última rodada, lidos da trilha. A ficha\npergunta de novo enquanto `em_andamento`.",
+        "operationId": "acompanhar_agente_solicitacoes__protocolo__agente_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "protocolo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Protocolo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecucaoDoAgente"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/solicitacoes/{protocolo}/arquivos/{arquivo_id}": {
       "get": {
         "tags": [
@@ -2157,6 +2205,27 @@
             "HTTPBearer": []
           }
         ],
+        "parameters": [
+          {
+            "name": "geracao",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chave da geração, para acompanhá-la em /relatorios/geracoes/{geracao}/agente",
+              "title": "Geracao"
+            },
+            "description": "Chave da geração, para acompanhá-la em /relatorios/geracoes/{geracao}/agente"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2453,6 +2522,25 @@
               "type": "integer",
               "title": "Relatorio Id"
             }
+          },
+          {
+            "name": "geracao",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chave da geração, para acompanhá-la em /relatorios/geracoes/{geracao}/agente",
+              "title": "Geracao"
+            },
+            "description": "Chave da geração, para acompanhá-la em /relatorios/geracoes/{geracao}/agente"
           }
         ],
         "responses": {
@@ -2480,6 +2568,106 @@
           },
           "504": {
             "description": "O modelo passou do tempo limite"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/relatorios/geracoes/{geracao}/agente": {
+      "get": {
+        "tags": [
+          "relatorios"
+        ],
+        "summary": "Acompanhar Geracao",
+        "description": "A geração enquanto roda: a tela pergunta de novo até ela terminar. Chave sem nada\ngravado ainda é geração que começou agora, não 404.",
+        "operationId": "acompanhar_geracao_relatorios_geracoes__geracao__agente_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "geracao",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Geracao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecucaoDoAgente"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/relatorios/{relatorio_id}/agente": {
+      "get": {
+        "tags": [
+          "relatorios"
+        ],
+        "summary": "Acompanhar Agente",
+        "description": "A última geração do relatório, para a ficha reproduzir.",
+        "operationId": "acompanhar_agente_relatorios__relatorio_id__agente_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "relatorio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Relatorio Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecucaoDoAgente"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Relatório inexistente"
           },
           "422": {
             "description": "Validation Error",
@@ -3976,6 +4164,52 @@
         ],
         "title": "EventoHistorico"
       },
+      "ExecucaoDoAgente": {
+        "properties": {
+          "em_andamento": {
+            "type": "boolean",
+            "title": "Em Andamento"
+          },
+          "desde": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desde"
+          },
+          "agora": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agora"
+          },
+          "passos": {
+            "items": {
+              "$ref": "#/components/schemas/PassoDoAgente"
+            },
+            "type": "array",
+            "title": "Passos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "em_andamento",
+          "desde",
+          "agora",
+          "passos"
+        ],
+        "title": "ExecucaoDoAgente"
+      },
       "FichaDoAcervo": {
         "properties": {
           "documento": {
@@ -4720,6 +4954,94 @@
         ],
         "title": "PaginaSolicitacoes",
         "description": "Uma página da fila e quantas solicitações o filtro encontrou ao todo."
+      },
+      "PassoDoAgente": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "leitura",
+              "ficha",
+              "busca",
+              "calculo",
+              "redacao",
+              "barreira",
+              "verificacao",
+              "encaminhamento",
+              "erro"
+            ],
+            "title": "Tipo"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "detalhe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detalhe"
+          },
+          "fontes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fontes"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Inicio"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fim"
+          },
+          "duracao_ms": {
+            "type": "integer",
+            "title": "Duracao Ms"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusEvento"
+          },
+          "tentativa": {
+            "type": "integer",
+            "title": "Tentativa"
+          },
+          "modelo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "titulo",
+          "detalhe",
+          "fontes",
+          "inicio",
+          "fim",
+          "duracao_ms",
+          "status",
+          "tentativa",
+          "modelo"
+        ],
+        "title": "PassoDoAgente",
+        "description": "Um passo da última rodada do agente, em palavras para a ficha do pedido ou do relatório."
       },
       "PedidoDeAtualizacao": {
         "properties": {

@@ -5,12 +5,13 @@ para gravar (a rota impõe). Aprovar um relatório não toca em solicitação ne
 """
 
 from collections.abc import Sequence
+from uuid import uuid4
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.agente.precos import custo_usd
-from plataforma.auditoria.registro import anotar_decisao, auditar
+from plataforma.auditoria.registro import anotar_decisao, auditar, registrar_passo
 from plataforma.config import configuracao
 from plataforma.contratos.enums import (
     DecisaoRelatorio,
@@ -63,9 +64,24 @@ def versao_atual(relatorio: RelatorioModelo) -> RelatorioVersaoModelo:
     return relatorio.versoes[-1]
 
 
-async def _calcular(sessao: AsyncSession, filtros: Filtros) -> tuple[list[Quadro], str]:
-    quadros = [await consultas.calcular(sessao, nome, filtros) for nome in QUADROS]
-    return quadros, await consultas.versao_dos_dados(sessao, consultas.conjuntos_usados())
+async def _calcular(
+    sessao: AsyncSession, filtros: Filtros, relatorio_id: int, geracao: str
+) -> tuple[list[Quadro], str]:
+    async with auditar("relatorio.calcular", relatorio_id=relatorio_id) as execucao:
+        quadros = [await consultas.calcular(sessao, nome, filtros) for nome in QUADROS]
+        versao = await consultas.versao_dos_dados(sessao, consultas.conjuntos_usados())
+        execucao.resumo = {
+            "geracao": geracao,
+            "quadros": [q.titulo for q in quadros],
+            "versao_dados": versao,
+        }
+    return quadros, versao
+
+
+def nova_geracao(geracao: str | None) -> str:
+    """A chave que junta os passos de uma geração na trilha. A tela manda a sua, para acompanhar
+    a geração enquanto ela roda; quem não manda ganha uma."""
+    return geracao or uuid4().hex
 
 
 class _Recusada(Exception):
@@ -73,7 +89,7 @@ class _Recusada(Exception):
 
 
 async def _redigir(
-    redator: Redator, relatorio_id: int, entrada: EntradaMinuta
+    redator: Redator, relatorio_id: int, entrada: EntradaMinuta, geracao: str
 ) -> tuple[str, Verificacao, str | None, str | None]:
     """Duas tentativas: a segunda recebe o que a barreira recusou na primeira. Cada uma fica na
     auditoria; a recusada, como erro com o motivo."""
@@ -93,8 +109,20 @@ async def _redigir(
                 execucao.custo_usd = custo_usd([m])
                 execucao.entrada = entrada.model_dump(mode="json")
                 execucao.saida = texto = redigida.minuta.texto
+                execucao.resumo = {"geracao": geracao, "palavras": len(texto.split())}
                 verificacao = verificar(
                     texto, entrada.quadros, entrada.filtros, entrada.versao_dados
+                )
+                await registrar_passo(
+                    "relatorio.conferir",
+                    relatorio_id=relatorio_id,
+                    tentativa=tentativa,
+                    resumo={
+                        "geracao": geracao,
+                        "conferidos": verificacao.conferidos,
+                        "problemas": verificacao.problemas[:5],
+                        "causas": len(verificacao.causas),
+                    },
                 )
                 if verificacao.problemas:
                     raise _Recusada("; ".join(verificacao.problemas))
@@ -138,25 +166,34 @@ def _tocar(relatorio: RelatorioModelo) -> None:
 
 
 async def gerar(
-    sessao: AsyncSession, redator: Redator, usuario: UsuarioModelo, filtros: Filtros
+    sessao: AsyncSession,
+    redator: Redator,
+    usuario: UsuarioModelo,
+    filtros: Filtros,
+    geracao: str | None = None,
 ) -> RelatorioModelo:
-    quadros, versao_dados = await _calcular(sessao, filtros)
+    geracao = nova_geracao(geracao)
     relatorio = RelatorioModelo(
         situacao=S.EM_REVISAO,
         filtros=filtros.model_dump(mode="json"),
-        indicadores=[q.model_dump(mode="json") for q in quadros],
-        versao_dados=versao_dados,
+        indicadores=[],
+        versao_dados="",
         criado_por_id=usuario.id,
         versoes=[],
         revisoes=[],
     )
     sessao.add(relatorio)
-    # O id existe antes do modelo rodar, para a auditoria apontar o relatório. Se a geração
-    # falhar, a transação volta e o id fica só na trilha, como tentativa sem relatório.
+    # O id existe antes do cálculo e do modelo, para a auditoria apontar o relatório. Se a
+    # geração falhar, a transação volta e o id fica só na trilha, como tentativa sem relatório.
     await sessao.flush()
-    entrada = EntradaMinuta(filtros=filtros, versao_dados=versao_dados, quadros=quadros)
     try:
-        texto, verificacao, modelo, versao_prompt = await _redigir(redator, relatorio.id, entrada)
+        quadros, versao_dados = await _calcular(sessao, filtros, relatorio.id, geracao)
+        relatorio.indicadores = [q.model_dump(mode="json") for q in quadros]
+        relatorio.versao_dados = versao_dados
+        entrada = EntradaMinuta(filtros=filtros, versao_dados=versao_dados, quadros=quadros)
+        texto, verificacao, modelo, versao_prompt = await _redigir(
+            redator, relatorio.id, entrada, geracao
+        )
     except BaseException:
         await sessao.rollback()
         raise
@@ -168,8 +205,18 @@ async def gerar(
         modelo=modelo,
         versao_prompt=versao_prompt,
     )
+    await _gravada(relatorio, geracao)
     await sessao.commit()
     return await obter(sessao, relatorio.id, Perfil.ANALISTA_GESTAO)
+
+
+async def _gravada(relatorio: RelatorioModelo, geracao: str) -> None:
+    versao = versao_atual(relatorio)
+    await registrar_passo(
+        "relatorio.gravar",
+        relatorio_id=relatorio.id,
+        resumo={"geracao": geracao, "versao": versao.numero, "alertas": len(versao.alertas)},
+    )
 
 
 async def editar(
@@ -234,18 +281,29 @@ async def decidir(
 
 
 async def regerar(
-    sessao: AsyncSession, redator: Redator, relatorio: RelatorioModelo
+    sessao: AsyncSession, redator: Redator, relatorio: RelatorioModelo, geracao: str | None = None
 ) -> RelatorioModelo:
     """Novo processamento: na correção, os mesmos números e a observação do revisor; na
     reprovação, os indicadores recalculados com os mesmos filtros, porque os dados podem ter
     mudado."""
     if relatorio.situacao not in estados.PODE_REGERAR:
         raise estados.TransicaoInvalida(f"não se regera relatório {relatorio.situacao}")
+    geracao = nova_geracao(geracao)
     filtros = filtros_de(relatorio)
     if relatorio.situacao is S.REPROVADO:
-        quadros, versao_dados = await _calcular(sessao, filtros)
+        quadros, versao_dados = await _calcular(sessao, filtros, relatorio.id, geracao)
     else:
         quadros, versao_dados = quadros_de(relatorio), relatorio.versao_dados
+        await registrar_passo(
+            "relatorio.calcular",
+            relatorio_id=relatorio.id,
+            resumo={
+                "geracao": geracao,
+                "quadros": [q.titulo for q in quadros],
+                "versao_dados": versao_dados,
+                "reaproveitados": True,
+            },
+        )
     ultima = relatorio.revisoes[-1] if relatorio.revisoes else None
     entrada = EntradaMinuta(
         filtros=filtros,
@@ -256,7 +314,9 @@ async def regerar(
     # Os números novos só entram com a versão que os usa: recusada a minuta, o reprovado fica
     # com os que o revisor viu.
     try:
-        texto, verificacao, modelo, versao_prompt = await _redigir(redator, relatorio.id, entrada)
+        texto, verificacao, modelo, versao_prompt = await _redigir(
+            redator, relatorio.id, entrada, geracao
+        )
     except BaseException:
         await sessao.rollback()
         raise
@@ -272,6 +332,7 @@ async def regerar(
     )
     estados.validar(relatorio.situacao, S.EM_REVISAO)
     relatorio.situacao = S.EM_REVISAO
+    await _gravada(relatorio, geracao)
     await sessao.commit()
     return await obter(sessao, relatorio.id, Perfil.ANALISTA_GESTAO)
 
