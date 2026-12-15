@@ -1,6 +1,9 @@
-from api import Quadro
+from api import Coluna, Quadro
 from apresentacao import (
+    AJUDA_DOS_CARTOES,
+    CARTOES,
     SEM_VALOR,
+    ajuda_do_cartao,
     colunas_em_cartao,
     colunas_numericas,
     destaque,
@@ -99,3 +102,16 @@ def test_cartoes_do_resumo_seguem_a_ordem_das_colunas() -> None:
         ],
     }
     assert [rotulo for _, rotulo in colunas_em_cartao(resumo)] == ["Resolução", "Atendimentos"]
+
+
+def test_todo_cartao_tem_explicacao_e_nao_so_o_proprio_nome() -> None:
+    for nome, rotulos in CARTOES.items():
+        assert AJUDA_DOS_CARTOES[nome].keys() == rotulos.keys()
+        for coluna, rotulo in rotulos.items():
+            ajuda = AJUDA_DOS_CARTOES[nome][coluna]
+            assert len(ajuda) > 60 and ajuda.lower() != rotulo.lower()
+
+
+def test_ajuda_sem_explicacao_escrita_cai_no_titulo_da_coluna() -> None:
+    coluna: Coluna = {"nome": "nova", "titulo": "Coluna nova", "tipo": "inteiro"}
+    assert ajuda_do_cartao({**QUADRO, "nome": "resumo_atendimentos"}, coluna) == "Coluna nova"

@@ -53,6 +53,34 @@ CARTOES = {
 }
 
 
+# O que cada cartão mede, para o "?" ao lado do rótulo: a definição e a conta, em linguagem de
+# quem lê o painel, não o nome da coluna repetido.
+AJUDA_DOS_CARTOES = {
+    "resumo_solicitacoes": {
+        "recebidas": "Quantas solicitações chegaram no período, por qualquer canal e em qualquer "
+        "situação. O mês conta pela data em que a solicitação foi recebida.",
+        "pendentes": "Das recebidas no período, quantas ainda não tiveram a resposta entregue ao "
+        "segurado: em processamento, aguardando complementação, em revisão ou em correção.",
+        "taxa_reprovacao": "Das decisões do revisor sobre as minutas, a parte que reprovou ou "
+        "devolveu para correção. Conta: reprovações ÷ (aprovações + reprovações).",
+        "mediana_dias": "Metade das solicitações respondidas levou até este número de dias, do "
+        "recebimento à resposta. As que ainda estão abertas ficam fora da conta.",
+        "taxa_no_prazo": "Das solicitações respondidas cujo serviço tem prazo em dias na Carta de "
+        "Serviços, a parte respondida dentro desse prazo. Serviços sem prazo ficam fora.",
+    },
+    "resumo_atendimentos": {
+        "atendimentos": "Total de atendimentos ao público no período, somando os canais "
+        "presencial, telefone e digital. Registros duplicados contam uma vez só.",
+        "taxa_resolucao": "Dos atendimentos com desfecho informado, a parte em que a demanda foi "
+        "resolvida. Atendimentos sem desfecho registrado ficam fora da conta.",
+        "taxa_satisfacao": "Dos atendimentos que receberam avaliação, a parte avaliada como ótimo "
+        "ou bom. Quem não avaliou fica fora da conta.",
+        "participacao_digital": "Parte dos atendimentos que aconteceu pelo canal digital (chat "
+        "pelo WhatsApp ou e-mail), sobre o total de atendimentos do período.",
+    },
+}
+
+
 def mes(iso: str) -> str:
     """2026-07-01 → 07/2026."""
     return f"{iso[5:7]}/{iso[:4]}"
@@ -126,6 +154,11 @@ def colunas_em_cartao(quadro: Quadro) -> list[tuple[Coluna, str]]:
     """As colunas do destaque que viram cartão, com o rótulo curto; vazia se o quadro não tem."""
     rotulos = CARTOES.get(quadro["nome"], {})
     return [(c, rotulos[c["nome"]]) for c in quadro["colunas"] if c["nome"] in rotulos]
+
+
+def ajuda_do_cartao(quadro: Quadro, coluna: Coluna) -> str:
+    """O texto do "?" do cartão; sem explicação escrita, cai no título da coluna."""
+    return AJUDA_DOS_CARTOES.get(quadro["nome"], {}).get(coluna["nome"], coluna["titulo"])
 
 
 def tabela(quadro: Quadro) -> list[dict[str, str | int]]:
