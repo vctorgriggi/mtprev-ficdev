@@ -15,14 +15,15 @@ curadoria aplicada e sem os pendentes. Para cada serviço, procure nele o `quem_
 as frases entre aspas do catálogo, sem diferenciar acento, caixa e espaços. A Carta de Serviços
 (MTPREV-DOC-01) traz uma seção por ficha: compare a ficha com o serviço do catálogo.
 
-## Estado do acervo em 2026-12-11
+## Estado do acervo em 2026-12-16
 
-48 dos 53 documentos do manifesto entram na busca. Ficam fora:
+47 dos 53 documentos do manifesto entram na busca. Ficam fora:
 
 | Documento | Motivo |
 |---|---|
 | MTPREV-DOC-10 (LC 810/2024) | A AL-MT devolve uma página de verificação em vez do PDF |
 | MTPREV-DOC-26 (Portaria 473/2026) | Recadastramento de 2026 encerrado; fora da busca de propósito |
+| MTPREV-DOC-28 (IN 04/2023) | Censo de 2023 encerrado; fora da busca de propósito |
 | MTPREV-DOC-32, 39 e 42 | PDF só imagem; entram na próxima indexação, com o OCR do acervo (#157) |
 
 Nenhum deles é citado pelo catálogo.

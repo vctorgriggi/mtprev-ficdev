@@ -133,15 +133,16 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
   contrato do histórico (`RegistroSolicitacao`) aceita só o protocolo `SOL-`, e a silver guarda
   uma linha por protocolo, sem acompanhar a mudança de situação.
 - O Apache Spark refina as camadas num cluster simulado no Docker, um mestre e dois
-  trabalhadores numa máquina só (`--motor spark`). O volume de hoje não o exige: os 521 registros
-  reais do CADPREV levaram 1,1 minuto de job no cluster (1 min 48 s com a partida do contêiner),
-  contra 6 segundos no refino em Python, contando a partida do comando. Ele entra como escolha de
+  trabalhadores numa máquina só (`--motor spark`). O volume de hoje não o exige. O tempo depende
+  da máquina e, no conjunto pequeno, é quase todo partida do cluster: os 521 registros do CADPREV
+  levaram de 10 segundos a 1 min 48 s em duas máquinas, contra até 6 segundos no refino em Python.
+  Nos 117.480 atendimentos, na mais rápida das duas, foram 10 segundos no Spark e 13 no Python. Ele entra como escolha de
   tecnologia do projeto e roda sob demanda: mestre e trabalhadores ocupam cerca de 600 MB
   parados, e cada executor e o driver reservam 512 MB durante o job, o que pesa no servidor de
   4 GB.
-- O acervo tem 53 documentos e 48 entram na busca. Ficam fora a LC 810/2024 (a AL-MT devolve
-  uma página de verificação em vez do PDF), a Portaria 473/2026 (período encerrado, fora de
-  propósito) e três PDFs só imagem, que dependem do OCR do acervo
+- O acervo tem 53 documentos e 47 entram na busca. Ficam fora a LC 810/2024 (a AL-MT devolve
+  uma página de verificação em vez do PDF), a Portaria 473/2026 e a IN 04/2023
+  (períodos encerrados, fora de propósito) e três PDFs só imagem, que dependem do OCR do acervo
   ([conferência do catálogo](conferencia-do-catalogo.md)).
 - As fontes oficiais mudam sem aviso: entre 2026-12-09 e 2026-12-10 a Carta de Serviços trocou a
   ficha de aposentadoria e ganhou a de averbação. O catálogo só acompanha se alguém refizer a
