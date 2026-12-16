@@ -15,6 +15,7 @@ Como o sistema funciona no código. As escolhas de ferramenta e as camadas de da
 | `postgres` | PostgreSQL com pgvector: base operacional, índice do acervo e os schemas `bronze`, `silver` e `gold`. |
 | `redis` | Fila do worker, cota do chatbot e a memória do canal WhatsApp (sempre com prazo). |
 | `evolution` | Evolution API com Postgres próprio, sem porta publicada (no `compose.yaml`, só no profile `whatsapp`): liga um número de WhatsApp à API pelo webhook ([contrato](contratos/whatsapp.md)). |
+| `spark-mestre`, `spark-trabalhador-1` e `-2`, `spark` | Só no profile `spark`: cluster Apache Spark simulado numa máquina, e o driver que roda o refino bronze → silver nele (`camadas/spark.py`). A tela do mestre fica em `127.0.0.1:8090`. Mesma imagem do backend, com Java e PySpark (`backend/Dockerfile.spark`). |
 | volume `arquivos` | Anexos dos pedidos, guardados pelo sha256, e os arquivos do acervo. |
 
 ## Fronteiras de confiança

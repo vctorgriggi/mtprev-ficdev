@@ -148,6 +148,7 @@ Conjuntos: `atendimentos` e `solicitacoes` são sintéticos (`plataforma.gerador
 | Streamlit | Sim | Exigência da disciplina para o dashboard (RF07), sobre as mesmas views `gold`, só leitura: lê `/indicadores` da API com o token do painel, e o perfil é decidido pela API. A revisão da minuta (RF09) fica no painel |
 | Superset | Não | O dashboard é em Streamlit, exigência da disciplina |
 | n8n | Sim, no WhatsApp | Entrega as mensagens entre a Evolution e a API ([guia](../../infra/n8n/README.md)); a fila, a varredura e as regras seguem no arq e no código |
+| Apache Spark | Sim, como opção | Refino bronze → silver num cluster simulado no Docker (um mestre e dois trabalhadores, profile `spark`), com `refinar CONJUNTO --motor spark`. O volume (cerca de 130 mil registros) não exige Spark: é escolha de tecnologia do projeto. A validação continua no contrato Pydantic, e o resultado é o mesmo do refino em Python, que segue o padrão (issue #96) |
 | MongoDB, Hop, Beam, OpenMetadata | Não | JSONB no Postgres cobre o semiestruturado; as camadas de dados são schemas do Postgres e um comando Python, sem orquestrador |
 
 ## 7. Cobertura dos requisitos

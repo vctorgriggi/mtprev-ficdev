@@ -128,6 +128,13 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
   Os indicadores do dashboard mostram a mecânica, não a realidade do MTPrev.
 - A vigência do documento é texto livre no manifesto e não filtra a busca: documento revogado
   continua respondendo até o curador suspendê-lo.
+- O Apache Spark refina as camadas num cluster simulado no Docker, um mestre e dois
+  trabalhadores numa máquina só (`--motor spark`). O volume de hoje não o exige: os 521 registros
+  reais do CADPREV levaram 1,1 minuto de job no cluster (1 min 48 s com a partida do contêiner),
+  contra 6 segundos no refino em Python, contando a partida do comando. Ele entra como escolha de
+  tecnologia do projeto e roda sob demanda: mestre e trabalhadores ocupam cerca de 600 MB
+  parados, e cada executor e o driver reservam 512 MB durante o job, o que pesa no servidor de
+  4 GB.
 - O dashboard e o relatório gerencial leem só esse histórico: um pedido feito na plataforma fica
   na base operacional e não muda nenhum quadro. Levá-lo às camadas pede outra forma de carga: o
   contrato do histórico (`RegistroSolicitacao`) aceita só o protocolo `SOL-`, e a silver guarda
