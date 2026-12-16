@@ -17,6 +17,8 @@ docker compose run --rm --no-deps dashboard sh -c "ruff check . && mypy . && pyt
 ```
 
 Mudança está pronta quando a verificação do lado tocado passa. Não rodou: diga que não rodou.
+Todo PR para a `develop` e a `main` roda os três blocos no GitHub Actions, sem chave paga. O
+vermelho avisa, mas não impede o merge: quem faz o merge confere. O placar do chatbot fica fora.
 Servidor de demonstração: `compose.producao.yaml`, passo a passo em `docs/deploy.md`.
 
 ## Regra de ouro
