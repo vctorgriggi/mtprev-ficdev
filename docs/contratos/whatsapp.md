@@ -66,6 +66,7 @@ As conversas de orientação não entram na auditoria, como no chatbot do site.
 | `EVOLUTION_BANCO_SENHA` | — | Senha do banco próprio da Evolution, no compose |
 | `EVOLUTION_INSTANCIA` | `mtprev` | Nome da instância |
 | `WHATSAPP_URL_WEBHOOK` | `http://api:8000/canais/whatsapp` | Para onde a Evolution manda |
+| `WHATSAPP_URL_ENVIO` | — | Webhook do n8n que envia o texto; vazio, vai direto à Evolution (`infra/n8n/README.md`) |
 | `WHATSAPP_URL_SITE` | `http://localhost:3000` | Base dos links nas mensagens |
 | `WHATSAPP_ABERTURAS_POR_NUMERO` | `10` por hora | Links de pedido para o mesmo celular |
 | `WHATSAPP_ABERTURAS_POR_DIA` | `150` | Links de pedido no dia, somando todos |

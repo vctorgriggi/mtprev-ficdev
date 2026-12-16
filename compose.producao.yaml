@@ -19,6 +19,8 @@ x-backend: &backend
     - ./dominio:/dominio:ro
     - ./dados:/dados:ro
     - arquivos:/var/lib/mtprev/arquivos
+  # A `ponte` é por onde o n8n fala com o canal WhatsApp (compose.n8n.yaml).
+  networks: [default, ponte]
   depends_on:
     postgres:
       condition: service_healthy
@@ -110,6 +112,7 @@ services:
       CONFIG_SESSION_PHONE_CLIENT: MTPrev
     volumes:
       - evolution_instancias:/evolution/instances
+    networks: [default, ponte]
     depends_on:
       evolution-postgres:
         condition: service_healthy
@@ -146,6 +149,10 @@ services:
     depends_on:
       - web
       - dashboard
+
+networks:
+  ponte:
+    name: mtprev-ponte
 
 volumes:
   pgdata:
