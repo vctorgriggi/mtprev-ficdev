@@ -1846,7 +1846,7 @@ export interface components {
              * Conjunto
              * @enum {string}
              */
-            conjunto: "atendimentos" | "solicitacoes";
+            conjunto: "atendimentos" | "solicitacoes" | "rpps_segurados";
             /**
              * Forma
              * @description destaque: uma linha de números para o topo; detalhe: tabela e gráfico
@@ -1998,7 +1998,7 @@ export interface components {
              * Conjunto
              * @enum {string}
              */
-            conjunto: "atendimentos" | "solicitacoes";
+            conjunto: "atendimentos" | "solicitacoes" | "rpps_segurados";
             /**
              * Forma
              * @description destaque: uma linha de números para o topo; detalhe: tabela e gráfico
