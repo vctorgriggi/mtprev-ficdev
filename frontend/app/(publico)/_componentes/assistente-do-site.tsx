@@ -13,7 +13,10 @@ import {
   type Mensagem as MensagemDaConversa,
   useConversa,
 } from '@/features/orientacao/conversa';
-import type { PedidoRegistrado } from '@/features/solicitacoes/tipos';
+import type {
+  MeuPedidoRegistrado,
+  PedidoRegistrado,
+} from '@/features/solicitacoes/tipos';
 
 export type Mensagem = MensagemDaConversa<{
   /** A chave de idempotência do pedido feito a partir desta resposta. */
@@ -22,7 +25,7 @@ export type Mensagem = MensagemDaConversa<{
 
 /** O pedido que saiu do cartão de uma resposta: pelo portal, com código, ou pela conta. */
 export type PedidoFeito =
-  { registrado: PedidoRegistrado } | { meuPedido: string };
+  { registrado: PedidoRegistrado } | { meuPedido: MeuPedidoRegistrado };
 
 type Assistente = {
   /** O chat flutuante. */

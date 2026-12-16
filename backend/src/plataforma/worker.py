@@ -18,7 +18,11 @@ from plataforma.aplicacao import acervo, revisao, solicitacoes
 from plataforma.armazenamento import dos_anexos
 from plataforma.auditoria.registro import auditar
 from plataforma.canais.whatsapp.config import config_whatsapp
-from plataforma.canais.whatsapp.tarefas import atender_whatsapp, avisar_whatsapp
+from plataforma.canais.whatsapp.tarefas import (
+    atender_whatsapp,
+    avisar_abertura_whatsapp,
+    avisar_whatsapp,
+)
 from plataforma.config import configuracao
 from plataforma.contratos.enums import SituacaoSolicitacao, TipoAtor
 from plataforma.ingestao.audio import transcritor_configurado
@@ -116,9 +120,7 @@ async def entregar_resposta(ctx: dict[str, Any], protocolo: str) -> str:
             # Num job próprio: o WhatsApp fora do ar não desfaz nem repete a entrega. Quem chama
             # a entrega fora do arq (a fila da demonstração, os testes) não tem Redis no ctx.
             try:
-                await redis.enqueue_job(
-                    "avisar_whatsapp", protocolo, rodada, _job_id=f"aviso:{protocolo}:{rodada}"
-                )
+                await FilaArq(redis).avisar(protocolo, rodada)
             except Exception:
                 log.warning("aviso do WhatsApp não enfileirado; a entrega vale mesmo assim")
         return "respondida"
@@ -186,6 +188,7 @@ class Configuracoes:
         atualizar_acervo,
         atender_whatsapp,
         avisar_whatsapp,
+        avisar_abertura_whatsapp,
     ]
     cron_jobs: ClassVar = [cron(varrer_parados, second=0, run_at_startup=True)]
     on_startup = ao_iniciar

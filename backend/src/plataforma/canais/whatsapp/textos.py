@@ -4,7 +4,7 @@
 from plataforma.agente.orientar import ESCLARECER, FORA_DO_ESCOPO, SEM_BASE, Textos
 from plataforma.api.esquemas import AndamentoPublico
 from plataforma.contratos.anexos import MotivoRecusa
-from plataforma.contratos.enums import EtapaPublica
+from plataforma.contratos.enums import Canal, EtapaPublica
 from plataforma.contratos.orientacao import RespostaOrientacao, SituacaoOrientacao
 
 LIMITE = 4000  # o WhatsApp corta perto de 4096 caracteres
@@ -123,6 +123,37 @@ def andamento(a: AndamentoPublico, site: str) -> str:
     return cortar("\n\n".join(partes))
 
 
+def _onde_ver(protocolo: str, canal: Canal, site: str) -> str:
+    if canal is Canal.AREA_SEGURADO:
+        return f"{site}/minha-area/pedidos/{protocolo}"
+    return f"{site}/acompanhar"
+
+
+def abertura(protocolo: str, servico: str, canal: Canal, codigo: str | None, site: str) -> str:
+    link = _onde_ver(protocolo, canal, site)
+    linhas = [f"Recebemos o pedido *{protocolo}*.", f"Serviço: {servico}"]
+    if codigo is not None:
+        linhas.append(f"Código de acompanhamento: {codigo}")
+        # Depois do `#` o navegador não manda nada ao servidor: o código não fica em log.
+        link += f"#protocolo={protocolo}&codigo={codigo}"
+    return "\n\n".join(
+        [
+            "*MTPrev, demonstração do FIC_DEV.* Este número é um teste, não o atendimento oficial.",
+            "\n".join(linhas),
+            f"Para ver o requerimento: {link}",
+            "Usamos o seu número só para avisar do andamento deste pedido. Não foi você que pediu, "
+            "ou não quer os avisos? Escreva *SAIR*.",
+        ]
+    )
+
+
+def complementacao_pedida(protocolo: str, canal: Canal, site: str) -> str:
+    return (
+        f"O MTPrev precisa de mais informações para responder ao pedido *{protocolo}*. Para ver o "
+        f"que falta e responder, acesse {_onde_ver(protocolo, canal, site)}."
+    )
+
+
 def anexo_recebido(nome: str, total: int) -> str:
     return (
         f"Recebi {nome} ({total} arquivo(s) até agora). Mande mais, se tiver, ou escreva "
@@ -134,7 +165,10 @@ def anexo_recusado(nome: str, motivo: MotivoRecusa) -> str:
     return f"Não aceitei {nome}: {_RECUSA[motivo]}."
 
 
-def aviso(protocolo: str, site: str) -> str:
+def aviso(protocolo: str, canal: Canal, site: str) -> str:
+    if canal is Canal.AREA_SEGURADO:
+        onde = _onde_ver(protocolo, canal, site)
+        return f"A resposta do seu pedido *{protocolo}* saiu. Para ler, acesse {onde}."
     return (
         f"A resposta do seu pedido *{protocolo}* saiu. Para ler, acesse {site}/acompanhar com o "
         "protocolo e o código de acompanhamento."

@@ -4,7 +4,9 @@ orientação, e o banco e a barreira são de verdade. Dados fictícios: o númer
 from collections.abc import Awaitable, Callable
 from typing import Any
 
+import httpx
 import pytest
+from arq import Retry
 from fastapi import FastAPI
 from httpx import AsyncClient
 from pydantic import HttpUrl, SecretStr
@@ -17,10 +19,11 @@ from plataforma.armazenamento import ArmazenamentoLocal
 from plataforma.canais.whatsapp import textos
 from plataforma.canais.whatsapp.atendimento import Dependencias, atender, avisar
 from plataforma.canais.whatsapp.config import ConfigWhatsApp
-from plataforma.canais.whatsapp.evolution import EvolutionFalsa
+from plataforma.canais.whatsapp.evolution import ClienteEvolution, EvolutionFalsa
+from plataforma.canais.whatsapp.memoria import Abertura
 from plataforma.canais.whatsapp.mensagens import MensagemRecebida, TipoMensagem, ler_webhook
 from plataforma.canais.whatsapp.rotas import EntradaWhatsApp, obter_config_whatsapp
-from plataforma.canais.whatsapp.tarefas import atender_whatsapp
+from plataforma.canais.whatsapp.tarefas import atender_whatsapp, avisar_abertura_whatsapp
 from plataforma.contratos.enums import Perfil, SituacaoSolicitacao
 from plataforma.contratos.orientacao import (
     MAXIMO_DE_TURNOS,
@@ -31,13 +34,16 @@ from plataforma.contratos.orientacao import (
 )
 from plataforma.persistencia.modelos import EventoAuditoriaModelo
 from plataforma.persistencia.sessao import fabrica_sessoes
+from plataforma.worker import entregar_resposta
 from tests.conftest import FilaFalsa
 from tests.test_complementacao import _aguardando_complementacao
 from tests.test_orientacao import RESPOSTA, CotaFalsa, OrientadorFalso
-from tests.test_revisao import _aguardando_revisao
+from tests.test_revisao import _aguardando_revisao, _revisar
+from tests.test_segurado import _entrar
 
 EntrarComo = Callable[[Perfil], Awaitable[dict[str, str]]]
 JID = "556500000001@s.whatsapp.net"  # fictício
+CELULAR = "65900000001"  # fictício
 SEGREDO = "segredo-de-teste"
 AUDIO = b"OggS" + b"\x00" * 60  # cabeçalho de Ogg: a validação reconhece como áudio
 
@@ -53,6 +59,20 @@ class MemoriaLocal:
         self.avisos: dict[str, str] = {}
         self.avisados: set[str] = set()
         self.mensagens: dict[str, MensagemRecebida] = {}
+        self.aberturas: dict[str, Abertura] = {}
+        self.recusaram: set[str] = set()
+
+    async def guardar_abertura(self, protocolo: str, abertura: Abertura) -> None:
+        self.aberturas[protocolo] = abertura
+
+    async def abertura(self, protocolo: str) -> Abertura | None:
+        return self.aberturas.get(protocolo)
+
+    async def apagar_abertura(self, protocolo: str) -> None:
+        self.aberturas.pop(protocolo, None)
+
+    async def recusou_avisos(self, jid: str) -> bool:
+        return jid in self.recusaram
 
     async def primeiro_contato(self, jid: str) -> bool:
         novo = jid not in self.avisados
@@ -100,6 +120,7 @@ class MemoriaLocal:
 
     async def pedir_aviso(self, protocolo: str, jid: str) -> None:
         self.avisos[protocolo] = jid
+        self.recusaram.discard(jid)
 
     async def quem_avisar(self, protocolo: str) -> str | None:
         return self.avisos.get(protocolo)
@@ -111,6 +132,7 @@ class MemoriaLocal:
         for guardado in (self.conversas, self.protocolos, self.pendentes):
             guardado.pop(jid, None)
         self.avisados.discard(jid)
+        self.recusaram.add(jid)
         self.avisos = {p: j for p, j in self.avisos.items() if j != jid}
 
 
@@ -279,7 +301,7 @@ class RedisDoArq:
 async def test_numero_nao_vai_nos_argumentos_do_job(canal: Canal) -> None:
     # O arq escreve os argumentos de cada job no log do worker.
     redis = RedisDoArq()
-    entrada = EntradaWhatsApp(redis, canal.memoria)  # type: ignore[arg-type]  # falso do arq
+    entrada = EntradaWhatsApp(redis, canal.memoria, CotaFalsa())  # type: ignore[arg-type]  # falso do arq
     msg = MensagemRecebida(id="MSG-LOG", jid=JID, tipo=TipoMensagem.TEXTO, texto="Oi")
 
     await entrada.enfileirar(msg)
@@ -380,7 +402,7 @@ async def test_imagem_e_mensagem_longa(canal: Canal) -> None:
 
 
 async def test_andamento_confere_codigo_e_pede_aviso(
-    canal: Canal, cliente: AsyncClient, sessao: AsyncSession
+    canal: Canal, cliente: AsyncClient, sessao: AsyncSession, entrar_como: EntrarComo
 ) -> None:
     criada = await _aguardando_revisao(cliente, sessao)
     protocolo, codigo = criada["protocolo"], criada["codigo_acompanhamento"]
@@ -396,6 +418,10 @@ async def test_andamento_confere_codigo_e_pede_aviso(
     assert f"*Pedido {protocolo}*" in canal.ultima and "Em análise" in canal.ultima
     assert canal.memoria.avisos == {protocolo: JID}
 
+    assert not await avisar(protocolo, canal.d)  # ainda sem resposta: nada a avisar
+    analista = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
+    assert await _revisar(cliente, analista, protocolo, decisao="aprovada") == 204
+    await entregar_resposta({}, protocolo)
     assert await avisar(protocolo, canal.d)
     assert protocolo in canal.ultima and "https://site.exemplo/acompanhar" in canal.ultima
     assert canal.memoria.avisos == {}
@@ -411,6 +437,147 @@ async def test_sair_apaga_conversa_e_avisos(
     assert await canal.texto("SAIR") == "saiu"
     assert canal.memoria.avisos == {} and canal.memoria.conversas == {}
     assert canal.memoria.protocolos == {}
+
+
+# ── O número informado no pedido do site ─────────────────────────────────────────────────────
+
+
+def _site(app: FastAPI, canal: Canal, cota: CotaFalsa | None = None) -> RedisDoArq:
+    """Liga o canal na API, com a fila do arq à vista."""
+    redis = RedisDoArq()
+    app.state.whatsapp = EntradaWhatsApp(
+        redis,  # type: ignore[arg-type]  # falso do arq
+        canal.memoria,
+        cota or CotaFalsa(),
+    )
+    return redis
+
+
+NOVA = {"servico": "MTP03", "texto": "Quais documentos para pensão por morte?"}
+
+
+async def test_pedido_com_numero_manda_o_link_e_passa_a_avisar(
+    app: FastAPI, canal: Canal, cliente: AsyncClient
+) -> None:
+    redis = _site(app, canal)
+    criada = (await cliente.post("/solicitacoes", data=NOVA | {"whatsapp": CELULAR})).json()
+    protocolo, codigo = criada["protocolo"], criada["codigo_acompanhamento"]
+    assert criada["aviso_whatsapp"] is True
+    # Nem o número nem o código nos argumentos, que o arq escreve no log.
+    assert redis.jobs == [("avisar_abertura_whatsapp", (protocolo,), {})]
+
+    ctx: dict[str, Any] = {"whatsapp": canal.d}
+    assert await avisar_abertura_whatsapp(ctx, protocolo) == "enviada"
+    [(jid, texto)] = canal.evolution.enviadas
+    assert jid == f"55{CELULAR}@s.whatsapp.net"
+    assert f"https://site.exemplo/acompanhar#protocolo={protocolo}&codigo={codigo}" in texto
+    assert "teste" in texto and "SAIR" in texto
+    assert canal.memoria.avisos == {protocolo: jid}
+    # O número e o código somem no envio, e o job repetido não manda de novo.
+    assert canal.memoria.aberturas == {}
+    assert await avisar_abertura_whatsapp(ctx, protocolo) == "nada a enviar"
+
+
+async def test_pedido_da_area_leva_ao_login_sem_codigo(
+    app: FastAPI, canal: Canal, cliente: AsyncClient, sessao: AsyncSession
+) -> None:
+    _site(app, canal)
+    ana = await _entrar(cliente, sessao, "11111111111")
+    criada = (
+        await cliente.post("/segurado/solicitacoes", data=NOVA | {"whatsapp": CELULAR}, headers=ana)
+    ).json()
+    assert await avisar_abertura_whatsapp({"whatsapp": canal.d}, criada["protocolo"]) == "enviada"
+    assert f"/minha-area/pedidos/{criada['protocolo']}" in canal.ultima
+    assert criada["codigo_acompanhamento"] not in canal.ultima
+
+
+async def test_pedido_vale_sem_numero_sem_canal_e_sem_cota(
+    app: FastAPI, canal: Canal, cliente: AsyncClient
+) -> None:
+    com_numero = NOVA | {"whatsapp": CELULAR}
+    desligado = await cliente.post("/solicitacoes", data=com_numero)
+    assert desligado.status_code == 201 and desligado.json()["aviso_whatsapp"] is False
+
+    redis = _site(app, canal, CotaFalsa(livre=False))
+    sem_cota = await cliente.post("/solicitacoes", data=com_numero)
+    assert sem_cota.status_code == 201 and sem_cota.json()["aviso_whatsapp"] is False
+    _site(app, canal)
+    sem_numero = await cliente.post("/solicitacoes", data=NOVA)
+    assert sem_numero.status_code == 201 and sem_numero.json()["aviso_whatsapp"] is False
+    assert redis.jobs == [] and canal.memoria.aberturas == {}
+
+
+@pytest.mark.parametrize("numero", ["6533330000", "5565900000001", "05900000001", "abc"])
+async def test_numero_que_nao_e_celular_e_recusado(cliente: AsyncClient, numero: str) -> None:
+    r = await cliente.post("/solicitacoes", data=NOVA | {"whatsapp": numero})
+    assert r.status_code == 422
+
+
+async def test_quem_saiu_ou_nao_tem_whatsapp_nao_recebe(
+    app: FastAPI, canal: Canal, cliente: AsyncClient
+) -> None:
+    _site(app, canal)
+    ctx: dict[str, Any] = {"whatsapp": canal.d}
+    criada = (await cliente.post("/solicitacoes", data=NOVA | {"whatsapp": CELULAR})).json()
+    canal.memoria.recusaram = {f"55{CELULAR}@s.whatsapp.net"}
+    assert await avisar_abertura_whatsapp(ctx, criada["protocolo"]) == "recusou_avisos"
+
+    canal.memoria.recusaram = set()
+    canal.evolution.sem_whatsapp = {f"55{CELULAR}"}
+    criada = (await cliente.post("/solicitacoes", data=NOVA | {"whatsapp": CELULAR})).json()
+    assert await avisar_abertura_whatsapp(ctx, criada["protocolo"]) == "numero_sem_whatsapp"
+    assert canal.evolution.enviadas == []
+    assert canal.memoria.avisos == {} and canal.memoria.aberturas == {}
+
+
+async def test_evolution_fora_do_ar_tenta_de_novo_e_desiste(
+    app: FastAPI, canal: Canal, cliente: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def fora(numero: str) -> str | None:
+        raise httpx.ConnectError("fora do ar")
+
+    _site(app, canal)
+    monkeypatch.setattr(canal.evolution, "localizar", fora)
+    criada = (await cliente.post("/solicitacoes", data=NOVA | {"whatsapp": CELULAR})).json()
+    with pytest.raises(Retry):
+        await avisar_abertura_whatsapp({"whatsapp": canal.d, "job_try": 1}, criada["protocolo"])
+    assert criada["protocolo"] in canal.memoria.aberturas
+    ultima = await avisar_abertura_whatsapp(
+        {"whatsapp": canal.d, "job_try": 3}, criada["protocolo"]
+    )
+    assert ultima == "falhou" and canal.memoria.aberturas == {}
+
+
+async def test_avisa_que_falta_complementar_e_segue_avisando(
+    canal: Canal,
+    cliente: AsyncClient,
+    sessao: AsyncSession,
+    fila: FilaFalsa,
+    entrar_como: EntrarComo,
+) -> None:
+    protocolo = (await _aguardando_complementacao(cliente, sessao, entrar_como))["protocolo"]
+    assert fila.avisos == [protocolo]
+    await canal.memoria.pedir_aviso(protocolo, JID)
+    assert await avisar(protocolo, canal.d)
+    # O que falta se lê no site: pode trazer dado do pedido.
+    assert "precisa de mais informações" in canal.ultima and "Certidão" not in canal.ultima
+    assert canal.memoria.avisos == {protocolo: JID}
+
+
+async def test_jid_e_o_que_o_whatsapp_devolve() -> None:
+    """Conta antiga fica sem o nono dígito: com o JID montado aqui, o SAIR não acharia o aviso."""
+
+    def responder(pedido: httpx.Request) -> httpx.Response:
+        assert pedido.url.path == "/chat/whatsappNumbers/mtprev"
+        existe = b"65900000001" in pedido.content
+        return httpx.Response(200, json=[{"jid": JID, "exists": existe, "number": "x"}])
+
+    http = httpx.AsyncClient(
+        base_url="http://evolution:8080", transport=httpx.MockTransport(responder)
+    )
+    evolution = ClienteEvolution(_cfg(), http)
+    assert await evolution.localizar("5565900000001") == JID
+    assert await evolution.localizar("5565900000002") is None
 
 
 # ── Áudio e documento para um pedido que espera complementação ───────────────────────────────

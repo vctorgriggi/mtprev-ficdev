@@ -97,7 +97,17 @@ export const PROTOCOLO = /^MTP-\d{4}-\d{6,}$/;
 export interface PedidoRegistrado {
   protocolo: string;
   codigo: string;
+  avisoNoWhatsapp?: AvisoNoWhatsapp;
 }
+
+/** O pedido aberto pela conta: a pessoa o acha em Meus pedidos, sem código. */
+export type MeuPedidoRegistrado = Omit<PedidoRegistrado, 'codigo'>;
+
+/** Só quando a pessoa informou um número: o link está a caminho, ou não vai sair. */
+export type AvisoNoWhatsapp = 'a_caminho' | 'nao_saiu';
+
+export const ehAvisoNoWhatsapp = (valor: unknown): valor is AvisoNoWhatsapp =>
+  valor === 'a_caminho' || valor === 'nao_saiu';
 
 export interface SolicitacaoResumo {
   protocolo: string;
@@ -274,7 +284,8 @@ export const INTERVALO_DO_ACOMPANHAMENTO_MS = 2000;
 export interface NovaSolicitacao {
   servico: CodigoServico;
   texto: string;
-  cpf: string | null;
+  /** DDD e celular, só dígitos. */
+  whatsapp: string | null;
   anexos: File[];
 }
 

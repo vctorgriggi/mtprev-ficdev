@@ -25,7 +25,8 @@ A Evolution é configurada pelo comando `conectar` com `events: [MESSAGES_UPSERT
 | Job | Quando | Idempotência |
 | --- | --- | --- |
 | `atender_whatsapp(mensagem_id)` | Cada mensagem aceita pelo webhook, que a guarda no Redis: o arq escreve os argumentos do job no log, e a mensagem traz o número | id do job `whatsapp:{key.id}`; a mensagem é lida uma vez |
-| `avisar_whatsapp(protocolo, rodada)` | Depois de `entregar_resposta`, se o canal está ligado | id do job `aviso:{protocolo}:{rodada}` e chave de auditoria `whatsapp.aviso:{protocolo}:{rodada}` |
+| `avisar_abertura_whatsapp(protocolo)` | Pedido do site com celular informado, se o canal está ligado e há cota | o número e o código saem do Redis no envio; sem eles, o job não manda nada |
+| `avisar_whatsapp(protocolo, rodada)` | Depois de `entregar_resposta` ou do pedido de complementação | id do job `aviso:{protocolo}:{rodada}` e chave de auditoria `whatsapp.aviso:{protocolo}:{rodada}` |
 
 O aviso roda num job próprio: o WhatsApp fora do ar não desfaz nem repete a entrega.
 
@@ -34,7 +35,8 @@ O aviso roda num job próprio: o WhatsApp fora do ar não desfaz nem repete a en
 | Etapa | Ator | Quando |
 | --- | --- | --- |
 | `whatsapp.complementar` | solicitante | A complementação enviada pelo PRONTO |
-| `whatsapp.avisar` | sistema | O aviso de resposta enviado |
+| `whatsapp.abertura` | sistema | O link do pedido enviado ao celular informado |
+| `whatsapp.avisar` | sistema | O aviso de resposta ou de complementação enviado |
 
 As conversas de orientação não entram na auditoria, como no chatbot do site.
 
@@ -47,6 +49,8 @@ As conversas de orientação não entram na auditoria, como no chatbot do site.
 | `whatsapp:{hash}:anexos` | Arquivos esperando o PRONTO (já gravados por sha256) | 30 min |
 | `whatsapp:aviso:{protocolo}` | O número a avisar | 30 dias |
 | `whatsapp:{hash}:avisos` | Protocolos com aviso deste número, para o SAIR | 30 dias |
+| `whatsapp:abertura:{protocolo}` | O celular informado no site e o código, até o envio | 1 h, ou até enviar |
+| `whatsapp:{hash}:recusou` | Este número escreveu SAIR | 30 dias, ou até consultar um pedido |
 | `whatsapp:visto:{key.id}` | Mensagem já recebida | 1 dia |
 | `whatsapp:mensagem:{key.id}` | A mensagem até o worker atendê-la | 1 dia, ou até ser lida |
 
@@ -63,6 +67,8 @@ As conversas de orientação não entram na auditoria, como no chatbot do site.
 | `EVOLUTION_INSTANCIA` | `mtprev` | Nome da instância |
 | `WHATSAPP_URL_WEBHOOK` | `http://api:8000/canais/whatsapp` | Para onde a Evolution manda |
 | `WHATSAPP_URL_SITE` | `http://localhost:3000` | Base dos links nas mensagens |
+| `WHATSAPP_ABERTURAS_POR_NUMERO` | `10` por hora | Links de pedido para o mesmo celular |
+| `WHATSAPP_ABERTURAS_POR_DIA` | `150` | Links de pedido no dia, somando todos |
 
 ## Produção
 

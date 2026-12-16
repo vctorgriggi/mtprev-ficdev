@@ -14,44 +14,55 @@ describe('validarPedido', () => {
     const r = validarPedido({
       servico: 'MTP05',
       texto: '  Preciso da CTC  ',
-      cpf: '123.456.789-00',
+      whatsapp: '+55 (65) 90000-0001',
     });
     expect(r).toEqual({
       ok: true,
-      dados: { servico: 'MTP05', texto: 'Preciso da CTC', cpf: '12345678900' },
+      dados: {
+        servico: 'MTP05',
+        texto: 'Preciso da CTC',
+        whatsapp: '65900000001',
+      },
     });
   });
 
-  it('CPF vazio vira null', () => {
+  it('WhatsApp vazio vira null', () => {
     const r = validarPedido({
       servico: 'MTP01',
       texto: 'Quero me aposentar',
-      cpf: '',
+      whatsapp: '',
     });
-    expect(r.ok && r.dados.cpf).toBeNull();
+    expect(r.ok && r.dados.whatsapp).toBeNull();
   });
 
   it('andamento não vira pedido: leva à consulta', () => {
-    const r = validarPedido({ servico: 'MTP10', texto: 'Como está?', cpf: '' });
+    const r = validarPedido({
+      servico: 'MTP10',
+      texto: 'Como está?',
+      whatsapp: '',
+    });
     expect(r.ok).toBe(false);
     expect(!r.ok && r.erros.servico).toMatch(/Acompanhar pedido/);
   });
 
   it('aponta cada campo inválido', () => {
-    const r = validarPedido({ servico: 'MTP99', texto: 'a', cpf: '123' });
+    const r = validarPedido({
+      servico: 'MTP99',
+      texto: 'a',
+      whatsapp: '',
+    });
     expect(r).toEqual({
       ok: false,
       erros: {
         servico: 'Escolha o serviço.',
         texto: 'Conte em poucas palavras o que você precisa.',
-        cpf: 'O CPF tem 11 números.',
       },
     });
   });
 
   it('exige texto ou áudio (documentos sozinhos não bastam)', () => {
     const semNada = validarPedido(
-      { servico: 'MTP01', texto: '   ', cpf: '' },
+      { servico: 'MTP01', texto: '   ', whatsapp: '' },
       false,
     );
     expect(semNada).toEqual({
@@ -60,13 +71,29 @@ describe('validarPedido', () => {
     });
 
     const comAudio = validarPedido(
-      { servico: 'MTP01', texto: '   ', cpf: '' },
+      { servico: 'MTP01', texto: '   ', whatsapp: '' },
       true,
     );
     expect(comAudio).toEqual({
       ok: true,
-      dados: { servico: 'MTP01', texto: '', cpf: null },
+      dados: { servico: 'MTP01', texto: '', whatsapp: null },
     });
+  });
+
+  it('WhatsApp só aceita celular com DDD', () => {
+    const erro = (whatsapp: string) => {
+      const r = validarPedido({
+        servico: 'MTP01',
+        texto: 'Quero me aposentar',
+        whatsapp,
+      });
+      return r.ok ? null : r.erros.whatsapp;
+    };
+    expect(erro('9 0000-0001')).toMatch(/DDD/);
+    expect(erro('(65) 3333-0000')).toMatch(/DDD/);
+    expect(erro('não tenho')).toMatch(/DDD/);
+    // 55 também é DDD, do Rio Grande do Sul: só sai quando sobra dígito.
+    expect(erro('(55) 90000-0001')).toBeNull();
   });
 });
 

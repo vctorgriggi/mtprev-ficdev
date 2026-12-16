@@ -20,12 +20,16 @@ import {
   type EstadoPedidoNaConversa,
   registrarPedidoNaConversa,
 } from '@/features/solicitacoes/acoes';
-import type { PedidoRegistrado } from '@/features/solicitacoes/tipos';
+import type {
+  MeuPedidoRegistrado,
+  PedidoRegistrado,
+} from '@/features/solicitacoes/tipos';
 import { TEXTO_MAXIMO } from '@/features/solicitacoes/validacao';
 
 import { useAssistente } from './assistente-do-site';
 import { CampoArquivos } from './campo-arquivos';
 import { GuardarDados } from './guardar-dados';
+import { CampoWhatsapp, SituacaoDoWhatsapp } from './whatsapp-do-pedido';
 
 /** O que o cartão precisa de cada serviço: o nome e os documentos que a ficha oficial lista. */
 export interface ServicoDoPedido {
@@ -67,6 +71,7 @@ function Registrado({ pedido }: { pedido: PedidoRegistrado }) {
         Guarde os dois: com eles você acompanha o pedido pelo site. Um servidor
         do MTPrev analisa e responde por escrito.
       </p>
+      <SituacaoDoWhatsapp aviso={pedido.avisoNoWhatsapp} />
       <GuardarDados protocolo={pedido.protocolo} codigo={pedido.codigo} />
       <Link href={ACOMPANHAR} className={classeBotao('ghost')}>
         Ver o pedido
@@ -75,7 +80,7 @@ function Registrado({ pedido }: { pedido: PedidoRegistrado }) {
   );
 }
 
-function RegistradoNaConta({ protocolo }: { protocolo: string }) {
+function RegistradoNaConta({ pedido }: { pedido: MeuPedidoRegistrado }) {
   const titulo = useRef<HTMLParagraphElement>(null);
   useEffect(() => titulo.current?.focus(), []);
   return (
@@ -90,14 +95,18 @@ function RegistradoNaConta({ protocolo }: { protocolo: string }) {
       <div>
         <p className="text-sm font-semibold text-text-muted">Protocolo</p>
         <p className="font-mono text-lg font-bold text-text-strong">
-          {protocolo}
+          {pedido.protocolo}
         </p>
       </div>
       <p className="text-pretty text-text-strong">
         Ele está em Meus pedidos, sem código de acompanhamento. Um servidor do
         MTPrev analisa e responde por escrito.
       </p>
-      <Link href={caminhoDoPedido(protocolo)} className={classeBotao('ghost')}>
+      <SituacaoDoWhatsapp aviso={pedido.avisoNoWhatsapp} />
+      <Link
+        href={caminhoDoPedido(pedido.protocolo)}
+        className={classeBotao('ghost')}
+      >
         Ver o pedido
       </Link>
     </div>
@@ -143,7 +152,6 @@ export function PedidoNaConversa({
   // pode apagar o que a pessoa escreveu.
   const [servico, setServico] = useState(servicoInicial);
   const [texto, setTexto] = useState(textoInicial);
-  const [cpf, setCpf] = useState('');
   const { pedidos, guardarPedido } = useAssistente();
   useEffect(() => {
     if (estado.registrado)
@@ -155,12 +163,11 @@ export function PedidoNaConversa({
   const feito = pedidos[mensagem];
   if (feito && 'registrado' in feito)
     return <Registrado pedido={feito.registrado} />;
-  if (feito) return <RegistradoNaConta protocolo={feito.meuPedido} />;
+  if (feito) return <RegistradoNaConta pedido={feito.meuPedido} />;
   // O registro chega um render antes do efeito que o guarda: sem isto, o formulário voltaria
   // por um instante.
   if (estado.registrado) return <Registrado pedido={estado.registrado} />;
-  if (estado.meuPedido)
-    return <RegistradoNaConta protocolo={estado.meuPedido} />;
+  if (estado.meuPedido) return <RegistradoNaConta pedido={estado.meuPedido} />;
 
   const erros = estado.erros ?? {};
   const borda = (campo: keyof typeof erros) =>
@@ -241,31 +248,7 @@ export function PedidoNaConversa({
         <ErroDoCampo id={`${id}-texto-erro`} texto={erros.texto} />
       </div>
 
-      {!naArea && (
-        <div>
-          <label htmlFor={`${id}-cpf`} className={ROTULO}>
-            CPF <span className="font-normal text-text-muted">(opcional)</span>
-          </label>
-          <p id={`${id}-cpf-dica`} className={DICA}>
-            Vai só para o pedido, não para o assistente. Ajuda o servidor a
-            achar o seu cadastro; não liga o pedido a uma conta.
-          </p>
-          <input
-            id={`${id}-cpf`}
-            name="cpf"
-            inputMode="numeric"
-            autoComplete="off"
-            value={cpf}
-            onChange={(e) => setCpf(e.target.value)}
-            aria-invalid={Boolean(erros.cpf)}
-            aria-describedby={
-              erros.cpf ? `${id}-cpf-dica ${id}-cpf-erro` : `${id}-cpf-dica`
-            }
-            className={`mt-1.5 max-w-xs ${CONTROLE} ${borda('cpf')}`}
-          />
-          <ErroDoCampo id={`${id}-cpf-erro`} texto={erros.cpf} />
-        </div>
-      )}
+      <CampoWhatsapp erro={erros.whatsapp} />
 
       <CampoArquivos rotulo="Documentos" recusasDoServidor={estado.recusas} />
 

@@ -11,7 +11,9 @@ import {
 } from '@/features/solicitacoes/acoes';
 import { lerConsulta } from '@/features/solicitacoes/acompanhamento';
 import { consultarAndamento } from '@/features/solicitacoes/api';
+import { ehAvisoNoWhatsapp } from '@/features/solicitacoes/tipos';
 
+import { AbrirPeloLink } from '../_componentes/abrir-pelo-link';
 import {
   ComplementacaoEnviada,
   DetalhesDoPedido,
@@ -19,6 +21,7 @@ import {
 } from '../_componentes/andamento';
 import { ConsultaPedido } from '../_componentes/consulta-pedido';
 import { GuardarDados } from '../_componentes/guardar-dados';
+import { SituacaoDoWhatsapp } from '../_componentes/whatsapp-do-pedido';
 
 type Busca = PageProps<'/acompanhar'>['searchParams'];
 
@@ -50,7 +53,7 @@ function OutroPedido() {
 async function Resultado({ searchParams }: { searchParams: Busca }) {
   const consulta = await lerConsulta();
   if (!consulta) return <Consulta />;
-  const { novo, complementado } = await searchParams;
+  const { novo, complementado, whatsapp } = await searchParams;
 
   const r = await consultarAndamento(consulta);
   if (!r.ok) {
@@ -96,6 +99,9 @@ async function Resultado({ searchParams }: { searchParams: Busca }) {
             código, não é possível consultar; em caso de dúvida, fale com o
             atendimento: {TELEFONE}.
           </p>
+        )}
+        {novo === '1' && ehAvisoNoWhatsapp(whatsapp) && (
+          <SituacaoDoWhatsapp aviso={whatsapp} />
         )}
         <GuardarDados protocolo={a.protocolo} codigo={consulta.codigo} />
         <div className="mt-6 border-t border-border pt-5">
@@ -153,6 +159,7 @@ export default function PaginaAcompanhar(props: PageProps<'/acompanhar'>) {
       </Suspense>
       <div className="container-page pb-section">
         <div className="mt-subsection max-w-3xl">
+          <AbrirPeloLink />
           <Suspense fallback={<div className="min-h-40" aria-busy="true" />}>
             <Resultado searchParams={props.searchParams} />
           </Suspense>

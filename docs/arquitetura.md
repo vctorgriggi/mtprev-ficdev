@@ -22,8 +22,9 @@ Como o sistema funciona no código. As escolhas de ferramenta e as camadas de da
 - **Navegador e API.** O endereço da API nunca chega ao navegador; o token fica em cookie
   `httpOnly` do Next. Painel e área do segurado têm tabelas de sessão separadas. Token de um
   lado no outro dá 401, e pedido de outra pessoa dá 404.
-- **CPF.** Só o login da área do segurado liga um pedido a uma pessoa. O CPF digitado no portal
-  fica em `cpf_informado`, para o servidor localizar o cadastro, e não dá acesso a nada.
+- **CPF.** Só o login da área do segurado liga um pedido a uma pessoa. O site não
+  pergunta o CPF de quem pede sem entrar; a API ainda aceita um (`cpf_informado`), que os pedidos
+  de demonstração usam: o servidor o vê como não verificado, e ele não dá acesso a nada.
 - **Modelo externo.** Recebe o texto do cidadão e o que a ingestão leu dos anexos sem CPF,
   e-mail, telefone nem números longos (`nucleo/minimizacao.py`); nomes não são mascarados. Também
   não recebe dado funcional do segurado. O texto e os arquivos originais ficam no banco e no

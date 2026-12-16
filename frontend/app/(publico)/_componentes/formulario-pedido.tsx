@@ -25,25 +25,21 @@ import { TEXTO_MAXIMO } from '@/features/solicitacoes/validacao';
 
 import { CampoArquivos } from './campo-arquivos';
 import { GravadorDeAudio, type SituacaoDoGravador } from './gravador-audio';
+import { CampoWhatsapp } from './whatsapp-do-pedido';
 
 interface Opcao {
   codigo: string;
   nome: string;
 }
 
-/**
- * O pedido, no portal e na área do segurado. Na área o vínculo vem da sessão, e o campo de CPF
- * some (`comCpf`).
- */
+/** O pedido, no portal e na área do segurado; a ação decide de quem ele é. */
 export function FormularioPedido({
   acao,
-  comCpf,
   servicos,
   servicoInicial,
   chave,
 }: {
   acao: (anterior: EstadoPedido, form: FormData) => Promise<EstadoPedido>;
-  comCpf: boolean;
   servicos: Opcao[];
   servicoInicial: string;
   chave: string;
@@ -150,29 +146,8 @@ export function FormularioPedido({
         jaAnexados={gravador === 'gravado' ? 1 : 0}
       />
 
-      {comCpf && (
-        <div>
-          <label htmlFor="cpf" className={ROTULO}>
-            CPF <span className="font-normal text-text-muted">(opcional)</span>
-          </label>
-          <p id="cpf-dica" className={DICA}>
-            Ajuda o servidor a achar o seu cadastro. Não liga o pedido a uma
-            conta: para ele ficar em Meus pedidos, entre na Área do segurado
-            antes de pedir.
-          </p>
-          <input
-            id="cpf"
-            name="cpf"
-            inputMode="numeric"
-            autoComplete="off"
-            defaultValue={estado.campos?.cpf}
-            aria-invalid={Boolean(erros.cpf)}
-            aria-describedby={erros.cpf ? 'cpf-dica cpf-erro' : 'cpf-dica'}
-            className={`mt-1.5 max-w-xs ${CONTROLE} ${borda('cpf')}`}
-          />
-          <ErroDoCampo id="cpf-erro" texto={erros.cpf} />
-        </div>
-      )}
+      <CampoWhatsapp erro={erros.whatsapp} />
+
       <div>
         <button
           type="submit"

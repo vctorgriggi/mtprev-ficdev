@@ -23,6 +23,7 @@ import {
   type Andamento,
   type Decisao,
   DECISOES,
+  type MeuPedidoRegistrado,
   type PedidoRegistrado,
 } from './tipos';
 import {
@@ -53,7 +54,7 @@ async function enviarPedido(
   const campos: CamposPedido = {
     servico: texto(form, 'servico'),
     texto: texto(form, 'texto'),
-    cpf: texto(form, 'cpf'),
+    whatsapp: texto(form, 'whatsapp'),
   };
   const conferido = conferirPedido(form, campos);
   if (!conferido.ok) return { estado: conferido.estado };
@@ -78,13 +79,14 @@ export async function registrarPedido(
 ): Promise<EstadoPedido> {
   const r = await enviarPedido(form);
   if ('estado' in r) return r.estado;
-  redirect('/acompanhar?novo=1');
+  const aviso = r.registrado.avisoNoWhatsapp;
+  redirect(`/acompanhar?novo=1${aviso ? `&whatsapp=${aviso}` : ''}`);
 }
 
 export interface EstadoPedidoNaConversa extends EstadoPedido {
   registrado?: PedidoRegistrado;
-  /** Feito dentro da Área do segurado: só o protocolo, porque o pedido já está na conta. */
-  meuPedido?: string;
+  /** Feito dentro da Área do segurado: sem código, porque o pedido já está na conta. */
+  meuPedido?: MeuPedidoRegistrado;
 }
 
 /** O mesmo pedido do formulário, feito na conversa: a confirmação fica nela, sem sair da página. */

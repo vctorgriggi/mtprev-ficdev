@@ -7,6 +7,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    StringConstraints,
     field_validator,
     model_validator,
 )
@@ -25,6 +26,9 @@ from plataforma.contratos.enums import (
     TipoAtor,
 )
 
+# Nove dígitos começando por 9, depois de um DDD, que não tem zero.
+CelularBrasileiro = Annotated[str, StringConstraints(pattern=r"^[1-9]{2}9\d{8}$")]
+
 
 class NovaSolicitacaoDoSegurado(BaseModel):
     """Na área logada o vínculo com o segurado vem da sessão, não de um CPF digitado."""
@@ -36,6 +40,10 @@ class NovaSolicitacaoDoSegurado(BaseModel):
         default="",
         max_length=5000,
         description="Obrigatório quando nenhum áudio for enviado; se preenchido, ao menos 3 chars",
+    )
+    whatsapp: CelularBrasileiro | None = Field(
+        default=None,
+        description="DDD e celular, só dígitos: recebe o link e os avisos do andamento do pedido",
     )
     arquivos: list[UploadFile] = Field(
         default_factory=list, description="PDF, DOCX, XLSX, CSV, JSON ou áudio"
@@ -69,6 +77,10 @@ class NovaSolicitacao(BaseModel):
             "Informado, não verificado: o painel mostra o cadastro com este CPF; não dá acesso"
             " ao pedido"
         ),
+    )
+    whatsapp: CelularBrasileiro | None = Field(
+        default=None,
+        description="DDD e celular, só dígitos: recebe o link e os avisos do andamento do pedido",
     )
     arquivos: list[UploadFile] = Field(
         default_factory=list, description="PDF, DOCX, XLSX, CSV, JSON ou áudio"
@@ -178,6 +190,9 @@ class SolicitacaoRegistrada(BaseModel):
     situacao: SituacaoSolicitacao
     criada_em: datetime
     codigo_acompanhamento: str
+    aviso_whatsapp: bool = Field(
+        description="O link do pedido está a caminho do WhatsApp informado"
+    )
 
 
 class ConsultaAndamento(BaseModel):

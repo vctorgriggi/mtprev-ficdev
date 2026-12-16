@@ -20,12 +20,14 @@ import {
   ROTULO_NOTA,
 } from '@/features/segurado/tipos';
 import { obterServico } from '@/features/servicos/api';
+import { ehAvisoNoWhatsapp } from '@/features/solicitacoes/tipos';
 
 import {
   ComplementacaoEnviada,
   DetalhesDoPedido,
   ResumoDoPedido,
 } from '../../../_componentes/andamento';
+import { SituacaoDoWhatsapp } from '../../../_componentes/whatsapp-do-pedido';
 import { BarraDaSessao } from '../../_componentes/sessao';
 
 import { FormularioAvaliacao } from './avaliacao';
@@ -71,7 +73,7 @@ function Avaliacao({ andamento: a }: { andamento: MeuAndamento }) {
 
 async function Pedido({ params, searchParams }: Props) {
   const { protocolo } = await params;
-  const { novo, complementado } = await searchParams;
+  const { novo, complementado, whatsapp } = await searchParams;
   const r = await obterMeuPedido(protocolo);
   if (!r.ok)
     return (
@@ -102,6 +104,9 @@ async function Pedido({ params, searchParams }: Props) {
             O MTPrev recebeu o seu pedido. Ele já aparece em Minhas
             solicitações; acompanhe por aqui.
           </p>
+          {ehAvisoNoWhatsapp(whatsapp) && (
+            <SituacaoDoWhatsapp aviso={whatsapp} />
+          )}
         </Aviso>
       )}
       {complementado === '1' && <ComplementacaoEnviada />}

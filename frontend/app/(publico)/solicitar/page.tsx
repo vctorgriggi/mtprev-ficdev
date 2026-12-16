@@ -30,7 +30,6 @@ async function Formulario({
   return (
     <FormularioPedido
       acao={registrarPedido}
-      comCpf
       servicos={opcoes}
       servicoInicial={typeof servico === 'string' ? servico : ''}
       chave={crypto.randomUUID()}

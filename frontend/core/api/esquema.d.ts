@@ -1615,6 +1615,11 @@ export interface components {
              */
             cpf?: string | null;
             /**
+             * Whatsapp
+             * @description DDD e celular, só dígitos: recebe o link e os avisos do andamento do pedido
+             */
+            whatsapp?: string | null;
+            /**
              * Arquivos
              * @description PDF, DOCX, XLSX, CSV, JSON ou áudio
              */
@@ -1632,6 +1637,11 @@ export interface components {
              * @default
              */
             texto: string;
+            /**
+             * Whatsapp
+             * @description DDD e celular, só dígitos: recebe o link e os avisos do andamento do pedido
+             */
+            whatsapp?: string | null;
             /**
              * Arquivos
              * @description PDF, DOCX, XLSX, CSV, JSON ou áudio
@@ -2199,6 +2209,11 @@ export interface components {
             criada_em: string;
             /** Codigo Acompanhamento */
             codigo_acompanhamento: string;
+            /**
+             * Aviso Whatsapp
+             * @description O link do pedido está a caminho do WhatsApp informado
+             */
+            aviso_whatsapp: boolean;
         };
         /** SolicitacaoResumo */
         SolicitacaoResumo: {

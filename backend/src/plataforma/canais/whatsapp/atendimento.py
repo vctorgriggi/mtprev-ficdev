@@ -20,12 +20,13 @@ from plataforma.api.cota import Cota
 from plataforma.api.fila import Fila
 from plataforma.api.rotas.solicitacoes import montar_andamento
 from plataforma.aplicacao import anexos, limites, revisao, solicitacoes
+from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.armazenamento import Armazenamento
 from plataforma.auditoria.registro import auditar
 from plataforma.canais.whatsapp import textos
 from plataforma.canais.whatsapp.config import ConfigWhatsApp
 from plataforma.canais.whatsapp.evolution import Evolution
-from plataforma.canais.whatsapp.memoria import Memoria, hash_do_numero
+from plataforma.canais.whatsapp.memoria import Abertura, Memoria, hash_do_numero
 from plataforma.canais.whatsapp.mensagens import MensagemRecebida, TipoMensagem
 from plataforma.config import configuracao
 from plataforma.contratos.anexos import MotivoRecusa
@@ -219,12 +220,52 @@ async def _complementar(jid: str, d: Dependencias) -> str:
     return "complementado"
 
 
+async def avisar_abertura(protocolo: str, abertura: Abertura, d: Dependencias) -> str:
+    """Manda o link do pedido ao número informado nele, e passa a avisar do andamento."""
+    jid = await d.evolution.localizar(f"55{abertura.numero}")
+    if jid is None:
+        return "numero_sem_whatsapp"
+    if await d.memoria.recusou_avisos(jid):
+        return "recusou_avisos"
+    async with d.sessoes() as sessao:
+        solicitacao = await solicitacoes.buscar(sessao, protocolo)
+    if solicitacao is None:
+        return "protocolo_inexistente"
+    codigo = solicitacao.servico_codigo
+    nome = next((s.nome for s in carregar_catalogo().servicos if s.codigo == codigo), None)
+    await d.evolution.enviar_texto(
+        jid,
+        textos.abertura(
+            protocolo,
+            nome or "Outro assunto",
+            solicitacao.canal,
+            abertura.codigo,
+            d.cfg.whatsapp_url_site,
+        ),
+    )
+    await d.memoria.pedir_aviso(protocolo, jid)
+    return "enviada"
+
+
 async def avisar(protocolo: str, d: Dependencias) -> bool:
-    """Avisa quem pediu, pelo WhatsApp, que a resposta saiu. Só o aviso: a resposta se lê no site,
-    com protocolo e código."""
+    """Avisa quem pediu, pelo WhatsApp, que a resposta saiu ou que falta complementar. Só o aviso:
+    o conteúdo se lê no site, com protocolo e código ou pela área."""
     jid = await d.memoria.quem_avisar(protocolo)
     if jid is None:
         return False
-    await d.evolution.enviar_texto(jid, textos.aviso(protocolo, d.cfg.whatsapp_url_site))
+    async with d.sessoes() as sessao:
+        solicitacao = await solicitacoes.buscar(sessao, protocolo)
+    if solicitacao is None:
+        return False
+    site = d.cfg.whatsapp_url_site
+    if solicitacao.situacao is SituacaoSolicitacao.AGUARDANDO_COMPLEMENTACAO:
+        await d.evolution.enviar_texto(
+            jid, textos.complementacao_pedida(protocolo, solicitacao.canal, site)
+        )
+        return True
+    if solicitacao.situacao is not SituacaoSolicitacao.RESPONDIDA:
+        # Complementou antes de o aviso sair: não há mais o que avisar agora.
+        return False
+    await d.evolution.enviar_texto(jid, textos.aviso(protocolo, solicitacao.canal, site))
     await d.memoria.cancelar_aviso(protocolo)
     return True

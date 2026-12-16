@@ -12,6 +12,8 @@ from plataforma.canais.whatsapp.config import ConfigWhatsApp
 
 
 class Evolution(Protocol):
+    async def localizar(self, numero: str) -> str | None: ...
+
     async def enviar_texto(self, jid: str, texto: str) -> None: ...
 
     async def baixar_midia(self, midia: dict[str, Any]) -> bytes: ...
@@ -27,6 +29,16 @@ class ClienteEvolution:
             headers={"apikey": cfg.evolution_chave.get_secret_value()},
             timeout=30,
         )
+
+    async def localizar(self, numero: str) -> str | None:
+        """O JID de um número com DDI, ou None se não tem WhatsApp. Conta brasileira antiga fica
+        sem o nono dígito no JID: quem resolve é o WhatsApp, e o aviso e o SAIR usam o mesmo."""
+        resposta = await self.http.post(
+            f"/chat/whatsappNumbers/{self.instancia}", json={"numbers": [numero]}
+        )
+        resposta.raise_for_status()
+        achado = next(iter(resposta.json()), None)
+        return str(achado["jid"]) if achado and achado.get("exists") else None
 
     async def enviar_texto(self, jid: str, texto: str) -> None:
         resposta = await self.http.post(
@@ -96,6 +108,10 @@ class EvolutionFalsa:
     def __init__(self, midias: dict[str, bytes] | None = None) -> None:
         self.enviadas: list[tuple[str, str]] = []
         self.midias = midias or {}
+        self.sem_whatsapp: set[str] = set()
+
+    async def localizar(self, numero: str) -> str | None:
+        return None if numero in self.sem_whatsapp else f"{numero}@s.whatsapp.net"
 
     async def enviar_texto(self, jid: str, texto: str) -> None:
         self.enviadas.append((jid, texto))
