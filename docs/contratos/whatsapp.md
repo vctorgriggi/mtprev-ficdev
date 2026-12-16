@@ -30,6 +30,16 @@ A Evolution é configurada pelo comando `conectar` com `events: [MESSAGES_UPSERT
 
 O aviso roda num job próprio: o WhatsApp fora do ar não desfaz nem repete a entrega.
 
+## Áudio
+
+| Quando | O que acontece |
+| --- | --- |
+| Há pedido conferido esperando complementação | O áudio é um arquivo da resposta, guardado até o PRONTO |
+| Em qualquer outro caso | É uma pergunta falada: vira texto, o canal repete o que entendeu e responde |
+| Mais de 2 minutos, sem fala ou quebrado | Uma frase diz o motivo e pede outro |
+
+O áudio da pergunta falada não é guardado pela API; vai inteiro à transcrição da OpenAI, sem máscara.
+
 ## Auditoria (RF12)
 
 | Etapa | Ator | Quando |

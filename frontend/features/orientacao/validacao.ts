@@ -1,4 +1,5 @@
 import {
+  FALA_MAXIMA_S,
   MAXIMO_DE_TURNOS,
   PERGUNTA_MAXIMO,
   PERGUNTA_MINIMO,
@@ -12,6 +13,17 @@ export function erroNaPergunta(pergunta: string): string | null {
     return `Resuma a pergunta em até ${PERGUNTA_MAXIMO} caracteres.`;
   return null;
 }
+
+const FRASES_DA_FALA: Record<string, string> = {
+  longo: `O áudio passou de ${FALA_MAXIMA_S / 60} minutos. Grave um mais curto.`,
+  sem_fala:
+    'Não entendi o que foi dito. Fale mais perto do microfone e tente de novo.',
+};
+
+/** O motivo da recusa (`MotivoDaFala` na API) em frase; o que não se conhece é áudio inválido. */
+export const fraseDaFala = (motivo: unknown): string =>
+  (typeof motivo === 'string' && FRASES_DA_FALA[motivo]) ||
+  'Não consegui abrir o áudio. Grave de novo ou escreva a pergunta.';
 
 const ehTurno = (t: unknown): t is Turno =>
   typeof t === 'object' &&

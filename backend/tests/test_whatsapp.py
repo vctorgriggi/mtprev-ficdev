@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.aplicacao import solicitacoes
 from plataforma.aplicacao.anexos import AnexoGuardado
+from plataforma.aplicacao.fala import MotivoDaFala
 from plataforma.armazenamento import ArmazenamentoLocal
 from plataforma.canais.whatsapp import textos
 from plataforma.canais.whatsapp.atendimento import Dependencias, atender, avisar
@@ -38,7 +39,14 @@ from plataforma.persistencia.sessao import fabrica_sessoes
 from plataforma.worker import entregar_resposta
 from tests.conftest import FilaFalsa
 from tests.test_complementacao import _aguardando_complementacao
-from tests.test_orientacao import RESPOSTA, CotaFalsa, OrientadorFalso
+from tests.test_orientacao import (
+    RESPOSTA,
+    CotaFalsa,
+    OrientadorFalso,
+    TranscritorDeFala,
+    _orientacao,
+    _wav,
+)
 from tests.test_revisao import _aguardando_revisao, _revisar
 from tests.test_segurado import _entrar
 
@@ -155,6 +163,7 @@ class Canal:
         self.memoria = MemoriaLocal()
         self.orientador = OrientadorFalso()
         self.cota = CotaFalsa()
+        self.transcritor = TranscritorDeFala()
         self.d = Dependencias(
             sessoes=fabrica_sessoes(),
             evolution=self.evolution,
@@ -164,6 +173,7 @@ class Canal:
             orientador=self.orientador,
             cota=self.cota,
             cfg=_cfg(),
+            transcritor=self.transcritor,
         )
         self._contador = 0
 
@@ -396,7 +406,7 @@ async def test_cota_por_numero(canal: Canal) -> None:
 async def test_imagem_e_mensagem_longa(canal: Canal) -> None:
     msg = MensagemRecebida(id="IMG", jid=JID, tipo=TipoMensagem.OUTRO)
     assert await atender(msg, canal.d) == "nao_suportado"
-    assert await canal.texto("a" * 601) == "longa"
+    assert await canal.texto("a" * 2001) == "longa"
 
 
 # ── Andamento com protocolo e código, e o aviso ──────────────────────────────────────────────
@@ -640,7 +650,7 @@ async def test_jid_e_o_que_o_whatsapp_devolve() -> None:
 
 
 async def test_arquivo_sem_protocolo_conferido(canal: Canal) -> None:
-    assert await canal.arquivo(AUDIO) == "sem_protocolo"
+    assert await canal.arquivo(b"a,b\n1,2\n", nome="vinculo.csv") == "sem_protocolo"
     assert canal.ultima == textos.SEM_PROTOCOLO
 
 
@@ -649,7 +659,39 @@ async def test_arquivo_para_pedido_que_nao_espera(
 ) -> None:
     criada = await _aguardando_revisao(cliente, sessao)
     await canal.texto(f"{criada['protocolo']} {criada['codigo_acompanhamento']}")
-    assert await canal.arquivo(AUDIO) == "nao_espera"
+    assert await canal.arquivo(b"a,b\n1,2\n", nome="vinculo.csv") == "nao_espera"
+
+
+async def test_audio_e_uma_pergunta_falada(canal: Canal) -> None:
+    canal.transcritor.texto = "Meu CPF é 123.456.789-00. Quanto demora a pensão?"
+    assert await canal.arquivo(_wav(1)) == "respondida"
+    ouvi, resposta = [t for _, t in canal.evolution.enviadas[-2:]]
+    assert ouvi == "🎤 Entendi: _Meu CPF é [CPF]. Quanto demora a pensão?_"
+    assert resposta.startswith(RESPOSTA)
+    assert canal.orientador.consultas[-1].pergunta == "Meu CPF é [CPF]. Quanto demora a pensão?"
+
+
+async def test_sair_falado_apaga_a_conversa(canal: Canal) -> None:
+    canal.transcritor.texto = "Sair."
+    assert await canal.arquivo(_wav(1)) == "saiu"
+
+
+async def test_audio_que_nao_se_entende_pede_outro(canal: Canal) -> None:
+    assert await canal.arquivo(_wav(125)) == "audio_nao_entendido"
+    assert canal.ultima == textos.FALA_RECUSADA[MotivoDaFala.LONGO]
+    canal.transcritor.erro = True
+    assert await canal.arquivo(_wav(1)) == "audio_nao_entendido"
+    assert canal.ultima == textos.SEM_OUVIDO
+    canal.d.transcritor = None
+    assert await canal.arquivo(_wav(1)) == "audio_nao_entendido"
+    assert canal.orientador.consultas == []
+
+
+async def test_pedido_guia_e_leva_ao_formulario_do_servico(canal: Canal) -> None:
+    canal.orientador.orientacao = _orientacao(assunto="pedido")
+    assert await canal.texto("Quero dar entrada na pensão do meu marido") == "pedido"
+    assert canal.ultima.startswith(RESPOSTA) and "*Com base em*" in canal.ultima
+    assert canal.ultima.endswith("/solicitar?servico=MTP03")
 
 
 async def test_complementacao_junta_os_arquivos_e_envia_no_pronto(

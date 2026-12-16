@@ -1,5 +1,6 @@
 """O atendimento de uma mensagem do WhatsApp, no worker: o mesmo chatbot do site, a consulta de
-pedido com protocolo e código, e a complementação por áudio e documento.
+pedido com protocolo e código, e a complementação por áudio e documento. O áudio que não é de
+uma complementação é uma pergunta falada: vira texto e segue como a escrita.
 
 O canal não ganha poder nenhum que o site não tenha. A orientação passa pela mesma máscara e pela
 mesma barreira (`agente.orientar.responder`); o pedido só aparece com protocolo e código, com a
@@ -21,6 +22,7 @@ from plataforma.api.fila import Fila
 from plataforma.api.rotas.solicitacoes import montar_andamento
 from plataforma.aplicacao import anexos, limites, revisao, solicitacoes
 from plataforma.aplicacao.catalogo import carregar_catalogo
+from plataforma.aplicacao.fala import FalaRecusada, entender
 from plataforma.armazenamento import Armazenamento
 from plataforma.auditoria.registro import auditar
 from plataforma.canais.whatsapp import textos
@@ -31,7 +33,9 @@ from plataforma.canais.whatsapp.mensagens import MensagemRecebida, TipoMensagem
 from plataforma.config import configuracao
 from plataforma.contratos.anexos import MotivoRecusa
 from plataforma.contratos.enums import EtapaPublica, SituacaoSolicitacao, TipoAtor
-from plataforma.contratos.orientacao import ConsultaOrientacao
+from plataforma.contratos.orientacao import PERGUNTA_MAXIMA, ConsultaOrientacao
+from plataforma.ingestao.audio import TranscritorAudio
+from plataforma.nucleo.minimizacao import mascarar
 from plataforma.nucleo.quantidades import sem_acento
 
 log = logging.getLogger(__name__)
@@ -55,6 +59,7 @@ class Dependencias:
     orientador: Orientador | None
     cota: Cota
     cfg: ConfigWhatsApp
+    transcritor: TranscritorAudio | None = None
 
 
 def _comando(texto: str) -> str:
@@ -67,11 +72,16 @@ async def atender(msg: MensagemRecebida, d: Dependencias) -> str:
     if not await d.cota.consumir(f"whatsapp:{numero}"):
         await d.evolution.enviar_texto(msg.jid, textos.MUITAS)
         return "cota"
-    comando = _comando(msg.texto)
-    saudacao = msg.tipo is TipoMensagem.TEXTO and comando in _SAUDACOES
     # O aviso de que o número é um teste vem antes de tudo, numa mensagem só dele.
     if await d.memoria.primeiro_contato(msg.jid):
         await d.evolution.enviar_texto(msg.jid, textos.AVISO)
+    if msg.tipo is TipoMensagem.AUDIO and not await _espera_arquivo(msg.jid, d):
+        if (falado := await _ouvir(msg, d)) is None:
+            return "audio_nao_entendido"
+        # Daqui em diante o áudio é uma mensagem escrita: pergunta, saudação ou SAIR.
+        msg = msg.model_copy(update={"tipo": TipoMensagem.TEXTO, "texto": falado})
+    comando = _comando(msg.texto)
+    saudacao = msg.tipo is TipoMensagem.TEXTO and comando in _SAUDACOES
     if msg.tipo is TipoMensagem.TEXTO and comando in _SAIR:
         await d.memoria.esquecer(msg.jid)
         await d.evolution.enviar_texto(msg.jid, textos.SAIU)
@@ -92,8 +102,38 @@ async def atender(msg: MensagemRecebida, d: Dependencias) -> str:
     return await _orientar(msg.jid, msg.texto.strip(), d)
 
 
+async def _espera_arquivo(jid: str, d: Dependencias) -> bool:
+    """Com um pedido conferido que espera complementação, o áudio é parte da resposta a ele."""
+    protocolo = await d.memoria.protocolo(jid)
+    if protocolo is None:
+        return False
+    async with d.sessoes() as sessao:
+        return await _esperando(sessao, protocolo)
+
+
+async def _ouvir(msg: MensagemRecebida, d: Dependencias) -> str | None:
+    """O que a pessoa falou, repetido a ela: se a transcrição errou, ela vê antes da resposta."""
+    if d.transcritor is None:
+        await d.evolution.enviar_texto(msg.jid, textos.SEM_OUVIDO)
+        return None
+    assert msg.midia is not None
+    try:
+        conteudo = await d.evolution.baixar_midia(msg.midia)
+        falado = await entender("audio-whatsapp.ogg", conteudo, d.transcritor)
+    except FalaRecusada as recusa:
+        await d.evolution.enviar_texto(msg.jid, textos.FALA_RECUSADA[recusa.motivo])
+        return None
+    except Exception:
+        # Evolution ou transcrição fora do ar: a pessoa recebe o aviso, o log guarda a causa.
+        log.exception("whatsapp: falha ao ouvir o áudio")
+        await d.evolution.enviar_texto(msg.jid, textos.SEM_OUVIDO)
+        return None
+    await d.evolution.enviar_texto(msg.jid, textos.ouvi(mascarar(falado)))
+    return falado
+
+
 async def _orientar(jid: str, pergunta: str, d: Dependencias) -> str:
-    if len(pergunta) > 600:
+    if len(pergunta) > PERGUNTA_MAXIMA:
         await d.evolution.enviar_texto(jid, textos.LONGA)
         return "longa"
     if d.orientador is None:

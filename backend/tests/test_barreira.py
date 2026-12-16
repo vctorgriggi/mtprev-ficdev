@@ -6,6 +6,7 @@ from plataforma.nucleo.barreira import (
     CampoLido,
     Citacao,
     Evidencia,
+    guia_do_pedido,
     orientacao_ao_cidadao,
     verificar,
 )
@@ -246,3 +247,19 @@ def test_o_chatbot_nao_decide_nem_se_passa_por_pessoa(resposta: str) -> None:
 )
 def test_orientacao_sobre_a_regra_passa(resposta: str) -> None:
     assert orientacao_ao_cidadao(resposta) == []
+
+
+def test_decisao_com_palavras_no_meio_nao_passa() -> None:
+    assert orientacao_ao_cidadao("Seu pedido foi registrado e aprovado.") != []
+
+
+@pytest.mark.parametrize(
+    "resposta",
+    ["Registrei o seu pedido.", "O pedido já foi enviado.", "Solicitação protocolada: aguarde."],
+)
+def test_guia_nao_diz_que_o_pedido_foi_feito(resposta: str) -> None:
+    assert guia_do_pedido(resposta) != []
+
+
+def test_guia_que_explica_o_que_separar_passa() -> None:
+    assert guia_do_pedido("Para fazer o pedido, separe:\n- Requerimento assinado") == []

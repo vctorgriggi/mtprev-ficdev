@@ -20,8 +20,10 @@ O n8n pode ficar no meio das duas pontas, ligado por variável: `infra/n8n/READM
 | --- | --- |
 | Oi, bom dia, menu, ajuda (primeira mensagem) | Apresenta o que sabe fazer, sem chamar o modelo |
 | Uma pergunta | O mesmo `agente.orientar.responder` do site: máscara, barreira, fontes como links |
+| Quer fazer um pedido | Explica quem pode, o que separar e o prazo, e manda o link do formulário já no serviço |
+| Um áudio | Transcreve, repete o que entendeu e trata como mensagem escrita |
 | Protocolo e código (`MTP-2026-000123 ABCD-EF23`) | A mesma conferência do site, com a mesma trava de tentativas; mostra a etapa e passa a avisar |
-| Áudio ou documento, depois de conferir o protocolo | Valida como no site e guarda; nada sai antes do PRONTO |
+| Documento, ou áudio com um pedido conferido que espera complementação | Valida como no site e guarda; nada sai antes do PRONTO |
 | PRONTO | Envia os arquivos pela mesma complementação do site; o pedido volta ao agente |
 | SAIR | Apaga a conversa, o protocolo conferido e os avisos deste número |
 
@@ -45,6 +47,8 @@ não aceita imagem.
   informado no site espera o envio por até uma hora, com o código, e some quando a mensagem sai.
 - O log guarda só o desfecho (`whatsapp: respondida`), nunca o número nem o texto.
 - A pergunta vai ao modelo com a mesma máscara do site: CPF, e-mail e telefone viram marcadores.
+- O áudio de uma pergunta não é guardado, mas vai inteiro à transcrição da OpenAI: o que a pessoa
+  falar, dado pessoal inclusive, só é mascarado depois, no texto.
 - A conversa vale por 30 minutos (`WHATSAPP_MEMORIA_S`).
 
 ## Testar sem celular: o simulador

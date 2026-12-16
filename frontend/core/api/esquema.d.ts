@@ -367,6 +367,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orientacao/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ouvir Pergunta
+         * @description O que a pessoa falou, em texto, para ela perguntar sem digitar. A 422 traz o motivo
+         *     (`MotivoDaFala`) em `detail`.
+         */
+        post: operations["ouvir_pergunta_orientacao_audio_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orientacao/painel": {
         parameters: {
             query?: never;
@@ -942,6 +963,14 @@ export interface components {
              * Format: binary
              */
             arquivo: string;
+        };
+        /** Body_ouvir_pergunta_orientacao_audio_post */
+        Body_ouvir_pergunta_orientacao_audio_post: {
+            /**
+             * Audio
+             * Format: binary
+             */
+            audio: string;
         };
         /** CadastroDoSolicitante */
         CadastroDoSolicitante: {
@@ -1784,6 +1813,11 @@ export interface components {
          * @enum {string}
          */
         Perfil: "atendente" | "analista_beneficios" | "analista_gestao" | "gestor" | "curador_acervo" | "auditor" | "admin" | "coringa";
+        /** PerguntaFalada */
+        PerguntaFalada: {
+            /** Texto */
+            texto: string;
+        };
         /** Provento */
         Provento: {
             /**
@@ -3028,6 +3062,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RespostaOrientacao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ouvir_pergunta_orientacao_audio_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-forwarded-for"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_ouvir_pergunta_orientacao_audio_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerguntaFalada"];
                 };
             };
             /** @description Validation Error */

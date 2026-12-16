@@ -41,7 +41,7 @@ A rodada de 2026-12-13 passou 452 testes da API, 19 do dashboard e 147 do site e
 | Chatbot (orientador): responde dúvidas com trechos do acervo | `gpt-6-luna` | Mesma barreira; abstenção quando não há base ou há conflito; texto fixo para andamento, pedido e risco de vida; não comunica decisão |
 | Relatório gerencial: redige a minuta a partir dos quadros calculados | `gpt-6-luna` | Conferência dos números contra os quadros e de afirmações de causa; reprovação impede publicação |
 | Busca do acervo (RAG) | `text-embedding-3-large`, 1536 dimensões | Só documento do manifesto, indexado com o modelo atual e não suspenso pelo curador |
-| Transcrição de áudio dos anexos | `gpt-4o-mini-transcribe` e variantes | O texto transcrito passa pela mesma minimização antes do agente |
+| Transcrição de áudio dos anexos e das perguntas faladas | `gpt-4o-mini-transcribe` e variantes | O texto transcrito passa pela mesma minimização antes do agente |
 | Resposta em voz na área do segurado | `gpt-4o-mini-tts` | Lê só a resposta já aprovada |
 | OCR de PDF digitalizado | Tesseract, local, por padrão | Provedores em nuvem são opcionais e configuráveis |
 

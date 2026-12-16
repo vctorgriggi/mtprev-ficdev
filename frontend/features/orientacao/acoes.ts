@@ -2,9 +2,13 @@
 
 import { headers } from 'next/headers';
 
-import { consultarAssistenteDoPainel, perguntarAoAssistente } from './api';
+import {
+  consultarAssistenteDoPainel,
+  perguntarAoAssistente,
+  transcreverPergunta,
+} from './api';
 import type { Orientacao } from './tipos';
-import { erroNaPergunta, historicoValido } from './validacao';
+import { erroNaPergunta, fraseDaFala, historicoValido } from './validacao';
 
 export type RespostaChat =
   { ok: true; orientacao: Orientacao } | { ok: false; erro: string };
@@ -30,6 +34,29 @@ export async function perguntar(
       r.falha.tipo === 'muitas_tentativas'
         ? 'Você fez muitas perguntas seguidas. Espere alguns minutos e tente de novo.'
         : r.falha.mensagem,
+  };
+}
+
+/** A pergunta falada, em texto; quem chama a envia como uma pergunta digitada. */
+export async function ouvirPergunta(
+  form: FormData,
+): Promise<{ ok: true; texto: string } | { ok: false; erro: string }> {
+  const audio = form.get('audio');
+  if (!(audio instanceof File) || audio.size === 0)
+    return { ok: false, erro: fraseDaFala('invalido') };
+  const r = await transcreverPergunta(
+    audio,
+    (await headers()).get('x-forwarded-for'),
+  );
+  if (r.ok) return { ok: true, texto: r.dados };
+  if (r.falha.tipo === 'invalido')
+    return { ok: false, erro: fraseDaFala(r.falha.detalhe) };
+  return {
+    ok: false,
+    erro:
+      r.falha.tipo === 'muitas_tentativas'
+        ? 'Foram muitos áudios seguidos. Espere alguns minutos ou escreva a pergunta.'
+        : 'Não consegui ouvir o seu áudio agora. Escreva a pergunta ou tente de novo em alguns minutos.',
   };
 }
 

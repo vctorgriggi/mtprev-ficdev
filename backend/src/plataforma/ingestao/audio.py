@@ -96,8 +96,9 @@ async def converter_audio(
     *,
     extensao_entrada: str,
     formato_saida: Literal["mp3", "wav"] = "mp3",
+    maximo_s: float | None = None,
 ) -> bytes:
-    """Converte áudio para MP3 ou WAV mono 16kHz usando `ffmpeg`."""
+    """Converte áudio para MP3 ou WAV mono 16kHz usando `ffmpeg`, até `maximo_s` segundos."""
     if not ffmpeg_disponivel():
         raise RuntimeError("ffmpeg não encontrado no sistema")
     ext = extensao_entrada if extensao_entrada.startswith(".") else f".{extensao_entrada}"
@@ -114,6 +115,7 @@ async def converter_audio(
             "1",
             "-ar",
             "16000",
+            *(("-t", str(maximo_s)) if maximo_s is not None else ()),
             str(saida),
         )
         return saida.read_bytes()

@@ -26,6 +26,7 @@ import { AvatarAssistente } from './avatar-assistente';
 import { FormularioComplementacao } from './complementacao';
 import { ConsultaPedido } from './consulta-pedido';
 import { PedidoNaConversa, type ServicoDoPedido } from './pedido-na-conversa';
+import { PerguntaFalada } from './pergunta-falada';
 
 /** O formulário do pedido para onde a conversa manda: o da conta, se ela corre dentro da área. */
 function useFormularioDoPedido(): (codigo?: string) => string {
@@ -207,7 +208,7 @@ function Resposta({
   /** O que a pessoa escreveu até esta resposta: o começo do texto do pedido. */
   palavras: string;
 }) {
-  const [pedindo, setPedindo] = useState(orientacao.situacao === 'pedido');
+  const [pedindo, setPedindo] = useState(false);
   const [consultando, setConsultando] = useState(
     orientacao.situacao === 'andamento',
   );
@@ -250,7 +251,18 @@ function Resposta({
         </div>
       ) : (
         <div className="mt-4 flex flex-wrap gap-3 empty:hidden">
-          {orientacao.situacao === 'pedido' ? (
+          {orientacao.situacao === 'pedido' && comCatalogo ? (
+            <button
+              type="button"
+              onClick={() => {
+                setPeloBotao(true);
+                setPedindo(true);
+              }}
+              className={classeBotao()}
+            >
+              Começar o pedido
+            </button>
+          ) : orientacao.situacao === 'pedido' ? (
             // Sem o catálogo, o cartão não sabe os serviços: o pedido segue pelo formulário.
             <Link href={formulario(servico?.codigo)} className={classeBotao()}>
               Abrir o formulário do pedido
@@ -409,8 +421,8 @@ export function Conversa({
       </label>
       <p id={`${id}-dica`} className={DICA}>
         {compacta
-          ? 'Não informe CPF, telefone nem outros dados pessoais.'
-          : 'Não informe CPF, telefone nem outros dados pessoais: para tirar dúvidas, eles não são necessários.'}
+          ? 'Escreva ou fale. Não informe CPF, telefone nem outros dados pessoais.'
+          : 'Escreva ou fale, como preferir. Não informe CPF, telefone nem outros dados pessoais: para tirar dúvidas, eles não são necessários.'}
       </p>
       <textarea
         id={`${id}-pergunta`}
@@ -437,13 +449,18 @@ export function Conversa({
           {erro}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={pensando}
-        className={`mt-3 ${classeBotao()}`}
-      >
-        {pensando ? 'Aguarde…' : 'Perguntar'}
-      </button>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <button type="submit" disabled={pensando} className={classeBotao()}>
+          {pensando ? 'Aguarde…' : 'Perguntar'}
+        </button>
+        <PerguntaFalada
+          ocupado={pensando}
+          // O que já estava escrito vai junto: falar não apaga o rascunho.
+          aoEntender={(falado) =>
+            enviar([pergunta.trim(), falado].filter(Boolean).join('\n'))
+          }
+        />
+      </div>
     </form>
   );
 
