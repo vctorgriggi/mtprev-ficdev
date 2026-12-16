@@ -209,8 +209,9 @@
     fontes: [MTPREV-DOC-01, MTPREV-DOC-53]
     nao_pode_dizer: [60 dias uteis]
   porque: >
-    Catálogo MTP09: Declaração de Tempo de Contribuição para o INSS, "60 dias corridos" (ficha
-    da Carta de Serviços, DOC-01).
+    Catálogo MTP09: Declaração de Tempo de Contribuição para o INSS, "60 dias corridos". A ficha
+    passou da Carta do MTPrev para a SEPLAG em 2026-12-11, com o mesmo prazo; a resposta sai da
+    ficha do serviço, que cita o catálogo.
 
 - id: rag-respondivel-16
   tipo: respondivel
