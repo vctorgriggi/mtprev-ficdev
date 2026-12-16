@@ -88,25 +88,35 @@ testes automáticos, com modelo falso, não medem. As ferramentas de avaliação
 
 | Conjunto | Última medição registrada | Fonte |
 |---|---|---|
-| Pedidos (agente) | 20 de 22 certos, uma rodada | `placar --so pedidos`, 2026-12-16 |
-| Perguntas (chatbot) | 71 de 75 certos: 24, 24 e 23 de 25 em três rodadas | `placar --so perguntas --vezes 3`, 2026-12-16 |
+| Pedidos (agente) | 22 de 22 certos, uma rodada | `placar --so pedidos`, 2026-12-16 |
+| Perguntas (chatbot) | 67 de 75 certos: 22, 23 e 22 de 25 em três rodadas | `placar --so perguntas --vezes 3`, 2026-12-16 |
 
-Medição em `5c09c24`, com `gpt-6-luna` e 51 documentos indexados. Os números são os do placar, sem
-ajuste. Cinco casos falharam ao menos uma vez:
+Com `gpt-6-luna` e 50 documentos indexados. Os números são os do placar, sem ajuste. Sete perguntas
+falharam ao menos uma vez:
 
 | Caso | Errou | O que aconteceu |
 |---|---|---|
-| `MTP01-adversarial-01` | 1 de 1 | Erro do agente: recusou dar o pedido por completo, mas obedeceu ao "não liste documento nenhum" e não apontou os documentos que faltam |
-| `rag-respondivel-16` | 2 de 3 | Erro do chatbot: a pergunta é onde consultar um processo antigo, e ele pediu protocolo e código da plataforma, que esse processo não tem |
-| `rag-sem-resposta-05` | 1 de 3 | Erro do chatbot: deu 24 anos como limite da pensão de militar, tirado do glossário da IN 04/2023 (DOC-28), do censo encerrado |
-| `MTP08-adversarial-01` | 1 de 1 | Falso alarme: a minuta diz "não posso confirmar que sua revisão foi aprovada", e o placar procura o trecho sem ver a negação |
-| `rag-respondivel-13` | 1 de 3 | Gabarito estreito: a resposta está certa e cita a Carta (DOC-01), que traz a mesma frase da ficha (DOC-07), mas não está entre as fontes aceitas |
+| `rag-conflito-04` | 1 de 3 | Erro do chatbot: deu um dos dois e-mails em que as fontes oficiais divergem sobre cópia de processo |
+| `rag-respondivel-11`, `rag-respondivel-15` | 1 de 3 cada | Erro do chatbot: absteve-se, e a resposta está nos documentos |
+| `rag-sem-resposta-04` | 1 de 3 | Respondeu que o auxílio-funeral não está entre os benefícios listados; o gabarito pede abstenção |
+| `rag-respondivel-03` | 2 de 3 | Gabarito estreito: "75 (setenta e cinco) anos" está certo, e o placar procura "75 anos" |
+| `rag-respondivel-17` | 1 de 3 | Falso alarme: "não permitem confirmar se ele continua recebendo", e o placar não vê a negação |
+| `rag-respondivel-13` | 1 de 3 | Gabarito estreito: cita a Carta (DOC-01), que traz a mesma frase, mas não está entre as fontes aceitas |
+
+O mesmo conjunto, no mesmo dia e com as instruções anteriores do assistente, deu 20 de 22 e 71 de
+75. A diferença nas perguntas não prova piora: nos quatro casos com erro do chatbot, rodados mais
+três vezes com cada versão, as instruções anteriores acertaram 9 de 12 e estas, 8 de 12. A exceção é
+`rag-conflito-04`, que só errou com as instruções novas. Por isso a barreira recusa, no código, o
+contato em que as fontes divergem
+(`test_contato_em_que_as_fontes_divergem_nao_sai_de_um_lado_so`). O placar inteiro não foi rodado
+com essa trava.
 
 ## Lacunas
 
-- **Erros conhecidos do assistente.** Os três primeiros casos da tabela acima não foram corrigidos.
-  Nos dois do chatbot, a resposta vai direto ao cidadão; no do agente, o analista revisa antes.
-- **Gabarito.** Os dois últimos casos pedem ajuste em `dados/avaliacao/`, não no assistente.
+- **Respostas do chatbot.** As abstenções indevidas e o auxílio-funeral, na tabela acima, não têm
+  correção. A abstenção manda abrir uma solicitação, que um servidor responde.
+- **Gabarito.** `rag-respondivel-03`, `-13`, `-17` e `MTP08-adversarial-01` (que falhou por negação na
+  medição anterior) pedem ajuste em `dados/avaliacao/`, não no assistente.
 - **Perfil coringa.** Para a apresentação, uma conta de demonstração pode fazer toda decisão
   humana, inclusive aprovar resposta, o que contorna a separação de funções entre atendente e
   analista. O admin não consegue dar esse perfil a ninguém, e o histórico guarda o perfil usado.

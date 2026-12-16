@@ -13,8 +13,8 @@ O mesmo vale para o relatório gerencial, que o `analista_gestao` aprova.
 
 O custo de operação é baixo: centavos de dólar por dezena de atendimentos, com teto diário
 imposto pelo código. As limitações principais são de dados (a base operacional é sintética e
-parte do acervo não entra na busca) e de avaliação (três erros conhecidos do assistente, na seção
-5). O risco principal é a dependência de um provedor externo de modelos, que recebe o texto
+parte do acervo não entra na busca) e de avaliação (o chatbot ainda se abstém onde poderia
+responder, na seção 5). O risco principal é a dependência de um provedor externo de modelos, que recebe o texto
 do cidadão sem CPF, e-mail e telefone, mas com nomes.
 
 ## 2. O que foi construído
@@ -57,11 +57,11 @@ plataforma.agente.placar`) compara a saída com o gabarito.
 
 | Conjunto | Última medição | Fonte |
 |---|---|---|
-| Pedidos | 20 de 22 certos em uma rodada | 2026-12-16, `gpt-6-luna`, commit `5c09c24` |
-| Chatbot | 71 de 75 certos em três rodadas das 25 perguntas (24, 24 e 23) | idem |
+| Pedidos | 22 de 22 certos em uma rodada | 2026-12-16, `gpt-6-luna` |
+| Chatbot | 67 de 75 certos em três rodadas das 25 perguntas (22, 23 e 22) | idem |
 
-Cinco casos falharam ao menos uma vez. Lidos um a um, três são erros do assistente (seção 5) e dois
-são do gabarito; o número acima não foi ajustado. A [matriz de
+Sete perguntas falharam ao menos uma vez. Lidas uma a uma, quatro são do chatbot e três são do
+gabarito; o número acima não foi ajustado. A [matriz de
 testes](matriz-de-testes.md#avaliação-contra-o-modelo) traz cada caso.
 
 ### 3.3 No desenvolvimento
@@ -92,8 +92,8 @@ Tabela Standard da OpenAI, em US$ por milhão de tokens, consultada em 2026-12-0
 
 | O que | Consumo registrado | Custo estimado | Conta |
 |---|---|---|---|
-| Chatbot, três rodadas do placar | 77 chamadas; 791.403 tokens de entrada e 41.803 de saída (2026-12-16) | US$ 0,100 nas três, cerca de US$ 0,0013 por chamada | 791.403 × 0,10 + 41.803 × 0,50, por milhão, sem desconto de cache |
-| Agente de pedidos, rodada do placar | 25 chamadas; 250.699 tokens de entrada e 44.650 de saída (2026-12-16) | US$ 0,047 na rodada, cerca de US$ 0,0019 por chamada | 250.699 × 0,10 + 44.650 × 0,50, por milhão |
+| Chatbot, três rodadas do placar | 81 chamadas; 857.590 tokens de entrada e 43.863 de saída (2026-12-16) | US$ 0,108 nas três, cerca de US$ 0,0013 por chamada | 857.590 × 0,10 + 43.863 × 0,50, por milhão, sem desconto de cache |
+| Agente de pedidos, rodada do placar | 25 chamadas; 199.561 tokens de entrada e 42.606 de saída (2026-12-16) | US$ 0,041 na rodada, cerca de US$ 0,0017 por chamada | 199.561 × 0,10 + 42.606 × 0,50, por milhão |
 | Indexar o acervo inteiro | 1.136.885 caracteres extraídos dos 48 documentos na busca | Cerca de US$ 0,05, uma vez por versão do acervo | Cerca de 3,5 caracteres por token e 17% de sobreposição entre trechos (200 de 1200) dão perto de 380 mil tokens × 0,13 por milhão |
 
 São estimativas a partir de medições registradas, não de fatura. O preço em cache reduz a entrada
@@ -158,12 +158,10 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 - Acessibilidade tem botão de tamanho de texto e tema, mas não tem teste automático.
 
 **Avaliação**
-- O chatbot às vezes responde a idade-limite da pensão de militar (uma em três rodadas), com base
-  no glossário de um censo encerrado; o certo é dizer que não há norma localizada.
-- Quem pergunta onde consultar um processo antigo recebe, na maioria das vezes (duas em três), o
-  pedido de protocolo e código da plataforma, que esse processo não tem.
-- O agente pode deixar de apontar os documentos que faltam quando o texto do pedido manda não
-  listá-los. O analista vê o pedido antes da resposta.
+- O chatbot às vezes se abstém quando a resposta está nos documentos (duas perguntas do conjunto,
+  uma em três rodadas cada).
+- O resultado varia de uma rodada para outra com as mesmas instruções: uma diferença de poucos
+  acertos entre duas medições não prova melhora nem piora.
 - Os pedidos foram medidos em uma rodada só: a variação entre rodadas, no conjunto atual, não é
   conhecida.
 
@@ -183,7 +181,7 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 
 ## 7. Próximos passos
 
-1. Corrigir os três erros do assistente (seção 5), ajustar o gabarito e rodar o placar de novo.
+1. Ajustar o gabarito, reduzir as abstenções indevidas do chatbot e rodar o placar de novo.
 2. Indexar os três PDFs só imagem com o OCR do acervo e trazer a LC 810/2024 pelo envio manual do
    painel.
 3. Agendar a reconferência do catálogo contra a Carta de Serviços.

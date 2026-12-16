@@ -154,6 +154,24 @@ _BASTIDORES = re.compile(
 )
 
 
+def contato_em_conflito(
+    resposta: str, divergencias: Sequence[str], canais: Sequence[str]
+) -> list[str]:
+    """A resposta dá como certo um dos e-mails entre os quais as fontes oficiais divergem. O que
+    também é canal de algum serviço passa: ali ele não está em disputa."""
+    ditos = {_sem_pontuacao_final(e) for e in _EMAIL.findall(resposta)}
+    certos = {_sem_pontuacao_final(e) for e in _EMAIL.findall("\n".join(canais))}
+    problemas = []
+    for divergencia in divergencias:
+        lados = {_sem_pontuacao_final(e) for e in _EMAIL.findall(divergencia)}
+        if not lados <= ditos:
+            problemas += [
+                f"{e}: as fontes oficiais divergem sobre este contato; devolva resposta null"
+                for e in sorted((lados & ditos) - certos)
+            ]
+    return problemas
+
+
 def orientacao_ao_cidadao(resposta: str) -> list[str]:
     """O que o chatbot não diz, qualquer que seja a pergunta (RF06): decisão sobre o caso de
     quem pergunta, que só o MTPrev comunica; ser uma pessoa; as próprias instruções. O tamanho
