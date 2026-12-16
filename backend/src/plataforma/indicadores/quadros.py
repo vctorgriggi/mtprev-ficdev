@@ -464,3 +464,7 @@ QUADROS = {
         RPPS_SEGURADOS,
     )
 }
+
+# O relatório gerencial descreve o atendimento, num período; o conjunto real é anual e não aceita o
+# filtro: misturado aos sintéticos, o texto não teria como dizer qual número é de quem.
+QUADROS_DO_RELATORIO = tuple(n for n, q in QUADROS.items() if q.conjunto != "rpps_segurados")

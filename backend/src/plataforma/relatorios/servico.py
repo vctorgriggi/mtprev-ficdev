@@ -21,7 +21,7 @@ from plataforma.contratos.enums import (
 )
 from plataforma.indicadores import consultas
 from plataforma.indicadores.esquemas import Filtros, Quadro
-from plataforma.indicadores.quadros import QUADROS
+from plataforma.indicadores.quadros import QUADROS_DO_RELATORIO
 from plataforma.persistencia.modelos import (
     RelatorioModelo,
     RelatorioRevisaoModelo,
@@ -83,8 +83,10 @@ async def _calcular(
     sessao: AsyncSession, filtros: Filtros, relatorio_id: int, geracao: str
 ) -> tuple[list[Quadro], str]:
     async with auditar("relatorio.calcular", relatorio_id=relatorio_id) as execucao:
-        quadros = [await consultas.calcular(sessao, nome, filtros) for nome in QUADROS]
-        versao = await consultas.versao_dos_dados(sessao, consultas.conjuntos_usados())
+        quadros = [await consultas.calcular(sessao, nome, filtros) for nome in QUADROS_DO_RELATORIO]
+        versao = await consultas.versao_dos_dados(
+            sessao, consultas.conjuntos_usados(QUADROS_DO_RELATORIO)
+        )
         execucao.resumo = {
             "geracao": geracao,
             "quadros": [q.titulo for q in quadros],

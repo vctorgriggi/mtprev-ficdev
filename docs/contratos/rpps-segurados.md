@@ -41,13 +41,17 @@ A coleta é manual por enquanto; o agendamento fica com o Apache Hop (#97).
 2. **Militares contam uma vez.** De 2025 em diante a API repete a mesma massa militar no plano
    previdenciário e no "mantidos pelo Tesouro"; a view fica com a do Tesouro.
 3. **A API não tem chave.** Duas linhas podem ter o mesmo exercício, órgão e categoria e contagens
-   diferentes: são grupos distintos. O `identificador` é o sha256 da linha inteira, e só a linha
-   idêntica conta como repetida.
+   diferentes: são grupos distintos. O `identificador` é o sha256 da linha sem `te_situacao`, o
+   andamento administrativo do envio, que muda sem mudar a massa; só a linha idêntica no resto
+   conta como repetida.
 4. **Sexo vazio conta zero.** O grupo só de homens vem com a contagem feminina nula.
 5. **Os planos mudaram em 2022.** Até 2021 havia um plano civil; desde então os civis se dividem em
    previdenciário e financeiro. O quadro soma os dois.
 6. **Lacuna da origem:** o DRAA de 2016 não traz pensionistas militares; o quadro mostra zero, que
    é o que a API declara, não uma conta nossa.
+
+O relatório gerencial não usa este quadro: descreve o atendimento, num período, e estes números são
+anuais.
 
 ## Conferência
 

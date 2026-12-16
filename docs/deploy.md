@@ -67,6 +67,8 @@ Endereço: https://mtprev.ficdev.tech (registro A para o IP da VPS).
    docker compose -f compose.producao.yaml exec api python -m plataforma.acervo indexar
    docker compose -f compose.producao.yaml exec api python -m plataforma.fila_demo
    docker compose -f compose.producao.yaml exec api python -m plataforma.relatorios_demo
+   docker compose -f compose.producao.yaml exec api python -m plataforma.camadas coletar rpps_segurados
+   docker compose -f compose.producao.yaml exec api python -m plataforma.camadas refinar rpps_segurados
    ```
 
    A subida da API grava a massa sintética (`semear`): os segurados de que a fila precisa e os
@@ -86,6 +88,10 @@ infra/implantar.sh root@mtprev.ficdev.tech
 
 O script copia o que está na `main` do GitHub (não a sua cópia local), apaga no servidor o que
 saiu do repositório (menos o `.env`) e reconstrói. As migrações rodam quando a API sobe.
+
+Mudou a curadoria do acervo (documento que entra ou sai da busca): reindexe com
+`... exec api python -m plataforma.acervo indexar`. O conjunto público real (`rpps_segurados`) só
+muda com uma coleta nova, pelos dois comandos de "Primeira vez".
 
 ## No dia a dia
 

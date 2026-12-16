@@ -89,6 +89,9 @@ def test_identificador_so_repete_na_linha_identica() -> None:
     # Mesma chave aparente, outro grupo: a API não tem chave própria, a contagem distingue.
     outra = RegistroRppsSegurados.model_validate(_linha(qt_grupo_masc=3))
     assert outra.identificador != a.identificador
+    # O andamento do envio muda depois; a massa é a mesma.
+    andou = RegistroRppsSegurados.model_validate(_linha(te_situacao="Aguardando envio"))
+    assert andou.identificador == a.identificador
 
 
 @pytest.mark.parametrize(
