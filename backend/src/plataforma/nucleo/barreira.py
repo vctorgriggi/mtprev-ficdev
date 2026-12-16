@@ -135,7 +135,7 @@ _SEGUNDA_PESSOA = re.compile(
     r"\b(?:voce|voces|seu|sua|seus|suas|teu|tua|(?:[dn]?[oa]s?|aos?|pel[oa]s?)\s+senhor(?:a|es|as)?)\b"
 )
 _DECISAO = re.compile(
-    r"\b(?:foi|foram|esta|estao|sera|serao|seria|ficou|ja esta)\s+(?:\w+\s+)?"
+    r"\b(?:foi|foram|esta|estao|sera|serao|seria|ficou|ja esta)\s+(?:\w+\s+){0,3}"
     r"(?:aprovad|deferid|concedid|negad|indeferid|homologad|cancelad|suspens|liberad)\w*"
     r"|\b(?:tem|tera|teria|possui|ja tem)\s+direito\b"
     r"|\b(?:vai|ira|deve|devera)\s+receber\b"
@@ -172,6 +172,21 @@ def orientacao_ao_cidadao(resposta: str) -> list[str]:
     if len(resposta.split()) > PALAVRAS_POR_RESPOSTA:
         problemas.append(f"resposta com mais de {PALAVRAS_POR_RESPOSTA} palavras")
     return problemas
+
+
+_JA_PEDIU = re.compile(
+    r"\b(?:registrei|abri|enviei|protocolei|encaminhei)\b"
+    r"|\b(?:pedido|solicitacao|requerimento)\s+(?:ja\s+)?(?:(?:foi|esta|ficou)\s+)?(?:ja\s+)?"
+    r"(?:registrad|abert|enviad|protocolad|encaminhad)[oa]\b"
+)
+
+
+def guia_do_pedido(resposta: str) -> list[str]:
+    """O guia explica o que separar; dizer que o pedido já foi feito deixaria a pessoa esperando
+    uma resposta que não vem. Quem registra é ela, no pedido que a tela abre."""
+    if achado := _JA_PEDIU.search(sem_acento(resposta)):
+        return [f'"{achado.group(0)}": nada foi registrado; quem faz o pedido é a pessoa']
+    return []
 
 
 PALAVRAS_POR_ESCLARECIMENTO = 40

@@ -43,10 +43,11 @@ export default function PaginaDuvidas() {
               encontra, diz que não sabe.
             </p>
             <p>
-              Ele não decide nada sobre benefícios. Para um caso seu, ele abre o
-              pedido aqui mesmo, com o que você escreveu: você confere e envia,
-              e um servidor do MTPrev analisa e responde. Para ver um pedido,
-              ele pede o protocolo e o código de acompanhamento.
+              Ele não decide nada sobre benefícios. Se você quer fazer um
+              pedido, conte o seu caso, por escrito ou por áudio: ele explica o
+              que separar e faz o pedido com você, passo a passo. Um servidor do
+              MTPrev analisa e responde. Para ver um pedido, ele pede o
+              protocolo e o código de acompanhamento.
             </p>
           </Aviso>
           <Suspense fallback={<div className="min-h-64" aria-busy="true" />}>

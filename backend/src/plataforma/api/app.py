@@ -26,6 +26,7 @@ from plataforma.canais.whatsapp.config import config_whatsapp
 from plataforma.canais.whatsapp.memoria import MemoriaRedis
 from plataforma.config import configuracao
 from plataforma.indicadores import rotas as indicadores_rotas
+from plataforma.ingestao.audio import transcritor_configurado
 from plataforma.logs import mostrar_logs
 from plataforma.relatorios import rotas as relatorios_rotas
 from plataforma.relatorios.minuta import redator_configurado
@@ -44,6 +45,14 @@ async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
         janela_s=cfg.orientacao_janela_s,
         por_dia=cfg.orientacao_por_dia,
     )
+    # À parte da cota das perguntas: quem fala gastaria duas por pergunta.
+    app.state.cota_de_fala = CotaRedis(
+        redis,
+        "fala",
+        por_cliente=cfg.orientacao_por_cliente,
+        janela_s=cfg.orientacao_janela_s,
+        por_dia=cfg.orientacao_por_dia,
+    )
     app.state.cota_de_pedidos = CotaRedis(
         redis,
         "pedido",
@@ -54,6 +63,7 @@ async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
     # Sem chave da OpenAI a API sobe do mesmo jeito; só o chatbot responde 503.
     app.state.orientador = orientador_configurado() if cfg.openai_api_key else None
     app.state.consultor = orientador_configurado("consultor") if cfg.openai_api_key else None
+    app.state.transcritor = transcritor_configurado()
     app.state.locutor = locutor_configurado() if cfg.openai_api_key else None
     app.state.redator = redator_configurado() if cfg.openai_api_key else None
     if (cfg_whatsapp := config_whatsapp()).ligado:

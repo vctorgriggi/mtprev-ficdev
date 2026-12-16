@@ -1,6 +1,8 @@
 """O chatbot sem modelo: um orientador falso no lugar do Agno, e a barreira de verdade."""
 
+import io
 import logging
+import wave
 from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any, cast
 
@@ -18,12 +20,24 @@ from plataforma.agente.orientar import (
     ESCLARECER,
     FORA_DO_ESCOPO,
     PEDIDO,
+    PEDIDO_SEM_SERVICO,
     SEM_BASE,
+    guia_do_catalogo,
 )
 from plataforma.api.app import criar_app
 from plataforma.api.cota import CotaRedis
-from plataforma.api.dependencias import obter_consultor, obter_cota, obter_orientador
+from plataforma.api.dependencias import (
+    obter_consultor,
+    obter_cota,
+    obter_cota_de_fala,
+    obter_orientador,
+    obter_transcritor,
+)
+from plataforma.aplicacao.catalogo import carregar_catalogo
+from plataforma.canais.whatsapp.textos import ao_whatsapp
 from plataforma.contratos.enums import CodigoServico, Perfil
+from plataforma.contratos.orientacao import PERGUNTA_MAXIMA
+from plataforma.ingestao.contratos import ResultadoTranscricao
 from plataforma.logs import mostrar_logs
 from plataforma.nucleo.minimizacao import mascarar
 
@@ -291,14 +305,33 @@ async def test_andamento_e_fora_do_escopo_tem_texto_fixo(
     assert corpo["servico"] is None
 
 
-async def test_pedido_abre_o_formulario_com_o_servico_e_texto_fixo(
+async def test_pedido_guia_com_fonte_antes_de_comecar(
     chat: AsyncClient, falso: OrientadorFalso
 ) -> None:
-    # O modelo só aponta o serviço: o que ele escrever não chega, e nada é registrado aqui.
-    falso.orientacao = _orientacao(assunto="pedido", resposta="Pedido registrado e aprovado.")
+    falso.orientacao = _orientacao(assunto="pedido")
     corpo = await perguntar(chat, "Quero dar entrada na pensão do meu marido.")
-    assert (corpo["situacao"], corpo["resposta"], corpo["fontes"]) == ("pedido", PEDIDO, [])
+    assert (corpo["situacao"], corpo["resposta"]) == ("pedido", f"{RESPOSTA}\n\n{PEDIDO}")
+    assert [f["documento_id"] for f in corpo["fontes"]] == ["MTPREV-DOC-03"]
     assert corpo["servico"] == {"codigo": "MTP03", "nome": "Pensão por morte"}
+
+
+@pytest.mark.parametrize("resposta", ["Seu pedido foi registrado e aprovado.", None])
+async def test_guia_barrado_ou_ausente_vira_o_do_catalogo(
+    chat: AsyncClient, falso: OrientadorFalso, resposta: str | None
+) -> None:
+    falso.orientacao = _orientacao(assunto="pedido", resposta=resposta)
+    corpo = await perguntar(chat, "Quero dar entrada na pensão do meu marido.")
+    assert corpo["situacao"] == "pedido" and corpo["fontes"] == []
+    assert "aprovado" not in corpo["resposta"] and corpo["resposta"].endswith(PEDIDO)
+    assert "- Requerimento de pensão por morte" in corpo["resposta"]
+    assert "Prazo de resposta: Até 30 dias corridos" in corpo["resposta"]
+
+
+def test_guia_do_catalogo_cabe_num_turno_da_conversa() -> None:
+    # No WhatsApp a resposta volta como histórico, e o turno tem limite.
+    for servico in carregar_catalogo().servicos:
+        guia = f"{guia_do_catalogo(servico)}\n\n{ao_whatsapp('https://exemplo.test').pedido}"
+        assert len(guia) <= PERGUNTA_MAXIMA, servico.codigo
 
 
 async def test_pedido_sem_servico_deixa_a_escolha_para_o_formulario(
@@ -307,6 +340,66 @@ async def test_pedido_sem_servico_deixa_a_escolha_para_o_formulario(
     falso.orientacao = _orientacao(assunto="pedido", servico=None, resposta=None, fontes=[])
     corpo = await perguntar(chat, "Quero fazer um pedido.")
     assert (corpo["situacao"], corpo["servico"]) == ("pedido", None)
+    assert corpo["resposta"] == PEDIDO_SEM_SERVICO
+
+
+def _wav(segundos: float) -> bytes:
+    saida = io.BytesIO()
+    with wave.open(saida, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(8000)
+        w.writeframes(b"\x00\x00" * int(8000 * segundos))
+    return saida.getvalue()
+
+
+class TranscritorDeFala:
+    def __init__(self, texto: str = "Como peço a pensão?", erro: bool = False) -> None:
+        self.texto = texto
+        self.erro = erro
+        self.recebidos: list[str] = []
+
+    async def transcrever(
+        self, conteudo: bytes, *, nome_arquivo: str, idioma: str = "pt"
+    ) -> ResultadoTranscricao:
+        if self.erro:
+            raise RuntimeError("transcrição fora do ar")
+        self.recebidos.append(nome_arquivo)
+        return ResultadoTranscricao(texto=self.texto, modelo="falso", formato_saida="json")
+
+
+@pytest.mark.parametrize(
+    ("nome", "conteudo", "texto", "status", "esperado"),
+    [
+        ("fala.wav", _wav(1), "Como peço a pensão?", 200, {"texto": "Como peço a pensão?"}),
+        ("fala.wav", _wav(1), "  ", 422, {"detail": "sem_fala"}),
+        ("fala.wav", _wav(125), "longa", 422, {"detail": "longo"}),
+        ("fala.ogg", b"OggS" + b"\x00" * 60, "quebrado", 422, {"detail": "invalido"}),
+        ("tabela.csv", b"a,b\n1,2\n", "não é áudio", 422, {"detail": "invalido"}),
+    ],
+)
+async def test_pergunta_falada_vira_texto(
+    nome: str, conteudo: bytes, texto: str, status: int, esperado: dict[str, str]
+) -> None:
+    app = criar_app(ciclo=False)
+    app.dependency_overrides[obter_transcritor] = lambda: TranscritorDeFala(texto)
+    app.dependency_overrides[obter_cota_de_fala] = lambda: CotaFalsa()
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://teste") as c:
+        r = await c.post("/orientacao/audio", files={"audio": (nome, conteudo)})
+    assert (r.status_code, r.json()) == (status, esperado)
+
+
+@pytest.mark.parametrize(("livre", "erro", "status"), [(False, False, 429), (True, True, 503)])
+async def test_pergunta_falada_sem_cota_ou_sem_transcricao(
+    livre: bool, erro: bool, status: int
+) -> None:
+    app = criar_app(ciclo=False)
+    transcritor = TranscritorDeFala(erro=erro)
+    app.dependency_overrides[obter_transcritor] = lambda: transcritor
+    app.dependency_overrides[obter_cota_de_fala] = lambda: CotaFalsa(livre)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://teste") as c:
+        r = await c.post("/orientacao/audio", files={"audio": ("fala.wav", _wav(1))})
+    assert r.status_code == status and transcritor.recebidos == []
 
 
 @pytest.mark.parametrize(

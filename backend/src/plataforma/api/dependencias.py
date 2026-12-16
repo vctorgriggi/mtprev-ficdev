@@ -12,6 +12,7 @@ from plataforma.aplicacao import autenticacao, contas_segurado
 from plataforma.aplicacao.voz import Locutor
 from plataforma.armazenamento import Armazenamento, dos_anexos
 from plataforma.contratos.enums import Perfil, perfil_autoriza
+from plataforma.ingestao.audio import TranscritorAudio
 from plataforma.persistencia.modelos import SeguradoModelo, UsuarioModelo
 from plataforma.persistencia.sessao import obter_sessao
 
@@ -29,6 +30,17 @@ def obter_armazenamento() -> Armazenamento:
 
 def obter_cota(request: Request) -> Cota:
     return cast(Cota, request.app.state.cota)
+
+
+def obter_cota_de_fala(request: Request) -> Cota:
+    return cast(Cota, request.app.state.cota_de_fala)
+
+
+def obter_transcritor(request: Request) -> TranscritorAudio:
+    transcritor = cast(TranscritorAudio | None, getattr(request.app.state, "transcritor", None))
+    if transcritor is None:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "transcrição não configurada")
+    return transcritor
 
 
 def obter_cota_de_pedidos(request: Request) -> Cota:

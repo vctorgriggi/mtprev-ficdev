@@ -34,6 +34,8 @@ export interface Orientacao {
 
 // Os mesmos limites de `ConsultaOrientacao` na API.
 export const PERGUNTA_MINIMO = 2;
-export const PERGUNTA_MAXIMO = 600;
+export const PERGUNTA_MAXIMO = 2000;
 export const TURNO_MAXIMO = 2000;
 export const MAXIMO_DE_TURNOS = 6;
+// `fala_maxima_s` em `config.py` da API.
+export const FALA_MAXIMA_S = 120;

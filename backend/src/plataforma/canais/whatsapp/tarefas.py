@@ -21,6 +21,7 @@ from plataforma.canais.whatsapp.config import config_whatsapp
 from plataforma.canais.whatsapp.evolution import ClienteEvolution
 from plataforma.canais.whatsapp.memoria import MemoriaRedis
 from plataforma.config import configuracao
+from plataforma.ingestao.audio import transcritor_configurado
 from plataforma.persistencia.sessao import fabrica_sessoes
 
 log = logging.getLogger(__name__)
@@ -50,6 +51,7 @@ def dependencias(ctx: dict[str, Any]) -> Dependencias | None:
             por_dia=cfg.whatsapp_por_dia,
         ),
         cfg=cfg,
+        transcritor=transcritor_configurado(),
     )
     return ctx["whatsapp"]  # type: ignore[no-any-return]
 

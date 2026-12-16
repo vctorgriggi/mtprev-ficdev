@@ -66,6 +66,8 @@ class Configuracao(BaseSettings):
     orientacao_por_cliente: int = 20
     orientacao_janela_s: int = 600
     orientacao_por_dia: int = 1000
+    # A pergunta falada: dois minutos de fala cabem no limite da pergunta escrita.
+    fala_maxima_s: int = 120
     # Pedido do portal, sem login: cada um roda o agente.
     pedidos_por_cliente: int = 10
     pedidos_janela_s: int = 3600

@@ -8,21 +8,27 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 from plataforma.contratos.enums import CodigoServico
 
 MAXIMO_DE_TURNOS = 6
+# Cabem uns dois minutos de fala: quem pergunta por áudio conta a história inteira.
+PERGUNTA_MAXIMA = 2000
 
 
 class TurnoConversa(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     papel: Literal["cidadao", "assistente"]
-    texto: str = Field(min_length=1, max_length=2000)
+    texto: str = Field(min_length=1, max_length=PERGUNTA_MAXIMA)
 
 
 class ConsultaOrientacao(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    pergunta: str = Field(min_length=2, max_length=600)
+    pergunta: str = Field(min_length=2, max_length=PERGUNTA_MAXIMA)
     # Vem do navegador: o código não confia no que o "assistente" teria dito.
     historico: list[TurnoConversa] = Field(default_factory=list, max_length=MAXIMO_DE_TURNOS)
+
+
+class PerguntaFalada(BaseModel):
+    texto: str
 
 
 class SituacaoOrientacao(StrEnum):
@@ -30,7 +36,7 @@ class SituacaoOrientacao(StrEnum):
     SEM_BASE = "sem_base"  # nada nos documentos sustenta uma resposta
     ESCLARECIMENTO = "esclarecimento"  # pergunta de volta, quando a resposta depende do caso
     ANDAMENTO = "andamento"  # pergunta sobre um pedido: a tela consulta com protocolo e código
-    PEDIDO = "pedido"  # quer registrar um pedido: a tela abre o formulário na conversa
+    PEDIDO = "pedido"  # quer registrar um pedido: o que separar, e a tela oferece começar
     FORA_DO_ESCOPO = "fora_do_escopo"
     APOIO = "apoio"  # sinal de risco de vida: texto fixo com o CVV, sem chamar o modelo
 

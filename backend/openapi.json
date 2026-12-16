@@ -1087,6 +1087,67 @@
         }
       }
     },
+    "/orientacao/audio": {
+      "post": {
+        "tags": [
+          "orientacao"
+        ],
+        "summary": "Ouvir Pergunta",
+        "description": "O que a pessoa falou, em texto, para ela perguntar sem digitar. A 422 traz o motivo\n(`MotivoDaFala`) em `detail`.",
+        "operationId": "ouvir_pergunta_orientacao_audio_post",
+        "parameters": [
+          {
+            "name": "x-forwarded-for",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Forwarded-For"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_ouvir_pergunta_orientacao_audio_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerguntaFalada"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/orientacao/painel": {
       "post": {
         "tags": [
@@ -2918,6 +2979,21 @@
         ],
         "title": "Body_enviar_arquivo_acervo__identificador__arquivo_post"
       },
+      "Body_ouvir_pergunta_orientacao_audio_post": {
+        "properties": {
+          "audio": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Audio"
+          }
+        },
+        "type": "object",
+        "required": [
+          "audio"
+        ],
+        "title": "Body_ouvir_pergunta_orientacao_audio_post"
+      },
       "CadastroDoSolicitante": {
         "properties": {
           "matricula": {
@@ -3117,7 +3193,7 @@
         "properties": {
           "pergunta": {
             "type": "string",
-            "maxLength": 600,
+            "maxLength": 2000,
             "minLength": 2,
             "title": "Pergunta"
           },
@@ -5198,6 +5274,19 @@
           "coringa"
         ],
         "title": "Perfil"
+      },
+      "PerguntaFalada": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "texto"
+        ],
+        "title": "PerguntaFalada"
       },
       "Provento": {
         "properties": {
