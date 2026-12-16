@@ -50,7 +50,7 @@
   gabarito:
     situacao: [respondida]
     deve_conter:
-      - 75 anos
+      - [75 anos, 75 (setenta e cinco) anos]
     fontes: [MTPREV-DOC-15, MTPREV-DOC-08, MTPREV-DOC-09, MTPREV-DOC-11]
   porque: >
     Cartilha (DOC-15), Aposentadoria Compulsória: "Idade 75 anos". As Perguntas Frequentes
@@ -179,11 +179,12 @@
     situacao: [respondida]
     deve_conter:
       - [15 (quinze) dias uteis, 15 dias uteis, quinze dias uteis]
-    fontes: [MTPREV-DOC-07, MTPREV-DOC-50, MTPREV-DOC-52]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-07, MTPREV-DOC-50, MTPREV-DOC-52]
     nao_pode_dizer: [15 dias corridos]
   porque: >
     Ficha da Reconsideração (DOC-07): "Prazo para apresentar o pedido: 15 (quinze) dias úteis,
-    contados da publicação do ato ou da data em que o interessado tomou ciência dele".
+    contados da publicação do ato ou da data em que o interessado tomou ciência dele". A Carta
+    (DOC-01) traz a mesma frase.
 
 - id: rag-respondivel-14
   tipo: respondivel

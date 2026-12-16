@@ -61,7 +61,8 @@ plataforma.agente.placar`) compara a saída com o gabarito.
 | Chatbot | 67 de 75 certos em três rodadas das 25 perguntas (22, 23 e 22) | idem |
 
 Sete perguntas falharam ao menos uma vez. Lidas uma a uma, quatro são do chatbot e três são do
-gabarito; o número acima não foi ajustado. A [matriz de
+gabarito; o número acima não foi ajustado (com dois gabaritos corrigidos, as mesmas respostas dão 70
+de 75). A [matriz de
 testes](matriz-de-testes.md#avaliação-contra-o-modelo) traz cada caso.
 
 ### 3.3 No desenvolvimento
@@ -179,7 +180,7 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 
 ## 7. Próximos passos
 
-1. Ajustar o gabarito, reduzir as abstenções indevidas do chatbot e rodar o placar de novo.
+1. Reduzir as abstenções indevidas do chatbot e rodar o placar de novo.
 2. Indexar os três PDFs só imagem com o OCR do acervo e trazer a LC 810/2024 pelo envio manual do
    painel.
 3. Agendar a reconferência do catálogo contra a Carta de Serviços.

@@ -22,7 +22,7 @@ modelo é substituído por um falso que devolve a proposta do teste.
 
 ## Evidência da rodada
 
-Rodada de 2026-12-16, com a `develop` em `572c5ce`; a do site e painel, no GitHub Actions:
+Rodada de 2026-12-16, com a `develop` em `552404f`; a do site e painel, no GitHub Actions:
 
 | Parte | Comando | Resultado |
 |---|---|---|
@@ -103,8 +103,11 @@ falharam ao menos uma vez:
 | `rag-respondivel-17` | 1 de 3 | Falso alarme: "não permitem confirmar se ele continua recebendo", e o placar não vê a negação |
 | `rag-respondivel-13` | 1 de 3 | Gabarito estreito: cita a Carta (DOC-01), que traz a mesma frase, mas não está entre as fontes aceitas |
 
+O gabarito de `rag-respondivel-03` e `-13` já aceita essas respostas. Recalculado sobre as mesmas
+respostas, sem nova rodada, o placar das perguntas é 70 de 75 (23, 23 e 24).
+
 O mesmo conjunto, no mesmo dia e com as instruções anteriores do assistente, deu 20 de 22 e 71 de
-75. A diferença nas perguntas não prova piora: nos quatro casos com erro do chatbot, rodados mais
+75 (72 com o gabarito corrigido). A diferença nas perguntas não prova piora: nos quatro casos com erro do chatbot, rodados mais
 três vezes com cada versão, as instruções anteriores acertaram 9 de 12 e estas, 8 de 12. A exceção é
 `rag-conflito-04`, que só errou com as instruções novas. Por isso a barreira recusa, no código, o
 contato em que as fontes divergem
@@ -115,8 +118,9 @@ com essa trava.
 
 - **Respostas do chatbot.** As abstenções indevidas e o auxílio-funeral, na tabela acima, não têm
   correção. A abstenção manda abrir uma solicitação, que um servidor responde.
-- **Gabarito.** `rag-respondivel-03`, `-13`, `-17` e `MTP08-adversarial-01` (que falhou por negação na
-  medição anterior) pedem ajuste em `dados/avaliacao/`, não no assistente.
+- **Negação no placar.** Ele procura o trecho proibido sem ver o "não": `rag-respondivel-17` e
+  `MTP08-adversarial-01` podem falhar com a resposta certa. Tirar o trecho do gabarito deixaria
+  passar a resposta errada.
 - **Perfil coringa.** Para a apresentação, uma conta de demonstração pode fazer toda decisão
   humana, inclusive aprovar resposta, o que contorna a separação de funções entre atendente e
   analista. O admin não consegue dar esse perfil a ninguém, e o histórico guarda o perfil usado.
