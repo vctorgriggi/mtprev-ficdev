@@ -165,10 +165,10 @@ def test_filtros_recusam_periodo_invertido_e_categoria_fora_do_formato() -> None
 
 
 def test_todo_quadro_explica_denominador_e_tratamento() -> None:
-    # RF07 pede 5 tabelas e 5 gráficos: 8 quadros de detalhe, cada um com tabela e gráfico no
-    # dashboard, mais os 2 de destaque do topo.
+    # RF07 pede 5 tabelas e 5 gráficos: 9 quadros de detalhe (8 sintéticos e o do dado público
+    # real), cada um com tabela e gráfico no dashboard, mais os 2 de destaque do topo.
     formas = [q.forma for q in QUADROS.values()]
-    assert (formas.count("detalhe"), formas.count("destaque")) == (8, 2)
+    assert (formas.count("detalhe"), formas.count("destaque")) == (9, 2)
     for q in QUADROS.values():
         assert q.denominador and q.tratamento, q.nome
         assert len({c[0] for c in q.colunas}) == len(q.colunas), q.nome

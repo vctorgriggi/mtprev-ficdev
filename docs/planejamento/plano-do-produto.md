@@ -31,7 +31,7 @@ Os nomes seguem as unidades reais do Decreto 2.231/2026. O perfil é o que o có
 | `auditor` | UNISECI (controle interno) | Somente leitura: trilha por protocolo, execuções do agente, custos |
 | `admin` | — | Usuários e perfis |
 
-A aprovação de relatório não aprova solicitação individual (RF09). São perfis e tabelas diferentes, e o código impõe isso.
+A aprovação de relatório não aprova solicitação individual (RF09). São perfis e tabelas diferentes, e o código impõe isso. Quem escreve um texto não o aprova: a resposta reescrita e o relatório gerado ou editado esperam outra pessoa do mesmo perfil.
 
 ## 3. Fluxos
 
@@ -132,6 +132,10 @@ Os dados que alimentam dashboard e relatório passam por três schemas do mesmo 
 
 Dashboard e relatório leem só a `gold`. A base operacional (pedidos, estados, revisão) fica fora
 das camadas: o RF11 exige que a mudança de situação seja transação da aplicação.
+
+Conjuntos: `atendimentos` e `solicitacoes` são sintéticos (`plataforma.geradores`);
+`rpps_segurados` é dado público real, baixado da API CADPREV por
+`python -m plataforma.camadas coletar rpps_segurados` ([contrato](../contratos/rpps-segurados.md)).
 
 ### Ferramentas do curso: o que entra
 

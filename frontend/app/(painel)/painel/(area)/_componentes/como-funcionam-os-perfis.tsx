@@ -248,7 +248,8 @@ export function ComoFuncionamOsPerfis() {
           <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
             Cada conta do painel tem um perfil, definido pela administração.
             Nenhuma resposta vai ao solicitante sem a aprovação de alguém de{' '}
-            {ROTULO_PERFIL.analista_beneficios}. Ninguém altera a própria conta.
+            {ROTULO_PERFIL.analista_beneficios}, e ninguém aprova o texto que
+            escreveu. Ninguém altera a própria conta.
           </Typography>
           <Tabela />
           <Lista />

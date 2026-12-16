@@ -33,6 +33,7 @@ import {
   ROTULO_ACAO,
   ROTULO_ESTADO,
   ROTULO_SITUACAO_NO_INDICE,
+  ROTULO_VIGENCIA,
   TOM_ESTADO,
 } from '@/features/acervo/tipos';
 import { nomesDosServicos } from '@/features/servicos/api';
@@ -51,6 +52,18 @@ function Avisos({ f }: { f: FichaDoAcervo }) {
         Suspenso: o agente não usa este documento. O índice continua guardado.
       </Alert>,
     );
+  if (f.estado.foraDeVigencia) {
+    const { situacao, fim } = f.documento.vigencia ?? {};
+    const motivo =
+      situacao === 'revogado'
+        ? 'o documento está revogado'
+        : `a vigência terminou em ${data(fim ?? null)}`;
+    avisos.push(
+      <Alert key="vigencia" severity="warning">
+        {`Fora da busca: ${motivo}. O agente não usa este documento. Para ele voltar, a vigência precisa ser corrigida no manifesto do acervo, com a equipe técnica.`}
+      </Alert>,
+    );
+  }
   if (f.estado.naFila)
     avisos.push(
       <Alert key="fila" severity="info">
@@ -143,7 +156,19 @@ async function Ficha({
                 valor={data(d.dataAcesso)}
               />
               <ValorRotulado rotulo="Versão" valor={d.versao} />
-              <ValorRotulado rotulo="Vigência" valor={d.vigencia} />
+              <ValorRotulado rotulo="Vigência" valor={d.vigencia?.texto} />
+              {d.vigencia?.situacao && (
+                <ValorRotulado
+                  rotulo="Situação da vigência"
+                  valor={ROTULO_VIGENCIA[d.vigencia.situacao]}
+                />
+              )}
+              {d.vigencia?.fim && (
+                <ValorRotulado
+                  rotulo="Fim da vigência"
+                  valor={data(d.vigencia.fim)}
+                />
+              )}
             </ValoresRotulados>
             <Stack spacing={2} sx={{ mt: 2 }}>
               <ValorRotulado

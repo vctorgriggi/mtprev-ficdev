@@ -80,6 +80,25 @@ AJUDA_DOS_CARTOES = {
     },
 }
 
+# A primeira linha de cada aba diz de onde vêm os números: só a do CADPREV é dado real.
+URL_CADPREV = "https://apicadprev.trabalho.gov.br/api-docs/"
+_SINTETICO = (
+    "Dados sintéticos de demonstração: gerados por código a partir de números públicos, não são "
+    "registros do MTPrev."
+)
+ORIGEM_DAS_ABAS = {
+    "Visão geral": _SINTETICO,
+    "Solicitações": _SINTETICO,
+    "Atendimentos": _SINTETICO,
+    "Qualidade dos dados": _SINTETICO,
+    "Dado público real": (
+        "Dado público real, coletado por código da API CADPREV do Ministério da Previdência "
+        f"([documentação]({URL_CADPREV})): o que o Estado de Mato Grosso declara na avaliação "
+        "atuarial anual (DRAA). Contagens por grupo, sem nenhuma pessoa identificada."
+    ),
+}
+ABA_DO_DADO_REAL = "Dado público real"
+
 
 def mes(iso: str) -> str:
     """2026-07-01 → 07/2026."""

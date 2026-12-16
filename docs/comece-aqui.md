@@ -95,7 +95,8 @@ vezes fica de fora; rodar de novo tenta só as que faltam.
    não vê pedidos.
 4. **Painel, como analista.** Saia e entre como `analista_beneficios` (ou como `coringa`, que age
    como qualquer perfil). Na mesma ficha você pode editar a minuta e decidir: aprovar e enviar, devolver
-   para correção (o agente refaz com a sua observação), pedir complementação ou reprovar.
+   para correção (o agente refaz com a sua observação), pedir complementação ou reprovar. Se você
+   editou, quem aprova é outra conta: `analista_beneficios_2`, com a mesma senha.
 5. **Resposta.** Depois de aprovar, volte ao acompanhamento do passo 2: a resposta aparece com as
    fontes.
 6. **Área do segurado.** Em "Área do segurado", entre com um CPF impresso pelo `segurados_demo` e a

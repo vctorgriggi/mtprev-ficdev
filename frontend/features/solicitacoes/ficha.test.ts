@@ -5,6 +5,7 @@ import {
   emOrdemDeAtencao,
   orientacao,
   resumoDasVerificacoes,
+  semAprovarOProprioTexto,
 } from './ficha';
 import type { Anexo, Minuta } from './tipos';
 
@@ -68,6 +69,15 @@ describe('orientacao', () => {
         true,
       ),
     ).toMatch(/peça complementação/);
+  });
+
+  it('quem escreveu a minuta não é mandado aprová-la', () => {
+    const decisoes = semAprovarOProprioTexto(['aprovada', 'em_correcao'], true);
+    expect(decisoes).toEqual(['em_correcao']);
+    expect(
+      orientacao('aguardando_revisao', decisoes, false, true, true),
+    ).toMatch(/Outro analista de benefícios precisa conferir e aprovar/);
+    expect(semAprovarOProprioTexto(['aprovada'], false)).toEqual(['aprovada']);
   });
 
   it('quem só lê não recebe ação', () => {

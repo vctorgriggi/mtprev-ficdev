@@ -148,6 +148,7 @@ async function Ficha({
               versao={rel.versaoAtual}
               texto={rel.texto}
               situacao={rel.situacao}
+              ehAutor={eu.ok && rel.autores.includes(eu.dados.login)}
             />
           )
         }

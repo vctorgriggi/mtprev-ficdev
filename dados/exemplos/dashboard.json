@@ -2588,5 +2588,309 @@
     },
     "versao_dados": "solicitacoes: 1 lote(s), último 82c7e180280e",
     "calculado_em": "2026-12-14T01:52:12.750979Z"
+  },
+  {
+    "nome": "rpps_segurados",
+    "titulo": "Segurados do RPPS de Mato Grosso por ano",
+    "descricao": "Dado público real: ativos, aposentados e pensionistas do regime próprio do Estado, civis e militares, na avaliação atuarial anual (DRAA) que o Estado envia ao Ministério da Previdência. Fonte: API CADPREV.",
+    "usa_filtros": false,
+    "conjunto": "rpps_segurados",
+    "forma": "detalhe",
+    "colunas": [
+      {
+        "nome": "exercicio",
+        "titulo": "Exercício",
+        "tipo": "texto"
+      },
+      {
+        "nome": "massa",
+        "titulo": "Massa",
+        "tipo": "texto"
+      },
+      {
+        "nome": "ativos",
+        "titulo": "Ativos",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "aposentados",
+        "titulo": "Aposentados",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "pensionistas",
+        "titulo": "Pensionistas",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "total",
+        "titulo": "Total",
+        "tipo": "inteiro"
+      },
+      {
+        "nome": "enviado_em",
+        "titulo": "DRAA enviado em",
+        "tipo": "texto"
+      },
+      {
+        "nome": "coletado_em",
+        "titulo": "Coletado do CADPREV em",
+        "tipo": "texto"
+      }
+    ],
+    "linhas": [
+      {
+        "exercicio": "2015",
+        "massa": "civil",
+        "ativos": 44838,
+        "aposentados": 21515,
+        "pensionistas": 5241,
+        "total": 71594,
+        "enviado_em": "22/03/2016",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2015",
+        "massa": "militar",
+        "ativos": 8015,
+        "aposentados": 2663,
+        "pensionistas": 1392,
+        "total": 12070,
+        "enviado_em": "22/03/2016",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2016",
+        "massa": "civil",
+        "ativos": 45056,
+        "aposentados": 22658,
+        "pensionistas": 6590,
+        "total": 74304,
+        "enviado_em": "03/01/2017",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2016",
+        "massa": "militar",
+        "ativos": 8894,
+        "aposentados": 2777,
+        "pensionistas": 0,
+        "total": 11671,
+        "enviado_em": "03/01/2017",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2017",
+        "massa": "civil",
+        "ativos": 42791,
+        "aposentados": 23726,
+        "pensionistas": 5506,
+        "total": 72023,
+        "enviado_em": "12/01/2018",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2017",
+        "massa": "militar",
+        "ativos": 9349,
+        "aposentados": 2901,
+        "pensionistas": 1187,
+        "total": 13437,
+        "enviado_em": "12/01/2018",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2018",
+        "massa": "civil",
+        "ativos": 39213,
+        "aposentados": 24751,
+        "pensionistas": 5086,
+        "total": 69050,
+        "enviado_em": "15/08/2019",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2018",
+        "massa": "militar",
+        "ativos": 9016,
+        "aposentados": 3123,
+        "pensionistas": 1207,
+        "total": 13346,
+        "enviado_em": "15/08/2019",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2019",
+        "massa": "civil",
+        "ativos": 48269,
+        "aposentados": 25329,
+        "pensionistas": 6063,
+        "total": 79661,
+        "enviado_em": "12/08/2020",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2019",
+        "massa": "militar",
+        "ativos": 8783,
+        "aposentados": 3670,
+        "pensionistas": 1102,
+        "total": 13555,
+        "enviado_em": "12/08/2020",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2020",
+        "massa": "civil",
+        "ativos": 42923,
+        "aposentados": 26181,
+        "pensionistas": 5682,
+        "total": 74786,
+        "enviado_em": "25/06/2021",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2020",
+        "massa": "militar",
+        "ativos": 8480,
+        "aposentados": 3650,
+        "pensionistas": 1455,
+        "total": 13585,
+        "enviado_em": "25/06/2021",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2021",
+        "massa": "civil",
+        "ativos": 42097,
+        "aposentados": 26316,
+        "pensionistas": 8482,
+        "total": 76895,
+        "enviado_em": "30/04/2021",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2021",
+        "massa": "militar",
+        "ativos": 8167,
+        "aposentados": 3831,
+        "pensionistas": 1117,
+        "total": 13115,
+        "enviado_em": "30/04/2021",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2022",
+        "massa": "civil",
+        "ativos": 42112,
+        "aposentados": 25491,
+        "pensionistas": 5335,
+        "total": 72938,
+        "enviado_em": "01/04/2022",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2022",
+        "massa": "militar",
+        "ativos": 8153,
+        "aposentados": 3717,
+        "pensionistas": 1426,
+        "total": 13296,
+        "enviado_em": "01/04/2022",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2023",
+        "massa": "civil",
+        "ativos": 41834,
+        "aposentados": 26054,
+        "pensionistas": 6207,
+        "total": 74095,
+        "enviado_em": "24/05/2023",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2023",
+        "massa": "militar",
+        "ativos": 10330,
+        "aposentados": 3825,
+        "pensionistas": 1599,
+        "total": 15754,
+        "enviado_em": "24/05/2023",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2024",
+        "massa": "civil",
+        "ativos": 40943,
+        "aposentados": 26083,
+        "pensionistas": 6336,
+        "total": 73362,
+        "enviado_em": "25/03/2024",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2024",
+        "massa": "militar",
+        "ativos": 8531,
+        "aposentados": 3883,
+        "pensionistas": 1636,
+        "total": 14050,
+        "enviado_em": "25/03/2024",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2025",
+        "massa": "civil",
+        "ativos": 41883,
+        "aposentados": 26027,
+        "pensionistas": 6420,
+        "total": 74330,
+        "enviado_em": "25/03/2025",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2025",
+        "massa": "militar",
+        "ativos": 8398,
+        "aposentados": 3985,
+        "pensionistas": 1658,
+        "total": 14041,
+        "enviado_em": "25/03/2025",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2026",
+        "massa": "civil",
+        "ativos": 41551,
+        "aposentados": 26021,
+        "pensionistas": 6414,
+        "total": 73986,
+        "enviado_em": "24/03/2026",
+        "coletado_em": "16/12/2026"
+      },
+      {
+        "exercicio": "2026",
+        "massa": "militar",
+        "ativos": 8645,
+        "aposentados": 4122,
+        "pensionistas": 1663,
+        "total": 14430,
+        "enviado_em": "24/03/2026",
+        "coletado_em": "16/12/2026"
+      }
+    ],
+    "denominador": "Sem taxa: contagens de segurados por exercício e massa (civil ou militar).",
+    "tratamento": "De cada exercício conta só o DRAA enviado por último. Militares contam uma vez: de 2025 em diante a API os repete em dois planos. Registro repetido da API e registro fora do contrato ficam na silver.rejeitados. Até 2021 havia um plano civil só; a partir de 2022 os civis se dividem em previdenciário e financeiro, somados aqui. Sexo sem ninguém no grupo vem vazio na API e conta zero.",
+    "filtros": {
+      "de": null,
+      "ate": null,
+      "categoria": null,
+      "situacao": null,
+      "servico": null,
+      "situacao_solicitacao": null
+    },
+    "versao_dados": "rpps_segurados: 1 lote(s), último 140bf1e397b8",
+    "calculado_em": "2026-12-16T18:29:07.618682Z"
   }
 ]

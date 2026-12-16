@@ -15,6 +15,7 @@ Todo número abaixo foi lido em documento aberto em 2026-12-08 (data de acesso d
 | S7 | LC estadual 612/2019, texto original (DOE-MT 28/01/2019 nº 27431); alterações posteriores não conferidas | https://storage.al.mt.gov.br/api/v1/download/default/385883 |
 | S8 | IBGE, API de agregados, tabela 6579 (estimativas de população), variável 9324, período 2026 | https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/-1/variaveis/9324?localidades=N6[N3[51]] |
 | S9 | Faker, repositório oficial `joke2k/faker`, branch master, `faker/providers/*/pt_BR/__init__.py`; release mais recente v40.69.0 (2026-12-02) | https://github.com/joke2k/faker/tree/master/faker/providers |
+| S10 | Ministério da Previdência, API CADPREV, tabela DRAA_ESTATISTICA, ente "Governo do Estado do Mato Grosso": a mesma massa de S1/S2 (§1.1 e §1.2) em JSON, exercícios 2015–2026, conferida em 2026-12-16 (exercício 2025 = data-base 30/09/2024). É o conjunto real das camadas (`rpps_segurados`) | https://apicadprev.trabalho.gov.br/DRAA_ESTATISTICA?sg_uf=MT&no_ente=Governo%20do%20Estado%20do%20Mato%20Grosso |
 
 Contexto que afeta a leitura dos números (S1, S2): o RPPS-MT tem segregação de massas (Lei 11.643/2021). O **Plano Financeiro** cobre ingresso até 31/12/2013 e benefícios concedidos até 31/12/2017. O **Plano Previdenciário** cobre ingresso desde 01/01/2014 e benefícios desde 01/01/2018. Os militares (PM e CBM) estão no **SPSM**, também gerido pelo MTPrev. As alíquotas são 14% do servidor e 28% patronal (S2, PDF p.80, Quadro 3).
 

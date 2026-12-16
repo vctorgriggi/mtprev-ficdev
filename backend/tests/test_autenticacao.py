@@ -180,11 +180,15 @@ async def test_usuario_desativado_perde_o_acesso(
     assert r.status_code == 401
 
 
-async def test_demo_cria_um_usuario_por_perfil(cliente: AsyncClient) -> None:
-    logins = await semear("senha-demo-de-teste")
-    assert sorted(logins) == sorted(p.value for p in Perfil)
-    for perfil in Perfil:
-        cabecalho = await _entrar(cliente, perfil.value, "senha-demo-de-teste")
+async def test_demo_cria_um_usuario_por_perfil_e_o_segundo_de_quem_aprova(
+    cliente: AsyncClient,
+) -> None:
+    contas = {p.value: p for p in Perfil}
+    contas["analista_beneficios_2"] = Perfil.ANALISTA_BENEFICIOS
+    contas["analista_gestao_2"] = Perfil.ANALISTA_GESTAO
+    assert sorted(await semear("senha-demo-de-teste")) == sorted(contas)
+    for login, perfil in contas.items():
+        cabecalho = await _entrar(cliente, login, "senha-demo-de-teste")
         assert (await cliente.get("/autenticacao/eu", headers=cabecalho)).json()["perfil"] == perfil
 
 

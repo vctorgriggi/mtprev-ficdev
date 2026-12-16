@@ -53,7 +53,7 @@ def _onde(filtros: Filtros, conjunto: ConjuntoDoQuadro) -> tuple[str, dict[str, 
         if filtros.situacao:
             partes.append("situacao = :situacao")
             parametros["situacao"] = filtros.situacao.value
-    else:
+    elif conjunto == "solicitacoes":
         if filtros.servico:
             partes.append("servico = :servico")
             parametros["servico"] = filtros.servico.value

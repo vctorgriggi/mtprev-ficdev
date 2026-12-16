@@ -1210,11 +1210,8 @@ export interface components {
             data_acesso: string;
             /** Versao */
             versao?: string | null;
-            /**
-             * Vigencia
-             * @description Texto como consta; None se não há
-             */
-            vigencia?: string | null;
+            /** @description None se a fonte nada diz */
+            vigencia?: components["schemas"]["Vigencia"] | null;
             /**
              * Servicos Relacionados
              * @description Vazio para documento só institucional
@@ -1300,6 +1297,11 @@ export interface components {
              * @description Tirado da busca pelo curador; o índice fica
              */
             suspenso: boolean;
+            /**
+             * Fora De Vigencia
+             * @description Revogado ou com o fim da vigência passado, no manifesto: a busca o ignora
+             */
+            fora_de_vigencia: boolean;
             /**
              * Na Fila
              * @description Há coleta ou indexação pedida e ainda não concluída
@@ -1844,7 +1846,7 @@ export interface components {
              * Conjunto
              * @enum {string}
              */
-            conjunto: "atendimentos" | "solicitacoes";
+            conjunto: "atendimentos" | "solicitacoes" | "rpps_segurados";
             /**
              * Forma
              * @description destaque: uma linha de números para o topo; detalhe: tabela e gráfico
@@ -1912,6 +1914,11 @@ export interface components {
             alertas: string[];
             /** Quadros */
             quadros: components["schemas"]["Quadro"][];
+            /**
+             * Autores
+             * @description Logins de quem gerou ou escreveu o texto atual e, por isso, não o aprova
+             */
+            autores: string[];
             /** Versoes */
             versoes: components["schemas"]["VersaoDoRelatorio"][];
             /** Revisoes */
@@ -1996,7 +2003,7 @@ export interface components {
              * Conjunto
              * @enum {string}
              */
-            conjunto: "atendimentos" | "solicitacoes";
+            conjunto: "atendimentos" | "solicitacoes" | "rpps_segurados";
             /**
              * Forma
              * @description destaque: uma linha de números para o topo; detalhe: tabela e gráfico
@@ -2200,6 +2207,11 @@ export interface components {
          * @enum {string}
          */
         SituacaoSolicitacao: "recebida" | "em_processamento" | "aguardando_complementacao" | "aguardando_revisao" | "em_correcao" | "reprovada" | "aprovada" | "respondida" | "erro_processamento";
+        /**
+         * SituacaoVigencia
+         * @enum {string}
+         */
+        SituacaoVigencia: "vigente" | "revogado";
         /** SolicitacaoDetalhe */
         SolicitacaoDetalhe: {
             /** Protocolo */
@@ -2226,6 +2238,11 @@ export interface components {
             /** Complementacoes */
             complementacoes: components["schemas"]["ComplementacaoResumo"][];
             dicionario?: components["schemas"]["DicionarioResposta"] | null;
+            /**
+             * Autores Da Minuta
+             * @description Logins de quem a escreveu e, por isso, não a aprova
+             */
+            autores_da_minuta?: string[];
             solicitante?: components["schemas"]["SolicitanteDoPedido"] | null;
         };
         /**
@@ -2368,6 +2385,24 @@ export interface components {
              * Format: date-time
              */
             criada_em: string;
+        };
+        /**
+         * Vigencia
+         * @description Situação e fim só quando alguém conferiu: sem eles o documento continua na busca.
+         */
+        Vigencia: {
+            /**
+             * Texto
+             * @description Como consta na fonte
+             */
+            texto?: string | null;
+            /** @description None se não informada */
+            situacao?: components["schemas"]["SituacaoVigencia"] | null;
+            /**
+             * Fim
+             * @description Último dia em vigor
+             */
+            fim?: string | null;
         };
     };
     responses: never;
@@ -3969,7 +4004,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description A ação não cabe na situação do relatório */
+            /** @description A ação não cabe na situação, ou quem aprova é autor do texto */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4018,7 +4053,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description A ação não cabe na situação do relatório */
+            /** @description A ação não cabe na situação, ou quem aprova é autor do texto */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4066,7 +4101,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description A ação não cabe na situação do relatório */
+            /** @description A ação não cabe na situação, ou quem aprova é autor do texto */
             409: {
                 headers: {
                     [name: string]: unknown;

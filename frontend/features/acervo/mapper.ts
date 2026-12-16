@@ -7,6 +7,7 @@ import type {
   EventoDoAcervo,
   FichaDoAcervo,
   SituacaoNoIndice,
+  SituacaoVigencia,
 } from './tipos';
 
 type Esquemas = components['schemas'];
@@ -17,6 +18,7 @@ export type PedidoDeAtualizacaoCru = Esquemas['PedidoDeAtualizacao'];
 
 // Falha no typecheck se a API mudar as listas; os rótulos são Record e acompanham.
 const _situacoes: Igual<Esquemas['SituacaoAcervo'], SituacaoNoIndice> = true;
+const _vigencia: Igual<Esquemas['SituacaoVigencia'], SituacaoVigencia> = true;
 const _acoes: Igual<Esquemas['AcaoAcervo'], AcaoDoAcervo> = true;
 
 export const paraDocumentoNoAcervo = (
@@ -32,7 +34,13 @@ export const paraDocumentoNoAcervo = (
     dataPublicacao: cru.documento.data_publicacao,
     dataAcesso: cru.documento.data_acesso,
     versao: cru.documento.versao ?? null,
-    vigencia: cru.documento.vigencia ?? null,
+    vigencia: cru.documento.vigencia
+      ? {
+          texto: cru.documento.vigencia.texto ?? null,
+          situacao: cru.documento.vigencia.situacao ?? null,
+          fim: cru.documento.vigencia.fim ?? null,
+        }
+      : null,
     servicosRelacionados: cru.documento.servicos_relacionados ?? [],
     finalidade: cru.documento.finalidade,
   },
@@ -42,6 +50,7 @@ export const paraDocumentoNoAcervo = (
     paginas: cru.estado.paginas,
     trechos: cru.estado.trechos,
     suspenso: cru.estado.suspenso,
+    foraDeVigencia: cru.estado.fora_de_vigencia,
     naFila: cru.estado.na_fila,
     arquivo: cru.estado.arquivo,
     coletadoEm: cru.estado.coletado_em,

@@ -44,6 +44,10 @@ class JustificativaObrigatoria(ValueError):
     pass
 
 
+class AutorNaoAprova(Exception):
+    """Quem gerou o relatório ou escreveu o texto não o aprova."""
+
+
 class MinutaRecusada(Exception):
     """O modelo citou, duas vezes, número que não está nos indicadores."""
 
@@ -62,6 +66,17 @@ def filtros_de(relatorio: RelatorioModelo) -> Filtros:
 
 def versao_atual(relatorio: RelatorioModelo) -> RelatorioVersaoModelo:
     return relatorio.versoes[-1]
+
+
+def autores(relatorio: RelatorioModelo) -> list[str]:
+    """Os logins de quem não aprova: quem gerou, e quem escreveu a versão atual ou uma edição de
+    que ela partiu. Regerar joga fora o texto humano, e essas edições deixam de contar."""
+    logins = {relatorio.criado_por.login}
+    for versao in reversed(relatorio.versoes):
+        if versao.usuario is None:
+            break
+        logins.add(versao.usuario.login)
+    return sorted(logins)
 
 
 async def _calcular(
@@ -257,6 +272,8 @@ async def decidir(
         raise JustificativaObrigatoria(f"{decisao} pede justificativa")
     destino = estados.DESTINO_DA_DECISAO[decisao]
     estados.validar(relatorio.situacao, destino)
+    if decisao is DecisaoRelatorio.APROVAR and usuario.login in autores(relatorio):
+        raise AutorNaoAprova("quem gerou ou editou o relatório não o aprova")
     relatorio.revisoes.append(
         RelatorioRevisaoModelo(
             versao=versao_atual(relatorio).numero,

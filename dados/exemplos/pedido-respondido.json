@@ -222,6 +222,7 @@
     },
     "edicao": null
   },
+  "autores_da_minuta": [],
   "solicitante": {
     "cpf": "01000000100",
     "verificado": false,

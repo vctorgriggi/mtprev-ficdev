@@ -2,11 +2,11 @@
 dos indicadores da gold, e a gestão estratégica decide pelas mesmas funções do painel.
 
 `docker compose exec api python -m plataforma.relatorios_demo`, depois de `camadas` (indicadores) e
-de `usuarios_demo` (a conta `analista_gestao`). Custa uma chamada ao modelo por relatório, e outra a
-cada correção ou reprovação refeita. Os recortes variam período, serviço, assunto e desfecho; os
-passos deixam relatórios em todas as situações: aprovados (os únicos que o gestor vê), editados,
-em correção, reprovados e na fila de revisão. Rodar de novo não duplica: um relatório com os mesmos
-filtros já existe e é pulado.
+de `usuarios_demo`: `analista_gestao` gera e edita, `analista_gestao_2` decide. Custa uma chamada
+ao modelo por relatório, e outra a cada correção ou reprovação refeita. Os recortes variam período,
+serviço, assunto e desfecho; os passos deixam relatórios em todas as situações: aprovados (os
+únicos que o gestor vê), editados, em correção, reprovados e na fila de revisão. Rodar de novo não
+duplica: um relatório com os mesmos filtros já existe e é pulado.
 """
 
 import argparse
@@ -26,6 +26,7 @@ from plataforma.persistencia.modelos import RelatorioModelo, UsuarioModelo
 from plataforma.persistencia.sessao import fabrica_sessoes
 from plataforma.relatorios import servico
 from plataforma.relatorios.minuta import Redator, redator_configurado
+from plataforma.usuarios_demo import login_do_segundo
 
 
 @dataclass(frozen=True)
@@ -150,19 +151,24 @@ RELATORIOS = [
 ]
 
 
-async def _analista(sessao: AsyncSession) -> UsuarioModelo:
-    usuario = await sessao.scalar(
-        select(UsuarioModelo).where(UsuarioModelo.login == Perfil.ANALISTA_GESTAO.value)
-    )
+async def _conta(sessao: AsyncSession, login: str) -> UsuarioModelo:
+    usuario = await sessao.scalar(select(UsuarioModelo).where(UsuarioModelo.login == login))
     if usuario is None:
-        sys.exit("falta a conta analista_gestao: rode antes o usuarios_demo")
+        sys.exit(f"falta a conta {login}: rode antes o usuarios_demo")
     return usuario
+
+
+async def _autor_e_revisor(sessao: AsyncSession) -> tuple[UsuarioModelo, UsuarioModelo]:
+    """Quem gera ou edita não aprova: as decisões são da segunda pessoa."""
+    perfil = Perfil.ANALISTA_GESTAO
+    return await _conta(sessao, perfil.value), await _conta(sessao, login_do_segundo(perfil))
 
 
 async def _seguir(
     sessao: AsyncSession,
     redator: Redator,
-    usuario: UsuarioModelo,
+    autor: UsuarioModelo,
+    revisor: UsuarioModelo,
     relatorio: RelatorioModelo,
     passos: tuple[Passo, ...],
 ) -> RelatorioModelo:
@@ -170,21 +176,21 @@ async def _seguir(
         match passo.acao:
             case "aprovar":
                 relatorio = await servico.decidir(
-                    sessao, relatorio, usuario, DecisaoRelatorio.APROVAR, None
+                    sessao, relatorio, revisor, DecisaoRelatorio.APROVAR, None
                 )
             case "corrigir":
                 relatorio = await servico.decidir(
-                    sessao, relatorio, usuario, DecisaoRelatorio.SOLICITAR_CORRECAO, passo.texto
+                    sessao, relatorio, revisor, DecisaoRelatorio.SOLICITAR_CORRECAO, passo.texto
                 )
             case "reprovar":
                 relatorio = await servico.decidir(
-                    sessao, relatorio, usuario, DecisaoRelatorio.REPROVAR, passo.texto
+                    sessao, relatorio, revisor, DecisaoRelatorio.REPROVAR, passo.texto
                 )
             case "regerar":
                 relatorio = await servico.regerar(sessao, redator, relatorio)
             case "editar":
                 texto = f"{servico.versao_atual(relatorio).texto}\n\n{passo.texto}"
-                relatorio = await servico.editar(sessao, relatorio, usuario, texto)
+                relatorio = await servico.editar(sessao, relatorio, autor, texto)
     return relatorio
 
 
@@ -192,18 +198,18 @@ async def semear(redator: Redator, demos: list[Demo] = RELATORIOS) -> list[tuple
     """Gera e decide os que faltam; devolve (nome, situação, versões) de cada um gerado agora."""
     feitos: list[tuple[str, str, int]] = []
     async with fabrica_sessoes()() as sessao:
-        usuario = await _analista(sessao)
+        autor, revisor = await _autor_e_revisor(sessao)
         existentes = list(await sessao.scalars(select(RelatorioModelo.filtros)))
         for demo in demos:
             if demo.filtros.model_dump(mode="json") in existentes:
                 continue
             try:
-                relatorio = await servico.gerar(sessao, redator, usuario, demo.filtros)
-                relatorio = await _seguir(sessao, redator, usuario, relatorio, demo.passos)
+                relatorio = await servico.gerar(sessao, redator, autor, demo.filtros)
+                relatorio = await _seguir(sessao, redator, autor, revisor, relatorio, demo.passos)
             except servico.MinutaRecusada as e:
                 print(f"{demo.nome}: a barreira recusou a minuta ({e}); fica para outra rodada")
-                # O rollback de `gerar` expira o usuário carregado.
-                usuario = await _analista(sessao)
+                # O rollback de `gerar` expira as contas carregadas.
+                autor, revisor = await _autor_e_revisor(sessao)
                 continue
             feitos.append((demo.nome, relatorio.situacao.value, len(relatorio.versoes)))
             print(f"{demo.nome}: {relatorio.situacao.value}, {len(relatorio.versoes)} versão(ões)")

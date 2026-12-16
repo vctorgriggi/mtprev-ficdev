@@ -119,3 +119,35 @@ def test_numero_do_grafico_sai_em_portugues() -> None:
     grafico = especificacao(quadro)
     assert grafico is not None
     assert grafico["config"]["locale"]["number"]["decimal"] == ","
+
+
+def test_segurados_do_rpps_empilham_os_tres_grupos_por_exercicio() -> None:
+    q = _quadro(
+        "rpps_segurados",
+        ["exercicio", "massa", "ativos", "aposentados", "pensionistas"],
+        [
+            {
+                "exercicio": "2025",
+                "massa": "civil",
+                "ativos": 10,
+                "aposentados": 5,
+                "pensionistas": 1,
+            },
+            {
+                "exercicio": "2025",
+                "massa": "militar",
+                "ativos": 2,
+                "aposentados": 1,
+                "pensionistas": 0,
+            },
+        ],
+    )
+    grafico = especificacao(q)
+    assert grafico is not None
+    assert grafico["encoding"]["x"]["field"] == "exercicio"
+    assert grafico["encoding"]["y"]["aggregate"] == "sum"
+    assert grafico["encoding"]["color"]["scale"]["domain"] == [
+        "Ativos",
+        "Aposentados",
+        "Pensionistas",
+    ]

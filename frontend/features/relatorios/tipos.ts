@@ -122,6 +122,8 @@ export interface Relatorio extends ResumoRelatorio {
   texto: string;
   alertas: string[];
   quadros: Quadro[];
+  /** Logins de quem gerou ou escreveu o texto atual: a API recusa a aprovação deles. */
+  autores: string[];
   versoes: Versao[];
   revisoes: Revisao[];
 }

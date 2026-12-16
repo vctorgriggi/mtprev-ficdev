@@ -1,10 +1,9 @@
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from plataforma import pedidos_demo, segurados_demo
+from plataforma import pedidos_demo, segurados_demo, usuarios_demo
 from plataforma.aplicacao import avaliacoes, revisao, solicitacoes
-from plataforma.aplicacao.autenticacao import gravar_usuario
-from plataforma.contratos.enums import Canal, Perfil, SituacaoSolicitacao
+from plataforma.contratos.enums import Canal, SituacaoSolicitacao
 from plataforma.nucleo.barreira import REGRA
 from plataforma.persistencia.modelos import SolicitacaoModelo
 
@@ -34,8 +33,7 @@ async def _por_chave(sessao: AsyncSession, chave: str) -> SolicitacaoModelo:
 
 
 async def test_vitrine_passa_pelo_fluxo_e_nao_duplica(sessao: AsyncSession) -> None:
-    for perfil in (Perfil.ATENDENTE, Perfil.ANALISTA_BENEFICIOS):
-        await gravar_usuario(sessao, login=perfil.value, nome="Teste", perfil=perfil, senha=SENHA)
+    await usuarios_demo.semear(SENHA)
     await segurados_demo.semear(SENHA)
 
     linhas = await pedidos_demo.semear()

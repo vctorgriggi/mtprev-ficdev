@@ -247,6 +247,8 @@ export interface SolicitacaoDetalhe extends SolicitacaoResumo {
   anexos: Anexo[];
   complementacoes: Complementacao[];
   minuta: Minuta | null;
+  /** Logins de quem escreveu a minuta atual: a API recusa a aprovação deles. */
+  autoresDaMinuta: string[];
   solicitante: Solicitante | null;
 }
 
