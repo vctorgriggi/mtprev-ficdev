@@ -20,6 +20,14 @@ export const ACOES_DO_ACERVO = [
 ] as const;
 export type AcaoDoAcervo = (typeof ACOES_DO_ACERVO)[number];
 
+export type SituacaoVigencia = 'vigente' | 'revogado';
+
+export interface Vigencia {
+  texto: string | null;
+  situacao: SituacaoVigencia | null;
+  fim: string | null;
+}
+
 /** A ficha com os 12 campos do enunciado (Final §6), como está no manifesto. */
 export interface DocumentoAcervo {
   identificador: string;
@@ -31,7 +39,7 @@ export interface DocumentoAcervo {
   dataPublicacao: string | null;
   dataAcesso: string;
   versao: string | null;
-  vigencia: string | null;
+  vigencia: Vigencia | null;
   servicosRelacionados: CodigoServico[];
   finalidade: string;
 }
@@ -42,6 +50,7 @@ export interface EstadoNoIndice {
   paginas: number;
   trechos: number;
   suspenso: boolean;
+  foraDeVigencia: boolean;
   naFila: boolean;
   arquivo: string | null;
   coletadoEm: string | null;
@@ -72,14 +81,21 @@ export const IDENTIFICADOR = /^MTPREV-DOC-\d{2,}$/;
 
 /**
  * O que o curador precisa saber de relance, numa palavra: suspenso vence (é a trava de
- * segurança), depois a fila, depois a situação no índice.
+ * segurança), depois a vigência encerrada, que nenhuma ação do painel desfaz, depois a fila, depois a situação no índice.
  */
 export type Estado =
-  'na_busca' | 'suspenso' | 'na_fila' | 'coletado' | 'pendente' | 'fora';
+  | 'na_busca'
+  | 'suspenso'
+  | 'sem_vigencia'
+  | 'na_fila'
+  | 'coletado'
+  | 'pendente'
+  | 'fora';
 
 export const ESTADOS: readonly Estado[] = [
   'na_busca',
   'suspenso',
+  'sem_vigencia',
   'na_fila',
   'coletado',
   'pendente',
@@ -88,6 +104,7 @@ export const ESTADOS: readonly Estado[] = [
 
 export function estadoDe(e: EstadoNoIndice): Estado {
   if (e.suspenso) return 'suspenso';
+  if (e.foraDeVigencia) return 'sem_vigencia';
   if (e.naFila) return 'na_fila';
   switch (e.situacao) {
     case 'indexado':
@@ -104,6 +121,7 @@ export function estadoDe(e: EstadoNoIndice): Estado {
 export const ROTULO_ESTADO: Record<Estado, string> = {
   na_busca: 'Na busca',
   suspenso: 'Suspenso',
+  sem_vigencia: 'Fora de vigência',
   na_fila: 'Na fila',
   coletado: 'Coletado, sem índice',
   pendente: 'Pendente',
@@ -121,10 +139,16 @@ export const ROTULO_SITUACAO_NO_INDICE: Record<SituacaoNoIndice, string> = {
 export const TOM_ESTADO: Record<Estado, Tom> = {
   na_busca: 'success',
   suspenso: 'danger',
+  sem_vigencia: 'warning',
   na_fila: 'info',
   coletado: 'info',
   pendente: 'warning',
   fora: 'neutral',
+};
+
+export const ROTULO_VIGENCIA: Record<SituacaoVigencia, string> = {
+  vigente: 'Vigente',
+  revogado: 'Revogado',
 };
 
 export const ROTULO_ACAO: Record<AcaoDoAcervo, string> = {

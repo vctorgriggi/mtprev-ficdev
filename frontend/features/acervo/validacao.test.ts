@@ -62,6 +62,7 @@ describe('estadoDe', () => {
     paginas: 3,
     trechos: 9,
     suspenso: false,
+    foraDeVigencia: false,
     naFila: false,
     arquivo: 'MTPREV-DOC-02.pdf',
     coletadoEm: null,
@@ -75,6 +76,13 @@ describe('estadoDe', () => {
       'suspenso',
     );
     expect(estadoDe({ ...base, situacao: 'pendente' })).toBe('pendente');
+  });
+
+  it('documento indexado e revogado não aparece como na busca', () => {
+    const fora = { ...base, foraDeVigencia: true };
+    expect(estadoDe(fora)).toBe('sem_vigencia');
+    expect(estadoDe({ ...fora, naFila: true })).toBe('sem_vigencia');
+    expect(estadoDe({ ...fora, suspenso: true })).toBe('suspenso');
   });
 });
 
@@ -100,6 +108,7 @@ describe('filtro da lista', () => {
       paginas: 1,
       trechos: 1,
       suspenso,
+      foraDeVigencia: false,
       naFila: false,
       arquivo: null,
       coletadoEm: null,

@@ -39,7 +39,8 @@ Como o sistema funciona no código. As escolhas de ferramenta e as camadas de da
   instrução maliciosa ao que já é verificável, e `python -m plataforma.agente.avaliacao` mede
   as perguntas de ataque.
 - **Acervo na busca.** Só volta o trecho de documento que está no manifesto, está indexado com o
-  modelo de embedding atual e não foi suspenso pelo curador.
+  modelo de embedding atual, não foi suspenso pelo curador e não está revogado nem com a vigência
+  encerrada no manifesto.
 
 ## Fluxos
 
