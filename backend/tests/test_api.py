@@ -41,7 +41,13 @@ async def test_criar_gera_protocolo_historico_e_enfileira(
     assert corpo["situacao"] == "recebida"
     assert re.fullmatch(r"[A-Z2-9]{4}-[A-Z2-9]{4}", corpo["codigo_acompanhamento"])
     # A resposta é pública: nada do que o cidadão escreveu volta nela.
-    assert set(corpo) == {"protocolo", "situacao", "criada_em", "codigo_acompanhamento"}
+    assert set(corpo) == {
+        "protocolo",
+        "situacao",
+        "criada_em",
+        "codigo_acompanhamento",
+        "aviso_whatsapp",
+    }
     assert fila.protocolos == [corpo["protocolo"]]
 
 

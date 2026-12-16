@@ -13,7 +13,7 @@ Os requisitos estão em [requisitos/](../requisitos/projeto-final-requisitos.md)
 
 O login do segurado imita o MT Login/gov.br com contas fictícias; não integra com nenhum serviço real.
 
-Dependente e representante não têm cadastro próprio para entrar (quem pede pensão por morte, por exemplo): pedem pelo portal e acompanham com protocolo e código. O CPF que informam aparece no painel como não verificado, ao lado do cadastro que bate com ele. Andamento não vira pedido: a consulta por protocolo e a área respondem na hora.
+Dependente e representante não têm cadastro próprio para entrar (quem pede pensão por morte, por exemplo): pedem pelo portal e acompanham com protocolo e código. O site não pede o CPF deles. Andamento não vira pedido: a consulta por protocolo e a área respondem na hora.
 
 Os canais reais do MTPrev servem de modelo. Ele atende por presencial, telefone e digital (chat/WhatsApp e e-mail). O canal digital foi 46,9% dos atendimentos de 2025 ([números §5.1](../pesquisa/numeros-para-dados-sinteticos.md)). Desde 01/12/2026, o Portal do Segurado (SISPREV) concentra os pedidos online ([serviços](../pesquisa/mtprev-servicos-e-acervo.md)).
 

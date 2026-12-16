@@ -58,7 +58,15 @@ async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
     app.state.redator = redator_configurado() if cfg.openai_api_key else None
     if (cfg_whatsapp := config_whatsapp()).ligado:
         app.state.whatsapp = whatsapp_rotas.EntradaWhatsApp(
-            redis, MemoriaRedis(redis, cfg_whatsapp)
+            redis,
+            MemoriaRedis(redis, cfg_whatsapp),
+            CotaRedis(
+                redis,
+                "whatsapp_abertura",
+                por_cliente=cfg_whatsapp.whatsapp_aberturas_por_numero,
+                janela_s=cfg_whatsapp.whatsapp_aberturas_janela_s,
+                por_dia=cfg_whatsapp.whatsapp_aberturas_por_dia,
+            ),
         )
     yield
     await redis.aclose()

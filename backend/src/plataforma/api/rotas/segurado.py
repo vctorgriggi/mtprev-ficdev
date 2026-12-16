@@ -40,6 +40,7 @@ from plataforma.api.rotas.solicitacoes import (
 from plataforma.aplicacao import avaliacoes, contas_segurado, limites, revisao, voz
 from plataforma.aplicacao.voz import Locutor
 from plataforma.armazenamento import Armazenamento
+from plataforma.canais.whatsapp.rotas import EntradaWhatsApp, obter_aviso_de_abertura
 from plataforma.contratos.enums import Canal
 from plataforma.nucleo.estados import ETAPA_PUBLICA
 from plataforma.persistencia.modelos import SolicitacaoModelo
@@ -179,6 +180,7 @@ async def nova_solicitacao(
     armazenamento: Annotated[Armazenamento, Depends(obter_armazenamento)],
     resposta: Response,
     cota: Annotated[Cota, Depends(obter_cota_de_pedidos)],
+    avisos: Annotated[EntradaWhatsApp | None, Depends(obter_aviso_de_abertura)],
     chave_idempotencia: Annotated[str | None, Header(max_length=80)] = None,
 ) -> SolicitacaoRegistrada:
     # Cada pedido roda o agente, como o do portal: a conta é a do segurado, não a do endereço.
@@ -195,6 +197,8 @@ async def nova_solicitacao(
         texto=dados.texto,
         canal=Canal.AREA_SEGURADO,
         segurado_id=segurado.id,
+        whatsapp=dados.whatsapp,
+        avisos=avisos,
         arquivos=dados.arquivos,
         chave_idempotencia=chave_idempotencia,
     )

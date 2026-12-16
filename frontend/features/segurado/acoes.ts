@@ -19,6 +19,7 @@ import {
   conferirPedido,
   pedidoQueFalhou,
 } from '@/features/solicitacoes/formulario';
+import type { MeuPedidoRegistrado } from '@/features/solicitacoes/tipos';
 
 import {
   abrirSessaoDoSegurado,
@@ -63,24 +64,24 @@ export async function sairDaArea(): Promise<void> {
 
 async function enviarMeuPedidoDoFormulario(
   form: FormData,
-): Promise<{ estado: EstadoPedido } | { protocolo: string }> {
+): Promise<{ estado: EstadoPedido } | { registrado: MeuPedidoRegistrado }> {
   const campos = {
     servico: texto(form, 'servico'),
     texto: texto(form, 'texto'),
-    cpf: '',
+    whatsapp: texto(form, 'whatsapp'),
   };
   const conferido = conferirPedido(form, campos);
   if (!conferido.ok) return { estado: conferido.estado };
 
   // A chave nasce com o formulário: reenviar o mesmo formulário não cria um segundo pedido.
   const chave = texto(form, 'chave').slice(0, 80);
-  const { servico, texto: textoDoPedido, anexos } = conferido.pedido;
+  const { servico, texto: textoDoPedido, whatsapp, anexos } = conferido.pedido;
   const r = await enviarMeuPedido(
-    { servico, texto: textoDoPedido, anexos },
+    { servico, texto: textoDoPedido, whatsapp, anexos },
     chave || crypto.randomUUID(),
   );
   if (!r.ok) return { estado: pedidoQueFalhou(r.falha, campos) };
-  return { protocolo: r.dados };
+  return { registrado: r.dados };
 }
 
 export async function registrarMeuPedido(
@@ -89,7 +90,10 @@ export async function registrarMeuPedido(
 ): Promise<EstadoPedido> {
   const r = await enviarMeuPedidoDoFormulario(form);
   if ('estado' in r) return r.estado;
-  redirect(`${caminhoDoPedido(r.protocolo)}?novo=1`);
+  const { protocolo, avisoNoWhatsapp: aviso } = r.registrado;
+  redirect(
+    `${caminhoDoPedido(protocolo)}?novo=1${aviso ? `&whatsapp=${aviso}` : ''}`,
+  );
 }
 
 /** O pedido da conversa aberta dentro da área: vai pela conta, como o formulário da área. */
@@ -98,7 +102,7 @@ export async function registrarMeuPedidoNaConversa(
   form: FormData,
 ): Promise<EstadoPedidoNaConversa> {
   const r = await enviarMeuPedidoDoFormulario(form);
-  return 'estado' in r ? r.estado : { meuPedido: r.protocolo };
+  return 'estado' in r ? r.estado : { meuPedido: r.registrado };
 }
 
 /** O protocolo vem amarrado pela página (`bind`); a API confere que o pedido é desta pessoa. */

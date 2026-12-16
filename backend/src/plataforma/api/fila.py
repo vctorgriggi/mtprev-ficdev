@@ -8,6 +8,8 @@ class Fila(Protocol):
 
     async def entregar(self, protocolo: str, rodada: int) -> None: ...
 
+    async def avisar(self, protocolo: str, rodada: int) -> None: ...
+
     async def atualizar_acervo(self, identificador: str, coletar: bool, pedido: int) -> None: ...
 
 
@@ -26,6 +28,11 @@ class FilaArq:
     async def entregar(self, protocolo: str, rodada: int) -> None:
         await self.redis.enqueue_job(
             "entregar_resposta", protocolo, _job_id=f"entregar:{protocolo}:{rodada}"
+        )
+
+    async def avisar(self, protocolo: str, rodada: int) -> None:
+        await self.redis.enqueue_job(
+            "avisar_whatsapp", protocolo, rodada, _job_id=f"aviso:{protocolo}:{rodada}"
         )
 
     async def atualizar_acervo(self, identificador: str, coletar: bool, pedido: int) -> None:

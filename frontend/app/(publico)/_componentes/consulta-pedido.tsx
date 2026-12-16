@@ -18,7 +18,8 @@ import type {
   PedidoRegistrado,
 } from '@/features/solicitacoes/tipos';
 
-/** Protocolo e código vão por ação do servidor, nunca pela URL. Sem `resultado`, a ação leva à
+/** Protocolo e código vão por ação do servidor, nunca pela URL (o link do WhatsApp os
+ * traz depois do `#`, em `AbrirPeloLink`). Sem `resultado`, a ação leva à
  * página do pedido; com ele, o pedido aparece no lugar do formulário. */
 export function ConsultaPedido({
   prefixo,

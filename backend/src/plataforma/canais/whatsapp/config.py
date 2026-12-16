@@ -26,6 +26,11 @@ class ConfigWhatsApp(BaseSettings):
     whatsapp_por_numero: int = 20
     whatsapp_janela_s: int = 600
     whatsapp_por_dia: int = 1000
+    # A mensagem de abertura vai a quem talvez nunca tenha falado com o número: o limite por
+    # destino evita usar o site para importunar alguém, e o do dia protege a conta de bloqueio.
+    whatsapp_aberturas_por_numero: int = 10
+    whatsapp_aberturas_janela_s: int = 3600
+    whatsapp_aberturas_por_dia: int = 150
 
     @property
     def ligado(self) -> bool:

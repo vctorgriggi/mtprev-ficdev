@@ -4784,6 +4784,19 @@
             "title": "Cpf",
             "description": "Informado, não verificado: o painel mostra o cadastro com este CPF; não dá acesso ao pedido"
           },
+          "whatsapp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[1-9]{2}9\\d{8}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp",
+            "description": "DDD e celular, só dígitos: recebe o link e os avisos do andamento do pedido"
+          },
           "arquivos": {
             "items": {
               "type": "string",
@@ -4814,6 +4827,19 @@
             "title": "Texto",
             "description": "Obrigatório quando nenhum áudio for enviado; se preenchido, ao menos 3 chars",
             "default": ""
+          },
+          "whatsapp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[1-9]{2}9\\d{8}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp",
+            "description": "DDD e celular, só dígitos: recebe o link e os avisos do andamento do pedido"
           },
           "arquivos": {
             "items": {
@@ -6213,6 +6239,11 @@
           "codigo_acompanhamento": {
             "type": "string",
             "title": "Codigo Acompanhamento"
+          },
+          "aviso_whatsapp": {
+            "type": "boolean",
+            "title": "Aviso Whatsapp",
+            "description": "O link do pedido está a caminho do WhatsApp informado"
           }
         },
         "type": "object",
@@ -6220,7 +6251,8 @@
           "protocolo",
           "situacao",
           "criada_em",
-          "codigo_acompanhamento"
+          "codigo_acompanhamento",
+          "aviso_whatsapp"
         ],
         "title": "SolicitacaoRegistrada",
         "description": "Resposta pública da abertura. O código só aparece aqui; o banco guarda o hash."

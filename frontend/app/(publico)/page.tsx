@@ -182,7 +182,7 @@ export default function Inicio() {
             ))}
           </ol>
           <p className="mt-6 max-w-prose text-pretty text-text">
-            Na conversa, não informe CPF nem telefone. No pedido, o CPF é
+            Na conversa, não informe CPF nem telefone. No pedido, o WhatsApp é
             opcional e tem campo próprio, que o assistente não vê.
           </p>
         </div>

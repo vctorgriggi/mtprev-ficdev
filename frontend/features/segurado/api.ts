@@ -12,6 +12,7 @@ import {
 import { lerTokenDoSegurado } from '@/core/auth/sessao-segurado';
 import { falha, type Resultado, sucesso } from '@/core/lib/resultado';
 import {
+  avisoDoEnvio,
   COMPLEMENTACAO_FORA_DE_HORA,
   type Envio,
   formularioDoEnvio,
@@ -19,6 +20,7 @@ import {
 } from '@/features/solicitacoes/api';
 import { type RegistradaCru } from '@/features/solicitacoes/mapper';
 import {
+  type MeuPedidoRegistrado,
   type NovaComplementacao,
   type NovaSolicitacao,
   PROTOCOLO,
@@ -122,19 +124,23 @@ export async function avaliarAtendimento(
 
 /** O vínculo com o segurado vem da sessão; não há CPF nem código de acompanhamento. */
 export async function enviarMeuPedido(
-  novo: Omit<NovaSolicitacao, 'cpf'>,
+  novo: NovaSolicitacao,
   chaveIdempotencia: string,
-): Promise<Envio<string>> {
+): Promise<Envio<MeuPedidoRegistrado>> {
   const campos: Omit<NovoPedidoCru, 'arquivos'> = {
     servico: novo.servico,
     texto: novo.texto,
+    whatsapp: novo.whatsapp,
   };
   const r = await enviarComoSegurado<RegistradaCru>('/segurado/solicitacoes', {
     method: 'POST',
     body: formularioDoEnvio(campos, novo.anexos),
     headers: { 'chave-idempotencia': chaveIdempotencia },
   });
-  return paraEnvio(r, (cru) => cru.protocolo);
+  return paraEnvio(r, (cru) => ({
+    protocolo: cru.protocolo,
+    avisoNoWhatsapp: avisoDoEnvio(novo.whatsapp, cru),
+  }));
 }
 
 export async function enviarMinhaComplementacao(

@@ -23,9 +23,15 @@ segundos, e a Evolution reenviaria a mensagem se a resposta demorasse. Quem resp
 | PRONTO | Envia os arquivos pela mesma complementação do site; o pedido volta ao agente |
 | SAIR | Apaga a conversa, o protocolo conferido e os avisos deste número |
 
-Quando o analista aprova e o worker entrega a resposta (`worker.entregar_resposta`), quem consultou
-o pedido pelo WhatsApp recebe o aviso: só o aviso, com o link do site. A resposta se lê lá, com
-protocolo e código.
+Quem informa o celular no pedido do site recebe uma mensagem com o link dele: no pedido do portal,
+o link abre direto (protocolo e código depois do `#`, que não chega ao servidor); no da Área do
+segurado, pede o login. Desde aí, ou desde que consulte o pedido pelo WhatsApp, a pessoa é avisada
+quando o MTPrev pede complementação e quando a resposta sai. Só o aviso, com o link do site: o
+conteúdo se lê lá.
+
+O número informado não é conferido. Por isso a mensagem diz que é um teste e como parar, quem
+escreveu SAIR não recebe mais nada até consultar um pedido por conta própria, e há limite por
+número e por dia (`WHATSAPP_ABERTURAS_*`).
 
 O canal não procura pedido pelo número de telefone, não registra pedido novo (manda para o site) e
 não aceita imagem.
@@ -33,7 +39,8 @@ não aceita imagem.
 ## Dados pessoais
 
 - O número entra nas chaves do Redis e na cota só como hash. O valor guarda o número apenas no
-  pedido de aviso, porque é para ele que a mensagem vai, e some em 30 dias ou no SAIR.
+  pedido de aviso, porque é para ele que a mensagem vai, e some em 30 dias ou no SAIR. O número
+  informado no site espera o envio por até uma hora, com o código, e some quando a mensagem sai.
 - O log guarda só o desfecho (`whatsapp: respondida`), nunca o número nem o texto.
 - A pergunta vai ao modelo com a mesma máscara do site: CPF, e-mail e telefone viram marcadores.
 - A conversa vale por 30 minutos (`WHATSAPP_MEMORIA_S`).
@@ -57,8 +64,9 @@ O simulador usa um número fictício e não precisa da Evolution nem das variáv
 
 Precisa de um número **separado do pessoal** e de um celular para ler o QR code. Automatizar uma
 conta comum fere os Termos do WhatsApp, e o número pode ser banido
-([pesquisa](../../../../../docs/pesquisa/canal-whatsapp.md) §7): poucas conversas, sempre a
-pessoa mandando primeiro, nada de disparo em massa.
+([pesquisa](../../../../../docs/pesquisa/canal-whatsapp.md) §7): poucas conversas, nada de disparo
+em massa. A única mensagem que sai sem a pessoa ter escrito antes é a do link, para o número que
+ela informou no pedido; é a que mais arrisca a conta, e o limite do dia existe por isso.
 
 1. No `.env`, descomente e preencha `EVOLUTION_URL`, `EVOLUTION_CHAVE`, `WHATSAPP_SEGREDO` e
    `EVOLUTION_BANCO_SENHA` (valores longos e aleatórios).
@@ -80,6 +88,9 @@ A sessão fica no banco da Evolution: reiniciar os contêineres não pede QR nov
   documentação; os testes e o simulador usam uma Evolution falsa, e o número real foi testado à
   mão. Trocar a versão da Evolution pede conferir de novo o `remoteJid` (`@s.whatsapp.net` ou
   `@lid`) e o download de mídia.
+- **A Evolution guarda o que passa por ela:** as mensagens e os números ficam no banco dela, fora
+  dos prazos acima e do SAIR. Desligar `DATABASE_SAVE_DATA_*` tira dela a mensagem que o WhatsApp
+  pede para reenviar; depois da demonstração, apague o volume `evolution_pgdata`.
 - **Mensagens em paralelo.** Duas mensagens seguidas do mesmo número podem ser atendidas ao mesmo
   tempo pelo worker; o histórico pode perder um turno.
 - **O Redis do compose de desenvolvimento não tem volume:** reiniciá-lo apaga conversas e avisos

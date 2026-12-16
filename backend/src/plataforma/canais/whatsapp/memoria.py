@@ -10,6 +10,7 @@ from collections.abc import Awaitable
 from dataclasses import asdict
 from typing import Protocol, cast
 
+from pydantic import BaseModel
 from redis.asyncio import Redis
 
 from plataforma.aplicacao.anexos import AnexoGuardado
@@ -22,7 +23,22 @@ def hash_do_numero(jid: str) -> str:
     return hashlib.sha256(jid.encode()).hexdigest()[:24]
 
 
+class Abertura(BaseModel):
+    """O que a mensagem de abertura precisa e o banco não guarda: o número e o código."""
+
+    numero: str  # DDD e celular, só dígitos
+    codigo: str | None = None  # None na área do segurado, onde o pedido se abre pelo login
+
+
 class Memoria(Protocol):
+    async def guardar_abertura(self, protocolo: str, abertura: Abertura) -> None: ...
+
+    async def abertura(self, protocolo: str) -> Abertura | None: ...
+
+    async def apagar_abertura(self, protocolo: str) -> None: ...
+
+    async def recusou_avisos(self, jid: str) -> bool: ...
+
     async def ja_visto(self, mensagem_id: str) -> bool: ...
 
     async def guardar_mensagem(self, msg: MensagemRecebida) -> None: ...
@@ -69,6 +85,10 @@ def _chave_da_mensagem(mensagem_id: str) -> str:
     return f"whatsapp:mensagem:{mensagem_id}"
 
 
+def _chave_da_abertura(protocolo: str) -> str:
+    return f"whatsapp:abertura:{protocolo}"
+
+
 class MemoriaRedis:
     def __init__(self, redis: Redis, cfg: ConfigWhatsApp) -> None:
         self.redis = redis
@@ -78,6 +98,19 @@ class MemoriaRedis:
     @staticmethod
     def _chave(jid: str, nome: str) -> str:
         return f"whatsapp:{hash_do_numero(jid)}:{nome}"
+
+    async def guardar_abertura(self, protocolo: str, abertura: Abertura) -> None:
+        await self.redis.set(_chave_da_abertura(protocolo), abertura.model_dump_json(), ex=3600)
+
+    async def abertura(self, protocolo: str) -> Abertura | None:
+        guardada = _texto(await self.redis.get(_chave_da_abertura(protocolo)))
+        return None if guardada is None else Abertura.model_validate_json(guardada)
+
+    async def apagar_abertura(self, protocolo: str) -> None:
+        await self.redis.delete(_chave_da_abertura(protocolo))
+
+    async def recusou_avisos(self, jid: str) -> bool:
+        return bool(await self.redis.exists(self._chave(jid, "recusou")))
 
     async def ja_visto(self, mensagem_id: str) -> bool:
         # A Evolution reenvia o webhook que não recebeu 200 a tempo: o mesmo id, uma vez só.
@@ -143,6 +176,7 @@ class MemoriaRedis:
             # Para o SAIR achar os avisos deste número sem guardar o número em outra chave.
             t.sadd(self._chave(jid, "avisos"), protocolo)
             t.expire(self._chave(jid, "avisos"), self.aviso_s)
+            t.delete(self._chave(jid, "recusou"))
             await t.execute()
 
     async def quem_avisar(self, protocolo: str) -> str | None:
@@ -162,3 +196,5 @@ class MemoriaRedis:
         await self.redis.delete(
             *(self._chave(jid, n) for n in nomes), *(f"whatsapp:aviso:{p}" for p in protocolos)
         )
+        # Sem isto, digitar o número no site voltaria a mandar mensagem a quem pediu para parar.
+        await self.redis.set(self._chave(jid, "recusou"), 1, ex=self.aviso_s)
