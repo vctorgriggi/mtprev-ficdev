@@ -184,7 +184,9 @@ servicos:
     como_pedir:
       - Declaração de Dependentes Previdenciários, "Até 05 (cinco) dias úteis"
       - Declaração de Tempo de Contribuição Intra-Regime (DTCI), "De 15 a 30 dias"
-      - Declaração de Tempo de Contribuição para o INSS, "60 dias corridos"
+      # Reconferido em 2026-12-16: a ficha saiu da Carta do MTPrev e passou à SEPLAG em 2026-12-11,
+      # com o mesmo prazo; o acervo, que é do MTPrev, já não a traz.
+      - Declaração de Tempo de Contribuição para o INSS, desde 11/12/2026 pedida à SEPLAG, em "60 dias corridos"
       - Certidão de Vínculo Previdenciário, emissão online pela SEPLAG
       - Cópia de processo e juntada de documentos, por e-mail ou presencial
     prazo: null
@@ -192,6 +194,7 @@ servicos:
     documentos_acervo: [MTPREV-DOC-01, MTPREV-DOC-53]
     urls:
       - https://www.mtprev.mt.gov.br/requerimentos-de-protocolo
+      - https://portal.mt.gov.br/v1/catalog/solicitar-declaracao-de-tempo-de-contribuicao-para-o-inss/pdf
     cobertura: completa
     divergencias:
       - "E-mail para pedir cópia de processo: a Carta de Serviços indica copia.emprestimodeprocesso@mtprev.mt.gov.br; as Perguntas Frequentes, gpa@mtprev.mt.gov.br"
@@ -202,11 +205,12 @@ servicos:
     quem_pode: null
     documentos: []
     como_pedir:
+      - Aberto até 30/11/2026, pelo sistema anterior, em mtprev.mt.gov.br/consultadeprocessos
       - Aberto a partir de 01/12/2026, Portal do Segurado em "Meus Processos"
       - "Informe o número do protocolo ou o CPF e verifique o andamento no campo 'Histórico'."
     prazo: null
     canais: [Portal do Segurado, WhatsApp (65) 3363-5300]
-    documentos_acervo: [MTPREV-DOC-01, MTPREV-DOC-08]
+    documentos_acervo: [MTPREV-DOC-01, MTPREV-DOC-08, MTPREV-DOC-52]
     urls:
       - https://www.mtprev.mt.gov.br/consultadeprocessos
     cobertura: parcial
