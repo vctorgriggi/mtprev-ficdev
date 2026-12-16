@@ -48,6 +48,10 @@ _GRUPOS = {
     ],
     "range": ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"],
 }
+_GRUPOS_RPPS = {
+    "domain": ["Ativos", "Aposentados", "Pensionistas"],
+    "range": ["#257de0", "#f47230", "#00b894"],
+}
 _RESPOSTA_E_PENDENCIA = {"domain": ["Respondidas", "Pendentes"], "range": ["#257de0", "#f47230"]}
 # O nome do serviço é longo ("MTP05 · Certidão de Tempo de Contribuição (CTC)"): cabe inteiro.
 _EIXO_SERVICO = {
@@ -305,8 +309,49 @@ def _tempo(linhas: Linhas) -> Especificacao:
     }
 
 
+def _rpps(linhas: Linhas) -> Especificacao:
+    """Ativos, aposentados e pensionistas empilhados por exercício, civis e militares juntos; a
+    tabela separa as massas."""
+    return {
+        "data": {"values": linhas},
+        "transform": [
+            {"fold": ["ativos", "aposentados", "pensionistas"], "as": ["grupo", "segurados"]},
+            {"calculate": "upper(slice(datum.grupo, 0, 1)) + slice(datum.grupo, 1)", "as": "Grupo"},
+        ],
+        "mark": {**_BARRA, "stroke": "#ffffff", "strokeWidth": 1},
+        "encoding": {
+            "x": {
+                "field": "exercicio",
+                "type": "ordinal",
+                "title": "Exercício",
+                "axis": {"labelAngle": 0},
+            },
+            "y": {
+                "aggregate": "sum",
+                "field": "segurados",
+                "type": "quantitative",
+                "stack": "zero",
+                "title": "Segurados",
+            },
+            "color": {
+                "field": "Grupo",
+                "type": "nominal",
+                "title": None,
+                "scale": _GRUPOS_RPPS,
+                "legend": {"orient": "top"},
+            },
+            "tooltip": [
+                {"field": "exercicio", "title": "Exercício"},
+                {"field": "Grupo", "title": "Grupo"},
+                {"aggregate": "sum", "field": "segurados", "title": "Segurados", "format": ",d"},
+            ],
+        },
+    }
+
+
 # Nome do quadro → as colunas que o gráfico usa e como desenhá-lo.
 _GRAFICOS: dict[str, tuple[set[str], Callable[[Linhas], Especificacao]]] = {
+    "rpps_segurados": ({"exercicio", "ativos", "aposentados", "pensionistas"}, _rpps),
     "atendimentos_por_canal": ({"mes", "canal", "atendimentos"}, _por_canal),
     "atendimentos_por_assunto": ({"assunto", "atendimentos", "participacao"}, _por_assunto),
     "satisfacao_mensal": ({"mes", "taxa_satisfacao", "avaliados"}, _satisfacao),

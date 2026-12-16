@@ -113,6 +113,7 @@ têm dígito verificador inválido de propósito.
 |---|---|
 | Estados do pedido e quem pode mover cada transição | `backend/src/plataforma/nucleo/estados.py` |
 | Só `analista_beneficios` aprova resposta individual; só `aprovada` libera a entrega | `nucleo/estados.py`, `aplicacao/revisao.py` |
+| Quem escreveu a minuta não a aprova, nem que outra pessoa a edite depois; quem gerou ou editou o relatório também não. Se o agente refaz o texto, as edições deixam de contar | `aplicacao/revisao.py`, `relatorios/servico.py` |
 | Todo dado da minuta tem origem no pedido, nas ferramentas ou num trecho do acervo; número e unidade conferem ("dias corridos" não vira "dias úteis") | `nucleo/barreira.py` |
 | No chatbot, o que o cidadão escreveu não é fonte, e a resposta não comunica decisão sobre o caso dele | `nucleo/barreira.py`, `agente/orientar.py` |
 | Documentos exigidos por serviço (checklist) | `dominio/mtprev/servicos/catalogo.yaml` |

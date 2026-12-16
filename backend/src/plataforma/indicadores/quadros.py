@@ -406,6 +406,48 @@ RESUMO_SOLICITACOES = DefinicaoQuadro(
     forma="destaque",
 )
 
+RPPS_SEGURADOS = DefinicaoQuadro(
+    nome="rpps_segurados",
+    titulo="Segurados do RPPS de Mato Grosso por ano",
+    descricao=(
+        "Dado público real: ativos, aposentados e pensionistas do regime próprio do Estado, civis "
+        "e militares, na avaliação atuarial anual (DRAA) que o Estado envia ao Ministério da "
+        "Previdência. Fonte: API CADPREV."
+    ),
+    sql="""
+        SELECT exercicio::text AS exercicio, massa,
+            coalesce(sum(segurados) FILTER (WHERE grupo = 'ativos'), 0) AS ativos,
+            coalesce(sum(segurados) FILTER (WHERE grupo = 'aposentados'), 0) AS aposentados,
+            coalesce(sum(segurados) FILTER (WHERE grupo = 'pensionistas'), 0) AS pensionistas,
+            sum(segurados) AS total,
+            to_char(max(enviado_em), 'DD/MM/YYYY') AS enviado_em,
+            (SELECT to_char(ultima_carga_em AT TIME ZONE 'America/Cuiaba', 'DD/MM/YYYY')
+                FROM gold.versao_dos_dados WHERE conjunto = 'rpps_segurados') AS coletado_em
+        FROM gold.rpps_segurados WHERE {onde}
+        GROUP BY exercicio, massa ORDER BY exercicio, massa
+    """,
+    colunas=(
+        ("exercicio", "Exercício", "texto"),
+        ("massa", "Massa", "texto"),
+        ("ativos", "Ativos", "inteiro"),
+        ("aposentados", "Aposentados", "inteiro"),
+        ("pensionistas", "Pensionistas", "inteiro"),
+        ("total", "Total", "inteiro"),
+        ("enviado_em", "DRAA enviado em", "texto"),
+        ("coletado_em", "Coletado do CADPREV em", "texto"),
+    ),
+    denominador="Sem taxa: contagens de segurados por exercício e massa (civil ou militar).",
+    tratamento=(
+        "De cada exercício conta só o DRAA enviado por último. Militares contam uma vez: de 2025 "
+        "em diante a API os repete em dois planos. Registro repetido da API e registro fora do "
+        "contrato ficam na silver.rejeitados. Até 2021 havia um plano civil só; a partir de 2022 "
+        "os civis se dividem em previdenciário e financeiro, somados aqui. Sexo sem ninguém no "
+        "grupo vem vazio na API e conta zero."
+    ),
+    usa_filtros=False,
+    conjunto="rpps_segurados",
+)
+
 QUADROS = {
     q.nome: q
     for q in (
@@ -419,5 +461,10 @@ QUADROS = {
         POR_SITUACAO,
         MENSAIS,
         TEMPO,
+        RPPS_SEGURADOS,
     )
 }
+
+# O relatório gerencial descreve o atendimento, num período; o conjunto real é anual e não aceita o
+# filtro: misturado aos sintéticos, o texto não teria como dizer qual número é de quem.
+QUADROS_DO_RELATORIO = tuple(n for n, q in QUADROS.items() if q.conjunto != "rpps_segurados")

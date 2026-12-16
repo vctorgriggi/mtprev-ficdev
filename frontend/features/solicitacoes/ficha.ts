@@ -25,12 +25,20 @@ export function resumoDasVerificacoes(verificacoes: Minuta['verificacoes']) {
   };
 }
 
+/** As decisões que a ficha oferece: quem escreveu a minuta toma todas, menos aprová-la. */
+export const semAprovarOProprioTexto = (
+  decisoes: readonly Decisao[],
+  escreveu: boolean,
+): readonly Decisao[] =>
+  escreveu ? decisoes.filter((d) => d !== 'aprovada') : decisoes;
+
 /** O que fazer agora, pela situação e por quem lê; o chip diz só onde o pedido está. */
 export function orientacao(
   situacao: Situacao,
   decisoes: readonly Decisao[],
   reprocessa: boolean,
   temMinuta: boolean,
+  escreveu = false,
 ): string {
   switch (situacao) {
     case 'recebida':
@@ -41,6 +49,8 @@ export function orientacao(
     case 'aguardando_complementacao':
       return 'Aguardando o solicitante enviar o que foi pedido. Quando ele enviar, o agente prepara a resposta de novo.';
     case 'aguardando_revisao':
+      if (escreveu)
+        return 'Você escreveu esta resposta. Outro analista de benefícios precisa conferir e aprovar antes de ela ir para o solicitante.';
       if (decisoes.includes('aprovada'))
         return temMinuta
           ? 'Leia a pergunta, confira a resposta proposta contra as fontes e decida no rodapé da página.'

@@ -1,5 +1,5 @@
 """Índice do acervo no Postgres com pgvector: a situação de cada documento, os trechos e a busca.
-A busca só devolve documento indexado, não suspenso e que ainda está no manifesto."""
+A busca só devolve documento indexado, não suspenso, em vigor e que ainda está no manifesto."""
 
 import hashlib
 from collections.abc import Awaitable, Callable
@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.acervo.embeddings import Embutidor
 from plataforma.acervo.extracao import Pagina
-from plataforma.acervo.manifesto import Manifesto, carregar_manifesto
+from plataforma.acervo.manifesto import Manifesto, carregar_manifesto, hoje
 from plataforma.acervo.trechos import Parametros, Trecho, dividir
 from plataforma.contratos.acervo import DocumentoAcervo, SituacaoAcervo
 from plataforma.persistencia.modelos import AcervoDocumentoModelo, AcervoTrechoModelo
@@ -156,6 +156,7 @@ async def buscar(
     sessao: AsyncSession, embutidor: Embutidor, manifesto: Manifesto, pergunta: str, k: int = 5
 ) -> list[TrechoEncontrado]:
     [vetor] = await embutidor([pergunta])
+    dia = hoje()
     distancia = AcervoTrechoModelo.embedding.cosine_distance(vetor)
     linhas = await sessao.execute(
         select(AcervoTrechoModelo, AcervoDocumentoModelo.identificador, distancia)
@@ -165,7 +166,7 @@ async def buscar(
             AcervoDocumentoModelo.suspenso.is_(False),
             AcervoDocumentoModelo.modelo_embedding == embutidor.modelo,
             AcervoDocumentoModelo.identificador.in_(
-                [d.identificador for d in manifesto.documentos]
+                [d.identificador for d in manifesto.documentos if not d.fora_de_vigencia(dia)]
             ),
         )
         .order_by(distancia)

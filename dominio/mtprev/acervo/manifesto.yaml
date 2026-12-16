@@ -2,6 +2,8 @@
 # Fonte: docs/pesquisa/mtprev-servicos-e-acervo.md (acesso 2026-12-08; DOC-41 a DOC-47, 2026-12-09; DOC-48 a DOC-53, 2026-12-10). Validado por
 # plataforma.contratos.acervo.DocumentoAcervo. Data de publicação só quando o documento a
 # informa (metadado de arquivo e intervalo de datas ficam None).
+# Vigência: `texto` é o que a fonte diz; a busca só olha `situacao` (vigente ou revogado) e `fim`
+# (último dia em vigor). Documento revogado, ou com `fim` passado, sai da busca sozinho.
 versao: 1
 documentos:
 - identificador: MTPREV-DOC-01
@@ -133,7 +135,8 @@ documentos:
   data_publicacao: 2014-12-31
   data_acesso: 2026-12-08
   versao: Consolidada até a LC 810/2024
-  vigencia: Alterada (LC 613/2019, 700/2021, 729/2022, 781/2023, 810/2024)
+  vigencia:
+    texto: Alterada (LC 613/2019, 700/2021, 729/2022, 781/2023, 810/2024)
   servicos_relacionados:
   - MTP01
   - MTP02
@@ -155,7 +158,8 @@ documentos:
   data_publicacao: 2024-12-23
   data_acesso: 2026-12-09
   versao: Redação original
-  vigencia: '"Vigente a partir de 23/12/2024" (ficha AL-MT)'
+  vigencia:
+    texto: '"Vigente a partir de 23/12/2024" (ficha AL-MT)'
   servicos_relacionados: []
   finalidade: Transformação em fundação pública
 - identificador: MTPREV-DOC-11
@@ -194,7 +198,8 @@ documentos:
   data_publicacao: 2021-12-17
   data_acesso: 2026-12-08
   versao: Consolidado até o Dec. 1.559/2025
-  vigencia: Alterado (Decretos 1.599/2022 e 1559/2025)
+  vigencia:
+    texto: Alterado (Decretos 1.599/2022 e 1559/2025)
   servicos_relacionados:
   - MTP01
   - MTP03
@@ -208,7 +213,8 @@ documentos:
   data_publicacao: 2004-12-28
   data_acesso: 2026-12-08
   versao: Consolidada até a LC 712/2021
-  vigencia: Alterada (LC 254/06, 268/07, 479/12, 524/14, 654/20, 700/2021, 712/2021)
+  vigencia:
+    texto: Alterada (LC 254/06, 268/07, 479/12, 524/14, 654/20, 700/2021, 712/2021)
   servicos_relacionados: []
   finalidade: Alíquotas e contribuição previdenciária
 - identificador: MTPREV-DOC-15
@@ -235,7 +241,8 @@ documentos:
   data_publicacao: 2026-08-27
   data_acesso: 2026-12-08
   versao: null
-  vigencia: Em vigor desde 01/09/2026 (art. 14); revoga o Decreto 1.977/2026
+  vigencia:
+    texto: Em vigor desde 01/09/2026 (art. 14); revoga o Decreto 1.977/2026
   servicos_relacionados: []
   finalidade: Unidades e setores para encaminhamento
 - identificador: MTPREV-DOC-17
@@ -247,7 +254,8 @@ documentos:
   data_publicacao: 2026-11-25
   data_acesso: 2026-12-08
   versao: null
-  vigencia: Vigor na publicação; revoga o Decreto 1.685/2025
+  vigencia:
+    texto: Vigor na publicação; revoga o Decreto 1.685/2025
   servicos_relacionados: []
   finalidade: Competências de cada unidade
 - identificador: MTPREV-DOC-18
@@ -259,7 +267,8 @@ documentos:
   data_publicacao: null
   data_acesso: 2026-12-08
   versao: null
-  vigencia: não indicada (descreve o fluxo pelo Portal do Servidor)
+  vigencia:
+    texto: não indicada (descreve o fluxo pelo Portal do Servidor)
   servicos_relacionados:
   - MTP01
   finalidade: FAQ sobre agendamento de aposentadoria
@@ -285,7 +294,8 @@ documentos:
   data_publicacao: null
   data_acesso: 2026-12-08
   versao: '"Atualizado 10.2023" (no nome do arquivo)'
-  vigencia: não indicada (descreve o Portal do Servidor)
+  vigencia:
+    texto: não indicada (descreve o Portal do Servidor)
   servicos_relacionados:
   - MTP04
   finalidade: Passo a passo da averbação
@@ -311,7 +321,8 @@ documentos:
   data_publicacao: 2021-07-02
   data_acesso: 2026-12-08
   versao: null
-  vigencia: Altera a IN 01/2017 (o próprio texto diz isso); vigência atual não indicada
+  vigencia:
+    texto: Altera a IN 01/2017 (o próprio texto diz isso); vigência atual não indicada
   servicos_relacionados:
   - MTP03
   finalidade: Instrução documental do processo de pensão
@@ -348,7 +359,8 @@ documentos:
   data_publicacao: 2026-07-22
   data_acesso: 2026-12-08
   versao: Republicação
-  vigencia: '"Entra em vigor na data de sua publicação" (art. 12)'
+  vigencia:
+    texto: '"Entra em vigor na data de sua publicação" (art. 12)'
   servicos_relacionados:
   - MTP06
   finalidade: Modalidades e consequências da prova de vida
@@ -362,7 +374,8 @@ documentos:
   data_publicacao: 2026-07-22
   data_acesso: 2026-12-08
   versao: null
-  vigencia: Vigor na publicação (art. 13); o período 2026 está "ENCERRADO" segundo a página
+  vigencia:
+    texto: Vigor na publicação (art. 13); o período 2026 está "ENCERRADO" segundo a página
   servicos_relacionados:
   - MTP06
   finalidade: Regras do recadastramento MT/MS/União. Antes de indexar, remover o anexo com dados pessoais
@@ -376,8 +389,9 @@ documentos:
   data_publicacao: 2023-12-14
   data_acesso: 2026-12-08
   versao: null
-  vigencia: Alterada pela Resolução 108/2025 (https://www.mtprev.mt.gov.br/documents/d/mt-prev/17-resolucao-n-108_2025-altera-resolucao-n-66_2023,
-    DOE 23/09/2025)
+  vigencia:
+    texto: Alterada pela Resolução 108/2025 (https://www.mtprev.mt.gov.br/documents/d/mt-prev/17-resolucao-n-108_2025-altera-resolucao-n-66_2023,
+      DOE 23/09/2025)
   servicos_relacionados:
   - MTP06
   - MTP07
@@ -391,7 +405,8 @@ documentos:
   data_publicacao: 2023-12-07
   data_acesso: 2026-12-08
   versao: null
-  vigencia: não indicada (o censo 2023/2024 está "ENCERRADO" segundo a página)
+  vigencia:
+    texto: não indicada (o censo 2023/2024 está "ENCERRADO" segundo a página)
   servicos_relacionados:
   - MTP07
   finalidade: Procedimento do censo (referência para 2027)
@@ -404,7 +419,8 @@ documentos:
   data_publicacao: 2023-05-31
   data_acesso: 2026-12-08
   versao: null
-  vigencia: não indicada; citada como vigente pela Portaria 476/2026 ("ou outra que venha a substituí-la")
+  vigencia:
+    texto: não indicada; citada como vigente pela Portaria 476/2026 ("ou outra que venha a substituí-la")
   servicos_relacionados:
   - MTP06
   - MTP07
@@ -561,7 +577,8 @@ documentos:
   data_publicacao: null
   data_acesso: 2026-12-08
   versao: Exercício 2025
-  vigencia: não se aplica
+  vigencia:
+    texto: não se aplica
   servicos_relacionados: []
   finalidade: Metas e programas do órgão (perguntas institucionais)
 - identificador: MTPREV-DOC-41
@@ -573,7 +590,8 @@ documentos:
   data_publicacao: 2025-09-23
   data_acesso: 2026-12-09
   versao: null
-  vigencia: Em vigor desde a publicação (art. 4º)
+  vigencia:
+    texto: Em vigor desde a publicação (art. 4º)
   servicos_relacionados:
   - MTP06
   - MTP07
@@ -640,7 +658,8 @@ documentos:
   data_publicacao: 2017-04-10
   data_acesso: 2026-12-09
   versao: null
-  vigencia: Alterada pela IN 01/2021 (DOC-22)
+  vigencia:
+    texto: Alterada pela IN 01/2021 (DOC-22)
   servicos_relacionados:
   - MTP01
   - MTP03
@@ -667,7 +686,8 @@ documentos:
   data_publicacao: null
   data_acesso: 2026-12-10
   versao: null
-  vigencia: não indicada (descreve o Portal do Servidor)
+  vigencia:
+    texto: não indicada (descreve o Portal do Servidor)
   servicos_relacionados:
   - MTP04
   finalidade: Quem pode pedir, documentos e regras da averbação

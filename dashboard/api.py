@@ -25,7 +25,7 @@ class ResumoQuadro(TypedDict):
     titulo: str
     descricao: str
     usa_filtros: bool
-    conjunto: Literal["atendimentos", "solicitacoes"]
+    conjunto: Literal["atendimentos", "solicitacoes", "rpps_segurados"]
     forma: Literal["destaque", "detalhe"]
 
 

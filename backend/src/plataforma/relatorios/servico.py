@@ -21,7 +21,7 @@ from plataforma.contratos.enums import (
 )
 from plataforma.indicadores import consultas
 from plataforma.indicadores.esquemas import Filtros, Quadro
-from plataforma.indicadores.quadros import QUADROS
+from plataforma.indicadores.quadros import QUADROS_DO_RELATORIO
 from plataforma.persistencia.modelos import (
     RelatorioModelo,
     RelatorioRevisaoModelo,
@@ -44,6 +44,10 @@ class JustificativaObrigatoria(ValueError):
     pass
 
 
+class AutorNaoAprova(Exception):
+    """Quem gerou o relatório ou escreveu o texto não o aprova."""
+
+
 class MinutaRecusada(Exception):
     """O modelo citou, duas vezes, número que não está nos indicadores."""
 
@@ -64,12 +68,25 @@ def versao_atual(relatorio: RelatorioModelo) -> RelatorioVersaoModelo:
     return relatorio.versoes[-1]
 
 
+def autores(relatorio: RelatorioModelo) -> list[str]:
+    """Os logins de quem não aprova: quem gerou, e quem escreveu a versão atual ou uma edição de
+    que ela partiu. Regerar joga fora o texto humano, e essas edições deixam de contar."""
+    logins = {relatorio.criado_por.login}
+    for versao in reversed(relatorio.versoes):
+        if versao.usuario is None:
+            break
+        logins.add(versao.usuario.login)
+    return sorted(logins)
+
+
 async def _calcular(
     sessao: AsyncSession, filtros: Filtros, relatorio_id: int, geracao: str
 ) -> tuple[list[Quadro], str]:
     async with auditar("relatorio.calcular", relatorio_id=relatorio_id) as execucao:
-        quadros = [await consultas.calcular(sessao, nome, filtros) for nome in QUADROS]
-        versao = await consultas.versao_dos_dados(sessao, consultas.conjuntos_usados())
+        quadros = [await consultas.calcular(sessao, nome, filtros) for nome in QUADROS_DO_RELATORIO]
+        versao = await consultas.versao_dos_dados(
+            sessao, consultas.conjuntos_usados(QUADROS_DO_RELATORIO)
+        )
         execucao.resumo = {
             "geracao": geracao,
             "quadros": [q.titulo for q in quadros],
@@ -257,6 +274,8 @@ async def decidir(
         raise JustificativaObrigatoria(f"{decisao} pede justificativa")
     destino = estados.DESTINO_DA_DECISAO[decisao]
     estados.validar(relatorio.situacao, destino)
+    if decisao is DecisaoRelatorio.APROVAR and usuario.login in autores(relatorio):
+        raise AutorNaoAprova("quem gerou ou editou o relatório não o aprova")
     relatorio.revisoes.append(
         RelatorioRevisaoModelo(
             versao=versao_atual(relatorio).numero,

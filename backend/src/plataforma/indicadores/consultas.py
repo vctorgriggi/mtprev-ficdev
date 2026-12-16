@@ -1,6 +1,7 @@
 """Cálculo dos quadros: lê só a `gold`, aplica os filtros e devolve números prontos para a tela."""
 
 import json
+from collections.abc import Iterable
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any, get_args
@@ -53,7 +54,7 @@ def _onde(filtros: Filtros, conjunto: ConjuntoDoQuadro) -> tuple[str, dict[str, 
         if filtros.situacao:
             partes.append("situacao = :situacao")
             parametros["situacao"] = filtros.situacao.value
-    else:
+    elif conjunto == "solicitacoes":
         if filtros.servico:
             partes.append("servico = :servico")
             parametros["servico"] = filtros.servico.value
@@ -104,8 +105,8 @@ async def versao_dos_dados(
     return "; ".join(partes)
 
 
-def conjuntos_usados() -> tuple[ConjuntoDoQuadro, ...]:
-    usados = {q.conjunto for q in QUADROS.values()}
+def conjuntos_usados(nomes: Iterable[str]) -> tuple[ConjuntoDoQuadro, ...]:
+    usados = {QUADROS[n].conjunto for n in nomes}
     # Na ordem do tipo, e não na dos quadros: a versão gravada no relatório não muda de forma
     # quando um quadro muda de lugar.
     return tuple(c for c in get_args(ConjuntoDoQuadro) if c in usados)
