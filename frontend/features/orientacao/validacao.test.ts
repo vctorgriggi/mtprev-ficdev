@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
-import { TURNO_MAXIMO } from './tipos';
-import { erroNaPergunta, historicoValido } from './validacao';
+import { PERGUNTA_MAXIMO, TURNO_MAXIMO } from './tipos';
+import { erroNaPergunta, fraseDaFala, historicoValido } from './validacao';
 
 describe('validação da orientação', () => {
   it('recusa pergunta vazia ou longa demais', () => {
     expect(erroNaPergunta('')).not.toBeNull();
-    expect(erroNaPergunta('a'.repeat(601))).not.toBeNull();
+    expect(erroNaPergunta('a'.repeat(PERGUNTA_MAXIMO + 1))).not.toBeNull();
     expect(erroNaPergunta('E a pensão?')).toBeNull();
+  });
+
+  it('diz por que a fala não serviu, sem mostrar o texto do servidor', () => {
+    expect(fraseDaFala('longo')).toContain('2 minutos');
+    expect(fraseDaFala('sem_fala')).toContain('microfone');
+    const desconhecido = fraseDaFala([{ msg: 'field required' }]);
+    expect(desconhecido).toBe(fraseDaFala('invalido'));
   });
 
   it('do histórico do navegador fica só o que tem a forma certa', () => {

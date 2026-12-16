@@ -20,6 +20,7 @@ import {
   type EstadoPedidoNaConversa,
   registrarPedidoNaConversa,
 } from '@/features/solicitacoes/acoes';
+import { EXTENSOES_DOCUMENTOS } from '@/features/solicitacoes/anexos';
 import type {
   MeuPedidoRegistrado,
   PedidoRegistrado,
@@ -28,8 +29,16 @@ import { TEXTO_MAXIMO } from '@/features/solicitacoes/validacao';
 
 import { useAssistente } from './assistente-do-site';
 import { CampoArquivos } from './campo-arquivos';
+import { GravadorDeAudio, type SituacaoDoGravador } from './gravador-audio';
 import { GuardarDados } from './guardar-dados';
 import { CampoWhatsapp, SituacaoDoWhatsapp } from './whatsapp-do-pedido';
+
+type Passo = 1 | 2 | 3;
+const TITULO: Record<Passo, string> = {
+  1: 'O que separar',
+  2: 'Conte o seu caso',
+  3: 'Anexe e envie',
+};
 
 /** O que o cartão precisa de cada serviço: o nome e os documentos que a ficha oficial lista. */
 export interface ServicoDoPedido {
@@ -114,7 +123,7 @@ function RegistradoNaConta({ pedido }: { pedido: MeuPedidoRegistrado }) {
 }
 
 /**
- * O pedido feito na conversa. O assistente só sugere o serviço; o texto parte das palavras da
+ * O pedido feito na conversa, um passo por vez. O assistente só sugere o serviço; o texto parte das palavras da
  * própria pessoa, e quem registra é o clique dela, pela mesma ação do formulário do site.
  */
 export function PedidoNaConversa({
@@ -152,6 +161,25 @@ export function PedidoNaConversa({
   // pode apagar o que a pessoa escreveu.
   const [servico, setServico] = useState(servicoInicial);
   const [texto, setTexto] = useState(textoInicial);
+  const [passo, setPasso] = useState<Passo>(1);
+  const [separados, setSeparados] = useState<string[]>([]);
+  const [gravador, setGravador] = useState<SituacaoDoGravador>('vazio');
+  const [falta, setFalta] = useState<string | null>(null);
+  // Passo novo: quem usa teclado ou leitor de tela começa pelo título dele.
+  const titulo = useRef<HTMLParagraphElement>(null);
+  const trocou = useRef(false);
+  useEffect(() => {
+    if (trocou.current) titulo.current?.focus();
+  }, [passo]);
+  // A recusa do servidor leva ao passo do campo que ela aponta.
+  const [respondido, setRespondido] = useState(estado);
+  const [envios, setEnvios] = useState(0);
+  if (estado !== respondido) {
+    setRespondido(estado);
+    setEnvios((n) => n + 1);
+    if (estado.erros?.servico) setPasso(1);
+    else if (estado.erros?.texto) setPasso(2);
+  }
   const { pedidos, guardarPedido } = useAssistente();
   useEffect(() => {
     if (estado.registrado)
@@ -173,17 +201,45 @@ export function PedidoNaConversa({
   const borda = (campo: keyof typeof erros) =>
     erros[campo] ? CONTROLE_ERRO : '';
   const documentos = servicos.find((s) => s.codigo === servico)?.documentos;
+  const faltam = documentos?.filter((d) => !separados.includes(d)) ?? [];
+
+  function irPara(proximo: Passo) {
+    setFalta(null);
+    setPasso(proximo);
+    trocou.current = true;
+  }
+  function continuar() {
+    if (passo === 1 && !servico) return setFalta('Escolha o serviço.');
+    if (passo === 2 && !texto.trim() && gravador !== 'gravado')
+      return setFalta('Conte o que você precisa, por escrito ou por áudio.');
+    irPara(passo === 1 ? 2 : 3);
+  }
 
   return (
     <form action={enviar} noValidate className="space-y-5">
       <input type="hidden" name="chave" value={chave} />
+      <div>
+        <p className="text-sm font-semibold text-text-muted">
+          Passo {passo} de 3
+        </p>
+        <p
+          ref={titulo}
+          tabIndex={-1}
+          className="font-bold text-text-strong outline-none"
+        >
+          {TITULO[passo]}
+        </p>
+      </div>
       {estado.erro && (
         <Aviso tom="erro" titulo="O pedido não foi enviado" id={`${id}-envio`}>
           <p>{estado.erro}</p>
         </Aviso>
       )}
 
-      <div>
+      {/* Os passos ficam todos no formulário, escondidos: o envio leva os campos dos três. */}
+      {/* Depois do envio o React limpa o formulário, e o `select` e as caixas voltam ao valor da
+          montagem, mesmo controlados: a chave os monta de novo com o que a pessoa escolheu. */}
+      <div key={envios} hidden={passo !== 1}>
         <label htmlFor={`${id}-servico`} className={ROTULO}>
           Serviço
         </label>
@@ -192,7 +248,11 @@ export function PedidoNaConversa({
           id={`${id}-servico`}
           name="servico"
           value={servico}
-          onChange={(e) => setServico(e.target.value)}
+          onChange={(e) => {
+            setServico(e.target.value);
+            setSeparados([]);
+            setFalta(null);
+          }}
           aria-invalid={Boolean(erros.servico)}
           aria-describedby={erros.servico ? `${id}-servico-erro` : undefined}
           className={`mt-1.5 ${CONTROLE} ${borda('servico')}`}
@@ -207,54 +267,138 @@ export function PedidoNaConversa({
         </select>
         <ErroDoCampo id={`${id}-servico-erro`} texto={erros.servico} />
         {documentos && documentos.length > 0 && (
-          <div className="mt-3 rounded-card bg-surface-muted px-4 py-3">
-            <p className="text-sm font-semibold text-text-strong">
-              Documentos que o MTPrev pede para este serviço
+          <fieldset className="mt-4 rounded-card bg-surface-muted px-4 py-3">
+            <legend className="sr-only">Documentos que você já tem</legend>
+            <p
+              aria-hidden="true"
+              className="text-sm font-semibold text-text-strong"
+            >
+              Marque o que você já tem
             </p>
-            <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-text-strong">
+            <ul className="mt-2 space-y-2 text-sm text-text-strong">
               {documentos.map((d) => (
-                <li key={d}>{d}</li>
+                <li key={d}>
+                  <label className="flex items-start gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={separados.includes(d)}
+                      onChange={(e) =>
+                        setSeparados((atual) =>
+                          e.target.checked
+                            ? [...atual, d]
+                            : atual.filter((x) => x !== d),
+                        )
+                      }
+                      className="mt-0.5 size-5 shrink-0 accent-primary"
+                    />
+                    {d}
+                  </label>
+                </li>
               ))}
             </ul>
-            <p className={`mt-2 ${DICA}`}>
-              Anexe os que tiver. Se faltar algum, o MTPrev pede depois.
+            <p className={`mt-3 ${DICA}`}>
+              É só para você se organizar. Nem todos valem para todo caso, e o
+              que faltar o MTPrev pede depois.
             </p>
-          </div>
+          </fieldset>
         )}
       </div>
 
-      <div>
-        <label htmlFor={`${id}-texto`} className={ROTULO}>
-          O que você precisa?
-        </label>
-        <p id={`${id}-texto-dica`} className={DICA}>
-          Começa com o que você escreveu na conversa. Ajuste se quiser.
-        </p>
-        <textarea
-          id={`${id}-texto`}
-          name="texto"
-          rows={4}
-          maxLength={TEXTO_MAXIMO}
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          aria-invalid={Boolean(erros.texto)}
-          aria-describedby={
-            erros.texto
-              ? `${id}-texto-dica ${id}-texto-erro`
-              : `${id}-texto-dica`
-          }
-          className={`mt-1.5 ${CONTROLE} ${borda('texto')}`}
-        />
-        <ErroDoCampo id={`${id}-texto-erro`} texto={erros.texto} />
+      <div hidden={passo !== 2} className="space-y-5">
+        <div>
+          <label htmlFor={`${id}-texto`} className={ROTULO}>
+            O que você precisa?
+          </label>
+          <p id={`${id}-texto-dica`} className={DICA}>
+            Começa com o que você contou na conversa. Ajuste se quiser: é isto
+            que o servidor do MTPrev vai ler.
+          </p>
+          <textarea
+            id={`${id}-texto`}
+            name="texto"
+            rows={4}
+            maxLength={TEXTO_MAXIMO}
+            value={texto}
+            onChange={(e) => {
+              setTexto(e.target.value);
+              setFalta(null);
+            }}
+            aria-invalid={Boolean(erros.texto)}
+            aria-describedby={
+              erros.texto
+                ? `${id}-texto-dica ${id}-texto-erro`
+                : `${id}-texto-dica`
+            }
+            className={`mt-1.5 ${CONTROLE} ${borda('texto')}`}
+          />
+          <ErroDoCampo id={`${id}-texto-erro`} texto={erros.texto} />
+        </div>
+        <GravadorDeAudio aoMudar={setGravador} />
       </div>
 
-      <CampoWhatsapp erro={erros.whatsapp} />
+      <div hidden={passo !== 3} className="space-y-5">
+        <CampoArquivos
+          rotulo="Documentos"
+          extensoes={EXTENSOES_DOCUMENTOS}
+          recusasDoServidor={estado.recusas}
+          jaAnexados={gravador === 'gravado' ? 1 : 0}
+        />
+        {faltam.length > 0 && faltam.length < (documentos?.length ?? 0) && (
+          <div className="text-sm text-text-strong">
+            <p className="font-semibold">Você ainda não marcou:</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">
+              {faltam.map((d) => (
+                <li key={d}>{d}</li>
+              ))}
+            </ul>
+            <p className={`mt-1 ${DICA}`}>
+              Se algum deles vale para o seu caso, pode enviar assim mesmo: o
+              MTPrev pede depois.
+            </p>
+          </div>
+        )}
+        <CampoWhatsapp erro={erros.whatsapp} />
+      </div>
 
-      <CampoArquivos rotulo="Documentos" recusasDoServidor={estado.recusas} />
-
-      <button type="submit" disabled={enviando} className={classeBotao()}>
-        {enviando ? 'Enviando…' : 'Enviar pedido'}
-      </button>
+      {falta && (
+        <p role="alert" className="text-sm font-semibold text-danger">
+          {falta}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-3">
+        {/* As chaves impedem o React de virar "Continuar" em "Enviar" no mesmo botão, e o clique
+            de um valer para o outro. */}
+        {passo === 3 ? (
+          <button
+            key="enviar"
+            type="submit"
+            disabled={enviando}
+            className={classeBotao()}
+          >
+            {enviando ? 'Enviando…' : 'Enviar pedido'}
+          </button>
+        ) : (
+          <button
+            key="continuar"
+            type="button"
+            onClick={continuar}
+            disabled={gravador === 'gravando'}
+            className={classeBotao()}
+          >
+            {gravador === 'gravando' ? 'Pare a gravação' : 'Continuar'}
+          </button>
+        )}
+        {passo > 1 && (
+          <button
+            type="button"
+            onClick={() => irPara(passo === 3 ? 2 : 1)}
+            disabled={enviando || gravador === 'gravando'}
+            className={classeBotao('ghost')}
+          >
+            Voltar
+          </button>
+        )}
+      </div>
     </form>
   );
 }

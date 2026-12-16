@@ -30,6 +30,7 @@ from plataforma.canais.whatsapp.evolution import ClienteEvolution, EvolutionFals
 from plataforma.canais.whatsapp.memoria import MemoriaRedis
 from plataforma.canais.whatsapp.mensagens import ler_webhook
 from plataforma.config import configuracao
+from plataforma.ingestao.audio import transcritor_configurado
 from plataforma.persistencia.sessao import fabrica_sessoes
 
 # Número fictício: o simulador nunca fala com um telefone de verdade.
@@ -73,6 +74,7 @@ async def simular(texto: str, numero: str, arquivo: Path | None, conteudo: bytes
             orientador=orientador_configurado() if geral.openai_api_key else None,
             cota=CotaLivre(),
             cfg=cfg,
+            transcritor=transcritor_configurado(),
         )
         desfecho = await atender(msg, d)
     finally:

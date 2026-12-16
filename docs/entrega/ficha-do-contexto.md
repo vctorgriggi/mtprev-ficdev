@@ -81,8 +81,8 @@ Os dez serviços do enunciado, com ficha em
 
 **Do pedido.** São obrigatórios o serviço e o relato em linguagem natural: o texto, de 3 a 5.000
 caracteres, ou um áudio que explique o pedido (`api/rotas/solicitacoes.py`). O pedido entra pelo
-formulário do site ou pela própria conversa do assistente, que abre o mesmo formulário com o
-serviço e os documentos da ficha; o modelo não registra nada sozinho. No portal sem login, o CPF
+formulário do site ou pela própria conversa do assistente, que explica o que separar e leva a
+pessoa pelos mesmos campos em três passos; o modelo não registra nada sozinho. No portal sem login, o CPF
 é opcional e só serve para o servidor localizar o cadastro; não dá acesso a nada. Só o login da
 área do segurado liga o pedido à pessoa. Cada pedido aceita até 5 anexos de até 10 MB cada
 (`config.py`).

@@ -60,7 +60,10 @@ anterior e o pedido do revisor. Só `aprovada` enfileira a entrega, que o worker
 **Chatbot.** `POST /orientacao` passa pela cota por cliente e pelo teto diário, mascara a
 pergunta e chama o orientador. Uma resposta barrada ganha uma segunda tentativa, com os
 problemas apontados. Pergunta sobre um pedido abre a consulta por protocolo e código, e o
-modelo nunca vê o pedido.
+modelo nunca vê o pedido. Quem quer fazer um pedido recebe antes um guia do que separar, com
+fonte; barrado, o guia sai da ficha do catálogo. Quem registra é a pessoa, em três passos na
+conversa. A pergunta falada passa por `POST /orientacao/audio`, que só a transcreve
+(`aplicacao/fala.py`): o texto segue como o escrito, e o áudio não é guardado.
 
 **Assistente do painel.** `POST /orientacao/painel` passa pelo mesmo caminho do chatbot, com o
 prompt `consultor.md` e textos fixos para o servidor. Exige login no painel, a cota conta por
@@ -69,7 +72,8 @@ conta, e o assistente não vê pedido nenhum.
 **WhatsApp.** A Evolution chama `POST /canais/whatsapp` pela rede do Docker, com um segredo no
 header; a rota só confere, descarta o que não é para atender e enfileira. O worker responde com o
 mesmo orientador do chatbot (máscara, barreira, textos fixos), consulta pedido só com protocolo e
-código e junta áudio e documento à complementação de um pedido que a espera. Não abre pedido nem
+código e junta áudio e documento à complementação de um pedido que a espera. Fora disso, o áudio é
+uma pergunta falada: o worker o transcreve, repete o que entendeu e responde. Não abre pedido nem
 procura pedido pelo número. Depois da entrega, quem consultou o pedido pelo WhatsApp recebe um
 aviso com o link do site ([contrato](contratos/whatsapp.md)).
 

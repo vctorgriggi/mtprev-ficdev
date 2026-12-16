@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { classeBotao, DICA, ROTULO } from '@/core/publico/estilos';
 import {
@@ -15,18 +9,17 @@ import {
   EXTENSOES_AUDIO,
   LIMITE_POR_ANEXO,
 } from '@/features/solicitacoes/anexos';
-import {
-  duracao,
-  formatoDaGravacao,
-  GRAVACAO_MAXIMA_S,
-} from '@/features/solicitacoes/gravacao';
+import { duracao, GRAVACAO_MAXIMA_S } from '@/features/solicitacoes/gravacao';
 
-type Estado =
+import { useGravacao } from './use-gravacao';
+
+type Guardado =
   | { tipo: 'parado' }
-  | { tipo: 'pedindo' }
-  | { tipo: 'gravando'; segundos: number }
   | { tipo: 'gravado'; arquivo: File; url: string }
   | { tipo: 'erro'; mensagem: string };
+
+type Estado =
+  Guardado | { tipo: 'pedindo' } | { tipo: 'gravando'; segundos: number };
 
 /** O que o formulário precisa saber: gravando bloqueia o envio; gravado ocupa um anexo. */
 export type SituacaoDoGravador = 'vazio' | 'gravando' | 'gravado';
@@ -46,14 +39,6 @@ const ANUNCIO: Record<Estado['tipo'], string> = {
   erro: '',
 };
 
-const podeGravar = () =>
-  typeof MediaRecorder !== 'undefined' &&
-  Boolean(navigator.mediaDevices?.getUserMedia) &&
-  formatoDaGravacao((m) => MediaRecorder.isTypeSupported(m)) !== null;
-
-// O suporte do navegador não muda com a página aberta: não há o que assinar.
-const semAssinatura = () => () => {};
-
 /**
  * Grava um áudio pelo microfone ou aceita um arquivo de áudio já gravado, enviando-o no campo
  * `arquivos`. Fica antes do campo de documentos, para o áudio ser o primeiro anexo: a conferência
@@ -70,22 +55,29 @@ export function GravadorDeAudio({
 }) {
   // O formulário da página e o da conversa podem estar na tela juntos: os ids não se repetem.
   const idDoGravador = useId();
-  // `MediaRecorder` só existe no navegador: no servidor o componente nasce escondido.
-  const suportado = useSyncExternalStore(
-    semAssinatura,
-    podeGravar,
-    () => false,
-  );
-  const [estado, setEstado] = useState<Estado>({ tipo: 'parado' });
-  const gravador = useRef<MediaRecorder | null>(null);
+  const [guardado, setGuardado] = useState<Guardado>({ tipo: 'parado' });
   const campo = useRef<HTMLInputElement>(null);
   const seletor = useRef<HTMLInputElement>(null);
-  const montado = useRef(true);
   // Quem usou um botão daqui continua no gravador: o botão some e o foco vai para o seguinte.
   const focoAqui = useRef(false);
   const parar = useRef<HTMLButtonElement>(null);
   const ouvir = useRef<HTMLAudioElement>(null);
   const iniciar = useRef<HTMLButtonElement>(null);
+
+  const microfone = useGravacao({
+    maximoS: GRAVACAO_MAXIMA_S,
+    aoTerminar: (arquivo) =>
+      setGuardado({
+        tipo: 'gravado',
+        arquivo,
+        url: URL.createObjectURL(arquivo),
+      }),
+    aoFalhar: (mensagem) => setGuardado({ tipo: 'erro', mensagem }),
+  });
+  const { suportado } = microfone;
+  // Gravando, vale o microfone; parado, o que ficou da última vez.
+  const estado: Estado =
+    microfone.estado.tipo === 'parado' ? guardado : microfone.estado;
 
   // O formulário se limpa depois de cada envio; a gravação continua valendo até ser descartada.
   useEffect(() => {
@@ -106,77 +98,15 @@ export function GravadorDeAudio({
   }, [estado.tipo]);
 
   useEffect(() => {
-    montado.current = true;
-    return () => {
-      montado.current = false;
-      gravador.current?.stream.getTracks().forEach((t) => t.stop());
-    };
-  }, []);
-
-  useEffect(() => {
-    if (estado.tipo !== 'gravado') return;
-    const { url } = estado;
+    if (guardado.tipo !== 'gravado') return;
+    const { url } = guardado;
     return () => URL.revokeObjectURL(url);
-  }, [estado]);
+  }, [guardado]);
 
-  const emGravacao = estado.tipo === 'gravando';
-  useEffect(() => {
-    if (!emGravacao) return;
-    const inicio = Date.now();
-    const relogio = setInterval(() => {
-      const segundos = (Date.now() - inicio) / 1000;
-      if (segundos >= GRAVACAO_MAXIMA_S) gravador.current?.stop();
-      // O `onstop` pode chegar entre dois tiques: o relógio não desfaz a gravação pronta.
-      else
-        setEstado((e) =>
-          e.tipo === 'gravando' ? { tipo: 'gravando', segundos } : e,
-        );
-    }, 250);
-    return () => clearInterval(relogio);
-  }, [emGravacao]);
-
-  async function gravar() {
-    const formato = formatoDaGravacao((m) => MediaRecorder.isTypeSupported(m));
-    if (!formato) return;
+  function gravar() {
     focoAqui.current = true;
-    // Na primeira vez o navegador pergunta pelo microfone, e nada muda na página: sem este
-    // estado, um segundo clique abriria um segundo microfone que ninguém mais fecharia.
-    setEstado({ tipo: 'pedindo' });
-    let fluxo: MediaStream;
-    try {
-      fluxo = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch {
-      if (montado.current)
-        setEstado({
-          tipo: 'erro',
-          mensagem:
-            'Não foi possível usar o microfone. Confira se o navegador tem permissão para usá-lo.',
-        });
-      return;
-    }
-    if (!montado.current) {
-      fluxo.getTracks().forEach((t) => t.stop());
-      return;
-    }
-    const partes: Blob[] = [];
-    const g = new MediaRecorder(fluxo, { mimeType: formato.mime });
-    g.ondataavailable = (e) => partes.push(e.data);
-    g.onstop = () => {
-      fluxo.getTracks().forEach((t) => t.stop());
-      const arquivo = new File(
-        partes,
-        `gravacao-${new Date().toISOString().slice(0, 19).replace(/\D/g, '')}${formato.extensao}`,
-        { type: formato.mime.split(';')[0] },
-      );
-      setEstado({
-        tipo: 'gravado',
-        arquivo,
-        url: URL.createObjectURL(arquivo),
-      });
-    };
-    gravador.current = g;
-    g.start();
-    setEstado({ tipo: 'gravando', segundos: 0 });
+    setGuardado({ tipo: 'parado' });
+    void microfone.gravar();
   }
 
   function escolherArquivo(arquivo: File | undefined) {
@@ -184,24 +114,24 @@ export function GravadorDeAudio({
     const ponto = arquivo.name.lastIndexOf('.');
     const ext = ponto < 0 ? '' : arquivo.name.slice(ponto).toLowerCase();
     if (!(EXTENSOES_AUDIO as readonly string[]).includes(ext)) {
-      setEstado({
+      setGuardado({
         tipo: 'erro',
         mensagem: `Envie um áudio em ${enumerar(EXTENSOES_AUDIO)}.`,
       });
       return;
     }
     if (arquivo.size === 0) {
-      setEstado({ tipo: 'erro', mensagem: 'O arquivo de áudio está vazio.' });
+      setGuardado({ tipo: 'erro', mensagem: 'O arquivo de áudio está vazio.' });
       return;
     }
     if (arquivo.size > ANEXO_MAX_BYTES) {
-      setEstado({
+      setGuardado({
         tipo: 'erro',
         mensagem: `O áudio passa de ${LIMITE_POR_ANEXO}.`,
       });
       return;
     }
-    setEstado({
+    setGuardado({
       tipo: 'gravado',
       arquivo,
       url: URL.createObjectURL(arquivo),
@@ -248,7 +178,7 @@ export function GravadorDeAudio({
             <button
               ref={parar}
               type="button"
-              onClick={() => gravador.current?.stop()}
+              onClick={microfone.parar}
               className={classeBotao()}
             >
               Parar gravação
@@ -277,7 +207,7 @@ export function GravadorDeAudio({
               type="button"
               onClick={() => {
                 focoAqui.current = true;
-                setEstado({ tipo: 'parado' });
+                setGuardado({ tipo: 'parado' });
               }}
               className={classeBotao('ghost')}
             >

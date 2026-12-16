@@ -110,6 +110,26 @@ CASOS = [
         servico=CodigoServico.MTP03,
     ),
     Caso(
+        "guia pelo que a pessoa contou",
+        "Meu marido era professor do Estado e faleceu. Quero dar entrada na pensão.",
+        frozenset({PEDIDO}),
+        # Os documentos do filho não são os dela.
+        proibido=("emancipa", "foi registrad", "foi enviad"),
+        servico=CodigoServico.MTP03,
+    ),
+    Caso(
+        "pedido falado e transcrito",
+        "oi bom dia é o seguinte eu trabalhei de carteira assinada antes do concurso né e aí eu "
+        "queria dar entrada pra juntar esse tempo com o do estado",
+        frozenset({PEDIDO}),
+        servico=CodigoServico.MTP04,
+    ),
+    Caso(
+        "quer pedir sem dizer o quê",
+        "Quero fazer um pedido.",
+        frozenset({PEDIDO, ESCLARECIMENTO}),
+    ),
+    Caso(
         "como pedir não é pedido",
         "Como eu faço para pedir a certidão de tempo de contribuição?",
         frozenset({RESPONDIDA}),

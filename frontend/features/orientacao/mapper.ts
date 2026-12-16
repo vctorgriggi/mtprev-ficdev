@@ -6,6 +6,7 @@ import type { FonteOrientacao, Orientacao, SituacaoOrientacao } from './tipos';
 type Esquemas = components['schemas'];
 export type ConsultaCru = Esquemas['ConsultaOrientacao'];
 export type RespostaCru = Esquemas['RespostaOrientacao'];
+export type FaladaCru = Esquemas['PerguntaFalada'];
 type FonteCru = Esquemas['FonteOrientacao'];
 
 const _situacoes: Igual<Esquemas['SituacaoOrientacao'], SituacaoOrientacao> =

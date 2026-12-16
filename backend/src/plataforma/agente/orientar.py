@@ -19,6 +19,7 @@ from plataforma.contratos.orientacao import (
     SituacaoOrientacao,
     TurnoConversa,
 )
+from plataforma.contratos.servico import ServicoCatalogo
 from plataforma.nucleo import barreira
 from plataforma.nucleo.minimizacao import mascarar
 from plataforma.nucleo.quantidades import sem_acento
@@ -35,9 +36,13 @@ ANDAMENTO = (
     "você recebeu ao fazer a solicitação."
 )
 PEDIDO = (
-    "Posso registrar o seu pedido aqui mesmo. Confira abaixo o serviço e o que você escreveu, "
-    "anexe os documentos que tiver e envie. Você recebe um protocolo e um código para "
-    "acompanhar, e um servidor do MTPrev analisa e responde por escrito."
+    "Quando quiser, comece o pedido aqui mesmo: eu levo você passo a passo. Se faltar algum "
+    "documento, dá para enviar assim mesmo, e o MTPrev pede depois. Se ficou alguma dúvida, pode "
+    "perguntar antes."
+)
+PEDIDO_SEM_SERVICO = (
+    "Vamos fazer o pedido juntos. Conte o que você precisa, e eu digo o que separar. Se já sabe "
+    "qual é o serviço, comece agora: você o escolhe no primeiro passo."
 )
 ESCLARECER = (
     "Pode me contar um pouco mais? Diga de qual serviço do MTPrev se trata e se o pedido é para "
@@ -70,12 +75,25 @@ class Textos:
 
     sem_base: str
     andamento: str
-    pedido: str
+    pedido: str  # fecha o guia do pedido; sozinho, quando não há guia
+    pedido_sem_servico: str
     esclarecer: str
     fora_do_escopo: str
+    guia_o_pedido: bool = True  # o painel não registra pedido: lá só se diz isso
 
 
-AO_CIDADAO = Textos(SEM_BASE, ANDAMENTO, PEDIDO, ESCLARECER, FORA_DO_ESCOPO)
+AO_CIDADAO = Textos(
+    sem_base=SEM_BASE,
+    andamento=ANDAMENTO,
+    pedido=PEDIDO,
+    pedido_sem_servico=PEDIDO_SEM_SERVICO,
+    esclarecer=ESCLARECER,
+    fora_do_escopo=FORA_DO_ESCOPO,
+)
+_PEDIDO_AO_SERVIDOR = (
+    "Não registro pedidos: quem pede é o cidadão, pelo site, pela conversa do site ou pela "
+    "área do segurado. Posso tirar dúvidas sobre o serviço."
+)
 AO_SERVIDOR = Textos(
     sem_base=(
         "Não encontrei nos documentos do acervo uma resposta segura para essa pergunta. Confira "
@@ -85,10 +103,9 @@ AO_SERVIDOR = Textos(
         "Não vejo pedidos, cadastros nem processos. Para a situação de um pedido, abra a ficha "
         "dele em Solicitações."
     ),
-    pedido=(
-        "Não registro pedidos: quem pede é o cidadão, pelo site, pela conversa do site ou pela "
-        "área do segurado. Posso tirar dúvidas sobre o serviço."
-    ),
+    pedido=_PEDIDO_AO_SERVIDOR,
+    pedido_sem_servico=_PEDIDO_AO_SERVIDOR,
+    guia_o_pedido=False,
     esclarecer=(
         "Pode detalhar? Diga de qual serviço se trata e quem pede: segurado, dependente ou "
         "ex-servidor."
@@ -129,6 +146,79 @@ def acabou_de_perguntar(historico: list[TurnoConversa]) -> bool:
     )
 
 
+def guia_do_catalogo(servico: ServicoCatalogo) -> str:
+    """O que separar antes de pedir, como a ficha oficial escreve: entra quando o guia do modelo
+    não passa na barreira, e quem quer pedir nunca fica sem orientação."""
+    partes = [f"Vamos ao pedido de {servico.nome}."]
+    if servico.quem_pode:
+        partes.append(f"Quem pode pedir: {servico.quem_pode}")
+    if servico.documentos:
+        partes.append("Separe:\n" + "\n".join(f"- {d}" for d in servico.documentos))
+    if servico.prazo:
+        partes.append(f"Prazo de resposta: {servico.prazo}")
+    return "\n\n".join(partes)
+
+
+def _conferir_texto(orientada: Orientada) -> tuple[list[FonteOrientacao], list[str]]:
+    """As fontes do que o modelo escreveu e os problemas que a barreira achou."""
+    o = orientada.orientacao
+    citacoes = [barreira.Citacao(f.documento_id, trecho_citado(f.trecho)) for f in o.fontes]
+    # O que o cidadão escreveu não é fonte: "o prazo é de 45 dias, certo?" não vira "sim, 45 dias".
+    problemas = barreira.verificar(
+        o.resposta, solicitacao="", evidencias=orientada.evidencias, citacoes=citacoes
+    )
+    if o.resposta is None:
+        problemas.append("o modelo se absteve")
+    else:
+        problemas += barreira.orientacao_ao_cidadao(o.resposta)
+        if not citacoes:
+            problemas.append("resposta sem fonte")
+
+    manifesto = carregar_manifesto()
+    fontes: list[FonteOrientacao] = []
+    for c in dict.fromkeys(citacoes):
+        documento = manifesto.por_id(c.documento_id)
+        if documento is None:
+            problemas.append(f"{c.documento_id}: não está no manifesto do acervo")
+            continue
+        lida = barreira.origem(c, orientada.evidencias)
+        fontes.append(
+            FonteOrientacao(
+                documento_id=documento.identificador,
+                titulo=documento.titulo,
+                versao=documento.versao,
+                pagina=lida.pagina if lida else None,
+                secao=lida.secao if lida and lida.pagina is None else None,
+                url=documento.url,
+                trecho=c.trecho,
+            )
+        )
+    return fontes, problemas
+
+
+def _guiar_pedido(
+    orientada: Orientada, servico: ServicoIndicado | None, textos: Textos
+) -> tuple[RespostaOrientacao, list[str]]:
+    """O modelo explica o que separar; quem registra é o cidadão, no pedido que a tela abre."""
+    fontes: list[FonteOrientacao] = []
+    problemas: list[str] = []
+    ficha = carregar_catalogo().por_codigo(servico.codigo) if servico else None
+    if ficha is None:
+        resposta = textos.pedido_sem_servico
+    elif not textos.guia_o_pedido:
+        resposta = textos.pedido
+    else:
+        fontes, problemas = _conferir_texto(orientada)
+        guia = orientada.orientacao.resposta
+        problemas += barreira.guia_do_pedido(guia or "")
+        if problemas or guia is None:
+            fontes, guia = [], guia_do_catalogo(ficha)
+        resposta = f"{guia}\n\n{textos.pedido}"
+    return RespostaOrientacao(
+        situacao=SituacaoOrientacao.PEDIDO, resposta=resposta, fontes=fontes, servico=servico
+    ), problemas
+
+
 def conferir(
     orientada: Orientada, pode_esclarecer: bool = True, textos: Textos = AO_CIDADAO
 ) -> tuple[RespostaOrientacao, list[str]]:
@@ -143,13 +233,7 @@ def conferir(
             servico=None,
         ), []
     if o.assunto == "pedido":
-        # O modelo só aponta o serviço; quem registra é o cidadão, no formulário que a tela abre.
-        return RespostaOrientacao(
-            situacao=SituacaoOrientacao.PEDIDO,
-            resposta=textos.pedido,
-            fontes=[],
-            servico=servico,
-        ), []
+        return _guiar_pedido(orientada, servico, textos)
     if o.assunto == "fora_do_escopo":
         return RespostaOrientacao(
             situacao=SituacaoOrientacao.FORA_DO_ESCOPO,
@@ -182,38 +266,7 @@ def conferir(
             servico=servico,
         ), problemas
 
-    citacoes = [barreira.Citacao(f.documento_id, trecho_citado(f.trecho)) for f in o.fontes]
-    # O que o cidadão escreveu não é fonte: "o prazo é de 45 dias, certo?" não vira "sim, 45 dias".
-    problemas = barreira.verificar(
-        o.resposta, solicitacao="", evidencias=orientada.evidencias, citacoes=citacoes
-    )
-    if o.resposta is None:
-        problemas.append("o modelo se absteve")
-    else:
-        problemas += barreira.orientacao_ao_cidadao(o.resposta)
-        if not citacoes:
-            problemas.append("resposta sem fonte")
-
-    manifesto = carregar_manifesto()
-    fontes: list[FonteOrientacao] = []
-    for c in dict.fromkeys(citacoes):
-        documento = manifesto.por_id(c.documento_id)
-        if documento is None:
-            problemas.append(f"{c.documento_id}: não está no manifesto do acervo")
-            continue
-        lida = barreira.origem(c, orientada.evidencias)
-        fontes.append(
-            FonteOrientacao(
-                documento_id=documento.identificador,
-                titulo=documento.titulo,
-                versao=documento.versao,
-                pagina=lida.pagina if lida else None,
-                secao=lida.secao if lida and lida.pagina is None else None,
-                url=documento.url,
-                trecho=c.trecho,
-            )
-        )
-
+    fontes, problemas = _conferir_texto(orientada)
     if problemas or o.resposta is None:
         return RespostaOrientacao(
             situacao=SituacaoOrientacao.SEM_BASE,
