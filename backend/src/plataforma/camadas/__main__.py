@@ -1,5 +1,7 @@
 """Camadas de dados: `python -m plataforma.camadas <comando>`, no contêiner da API.
 
+coletar CONJUNTO            baixa o conjunto público real da fonte e guarda na bronze, com a URL da
+                            consulta; resposta igual à da coleta anterior não vira lote novo
 carregar CONJUNTO ARQUIVO   guarda o arquivo na bronze, uma linha por registro; o mesmo arquivo
                             não entra duas vezes
 refinar CONJUNTO            passa a bronze pendente pelo contrato: o que passa vai para a silver,
@@ -9,12 +11,15 @@ situacao                    por conjunto: lotes, registros, aceitos, rejeitados 
 
 import argparse
 import asyncio
+import sys
 from pathlib import Path
 
+import httpx
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.camadas import bronze, silver
+from plataforma.camadas.coleta import COLETORES, ErroColeta
 from plataforma.camadas.conjuntos import CONJUNTOS, Conjunto
 from plataforma.persistencia.modelos import (
     LoteBronzeModelo,
@@ -50,6 +55,8 @@ async def situacao(sessao: AsyncSession, conjunto: Conjunto) -> str:
 def main() -> None:
     raiz = argparse.ArgumentParser(prog="python -m plataforma.camadas", description=__doc__)
     comandos = raiz.add_subparsers(dest="comando", required=True)
+    c = comandos.add_parser("coletar")
+    c.add_argument("conjunto", choices=COLETORES)
     c = comandos.add_parser("carregar")
     c.add_argument("conjunto", choices=CONJUNTOS)
     c.add_argument("arquivo", type=Path)
@@ -63,6 +70,17 @@ def main() -> None:
     async def rodar() -> None:
         async with fabrica_sessoes()() as sessao:
             match args.comando:
+                case "coletar":
+                    try:
+                        async with httpx.AsyncClient() as cliente:
+                            coleta = await COLETORES[args.conjunto](cliente)
+                    except ErroColeta as e:
+                        sys.exit(f"coleta falhou, nada foi carregado: {e}")
+                    carga = await bronze.carregar(
+                        sessao, CONJUNTOS[args.conjunto], coleta.origem, coleta.conteudo
+                    )
+                    estado = "novo" if carga.novo else "igual à coleta anterior; nada mudou"
+                    print(f"lote {carga.lote_id}: {carga.registros} registro(s), {estado}")
                 case "carregar":
                     carga = await bronze.carregar(
                         sessao, CONJUNTOS[args.conjunto], args.arquivo.name, conteudo

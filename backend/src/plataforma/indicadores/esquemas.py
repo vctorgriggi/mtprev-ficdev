@@ -17,7 +17,8 @@ class SituacaoAtendimento(StrEnum):
     NAO_INFORMADO = "nao_informado"
 
 
-ConjuntoDoQuadro = Literal["atendimentos", "solicitacoes"]
+# rpps_segurados é o único conjunto real (CADPREV); os outros dois são sintéticos.
+ConjuntoDoQuadro = Literal["atendimentos", "solicitacoes", "rpps_segurados"]
 
 
 class Filtros(BaseModel):

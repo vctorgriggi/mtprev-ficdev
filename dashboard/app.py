@@ -10,6 +10,8 @@ import streamlit as st
 
 from api import COOKIE_SESSAO, Cliente, Falha, FalhaDaApi, Filtros, Quadro, ResumoQuadro
 from apresentacao import (
+    ABA_DO_DADO_REAL,
+    ORIGEM_DAS_ABAS,
     SITUACOES,
     SITUACOES_SOLICITACAO,
     ajuda_do_cartao,
@@ -164,6 +166,8 @@ _LEGENDAS = {
 
 
 def aba(resumo: ResumoQuadro) -> str:
+    if resumo["conjunto"] == "rpps_segurados":
+        return ABA_DO_DADO_REAL
     if resumo["forma"] == "destaque":
         return "Visão geral"
     if resumo["nome"] == "qualidade_dos_dados":
@@ -189,8 +193,13 @@ st.title("Indicadores de atendimento e solicitações")
 st.html(link_na_mesma_aba("← Voltar ao painel", URL_PAINEL))
 escolhidos = filtros(assuntos, servicos)
 
-nomes_das_abas = ["Visão geral", "Solicitações", "Atendimentos", "Qualidade dos dados"]
+nomes_das_abas = list(ORIGEM_DAS_ABAS)
 abas = dict(zip(nomes_das_abas, st.tabs(nomes_das_abas), strict=True))
+for nome, lugar in abas.items():
+    if nome == ABA_DO_DADO_REAL:
+        lugar.success(ORIGEM_DAS_ABAS[nome])
+    else:
+        lugar.caption(ORIGEM_DAS_ABAS[nome])
 versoes: dict[str, str] = {}
 calculado: str | None = None
 for resumo in catalogo:

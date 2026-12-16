@@ -133,6 +133,10 @@ Os dados que alimentam dashboard e relatório passam por três schemas do mesmo 
 Dashboard e relatório leem só a `gold`. A base operacional (pedidos, estados, revisão) fica fora
 das camadas: o RF11 exige que a mudança de situação seja transação da aplicação.
 
+Conjuntos: `atendimentos` e `solicitacoes` são sintéticos (`plataforma.geradores`);
+`rpps_segurados` é dado público real, baixado da API CADPREV por
+`python -m plataforma.camadas coletar rpps_segurados` ([contrato](../contratos/rpps-segurados.md)).
+
 ### Ferramentas do curso: o que entra
 
 | Ferramenta | Entra? | Motivo |
