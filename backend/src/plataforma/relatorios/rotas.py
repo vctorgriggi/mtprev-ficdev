@@ -55,7 +55,7 @@ Geracao = Annotated[
 _NAO_ACHADO: dict[int | str, dict[str, Any]] = {404: {"description": "Relatório inexistente"}}
 _ACOES: dict[int | str, dict[str, Any]] = {
     **_NAO_ACHADO,
-    409: {"description": "A ação não cabe na situação do relatório"},
+    409: {"description": "A ação não cabe na situação, ou quem aprova é autor do texto"},
 }
 _GERACAO: dict[int | str, dict[str, Any]] = {
     502: {"description": "O modelo falhou ou citou número fora dos indicadores duas vezes"},
@@ -135,7 +135,7 @@ async def decidir(
         )
     except servico.JustificativaObrigatoria as erro:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(erro)) from None
-    except estados.TransicaoInvalida as erro:
+    except (estados.TransicaoInvalida, servico.AutorNaoAprova) as erro:
         raise HTTPException(status.HTTP_409_CONFLICT, str(erro)) from None
 
 

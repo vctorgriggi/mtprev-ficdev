@@ -17,7 +17,7 @@ from plataforma.persistencia.sessao import fabrica_sessoes
 from plataforma.worker import entregar_resposta, iniciar_processamento
 from tests.conftest import FilaFalsa
 
-EntrarComo = Callable[[Perfil], Awaitable[dict[str, str]]]
+EntrarComo = Callable[..., Awaitable[dict[str, str]]]
 
 NOVA = {"servico": "MTP03", "texto": "Quais documentos para pensão por morte?"}
 MINUTA = "Para a pensão por morte, apresente a certidão de óbito e os documentos do dependente."
@@ -260,7 +260,10 @@ async def test_reprovar_descarta_a_minuta_e_devolve_ao_analista(
     assert anterior is not None
     assert (anterior["minuta_resposta"], anterior["revisao"]["decisao"]) == (MINUTA, "reprovada")
     assert await _editar(cliente, analista, protocolo, 2, "Resposta do analista.") == 204
-    assert await _revisar(cliente, analista, protocolo, versao=3, decisao="aprovada") == 204
+    # A resposta escrita à mão também espera outra pessoa.
+    assert await _revisar(cliente, analista, protocolo, versao=3, decisao="aprovada") == 409
+    outro = await entrar_como(Perfil.ANALISTA_BENEFICIOS, "outro.analista")
+    assert await _revisar(cliente, outro, protocolo, versao=3, decisao="aprovada") == 204
 
 
 async def test_correcao_volta_ao_agente_com_o_pedido_do_revisor(
@@ -347,8 +350,10 @@ async def test_editar_gera_versao_que_precisa_de_nova_aprovacao(
     assert ficha["situacao"] == "aguardando_revisao"
 
     # A decisão sobre a versão que o revisor leu antes da edição não vale mais.
-    assert await _revisar(cliente, analista, protocolo, versao=1, decisao="aprovada") == 409
-    assert await _revisar(cliente, analista, protocolo, versao=2, decisao="aprovada") == 204
+    assert ficha["autores_da_minuta"] == ["analista_beneficios"]
+    outro = await entrar_como(Perfil.ANALISTA_BENEFICIOS, "outro.analista")
+    assert await _revisar(cliente, outro, protocolo, versao=1, decisao="aprovada") == 409
+    assert await _revisar(cliente, outro, protocolo, versao=2, decisao="aprovada") == 204
     await entregar_resposta({}, protocolo)
     assert (await _andamento(cliente, criada))["resposta"] == "Texto revisado."
 
@@ -362,6 +367,50 @@ async def test_editar_gera_versao_que_precisa_de_nova_aprovacao(
         )
     )
     assert anterior is not None and anterior["minuta_resposta"] == MINUTA
+
+
+@pytest.mark.parametrize("perfil", [Perfil.ANALISTA_BENEFICIOS, Perfil.CORINGA])
+async def test_quem_escreveu_a_minuta_nao_a_aprova(
+    cliente: AsyncClient,
+    sessao: AsyncSession,
+    entrar_como: EntrarComo,
+    fila: FilaFalsa,
+    perfil: Perfil,
+) -> None:
+    protocolo = (await _aguardando_revisao(cliente, sessao))["protocolo"]
+    ana = await entrar_como(perfil, "ana")
+    bia = await entrar_como(Perfil.ANALISTA_BENEFICIOS, "bia")
+    caio = await entrar_como(Perfil.ANALISTA_BENEFICIOS, "caio")
+
+    assert await _editar(cliente, ana, protocolo, 1, "Texto da Ana.") == 204
+    assert await _revisar(cliente, ana, protocolo, versao=2, decisao="aprovada") == 409
+    # A edição de outra pessoa por cima não devolve a aprovação à Ana: o texto dela está ali.
+    assert await _editar(cliente, bia, protocolo, 2, "Texto da Ana, com ajuste.") == 204
+    for autora in (ana, bia):
+        assert await _revisar(cliente, autora, protocolo, versao=3, decisao="aprovada") == 409
+    assert fila.entregas == []
+
+    ficha = (await cliente.get(f"/solicitacoes/{protocolo}", headers=caio)).json()
+    assert ficha["situacao"] == "aguardando_revisao"
+    assert ficha["autores_da_minuta"] == ["ana", "bia"]
+    assert await _revisar(cliente, caio, protocolo, versao=3, decisao="aprovada") == 204
+    assert fila.entregas == [protocolo]
+
+
+async def test_autor_devolve_e_volta_a_aprovar_o_que_o_agente_refez(
+    cliente: AsyncClient, sessao: AsyncSession, entrar_como: EntrarComo
+) -> None:
+    protocolo = (await _aguardando_revisao(cliente, sessao))["protocolo"]
+    ana = await entrar_como(Perfil.ANALISTA_BENEFICIOS, "ana")
+    assert await _editar(cliente, ana, protocolo, 1, "Texto da Ana.") == 204
+    corpo: dict[str, Any] = {"decisao": "em_correcao", "justificativa": "Refaça com o prazo."}
+    assert await _revisar(cliente, ana, protocolo, versao=2, **corpo) == 204
+    sessao.expire_all()
+    await propor_revisao(sessao, protocolo)
+
+    ficha = (await cliente.get(f"/solicitacoes/{protocolo}", headers=ana)).json()
+    assert (ficha["dicionario"]["versao"], ficha["autores_da_minuta"]) == (3, [])
+    assert await _revisar(cliente, ana, protocolo, versao=3, decisao="aprovada") == 204
 
 
 async def test_editar_versao_antiga_e_recusado(
@@ -436,7 +485,8 @@ async def test_decisoes_do_servidor_entram_na_trilha_com_quem_decidiu(
     assert await _editar(cliente, analista, protocolo, 1, "Texto revisado.") == 204
     # Versão já decidida não ganha uma segunda anotação: a 409 não grava nada.
     assert await _revisar(cliente, analista, protocolo, versao=1, decisao="aprovada") == 409
-    assert await _revisar(cliente, analista, protocolo, versao=2, decisao="aprovada") == 204
+    outro = await entrar_como(Perfil.ANALISTA_BENEFICIOS, "outro.analista")
+    assert await _revisar(cliente, outro, protocolo, versao=2, decisao="aprovada") == 204
 
     humanas = [
         (e.etapa, e.ferramenta, e.responsavel)
@@ -445,5 +495,5 @@ async def test_decisoes_do_servidor_entram_na_trilha_com_quem_decidiu(
     ]
     assert humanas == [
         ("revisao.editar", "versão 2", "analista_beneficios"),
-        ("revisao.decidir", "aprovada", "analista_beneficios"),
+        ("revisao.decidir", "aprovada", "outro.analista"),
     ]

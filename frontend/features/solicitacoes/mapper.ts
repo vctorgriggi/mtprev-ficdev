@@ -105,6 +105,7 @@ export const paraDetalhe = (cru: DetalheCru): SolicitacaoDetalhe => ({
     em: h.em,
   })),
   minuta: cru.dicionario ? paraMinuta(cru.dicionario) : null,
+  autoresDaMinuta: cru.autores_da_minuta ?? [],
   solicitante: cru.solicitante
     ? {
         cpf: cru.solicitante.cpf,

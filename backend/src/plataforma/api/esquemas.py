@@ -148,6 +148,9 @@ class SolicitacaoDetalhe(SolicitacaoResumo):
     arquivos: list[AnexoResumo]
     complementacoes: list[ComplementacaoResumo]
     dicionario: DicionarioResposta | None = None
+    autores_da_minuta: list[str] = Field(
+        default_factory=list, description="Logins de quem a escreveu e, por isso, não a aprova"
+    )
     solicitante: SolicitanteDoPedido | None = None
 
 
@@ -394,6 +397,9 @@ class EstadoNoIndice(BaseModel):
     paginas: int
     trechos: int
     suspenso: bool = Field(description="Tirado da busca pelo curador; o índice fica")
+    fora_de_vigencia: bool = Field(
+        description="Revogado ou com o fim da vigência passado, no manifesto: a busca o ignora"
+    )
     na_fila: bool = Field(description="Há coleta ou indexação pedida e ainda não concluída")
     arquivo: str | None = Field(description="Nome do arquivo no volume; nenhum antes da coleta")
     coletado_em: datetime | None

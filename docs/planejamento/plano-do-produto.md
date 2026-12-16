@@ -31,7 +31,7 @@ Os nomes seguem as unidades reais do Decreto 2.231/2026. O perfil é o que o có
 | `auditor` | UNISECI (controle interno) | Somente leitura: trilha por protocolo, execuções do agente, custos |
 | `admin` | — | Usuários e perfis |
 
-A aprovação de relatório não aprova solicitação individual (RF09). São perfis e tabelas diferentes, e o código impõe isso.
+A aprovação de relatório não aprova solicitação individual (RF09). São perfis e tabelas diferentes, e o código impõe isso. Quem escreve um texto não o aprova: a resposta reescrita e o relatório gerado ou editado esperam outra pessoa do mesmo perfil.
 
 ## 3. Fluxos
 

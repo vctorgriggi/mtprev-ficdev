@@ -27,8 +27,9 @@ export const DESCRICAO_PERFIL: Record<Perfil, string> = {
   atendente:
     'Tria, pede complementação e responde dúvidas. Não aprova resposta.',
   analista_beneficios:
-    'Analisa a solicitação, edita a minuta e aprova ou reprova a resposta individual.',
-  analista_gestao: 'Gera e aprova ou reprova o relatório gerencial.',
+    'Analisa a solicitação, edita a minuta e aprova ou reprova a resposta individual. Não aprova o texto que escreveu.',
+  analista_gestao:
+    'Gera e aprova ou reprova o relatório gerencial. Não aprova o que gerou ou editou.',
   gestor:
     'Vê o dashboard e os relatórios aprovados. Não aprova resposta individual.',
   curador_acervo:

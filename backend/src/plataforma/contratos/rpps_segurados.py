@@ -56,6 +56,11 @@ _CAMPOS = {
 }
 
 
+# O andamento administrativo do envio muda sem mudar a massa: fora do identificador, ou a mesma
+# linha entraria de novo na silver e o exercício contaria em dobro.
+_FORA_DO_IDENTIFICADOR = {"te_situacao"}
+
+
 def codigo(texto: str) -> str:
     """Texto da API em código: "Mantidos pelo Tesouro" → mantidos_pelo_tesouro."""
     sem_acento = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
@@ -99,7 +104,8 @@ class RegistroRppsSegurados(BaseModel):
             return bruto
         # Duas linhas iguais da API são o mesmo grupo contado duas vezes; linhas que só diferem
         # na contagem são grupos distintos (a API não tem chave própria).
-        canonico = json.dumps(bruto, sort_keys=True, ensure_ascii=False)
+        massa = {k: v for k, v in bruto.items() if k not in _FORA_DO_IDENTIFICADOR}
+        canonico = json.dumps(massa, sort_keys=True, ensure_ascii=False)
         dado: dict[str, Any] = {novo: bruto.get(velho) for velho, novo in _CAMPOS.items()}
         dado["identificador"] = hashlib.sha256(canonico.encode()).hexdigest()[:24]
         for campo in ("plano", "massa"):

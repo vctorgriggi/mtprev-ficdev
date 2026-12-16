@@ -40,7 +40,8 @@ Como o sistema funciona no código. As escolhas de ferramenta e as camadas de da
   instrução maliciosa ao que já é verificável, e `python -m plataforma.agente.avaliacao` mede
   as perguntas de ataque.
 - **Acervo na busca.** Só volta o trecho de documento que está no manifesto, está indexado com o
-  modelo de embedding atual e não foi suspenso pelo curador.
+  modelo de embedding atual, não foi suspenso pelo curador e não está revogado nem com a vigência
+  encerrada no manifesto.
 
 ## Fluxos
 
@@ -55,7 +56,7 @@ em `aguardando_revisao`, ou em `erro_processamento` depois de três tentativas.
 
 **Revisão e entrega.** O `analista_beneficios` aprova, reprova, devolve para correção ou pede
 complementação. A complementação reabre o processamento, e a correção leva ao agente a minuta
-anterior e o pedido do revisor. Só `aprovada` enfileira a entrega, que o worker conclui em
+anterior e o pedido do revisor. Quem reescreve a minuta não a aprova. Só `aprovada` enfileira a entrega, que o worker conclui em
 `respondida`. O áudio da resposta é gerado na primeira vez que alguém o pede e fica em cache.
 
 **Chatbot.** `POST /orientacao` passa pela cota por cliente e pelo teto diário, mascara a
@@ -82,7 +83,8 @@ aviso com o link do site ([contrato](contratos/whatsapp.md)).
 quadros na `gold`, congela-os no relatório e o modelo redige só a partir deles, sem ferramentas.
 A barreira dos números (`relatorios/verificacao.py`) recusa número sem origem nos quadros, com
 uma segunda chance; recusada de novo, nada é gravado. O analista edita, regera, aprova, reprova ou
-pede correção (`relatorios/estados.py`), e o `gestor` vê só o aprovado. Aprovar um relatório não
+pede correção (`relatorios/estados.py`), mas não aprova o que gerou ou editou. O `gestor` vê só o
+aprovado. Aprovar um relatório não
 aprova solicitação nenhuma.
 
 **Auditoria.** Cada etapa do pedido e do relatório grava uma linha em `auditoria`, com etapa,

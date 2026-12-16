@@ -126,8 +126,10 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 **Dados**
 - A base operacional é sintética, calibrada pelos números públicos de 2025 (60.177 atendimentos).
   Os indicadores do dashboard mostram a mecânica, não a realidade do MTPrev.
-- A vigência do documento é texto livre no manifesto e não filtra a busca: documento revogado
-  continua respondendo até o curador suspendê-lo.
+- O dashboard e o relatório gerencial leem só esse histórico: um pedido feito na plataforma fica
+  na base operacional e não muda nenhum quadro. Levá-lo às camadas pede outra forma de carga: o
+  contrato do histórico (`RegistroSolicitacao`) aceita só o protocolo `SOL-`, e a silver guarda
+  uma linha por protocolo, sem acompanhar a mudança de situação.
 - O Apache Spark refina as camadas num cluster simulado no Docker, um mestre e dois
   trabalhadores numa máquina só (`--motor spark`). O volume de hoje não o exige: os 521 registros
   reais do CADPREV levaram 1,1 minuto de job no cluster (1 min 48 s com a partida do contêiner),
@@ -135,10 +137,6 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
   tecnologia do projeto e roda sob demanda: mestre e trabalhadores ocupam cerca de 600 MB
   parados, e cada executor e o driver reservam 512 MB durante o job, o que pesa no servidor de
   4 GB.
-- O dashboard e o relatório gerencial leem só esse histórico: um pedido feito na plataforma fica
-  na base operacional e não muda nenhum quadro. Levá-lo às camadas pede outra forma de carga: o
-  contrato do histórico (`RegistroSolicitacao`) aceita só o protocolo `SOL-`, e a silver guarda
-  uma linha por protocolo, sem acompanhar a mudança de situação.
 - O acervo tem 53 documentos e 48 entram na busca. Ficam fora a LC 810/2024 (a AL-MT devolve
   uma página de verificação em vez do PDF), a Portaria 473/2026 (período encerrado, fora de
   propósito) e três PDFs só imagem, que dependem do OCR do acervo
@@ -177,10 +175,10 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 | Instrução maliciosa no pedido, no histórico ou num documento (prompt injection) | Resposta fora da regra ou decisão anunciada | Texto entra como conteúdo; saída estruturada; barreira; histórico do navegador não é fonte; casos adversariais no placar | Ataque novo, fora dos casos medidos |
 | Dado pessoal no provedor de modelos | Exposição de dado do segurado | CPF, e-mail, telefone e números longos mascarados; `store=False`; OCR local por padrão | Nomes não são mascarados; o áudio vai inteiro à transcrição; OCR em nuvem, se ligado, manda a imagem sem máscara |
 | Indisponibilidade, mudança de preço ou retirada de modelo | Chatbot fora do ar, pedido parado, custo maior | Tempo limite, 3 tentativas, `erro_processamento` com botão Reprocessar; modelos configuráveis no `.env` | A OpenAI desliga o `gpt-4o-mini-tts` em 06/01/2027, e a voz para até se trocar `MODELO_VOZ` |
-| Fonte oficial desatualizada ou contraditória | Resposta com regra antiga | Divergências registradas na ficha, com abstenção; vigência no manifesto; curador suspende documento | Depende de reconferência periódica; nada avisa quando o site do MTPrev muda; a vigência não filtra a busca |
+| Fonte oficial desatualizada ou contraditória | Resposta com regra antiga | Divergências registradas na ficha, com abstenção; documento marcado no manifesto como revogado, ou com a vigência encerrada, sai da busca; curador suspende documento | Depende de reconferência periódica: nada avisa quando o site do MTPrev muda, e a revogação precisa ser registrada no manifesto |
 | Uso abusivo do chatbot ou do pedido sem login | Custo e fila cheia | Cotas por cliente e por dia; contagem pelo `X-Forwarded-For` que só o Caddy reescreve | Sem o Caddy na frente, o navegador forja o endereço (por isso o compose de produção não publica as portas) |
 | Segredo exposto | Uso indevido da chave da OpenAI | Chave só no `.env`, fora do git; `.env.example` só com exemplos | Chave colada em conversa, e-mail ou captura de tela precisa ser revogada no painel da OpenAI |
-| Separação de funções incompleta | Uma pessoa decide sozinha o que outra deveria conferir | Só o `analista_beneficios` aprova resposta e só o `analista_gestao` aprova relatório, imposto pela API; cada ação fica registrada com a conta que a fez | Quem gera o relatório pode aprová-lo. As contas de demonstração trocam de perfil sem senha, inclusive para `admin`: na demonstração, os perfis não separam pessoas, e num uso real essas contas não poderiam existir |
+| Uma pessoa decide sozinha o que outra deveria conferir | Resposta ou relatório sai sem segunda leitura | Só o `analista_beneficios` aprova resposta e só o `analista_gestao` aprova relatório; quem escreveu a minuta, ou gerou ou editou o relatório, não o aprova. A API impõe, e cada ação fica registrada com a conta que a fez | A regra compara contas, não pessoas: quem tiver duas contas a contorna. Na demonstração, todas têm a mesma senha, e a `coringa` age como qualquer perfil; num uso real essas contas não poderiam existir |
 | Decisão concorrente no mesmo pedido ou relatório | Duas decisões gravadas | Trava otimista e 409; idempotência na criação e no processamento | — |
 
 ## 7. Próximos passos

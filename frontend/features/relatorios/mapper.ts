@@ -74,6 +74,7 @@ export const paraRelatorio = (cru: RelatorioCru): Relatorio => ({
   texto: cru.texto,
   alertas: cru.alertas,
   quadros: cru.quadros.map(paraQuadro),
+  autores: cru.autores,
   versoes: cru.versoes.map((v) => ({
     numero: v.numero,
     texto: v.texto,
