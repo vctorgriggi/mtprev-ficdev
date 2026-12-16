@@ -135,16 +135,39 @@ das camadas: o RF11 exige que a mudança de situação seja transação da aplic
 
 ### Ferramentas do curso: o que entra
 
-| Ferramenta | Entra? | Motivo |
+De onde veio cada uma: o módulo, a aula e o item do desafio, conferidos nos enunciados originais.
+Um intervalo, como "aulas 1 a 8", é o que o enunciado informa quando não separa por aula. O
+material das aulas em si não foi conferido.
+
+| Ferramenta | Entra? | De onde veio no curso | Motivo |
+|---|---|---|---|
+| PostgreSQL + pgvector | Sim | Dados, aulas 1 a 8 (Desafio 1, RF06, RF08 e RF09); IA Generativa, aula 11 (Desafio 2, RF17) | Base operacional e índice vetorial no mesmo lugar |
+| Agno | Sim | Agentes, aulas 06 e 07 (Desafio 1, Etapas 2 a 4) | Agente com ferramentas, limite de chamadas e saída estruturada. O filtro de dados pessoais é código próprio (`nucleo/minimizacao.py`) |
+| Pydantic / JSON Schema | Sim | IA Generativa, aula 08 (Desafio 2, RF14); Agentes, aula 02 (Desafio 1, Etapa 3) | Dicionário de resposta e contratos das ferramentas |
+| API OpenAI (LLM, embeddings, STT, TTS) | Sim | IA Generativa, aulas 01 a 07 (Desafio 1, RF04, RF06 e RF07) e aula 11 (Desafio 2, RF17) | Chave do usuário; `gpt-6-luna` no agente (escolha medida com `python -m plataforma.agente.comparar`); `text-embedding-3-large` reduzido a 1536 dimensões, com trechos de 1200 caracteres e 200 de sobreposição (escolha medida com `python -m plataforma.acervo.avaliar`) |
+| Streamlit | Sim | IA Generativa, aula 13 (Desafio 2, RF20); Agentes, aula 06 (Desafio 1, Etapa 5) | Exigência da disciplina para o dashboard (RF07), sobre as mesmas views `gold`, só leitura: lê `/indicadores` da API com o token do painel, e o perfil é decidido pela API. A revisão da minuta (RF09) fica no painel |
+| Superset | Não | Dados, aulas 1 a 17 (Desafio 1, RF13; Desafio 2, RF17 e RF18) | O dashboard é em Streamlit, exigência da disciplina |
+| OCR (Tesseract) | Sim | IA Generativa, aulas 01 a 07 (Desafio 1, RF08) | Lê localmente o PDF digitalizado e a imagem; o enunciado pede OCR, não cita o Tesseract |
+| n8n | Sim, no WhatsApp | Agentes, aulas 13 a 16 (Desafio 2, Etapa 1); daqui saem só o Webhook e o HTTP Request | Entrega as mensagens entre a Evolution e a API ([guia](../../infra/n8n/README.md)); a fila, a varredura e as regras seguem no arq e no código |
+| MongoDB, Hop, Beam, OpenMetadata | Não | Dados: MongoDB, aulas 1 a 8 (Desafio 1, RF07); Hop, Beam e OpenMetadata, aulas 9 a 17 (Desafio 2, RF20, RF22, RF25 e RF27) | JSONB no Postgres cobre o semiestruturado; as camadas de dados são schemas do Postgres e um comando Python, sem orquestrador |
+
+As práticas do curso que o projeto segue, e onde elas aparecem:
+
+| Prática | De onde veio no curso | Onde está no mtprev |
 |---|---|---|
-| PostgreSQL + pgvector | Sim | Base operacional e índice vetorial no mesmo lugar (Dados 1) |
-| Agno | Sim | Agente com ferramentas, saída estruturada e filtro de dados pessoais (Agentes 1) |
-| Pydantic / JSON Schema | Sim | Dicionário de resposta e contratos das ferramentas |
-| API OpenAI (LLM, embeddings, STT, TTS) | Sim | Chave do usuário; `gpt-6-luna` no agente (escolha medida com `python -m plataforma.agente.comparar`); `text-embedding-3-large` reduzido a 1536 dimensões, com trechos de 1200 caracteres e 200 de sobreposição (escolha medida com `python -m plataforma.acervo.avaliar`) |
-| Streamlit | Sim | Exigência da disciplina para o dashboard (RF07), sobre as mesmas views `gold`, só leitura: lê `/indicadores` da API com o token do painel, e o perfil é decidido pela API. A revisão da minuta (RF09) fica no painel |
-| Superset | Não | O dashboard é em Streamlit, exigência da disciplina |
-| n8n | Sim, no WhatsApp | Entrega as mensagens entre a Evolution e a API ([guia](../../infra/n8n/README.md)); a fila, a varredura e as regras seguem no arq e no código |
-| MongoDB, Hop, Beam, OpenMetadata | Não | JSONB no Postgres cobre o semiestruturado; as camadas de dados são schemas do Postgres e um comando Python, sem orquestrador |
+| Camadas bronze, silver e gold, com inválido separado e motivo | Dados, aulas 9 a 17 (Desafio 2, RF20, RF21, RF23 e RF26) | `backend/src/plataforma/camadas/`; views `gold` no dashboard |
+| Divisão em trechos, busca e resposta com fonte (RAG) | IA Generativa, aulas 11 e 12 (Desafio 2, RF17 a RF19) | `backend/src/plataforma/acervo/`, `agente/orientar.py` |
+| Barreira fora do prompt e texto do cidadão como dado | IA Generativa, aula 10 (Desafio 2, RF16); Agentes, aulas 01 e 04 (Desafio 1, Etapa 3) | `nucleo/barreira.py`, `agente/processar.py` |
+| Quadro PEAS | Agentes, aula 01 (Desafio 1, Etapa 1) | [`docs/agente.md`](../agente.md) |
+| Conta no código; o modelo só comenta o número | Agentes, aulas 04 e 06 (Desafio 1, Etapa 2); Desafio 2, Etapa 6 | `indicadores/`, `relatorios/`, `nucleo/simulacao.py` |
+| Conferência humana antes da entrega | Agentes, aula 05 (Desafio 1, Etapa 5); IA Generativa, aulas 08 a 14 (Desafio 2, RF24) | `aplicacao/revisao.py`, fichas do painel |
+| Reenvio que não duplica | Agentes, aula 15 (Desafio 2, Etapa 1) | `aplicacao/solicitacoes.py`, `auditoria/idempotencia.py` |
+| Medição contra gabarito | IA Generativa, aulas 08 a 14 (Desafio 2, RF23); Agentes, aula 03 (Desafio 1, critério "Medição e falhas") | `dados/avaliacao/`, `agente/placar.py` |
+
+Estas não aparecem como conteúdo nos enunciados: FastAPI, SQLAlchemy e Alembic, Redis com arq,
+Next.js com MUI e Tailwind, Evolution API e Docker Compose. Podem ter sido vistas em aula, sobretudo
+no módulo Python para IA, que o enunciado do Final cita e de que o grupo não tem desafio: **não
+conferido**.
 
 ## 7. Cobertura dos requisitos
 
