@@ -5,7 +5,8 @@ coletar CONJUNTO            baixa o conjunto público real da fonte e guarda na 
 carregar CONJUNTO ARQUIVO   guarda o arquivo na bronze, uma linha por registro; o mesmo arquivo
                             não entra duas vezes
 refinar CONJUNTO            passa a bronze pendente pelo contrato: o que passa vai para a silver,
-                            o resto para silver.rejeitados com o motivo
+                            o resto para silver.rejeitados com o motivo. Com --motor spark, o
+                            mesmo refino roda no Apache Spark (camadas/spark.py)
 situacao                    por conjunto: lotes, registros, aceitos, rejeitados e pendentes
 """
 
@@ -62,8 +63,20 @@ def main() -> None:
     c.add_argument("arquivo", type=Path)
     c = comandos.add_parser("refinar")
     c.add_argument("conjunto", choices=CONJUNTOS)
+    c.add_argument("--motor", choices=("python", "spark"), default="python")
     comandos.add_parser("situacao")
     args = raiz.parse_args()
+    if args.comando == "refinar" and args.motor == "spark":
+        # Importado só aqui: o PySpark e o Java ficam na imagem do Spark, não na da API.
+        from plataforma.camadas import spark
+
+        sessao_spark = spark.sessao_spark(args.conjunto)
+        try:
+            refino = spark.refinar(sessao_spark, CONJUNTOS[args.conjunto])
+        finally:
+            sessao_spark.stop()
+        print(f"{refino.aceitos} aceito(s), {refino.rejeitados} rejeitado(s), no Spark")
+        return
     # Lido antes do loop: leitura de arquivo bloqueia.
     conteudo = args.arquivo.read_bytes() if args.comando == "carregar" else b""
 

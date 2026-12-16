@@ -3,7 +3,7 @@ name: mtprev
 x-backend: &backend
   build: ./backend
   env_file: .env
-  environment:
+  environment: &ambiente_backend
     DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     DATABASE_URL_TESTE: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/mtprev_teste
     REDIS_URL: redis://redis:6379/0
@@ -21,6 +21,20 @@ x-backend: &backend
       condition: service_healthy
     redis:
       condition: service_healthy
+
+# Mestre, trabalhadores e driver do Spark: a imagem do backend com Java e PySpark (Dockerfile.spark).
+# Sem o .env: mestre e trabalhadores aceitam job sem senha na rede interna, e quem conecta ao banco
+# recebe a credencial do driver, no próprio job.
+x-spark: &spark
+  profiles: [spark]
+  build:
+    context: ./backend
+    dockerfile: Dockerfile.spark
+  image: mtprev-spark
+  volumes:
+    - ./backend:/app
+    - ./dominio:/dominio:ro
+    - ./dados:/dados:ro
 
 services:
   postgres:
@@ -138,6 +152,40 @@ services:
       test: ["CMD-SHELL", "pg_isready -U evolution -d evolution"]
       interval: 3s
       retries: 20
+
+  # Cluster Spark simulado (issue #96): um mestre e dois trabalhadores numa máquina só, como se
+  # fossem três. Só sobe com o profile `spark`; os comandos estão em docs/comece-aqui.md, passo 9.
+  spark-mestre:
+    <<: *spark
+    command: spark-class org.apache.spark.deploy.master.Master --host spark-mestre --port 7077 --webui-port 8080
+    environment:
+      SPARK_DAEMON_MEMORY: 256m
+    # A tela do mestre mostra os trabalhadores e os jobs; só nesta máquina.
+    ports:
+      - "127.0.0.1:${SPARK_PORTA_TELA:-8090}:8080"
+
+  spark-trabalhador-1: &trabalhador
+    <<: *spark
+    command: spark-class org.apache.spark.deploy.worker.Worker spark://spark-mestre:7077 --cores 2 --memory 640m
+    environment:
+      DOMINIO_DIR: /dominio/mtprev
+      SPARK_DAEMON_MEMORY: 256m
+    depends_on: [spark-mestre]
+
+  spark-trabalhador-2: *trabalhador
+
+  # O driver: lê a bronze, manda as partições aos trabalhadores e grava a silver.
+  spark:
+    <<: *spark
+    env_file: .env
+    environment:
+      <<: *ambiente_backend
+      SPARK_MESTRE: spark://spark-mestre:7077
+    depends_on:
+      postgres:
+        condition: service_healthy
+      spark-mestre:
+        condition: service_started
 
 networks:
   ponte:

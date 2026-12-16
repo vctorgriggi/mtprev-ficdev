@@ -35,6 +35,22 @@ def _motivo(erro: ValidationError) -> str:
     )
 
 
+def classificar(
+    conjunto: Conjunto, conteudo: str, formato: FormatoBruto
+) -> tuple[dict[str, Any], None] | tuple[None, str]:
+    """O registro bronze passado pelo contrato: os campos da silver, ou o motivo da rejeição. É a
+    única regra de validação: o refino em Python e o job Spark chamam esta mesma função."""
+    try:
+        dado = _ler(conjunto.contrato, conteudo, formato)
+    except ValidationError as e:
+        return None, _motivo(e)
+    return dado.model_dump(), None
+
+
+def motivo_duplicado(conjunto: Conjunto, chave: Any, dono: int) -> str:
+    return f"duplicado: {conjunto.chave} {chave} já veio no registro {dono}"
+
+
 def pendentes(conjunto: Conjunto) -> Select[int, str, FormatoBruto]:
     """Registros bronze do conjunto que ainda não viraram linha silver nem rejeição."""
     silver = conjunto.silver
@@ -59,10 +75,7 @@ async def _duplicados(
         {
             "registro_id": r["registro_id"],
             "conjunto": conjunto.nome,
-            "motivo": (
-                f"duplicado: {conjunto.chave} {r[conjunto.chave]} já veio no registro "
-                f"{donos[r[conjunto.chave]]}"
-            ),
+            "motivo": motivo_duplicado(conjunto, r[conjunto.chave], donos[r[conjunto.chave]]),
         }
         for r in recusados
     ]
@@ -87,14 +100,13 @@ async def refinar(sessao: AsyncSession, conjunto: Conjunto, tamanho: int = 1000)
         validos: list[dict[str, Any]] = []
         recusas: list[dict[str, Any]] = []
         for registro_id, conteudo, formato in bloco:
-            try:
-                dado = _ler(conjunto.contrato, conteudo, formato)
-            except ValidationError as e:
+            dados, motivo = classificar(conjunto, conteudo, formato)
+            if dados is None:
                 recusas.append(
-                    {"registro_id": registro_id, "conjunto": conjunto.nome, "motivo": _motivo(e)}
+                    {"registro_id": registro_id, "conjunto": conjunto.nome, "motivo": motivo}
                 )
             else:
-                validos.append({"registro_id": registro_id, **dado.model_dump()})
+                validos.append({"registro_id": registro_id, **dados})
 
         if validos:
             # A chave repetida, no bloco ou de antes, não entra: o primeiro a chegar fica.

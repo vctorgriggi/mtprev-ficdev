@@ -119,7 +119,12 @@ vezes fica de fora; rodar de novo tenta só as que faltam.
    quadro de qualidade. Outro arquivo JSONL no formato de
    `backend/src/plataforma/contratos/atendimento.py` (ou `registro_solicitacao.py`) entra por
    `python -m plataforma.camadas carregar atendimentos <arquivo>` (ou `solicitacoes`) e depois
-   `refinar` do mesmo conjunto.
+   `refinar` do mesmo conjunto. O mesmo refino roda no Apache Spark, num cluster simulado
+   (um mestre e dois trabalhadores): `docker compose --profile spark up -d spark-mestre
+   spark-trabalhador-1 spark-trabalhador-2`, depois `docker compose --profile spark run --rm spark
+   python -m plataforma.camadas refinar rpps_segurados --motor spark`. A tela do cluster fica em
+   http://localhost:8090; desligue com `docker compose --profile spark stop
+   spark-mestre spark-trabalhador-1 spark-trabalhador-2` (sem os nomes, ele para o projeto inteiro).
 10. **Auditoria.** Troque para Controle interno e abra a ficha de um pedido que o agente já
     processou: a "Trilha de auditoria" mostra cada execução (tentativa, tempo, modelo, versão do
     prompt, tokens, custo, fontes, erro e hash da entrada e da saída) e as decisões da equipe,
