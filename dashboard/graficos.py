@@ -309,7 +309,6 @@ def _tempo(linhas: Linhas) -> Especificacao:
     }
 
 
-# Nome do quadro → as colunas que o gráfico usa e como desenhá-lo.
 def _rpps(linhas: Linhas) -> Especificacao:
     """Ativos, aposentados e pensionistas empilhados por exercício, civis e militares juntos; a
     tabela separa as massas."""
@@ -350,6 +349,7 @@ def _rpps(linhas: Linhas) -> Especificacao:
     }
 
 
+# Nome do quadro → as colunas que o gráfico usa e como desenhá-lo.
 _GRAFICOS: dict[str, tuple[set[str], Callable[[Linhas], Especificacao]]] = {
     "rpps_segurados": ({"exercicio", "ativos", "aposentados", "pensionistas"}, _rpps),
     "atendimentos_por_canal": ({"mes", "canal", "atendimentos"}, _por_canal),

@@ -27,7 +27,7 @@ from plataforma.contratos.enums import (
 )
 from plataforma.indicadores import consultas
 from plataforma.indicadores.esquemas import Filtros
-from plataforma.indicadores.quadros import QUADROS
+from plataforma.indicadores.quadros import QUADROS_DO_RELATORIO
 from plataforma.persistencia.modelos import RelatorioModelo, UsuarioModelo
 from plataforma.relatorios import estados, servico
 from plataforma.relatorios.minuta import EntradaMinuta, Minuta, Redigida
@@ -85,9 +85,9 @@ async def revisora(sessao: AsyncSession) -> UsuarioModelo:
 
 
 async def _quadros(sessao: AsyncSession) -> tuple[list, str]:  # type: ignore[type-arg]
-    return [await consultas.calcular(sessao, n) for n in QUADROS], await consultas.versao_dos_dados(
-        sessao
-    )
+    return [
+        await consultas.calcular(sessao, n) for n in QUADROS_DO_RELATORIO
+    ], await consultas.versao_dos_dados(sessao)
 
 
 # --- regra pura -------------------------------------------------------------------------------
@@ -155,7 +155,7 @@ async def test_gerar_congela_os_quadros_e_audita(
     r = await servico.gerar(sessao, redator, analista, Filtros(categoria="ctc"))
 
     assert r.situacao is S.EM_REVISAO
-    assert [q["nome"] for q in r.indicadores] == list(QUADROS)
+    assert [q["nome"] for q in r.indicadores] == list(QUADROS_DO_RELATORIO)
     assert r.filtros["categoria"] == "ctc"
     assert r.versao_dados.startswith("atendimentos: 1 lote(s)")
     [v] = r.versoes
@@ -312,7 +312,7 @@ async def test_rota_por_perfil_do_pedido_a_publicacao(
     assert (corpo["situacao"], corpo["versao_atual"], corpo["criado_por"]) == (
         "em_revisao", 1, "Teste analista_gestao",
     )  # fmt: skip
-    assert len(corpo["quadros"]) == len(QUADROS) and corpo["texto"] == BOM
+    assert len(corpo["quadros"]) == len(QUADROS_DO_RELATORIO) and corpo["texto"] == BOM
     caminho = f"/relatorios/{corpo['id']}"
 
     assert (await cliente.get("/relatorios", headers=gestor)).json() == []
@@ -453,8 +453,8 @@ async def test_geracao_vira_passos_com_a_segunda_chance(
         "encaminhamento",
     ]
     calculo, _, barreira, de_novo, conferencia, gravada = execucao.passos
-    assert calculo.titulo == f"Calculou {len(QUADROS)} quadros dos indicadores"
-    assert len(calculo.fontes) == len(QUADROS)
+    assert calculo.titulo == f"Calculou {len(QUADROS_DO_RELATORIO)} quadros dos indicadores"
+    assert len(calculo.fontes) == len(QUADROS_DO_RELATORIO)
     assert barreira.titulo.endswith("o modelo refaz") and "83%" in (barreira.detalhe or "")
     assert de_novo.titulo == "Redigiu o relatório de novo"
     assert conferencia.titulo.startswith("Conferiu ") and "todos têm origem" in conferencia.titulo
@@ -549,4 +549,6 @@ async def test_correcao_comeca_pelos_quadros_reaproveitados(
 
     eventos = passos_relatorio.da_geracao(await auditoria.trilha(sessao, relatorio_id=r.id))
     primeiro, *_ = passos_relatorio.montar(eventos, ao_vivo=False).passos
-    assert primeiro.titulo == f"Usou os mesmos {len(QUADROS)} quadros da versão revisada"
+    assert (
+        primeiro.titulo == f"Usou os mesmos {len(QUADROS_DO_RELATORIO)} quadros da versão revisada"
+    )

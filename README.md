@@ -17,6 +17,8 @@ docker compose exec api python -m plataforma.segurados_demo  # três segurados p
 docker compose exec api python -m plataforma.pedidos_demo    # nove pedidos em situações estáveis, sem custo
 docker compose exec api python -m plataforma.fila_demo       # 49 pedidos pelo agente de verdade (pago)
 docker compose exec api python -m plataforma.relatorios_demo # 16 relatórios gerenciais (pago)
+docker compose exec api python -m plataforma.camadas coletar rpps_segurados  # dado público real do dashboard
+docker compose exec api python -m plataforma.camadas refinar rpps_segurados
 ```
 
 - Site público: http://localhost:3000 · painel interno: http://localhost:3000/painel
