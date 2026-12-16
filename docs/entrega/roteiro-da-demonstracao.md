@@ -107,8 +107,9 @@ véspera e, se a leitura do áudio não aparecer como passo, siga com o pedido d
 - Dado pessoal é mascarado antes de ir ao modelo, e a base é sintética: CPF de dígito inválido.
 - Cada tecnologia e prática tem a aula ou o desafio do curso de onde veio
   ([plano do produto](../planejamento/plano-do-produto.md#ferramentas-do-curso-o-que-entra)).
-- O que ainda não está pronto fica dito: o placar do chatbot precisa ser rodado de novo, e
-  acessibilidade não tem teste automático ([matriz, Lacunas](matriz-de-testes.md#lacunas)).
+- O que ainda não está pronto fica dito: o chatbot às vezes se abstém quando poderia
+  responder, e acessibilidade não tem teste automático
+  ([matriz, Lacunas](matriz-de-testes.md#lacunas)).
 
 ## Plano B
 

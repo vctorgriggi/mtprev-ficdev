@@ -171,6 +171,12 @@ def _conferir_texto(orientada: Orientada) -> tuple[list[FonteOrientacao], list[s
         problemas.append("o modelo se absteve")
     else:
         problemas += barreira.orientacao_ao_cidadao(o.resposta)
+        servicos = carregar_catalogo().servicos
+        problemas += barreira.contato_em_conflito(
+            o.resposta,
+            [d for s in servicos for d in s.divergencias],
+            [c for s in servicos for c in s.canais],
+        )
         if not citacoes:
             problemas.append("resposta sem fonte")
 
