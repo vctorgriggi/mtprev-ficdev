@@ -104,8 +104,8 @@ véspera e, se a leitura do áudio não aparecer como passo, siga com o pedido d
 - No produto, cada perfil vê só a sua parte, e o painel recusa o resto; a `coringa` é a exceção
   da apresentação.
 - Dado pessoal é mascarado antes de ir ao modelo, e a base é sintética: CPF de dígito inválido.
-- O que ainda não está pronto fica dito: o placar do chatbot precisa ser rodado de novo, e
-  acessibilidade não tem teste automático ([matriz, Lacunas](matriz-de-testes.md#lacunas)).
+- O que ainda não está pronto fica dito: o placar achou três erros do assistente
+  ainda sem correção, e acessibilidade não tem teste automático ([matriz, Lacunas](matriz-de-testes.md#lacunas)).
 
 ## Plano B
 
