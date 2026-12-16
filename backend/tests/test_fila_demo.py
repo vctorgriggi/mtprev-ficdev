@@ -7,12 +7,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from plataforma import fila_demo, segurados_demo
+from plataforma import fila_demo, segurados_demo, usuarios_demo
 from plataforma.aplicacao import anexos, revisao, solicitacoes
-from plataforma.aplicacao.autenticacao import gravar_usuario
 from plataforma.armazenamento import ArmazenamentoLocal
 from plataforma.contratos.atendimento import Avaliacao
-from plataforma.contratos.enums import Canal, CodigoServico, Perfil, SituacaoSolicitacao
+from plataforma.contratos.enums import Canal, CodigoServico, SituacaoSolicitacao
 from plataforma.persistencia.modelos import AvaliacaoAtendimentoModelo, SolicitacaoModelo
 from plataforma.worker import entregar_resposta
 from tests.conftest import FilaFalsa
@@ -97,10 +96,7 @@ async def test_abre_pelo_caminho_da_api_e_nao_duplica(
 async def test_roteiros_decidem_uma_vez_pelas_funcoes_do_painel(
     sessao: AsyncSession, fila: FilaFalsa, armazenamento: ArmazenamentoLocal
 ) -> None:
-    for perfil in (Perfil.ATENDENTE, Perfil.ANALISTA_BENEFICIOS):
-        await gravar_usuario(
-            sessao, login=perfil.value, nome="Teste", perfil=perfil, senha="x" * 20
-        )
+    await usuarios_demo.semear("x" * 20)
     roteiros = {
         "t-aprovar": fila_demo.Roteiro(
             "aprovar", acrescimo="Responda por aqui.", nota=Avaliacao.BOM

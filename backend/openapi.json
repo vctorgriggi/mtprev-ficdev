@@ -2431,7 +2431,7 @@
             "description": "Relatório inexistente"
           },
           "409": {
-            "description": "A ação não cabe na situação do relatório"
+            "description": "A ação não cabe na situação, ou quem aprova é autor do texto"
           },
           "422": {
             "description": "Validation Error",
@@ -2494,7 +2494,7 @@
             "description": "Relatório inexistente"
           },
           "409": {
-            "description": "A ação não cabe na situação do relatório"
+            "description": "A ação não cabe na situação, ou quem aprova é autor do texto"
           },
           "422": {
             "description": "Validation Error",
@@ -2566,7 +2566,7 @@
             "description": "Relatório inexistente"
           },
           "409": {
-            "description": "A ação não cabe na situação do relatório"
+            "description": "A ação não cabe na situação, ou quem aprova é autor do texto"
           },
           "502": {
             "description": "O modelo falhou ou citou número fora dos indicadores duas vezes"
@@ -5503,6 +5503,14 @@
             "type": "array",
             "title": "Quadros"
           },
+          "autores": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Autores",
+            "description": "Logins de quem gerou ou escreveu o texto atual e, por isso, não o aprova"
+          },
           "versoes": {
             "items": {
               "$ref": "#/components/schemas/VersaoDoRelatorio"
@@ -5531,6 +5539,7 @@
           "texto",
           "alertas",
           "quadros",
+          "autores",
           "versoes",
           "revisoes"
         ],
@@ -6284,6 +6293,14 @@
                 "type": "null"
               }
             ]
+          },
+          "autores_da_minuta": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Autores Da Minuta",
+            "description": "Logins de quem a escreveu e, por isso, não a aprova"
           },
           "solicitante": {
             "anyOf": [

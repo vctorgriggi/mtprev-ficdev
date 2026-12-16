@@ -135,16 +135,16 @@ SENHA_TESTE = "senha-de-teste-123"
 @pytest.fixture
 def entrar_como(
     cliente: AsyncClient, sessao: AsyncSession
-) -> Callable[[Perfil], Awaitable[dict[str, str]]]:
-    """Cria um usuário com o perfil, entra e devolve o cabeçalho com o token."""
+) -> Callable[..., Awaitable[dict[str, str]]]:
+    """Cria um usuário com o perfil, entra e devolve o cabeçalho com o token. O login é o do
+    perfil; quando o teste precisa de duas pessoas do mesmo perfil, ele diz o da segunda."""
 
-    async def entrar(perfil: Perfil) -> dict[str, str]:
+    async def entrar(perfil: Perfil, login: str | None = None) -> dict[str, str]:
+        login = login or perfil.value
         await gravar_usuario(
-            sessao, login=perfil.value, nome=f"Teste {perfil}", perfil=perfil, senha=SENHA_TESTE
+            sessao, login=login, nome=f"Teste {login}", perfil=perfil, senha=SENHA_TESTE
         )
-        r = await cliente.post(
-            "/autenticacao/entrar", json={"login": perfil.value, "senha": SENHA_TESTE}
-        )
+        r = await cliente.post("/autenticacao/entrar", json={"login": login, "senha": SENHA_TESTE})
         assert r.status_code == 200, r.text
         return {"authorization": f"Bearer {r.json()['token']}"}
 

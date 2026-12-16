@@ -12,7 +12,7 @@ Requer Docker (OrbStack no macOS).
 ```bash
 cp .env.example .env   # troque POSTGRES_PASSWORD e SENHA_DEMO
 docker compose up -d --wait
-docker compose exec api python -m plataforma.usuarios_demo   # um usuário por perfil
+docker compose exec api python -m plataforma.usuarios_demo   # as contas do painel
 docker compose exec api python -m plataforma.segurados_demo  # três segurados para a área
 docker compose exec api python -m plataforma.pedidos_demo    # nove pedidos em situações estáveis, sem custo
 docker compose exec api python -m plataforma.fila_demo       # 49 pedidos pelo agente de verdade (pago)

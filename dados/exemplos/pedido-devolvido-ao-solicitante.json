@@ -120,6 +120,7 @@
     },
     "edicao": null
   },
+  "autores_da_minuta": [],
   "solicitante": {
     "cpf": "00000000301",
     "verificado": true,

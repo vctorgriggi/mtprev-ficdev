@@ -44,6 +44,6 @@ nenhuma: são perfis e tabelas diferentes.
 ## Versões e revisões
 
 Cada texto é uma versão nova (do modelo ou de quem editou), sem apagar a anterior, com os alertas
-dela. Cada decisão grava revisor, data, justificativa e o número da versão revisada. Na correção,
+dela. Quem gerou ou escreveu o texto não o aprova (`servico.autores`). Cada decisão grava revisor, data, justificativa e o número da versão revisada. Na correção,
 o modelo recebe a justificativa e os mesmos quadros; na reprovação, os quadros são recalculados
 com os mesmos filtros, porque os dados podem ter mudado.

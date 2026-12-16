@@ -9,6 +9,7 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import DialogContentText from '@mui/material/DialogContentText';
 import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { type ReactNode, useState, useTransition } from 'react';
 
 import { avisarSucesso } from '@/core/painel/avisos';
@@ -68,6 +69,7 @@ export function RevisaoMinuta({
   texto,
   podeEditar,
   decisoes,
+  escreveu,
   pendenciasPropostas,
 }: {
   protocolo: string;
@@ -76,6 +78,8 @@ export function RevisaoMinuta({
   texto: string | null;
   podeEditar: boolean;
   decisoes: readonly Decisao[];
+  /** Quem escreveu a minuta vê, no lugar de "Aprovar", por que não a aprova. */
+  escreveu: boolean;
   /** As do agente: o revisor confere, corrige e completa antes de o solicitante ver. */
   pendenciasPropostas: string[];
 }) {
@@ -184,7 +188,13 @@ export function RevisaoMinuta({
       <BarraDoRodape>
         {botao('reprovada', 'outlined')}
         {DEVOLVEM.map((d) => botao(d, 'outlined'))}
-        {botao('aprovada', 'contained')}
+        {escreveu ? (
+          <Typography variant="body2" color="textSecondary">
+            Você escreveu esta minuta: outra pessoa aprova.
+          </Typography>
+        ) : (
+          botao('aprovada', 'contained')
+        )}
       </BarraDoRodape>
       <DialogoFormulario
         aberto={editando}
@@ -201,7 +211,7 @@ export function RevisaoMinuta({
       >
         <DialogContentText>
           Salvar cria a versão {versao + 1} da resposta, em seu nome. Ela
-          precisa ser aprovada de novo antes de ir para o solicitante.
+          precisa ser aprovada por outra pessoa antes de ir para o solicitante.
         </DialogContentText>
         {erro && (
           <Alert severity="error" sx={{ mt: 2 }}>

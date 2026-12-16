@@ -77,6 +77,13 @@ async def analista(sessao: AsyncSession) -> UsuarioModelo:
     )
 
 
+@pytest.fixture
+async def revisora(sessao: AsyncSession) -> UsuarioModelo:
+    return await gravar_usuario(
+        sessao, login="bia.gestao", nome="Bia Gestão", perfil=Perfil.ANALISTA_GESTAO, senha="x" * 12
+    )
+
+
 async def _quadros(sessao: AsyncSession) -> tuple[list, str]:  # type: ignore[type-arg]
     return [await consultas.calcular(sessao, n) for n in QUADROS], await consultas.versao_dos_dados(
         sessao
@@ -204,7 +211,7 @@ async def test_inventado_duas_vezes_nao_cria_relatorio(
 
 @pytest.mark.usefixtures("carregados")
 async def test_reprovar_pede_justificativa_esconde_do_gestor_e_regera(
-    sessao: AsyncSession, analista: UsuarioModelo
+    sessao: AsyncSession, analista: UsuarioModelo, revisora: UsuarioModelo
 ) -> None:
     redator = RedatorFalso(BOM, BOM)
     r = await servico.gerar(sessao, redator, analista, Filtros())
@@ -224,7 +231,7 @@ async def test_reprovar_pede_justificativa_esconde_do_gestor_e_regera(
     assert (r.situacao, [v.numero for v in r.versoes]) == (S.EM_REVISAO, [1, 2])
     assert redator.entradas[1].observacao_do_revisor == "Falta falar da qualidade."
 
-    r = await servico.decidir(sessao, r, analista, D.APROVAR, None)
+    r = await servico.decidir(sessao, r, revisora, D.APROVAR, None)
     assert r.situacao is S.APROVADO
     assert [x.id for x in await servico.listar(sessao, Perfil.GESTOR)] == [r.id]
     assert [(rv.versao, rv.decisao) for rv in r.revisoes] == [(1, D.REPROVAR), (2, D.APROVAR)]
@@ -256,6 +263,31 @@ async def test_correcao_editada_a_mao_volta_a_revisao_com_alertas(
     ]
 
 
+@pytest.mark.usefixtures("carregados")
+async def test_quem_gerou_ou_escreveu_o_relatorio_nao_o_aprova(
+    sessao: AsyncSession, analista: UsuarioModelo, revisora: UsuarioModelo
+) -> None:
+    r = await servico.gerar(sessao, RedatorFalso(BOM), analista, Filtros())
+    assert servico.autores(r) == ["ana.gestao"]
+    with pytest.raises(servico.AutorNaoAprova):
+        await servico.decidir(sessao, r, analista, D.APROVAR, None)
+    assert (r.situacao, r.revisoes) == (S.EM_REVISAO, [])
+
+    # Quem revisava e passou a escrever também vira autora, mesmo que outra pessoa edite depois.
+    r = await servico.editar(sessao, r, revisora, BOM + "\nNota da Bia.")
+    r = await servico.editar(sessao, r, analista, BOM + "\nNota da Bia, ajustada.")
+    assert servico.autores(r) == ["ana.gestao", "bia.gestao"]
+    with pytest.raises(servico.AutorNaoAprova):
+        await servico.decidir(sessao, r, revisora, D.APROVAR, None)
+
+    # Pedir correção continua aberto a elas. Regerado, o texto volta a ser do modelo.
+    r = await servico.decidir(sessao, r, revisora, D.SOLICITAR_CORRECAO, "Refaça sem a nota.")
+    r = await servico.regerar(sessao, RedatorFalso(BOM), r)
+    assert servico.autores(r) == ["ana.gestao"]
+    r = await servico.decidir(sessao, r, revisora, D.APROVAR, None)
+    assert r.situacao is S.APROVADO
+
+
 # --- rota -------------------------------------------------------------------------------------
 
 
@@ -263,9 +295,10 @@ async def test_correcao_editada_a_mao_volta_a_revisao_com_alertas(
 async def test_rota_por_perfil_do_pedido_a_publicacao(
     app: FastAPI,
     cliente: AsyncClient,
-    entrar_como: Callable[[Perfil], Awaitable[dict[str, str]]],
+    entrar_como: Callable[..., Awaitable[dict[str, str]]],
 ) -> None:
     analista = await entrar_como(Perfil.ANALISTA_GESTAO)
+    revisora = await entrar_como(Perfil.ANALISTA_GESTAO, "bia.gestao")
     gestor = await entrar_como(Perfil.GESTOR)
 
     # Sem modelo configurado (o app de teste sobe sem ciclo de vida): 503, nada gravado.
@@ -289,6 +322,8 @@ async def test_rota_por_perfil_do_pedido_a_publicacao(
     r = await cliente.post(f"{caminho}/decisao", json=sem_motivo, headers=analista)
     assert r.status_code == 422
     r = await cliente.post(f"{caminho}/decisao", json={"decisao": "aprovar"}, headers=analista)
+    assert r.status_code == 409 and corpo["autores"] == ["analista_gestao"]
+    r = await cliente.post(f"{caminho}/decisao", json={"decisao": "aprovar"}, headers=revisora)
     assert r.json()["situacao"] == "aprovado"
     r = await cliente.put(f"{caminho}/texto", json={"texto": "outro"}, headers=analista)
     assert r.status_code == 409
@@ -377,12 +412,12 @@ async def test_trilha_do_relatorio_traz_o_custo_da_chamada(
 
 @pytest.mark.usefixtures("carregados")
 async def test_decisoes_do_relatorio_entram_na_trilha_com_quem_decidiu(
-    sessao: AsyncSession, analista: UsuarioModelo
+    sessao: AsyncSession, analista: UsuarioModelo, revisora: UsuarioModelo
 ) -> None:
     r = await servico.gerar(sessao, RedatorFalso(BOM), analista, Filtros())
     r = await servico.decidir(sessao, r, analista, D.SOLICITAR_CORRECAO, "Cite a satisfação.")
     r = await servico.editar(sessao, r, analista, BOM)
-    r = await servico.decidir(sessao, r, analista, D.APROVAR, None)
+    r = await servico.decidir(sessao, r, revisora, D.APROVAR, None)
     humanas = [
         (e.etapa, e.ferramenta, e.responsavel)
         for e in await auditoria.trilha(sessao, relatorio_id=r.id)
@@ -391,7 +426,7 @@ async def test_decisoes_do_relatorio_entram_na_trilha_com_quem_decidiu(
     assert humanas == [
         ("relatorio.decidir", "solicitar_correcao", "ana.gestao"),
         ("relatorio.editar", "versão 2", "ana.gestao"),
-        ("relatorio.decidir", "aprovar", "ana.gestao"),
+        ("relatorio.decidir", "aprovar", "bia.gestao"),
     ]
 
 
