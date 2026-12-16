@@ -1,12 +1,21 @@
 """Manifesto do acervo: os documentos oficiais com os 12 campos, lidos de `dominio/`."""
 
+from datetime import date, datetime
 from functools import lru_cache
+from zoneinfo import ZoneInfo
 
 import yaml
 from pydantic import BaseModel
 
 from plataforma.config import configuracao
 from plataforma.contratos.acervo import DocumentoAcervo
+
+# O último dia em vigor termina à meia-noite de Mato Grosso, não à do UTC.
+_FUSO = ZoneInfo("America/Cuiaba")
+
+
+def hoje() -> date:
+    return datetime.now(_FUSO).date()
 
 
 class Manifesto(BaseModel):

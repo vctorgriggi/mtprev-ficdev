@@ -2,6 +2,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
 
+from plataforma.acervo.manifesto import hoje
 from plataforma.api.dependencias import Sessao, exigir_perfil, obter_fila
 from plataforma.api.esquemas import (
     DocumentoNoAcervo,
@@ -40,6 +41,7 @@ def _documento(item: acervo.NoAcervo) -> DocumentoNoAcervo:
         paginas=r.paginas if r else 0,
         trechos=r.trechos if r else 0,
         suspenso=bool(r and r.suspenso),
+        fora_de_vigencia=item.documento.fora_de_vigencia(hoje()),
         na_fila=item.na_fila,
         arquivo=item.arquivo,
         coletado_em=r.coletado_em if r else None,

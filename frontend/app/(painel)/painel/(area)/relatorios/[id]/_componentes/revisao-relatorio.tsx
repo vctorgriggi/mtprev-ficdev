@@ -9,6 +9,7 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import DialogContentText from '@mui/material/DialogContentText';
 import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { type ReactNode, useState, useTransition } from 'react';
 
 import { avisarSucesso } from '@/core/painel/avisos';
@@ -64,12 +65,15 @@ export function RevisaoRelatorio({
   versao,
   texto,
   situacao,
+  ehAutor,
 }: {
   id: number;
   /** A versão mostrada: toda decisão se refere a ela. */
   versao: number;
   texto: string;
   situacao: SituacaoRelatorio;
+  /** Quem gerou ou editou vê, no lugar de "Aprovar", por que não o aprova. */
+  ehAutor: boolean;
 }) {
   const [editando, setEditando] = useState(false);
   const [rascunho, setRascunho] = useState('');
@@ -190,7 +194,13 @@ export function RevisaoRelatorio({
         <BarraDoRodape>
           {botao('reprovar', 'outlined')}
           {botao('solicitar_correcao', 'outlined')}
-          {botao('aprovar', 'contained')}
+          {ehAutor ? (
+            <Typography variant="body2" color="textSecondary">
+              Você gerou ou editou este relatório: outra pessoa aprova.
+            </Typography>
+          ) : (
+            botao('aprovar', 'contained')
+          )}
         </BarraDoRodape>
       )}
       <DialogoFormulario
@@ -208,8 +218,9 @@ export function RevisaoRelatorio({
       >
         <DialogContentText>
           Salvar cria a versão {versao + 1}, em seu nome, e o relatório volta à
-          revisão. Número que não estiver nos indicadores e afirmação de causa
-          não bloqueiam o seu texto: viram alerta na versão.
+          revisão, para outra pessoa aprovar. Número que não estiver nos
+          indicadores e afirmação de causa não bloqueiam o seu texto: viram
+          alerta na versão.
         </DialogContentText>
         {erro && (
           <Alert severity="error" sx={{ mt: 2 }}>

@@ -6,9 +6,8 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from plataforma import relatorios_demo
-from plataforma.aplicacao.autenticacao import gravar_usuario
-from plataforma.contratos.enums import CodigoServico, Perfil, TipoAtor
+from plataforma import relatorios_demo, usuarios_demo
+from plataforma.contratos.enums import CodigoServico, TipoAtor
 from plataforma.indicadores.esquemas import Filtros
 from plataforma.persistencia.modelos import RelatorioModelo
 from plataforma.relatorios_demo import APROVAR, REGERAR, Demo, Passo
@@ -33,13 +32,7 @@ def test_os_recortes_sao_unicos_e_passam_por_todas_as_situacoes() -> None:
 
 @pytest.mark.usefixtures("carregados")
 async def test_gera_e_decide_pelas_funcoes_do_painel_sem_duplicar(sessao: AsyncSession) -> None:
-    await gravar_usuario(
-        sessao,
-        login="analista_gestao",
-        nome="Gestão",
-        perfil=Perfil.ANALISTA_GESTAO,
-        senha="x" * 12,
-    )
+    await usuarios_demo.semear("x" * 12)
     demos = [
         Demo("aprovado", _filtros(CodigoServico.MTP01), (APROVAR,)),
         Demo(

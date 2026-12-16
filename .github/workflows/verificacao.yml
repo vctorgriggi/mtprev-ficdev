@@ -1,0 +1,46 @@
+name: Verificação
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verificacao-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+# Os comandos são os do AGENTS.md, no mesmo compose: o que passa aqui passa na máquina de cada um.
+# O .env de exemplo basta, porque os testes usam o modelo falso e nenhum chama serviço pago.
+jobs:
+  api:
+    name: API (ruff, mypy, pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose build api
+      - run: docker compose up -d --wait postgres redis
+      - run: docker compose run --rm --no-deps api sh -c "ruff check . && mypy src tests && pytest -q"
+
+  site:
+    name: Site e painel (pnpm check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose build web
+      - run: docker compose run --rm --no-deps web pnpm check
+
+  dashboard:
+    name: Dashboard (ruff, mypy, pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose build dashboard
+      - run: docker compose run --rm --no-deps dashboard sh -c "ruff check . && mypy . && pytest -q"

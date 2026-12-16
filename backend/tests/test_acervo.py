@@ -5,6 +5,7 @@ import json
 import re
 import zlib
 from collections.abc import Sequence
+from datetime import timedelta
 from pathlib import Path
 
 import httpx
@@ -15,12 +16,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from plataforma.acervo import avaliar, coleta, extracao, indice
 from plataforma.acervo.curadoria import Recorte, carregar_curadoria
 from plataforma.acervo.extracao import Pagina, RecorteFalhou
-from plataforma.acervo.manifesto import Manifesto, carregar_manifesto
+from plataforma.acervo.manifesto import Manifesto, carregar_manifesto, hoje
 from plataforma.acervo.trechos import Parametros, Trecho, dividir
 from plataforma.agente.contratos import Proposicao, Proposta, TrechoCitado
 from plataforma.agente.ferramentas import resultado_da_busca
 from plataforma.agente.processar import montar_dicionario
-from plataforma.contratos.acervo import FormatoDocumento, SituacaoAcervo
+from plataforma.contratos.acervo import FormatoDocumento, SituacaoAcervo, SituacaoVigencia, Vigencia
 from plataforma.contratos.enums import Canal, CodigoServico, SituacaoSolicitacao
 from plataforma.nucleo.barreira import REGRA
 from plataforma.persistencia.modelos import DIMENSOES_EMBEDDING, SolicitacaoModelo
@@ -268,6 +269,41 @@ async def test_pendente_e_fora_do_manifesto_saem_da_busca(sessao: AsyncSession) 
     assert await indice.buscar(sessao, embutidor, manifesto, "prazo aposentadoria") == []
     registro = await indice.registro(sessao, "MTPREV-DOC-02")
     assert (registro.situacao, registro.trechos) == (SituacaoAcervo.DESAUTORIZADO, 0)
+
+
+def _com_vigencia(identificador: str, vigencia: Vigencia | None) -> Manifesto:
+    return Manifesto(
+        versao=1,
+        documentos=[
+            d.model_copy(update={"vigencia": vigencia}) if d.identificador == identificador else d
+            for d in carregar_manifesto().documentos
+        ],
+    )
+
+
+async def test_trecho_de_documento_revogado_ou_vencido_nao_volta(sessao: AsyncSession) -> None:
+    embutidor = await _indexar_dois(sessao)
+    ontem, revogado = hoje() - timedelta(days=1), SituacaoVigencia.REVOGADO
+
+    async def achados(vigencia: Vigencia | None) -> list[str]:
+        manifesto = _com_vigencia("MTPREV-DOC-02", vigencia)
+        encontrados = await indice.buscar(sessao, embutidor, manifesto, "prazo aposentadoria")
+        return [a.documento_id for a in encontrados]
+
+    for fora in (
+        Vigencia(situacao=revogado),
+        Vigencia(situacao=revogado, fim=hoje() + timedelta(days=30)),
+        Vigencia(fim=ontem),
+        Vigencia(situacao=SituacaoVigencia.VIGENTE, fim=ontem),
+    ):
+        assert await achados(fora) == ["MTPREV-DOC-03"], fora
+    for dentro in (
+        None,
+        Vigencia(texto="Revogado, diz a fonte, mas ninguém conferiu"),
+        Vigencia(situacao=SituacaoVigencia.VIGENTE),
+        Vigencia(fim=hoje()),
+    ):
+        assert await achados(dentro) == ["MTPREV-DOC-02", "MTPREV-DOC-03"], dentro
 
 
 async def test_coleta_nova_nao_tira_da_busca_o_indexado(sessao: AsyncSession) -> None:

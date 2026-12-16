@@ -2431,7 +2431,7 @@
             "description": "Relatório inexistente"
           },
           "409": {
-            "description": "A ação não cabe na situação do relatório"
+            "description": "A ação não cabe na situação, ou quem aprova é autor do texto"
           },
           "422": {
             "description": "Validation Error",
@@ -2494,7 +2494,7 @@
             "description": "Relatório inexistente"
           },
           "409": {
-            "description": "A ação não cabe na situação do relatório"
+            "description": "A ação não cabe na situação, ou quem aprova é autor do texto"
           },
           "422": {
             "description": "Validation Error",
@@ -2566,7 +2566,7 @@
             "description": "Relatório inexistente"
           },
           "409": {
-            "description": "A ação não cabe na situação do relatório"
+            "description": "A ação não cabe na situação, ou quem aprova é autor do texto"
           },
           "502": {
             "description": "O modelo falhou ou citou número fora dos indicadores duas vezes"
@@ -3629,14 +3629,13 @@
           "vigencia": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/Vigencia"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Vigencia",
-            "description": "Texto como consta; None se não há"
+            "description": "None se a fonte nada diz"
           },
           "servicos_relacionados": {
             "items": {
@@ -3837,6 +3836,11 @@
             "title": "Suspenso",
             "description": "Tirado da busca pelo curador; o índice fica"
           },
+          "fora_de_vigencia": {
+            "type": "boolean",
+            "title": "Fora De Vigencia",
+            "description": "Revogado ou com o fim da vigência passado, no manifesto: a busca o ignora"
+          },
           "na_fila": {
             "type": "boolean",
             "title": "Na Fila",
@@ -3886,6 +3890,7 @@
           "paginas",
           "trechos",
           "suspenso",
+          "fora_de_vigencia",
           "na_fila",
           "arquivo",
           "coletado_em",
@@ -5350,7 +5355,8 @@
             "type": "string",
             "enum": [
               "atendimentos",
-              "solicitacoes"
+              "solicitacoes",
+              "rpps_segurados"
             ],
             "title": "Conjunto"
           },
@@ -5503,6 +5509,14 @@
             "type": "array",
             "title": "Quadros"
           },
+          "autores": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Autores",
+            "description": "Logins de quem gerou ou escreveu o texto atual e, por isso, não o aprova"
+          },
           "versoes": {
             "items": {
               "$ref": "#/components/schemas/VersaoDoRelatorio"
@@ -5531,6 +5545,7 @@
           "texto",
           "alertas",
           "quadros",
+          "autores",
           "versoes",
           "revisoes"
         ],
@@ -5744,7 +5759,8 @@
             "type": "string",
             "enum": [
               "atendimentos",
-              "solicitacoes"
+              "solicitacoes",
+              "rpps_segurados"
             ],
             "title": "Conjunto"
           },
@@ -6225,6 +6241,14 @@
         ],
         "title": "SituacaoSolicitacao"
       },
+      "SituacaoVigencia": {
+        "type": "string",
+        "enum": [
+          "vigente",
+          "revogado"
+        ],
+        "title": "SituacaoVigencia"
+      },
       "SolicitacaoDetalhe": {
         "properties": {
           "protocolo": {
@@ -6284,6 +6308,14 @@
                 "type": "null"
               }
             ]
+          },
+          "autores_da_minuta": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Autores Da Minuta",
+            "description": "Logins de quem a escreveu e, por isso, não a aprova"
           },
           "solicitante": {
             "anyOf": [
@@ -6653,6 +6685,51 @@
           "criada_em"
         ],
         "title": "VersaoDoRelatorio"
+      },
+      "Vigencia": {
+        "properties": {
+          "texto": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texto",
+            "description": "Como consta na fonte"
+          },
+          "situacao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SituacaoVigencia"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None se não informada"
+          },
+          "fim": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fim",
+            "description": "Último dia em vigor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Vigencia",
+        "description": "Situação e fim só quando alguém conferiu: sem eles o documento continua na busca."
       }
     },
     "securitySchemes": {
