@@ -1912,6 +1912,11 @@ export interface components {
             alertas: string[];
             /** Quadros */
             quadros: components["schemas"]["Quadro"][];
+            /**
+             * Autores
+             * @description Logins de quem gerou ou escreveu o texto atual e, por isso, não o aprova
+             */
+            autores: string[];
             /** Versoes */
             versoes: components["schemas"]["VersaoDoRelatorio"][];
             /** Revisoes */
@@ -2226,6 +2231,11 @@ export interface components {
             /** Complementacoes */
             complementacoes: components["schemas"]["ComplementacaoResumo"][];
             dicionario?: components["schemas"]["DicionarioResposta"] | null;
+            /**
+             * Autores Da Minuta
+             * @description Logins de quem a escreveu e, por isso, não a aprova
+             */
+            autores_da_minuta?: string[];
             solicitante?: components["schemas"]["SolicitanteDoPedido"] | null;
         };
         /**
@@ -3969,7 +3979,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description A ação não cabe na situação do relatório */
+            /** @description A ação não cabe na situação, ou quem aprova é autor do texto */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4018,7 +4028,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description A ação não cabe na situação do relatório */
+            /** @description A ação não cabe na situação, ou quem aprova é autor do texto */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4066,7 +4076,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description A ação não cabe na situação do relatório */
+            /** @description A ação não cabe na situação, ou quem aprova é autor do texto */
             409: {
                 headers: {
                     [name: string]: unknown;

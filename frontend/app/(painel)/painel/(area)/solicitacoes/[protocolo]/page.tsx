@@ -32,6 +32,7 @@ import {
   descreverOrigem,
   orientacao,
   resumoDasVerificacoes,
+  semAprovarOProprioTexto,
 } from '@/features/solicitacoes/ficha';
 import { filtroPadrao, urlDaFila } from '@/features/solicitacoes/fila';
 import {
@@ -337,9 +338,13 @@ async function Ficha({
     return <EstadoErro falha={r.falha} />;
   }
   const s = r.dados;
+  const escreveu = eu.ok && s.autoresDaMinuta.includes(eu.dados.login);
   const decisoes =
     s.situacao === 'aguardando_revisao' && s.minuta && eu.ok
-      ? (DECISOES_DO_PERFIL[eu.dados.perfil] ?? [])
+      ? semAprovarOProprioTexto(
+          DECISOES_DO_PERFIL[eu.dados.perfil] ?? [],
+          escreveu,
+        )
       : [];
   const reprocessa =
     s.situacao === 'erro_processamento' &&
@@ -373,6 +378,7 @@ async function Ficha({
           decisoes,
           reprocessa,
           Boolean(s.minuta?.texto),
+          escreveu,
         )}
       />
       <GradeFicha>
@@ -426,6 +432,7 @@ async function Ficha({
                       eu.ok && EDITAM_MINUTA.includes(eu.dados.perfil)
                     }
                     decisoes={decisoes}
+                    escreveu={escreveu}
                     pendenciasPropostas={s.minuta.pendencias}
                   />
                 )

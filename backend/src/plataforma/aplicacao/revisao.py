@@ -36,6 +36,10 @@ class VersaoDesatualizada(Exception):
     """Alguém gravou outra versão depois da que o revisor abriu."""
 
 
+class AutorNaoAprova(Exception):
+    """Quem escreveu a minuta não a aprova: outra pessoa confere antes de ir ao cidadão."""
+
+
 async def _ultimo(
     sessao: AsyncSession, solicitacao: SolicitacaoModelo
 ) -> DicionarioRespostaModelo | None:
@@ -53,6 +57,24 @@ async def ultimo_dicionario(
 ) -> DicionarioResposta | None:
     linha = await _ultimo(sessao, solicitacao)
     return DicionarioResposta.model_validate(linha.conteudo) if linha else None
+
+
+async def autores_da_minuta(sessao: AsyncSession, solicitacao: SolicitacaoModelo) -> list[str]:
+    """Os logins de quem escreveu a minuta atual, inclusive nas edições de que ela partiu: senão,
+    bastaria outra pessoa mexer numa vírgula para o autor aprovar o próprio texto. Versão do
+    agente, ou sem minuta, recomeça a conta."""
+    consulta = (
+        select(DicionarioRespostaModelo.conteudo)
+        .where(DicionarioRespostaModelo.solicitacao_id == solicitacao.id)
+        .order_by(DicionarioRespostaModelo.versao.desc())
+    )
+    autores: list[str] = []
+    for conteudo in await sessao.scalars(consulta):
+        edicao = DicionarioResposta.model_validate(conteudo).edicao
+        if edicao is None:
+            break
+        autores.append(edicao.responsavel_id)
+    return sorted(set(autores))
 
 
 async def _adicionar(
@@ -181,6 +203,8 @@ async def revisar(
     para = SituacaoSolicitacao(decisao)
     # Antes de montar a revisão, para a recusa vir da tabela e não do contrato.
     validar_transicao(solicitacao.situacao, para, TipoAtor.HUMANO, revisor.perfil, justificativa)
+    if decisao == "aprovada" and revisor.login in await autores_da_minuta(sessao, solicitacao):
+        raise AutorNaoAprova
     revisao = Revisao(
         decisao=decisao,
         responsavel_id=revisor.login,

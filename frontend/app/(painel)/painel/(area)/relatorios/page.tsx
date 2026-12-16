@@ -88,7 +88,7 @@ async function Pagina(props: PageProps<'/painel/relatorios'>) {
         titulo="Relatórios gerenciais"
         descricao={
           revisa
-            ? 'O modelo redige a minuta a partir dos indicadores calculados, e um programa confere cada número. Você revisa, edita e aprova, reprova ou pede correção; o gestor só vê o que for aprovado.'
+            ? 'O modelo redige a minuta a partir dos indicadores calculados, e um programa confere cada número. Você revisa, edita e aprova, reprova ou pede correção, mas não aprova o que gerou ou editou; o gestor só vê o que for aprovado.'
             : 'Os relatórios gerenciais aprovados pela gestão estratégica, com os indicadores que cada um usou.'
         }
         acao={

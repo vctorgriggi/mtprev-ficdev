@@ -361,6 +361,7 @@ async def complementar_solicitacao(
 async def detalhar(sessao: AsyncSession, solicitacao: SolicitacaoModelo) -> SolicitacaoDetalhe:
     detalhe = SolicitacaoDetalhe.model_validate(solicitacao)
     detalhe.dicionario = await revisao.ultimo_dicionario(sessao, solicitacao)
+    detalhe.autores_da_minuta = await revisao.autores_da_minuta(sessao, solicitacao)
     quem = await solicitacoes.solicitante(sessao, solicitacao)
     detalhe.solicitante = SolicitanteDoPedido.model_validate(quem) if quem else None
     return detalhe
@@ -450,6 +451,8 @@ async def revisar_minuta(
         raise HTTPException(409, "a solicitação não está aguardando revisão") from None
     except revisao.SemMinuta:
         raise HTTPException(409, "não há minuta para aprovar") from None
+    except revisao.AutorNaoAprova:
+        raise HTTPException(409, "quem escreveu a minuta não a aprova") from None
     except revisao.VersaoDesatualizada:
         raise HTTPException(409, "há uma versão mais nova da minuta") from None
     except StaleDataError:

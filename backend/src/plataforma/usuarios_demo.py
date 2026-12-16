@@ -1,7 +1,9 @@
-"""Um usuário fictício por perfil, para a demonstração local.
+"""Um usuário fictício por perfil, para a demonstração local, e um segundo analista em cada perfil
+que aprova: quem escreve um texto não o aprova.
 
-`docker compose exec api python -m plataforma.usuarios_demo` cria ou atualiza os oito; o login é o
-nome do perfil e a senha vem de SENHA_DEMO no .env. Rodar de novo troca a senha.
+`docker compose exec api python -m plataforma.usuarios_demo` cria ou atualiza todos; o login é o
+nome do perfil, com `_2` no segundo analista, e a senha vem de SENHA_DEMO no .env. Rodar de novo
+troca a senha.
 """
 
 import asyncio
@@ -22,20 +24,30 @@ NOMES = {
     Perfil.ADMIN: "Demonstração · Administração",
     Perfil.CORINGA: "Apresentação · Coringa",
 }
+SEGUNDOS = {
+    Perfil.ANALISTA_BENEFICIOS: "Demonstração · Análise de benefícios (2ª pessoa)",
+    Perfil.ANALISTA_GESTAO: "Demonstração · Gestão estratégica (2ª pessoa)",
+}
+
+
+def login_do_segundo(perfil: Perfil) -> str:
+    return f"{perfil.value}_2"
 
 
 async def semear(senha: str) -> list[str]:
+    contas = [(p.value, nome, p) for p, nome in NOMES.items()]
+    contas += [(login_do_segundo(p), nome, p) for p, nome in SEGUNDOS.items()]
     async with fabrica_sessoes()() as sessao:
-        for perfil, nome in NOMES.items():
+        for login, nome, perfil in contas:
             await gravar_usuario(
                 sessao,
-                login=perfil.value,
+                login=login,
                 nome=nome,
                 perfil=perfil,
                 senha=senha,
                 demonstracao=True,
             )
-    return [p.value for p in NOMES]
+    return [login for login, _, _ in contas]
 
 
 def main() -> None:

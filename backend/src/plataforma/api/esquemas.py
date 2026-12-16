@@ -148,6 +148,9 @@ class SolicitacaoDetalhe(SolicitacaoResumo):
     arquivos: list[AnexoResumo]
     complementacoes: list[ComplementacaoResumo]
     dicionario: DicionarioResposta | None = None
+    autores_da_minuta: list[str] = Field(
+        default_factory=list, description="Logins de quem a escreveu e, por isso, não a aprova"
+    )
     solicitante: SolicitanteDoPedido | None = None
 
 

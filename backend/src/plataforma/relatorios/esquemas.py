@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from plataforma.contratos.enums import DecisaoRelatorio, SituacaoRelatorio, TipoAtor
 from plataforma.indicadores.esquemas import Filtros, Quadro
 from plataforma.persistencia.modelos import RelatorioModelo
+from plataforma.relatorios import servico
 from plataforma.relatorios.minuta import TEXTO_MAX
 
 
@@ -45,6 +46,9 @@ class Relatorio(ResumoRelatorio):
     texto: str
     alertas: list[str] = Field(description="Da versão atual: números sem origem e causas")
     quadros: list[Quadro]
+    autores: list[str] = Field(
+        description="Logins de quem gerou ou escreveu o texto atual e, por isso, não o aprova"
+    )
     versoes: list[VersaoDoRelatorio]
     revisoes: list[RevisaoDoRelatorio]
 
@@ -80,6 +84,7 @@ def detalhe(r: RelatorioModelo) -> Relatorio:
         texto=atual.texto,
         alertas=atual.alertas,
         quadros=[Quadro.model_validate(q) for q in r.indicadores],
+        autores=servico.autores(r),
         versoes=[
             VersaoDoRelatorio(
                 numero=v.numero,

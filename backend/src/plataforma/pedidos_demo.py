@@ -24,6 +24,7 @@ from plataforma.contratos.atendimento import Avaliacao
 from plataforma.contratos.enums import Canal, CodigoServico, Perfil
 from plataforma.persistencia.modelos import SeguradoModelo, SolicitacaoModelo, UsuarioModelo
 from plataforma.persistencia.sessao import fabrica_sessoes
+from plataforma.usuarios_demo import login_do_segundo
 from plataforma.worker import PARADAS, TENTATIVAS, entregar_resposta, iniciar_processamento
 
 S = CodigoServico
@@ -98,7 +99,7 @@ class Pedido:
 
     async def decidir(
         self,
-        perfil: Perfil,
+        login: str,
         decisao: Decisao,
         justificativa: str | None = None,
         pendencias: list[str] | None = None,
@@ -110,7 +111,7 @@ class Pedido:
             await revisao.revisar(
                 sessao,
                 solicitacao,
-                await _usuario(sessao, perfil),
+                await _usuario(sessao, login),
                 decisao,
                 justificativa,
                 versao=dicionario.versao,
@@ -153,11 +154,11 @@ async def _buscar(sessao: AsyncSession, protocolo: str) -> SolicitacaoModelo:
     return solicitacao
 
 
-async def _usuario(sessao: AsyncSession, perfil: Perfil) -> UsuarioModelo:
-    consulta = select(UsuarioModelo).where(UsuarioModelo.login == perfil.value)
+async def _usuario(sessao: AsyncSession, login: str) -> UsuarioModelo:
+    consulta = select(UsuarioModelo).where(UsuarioModelo.login == login)
     usuario = (await sessao.execute(consulta)).scalar_one_or_none()
     if usuario is None:
-        sys.exit(f"falta o usuário {perfil.value}: rode antes python -m plataforma.usuarios_demo")
+        sys.exit(f"falta o usuário {login}: rode antes python -m plataforma.usuarios_demo")
     return usuario
 
 
@@ -204,7 +205,7 @@ async def _respondido_e_avaliado(p: Pedido) -> None:
     await p.agente()
     minuta = p.caso.propostas[0].minuta or ""
     await p.editar(minuta + "\n\nSe ficar alguma dúvida, responda por este canal.")
-    await p.decidir(Perfil.ANALISTA_BENEFICIOS, "aprovada")
+    await p.decidir(login_do_segundo(Perfil.ANALISTA_BENEFICIOS), "aprovada")
     await p.entregar()
     await p.avaliar(Avaliacao.OTIMO, "Resposta clara e rápida.")
 

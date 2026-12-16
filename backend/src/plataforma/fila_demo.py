@@ -49,6 +49,7 @@ from plataforma.geradores.folha import DPI
 from plataforma.geradores.parametros import parametros
 from plataforma.persistencia.modelos import SeguradoModelo, SolicitacaoModelo, UsuarioModelo
 from plataforma.persistencia.sessao import fabrica_sessoes
+from plataforma.usuarios_demo import login_do_segundo
 from plataforma.worker import PARADAS
 
 S = CodigoServico
@@ -401,10 +402,10 @@ async def _por_chave(sessao: AsyncSession, chave: str) -> SolicitacaoModelo | No
     return await solicitacoes.buscar(sessao, protocolo) if protocolo else None
 
 
-async def _usuario(sessao: AsyncSession, perfil: Perfil) -> UsuarioModelo:
-    usuario = await sessao.scalar(select(UsuarioModelo).where(UsuarioModelo.login == perfil.value))
+async def _usuario(sessao: AsyncSession, login: str) -> UsuarioModelo:
+    usuario = await sessao.scalar(select(UsuarioModelo).where(UsuarioModelo.login == login))
     if usuario is None:
-        sys.exit(f"falta o usuário {perfil.value}: rode antes python -m plataforma.usuarios_demo")
+        sys.exit(f"falta o usuário {login}: rode antes python -m plataforma.usuarios_demo")
     return usuario
 
 
@@ -436,6 +437,10 @@ async def decidir(fila: Fila, roteiros: Mapping[str, Roteiro] = ROTEIROS) -> lis
                             sessao, s, analista, versao=versao, texto=texto
                         )
                         versao = editado.versao
+                        # Quem acrescentou o parágrafo é autor: outra pessoa aprova.
+                        analista = await _usuario(
+                            sessao, login_do_segundo(Perfil.ANALISTA_BENEFICIOS)
+                        )
                     await revisao.revisar(sessao, s, analista, "aprovada", None, versao=versao)
                     await fila.entregar(s.protocolo, solicitacoes.rodada(s))
                 case "corrigir":
