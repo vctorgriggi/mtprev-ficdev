@@ -21,7 +21,8 @@ docker compose exec api python -m plataforma.camadas refinar rpps_segurados   # 
 docker compose exec api python -m plataforma.camadas situacao
 ```
 
-A coleta é manual por enquanto; o agendamento fica com o Apache Hop (#97).
+A coleta não tem agendamento: roda à mão, pelo comando ou pelo workflow do Apache Hop
+(`infra/hop`), que coleta, refina e confere.
 
 ## O caminho
 

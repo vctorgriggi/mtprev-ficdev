@@ -140,6 +140,12 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
   tecnologia do projeto e roda sob demanda: mestre e trabalhadores ocupam cerca de 600 MB
   parados, e cada executor e o driver reservam 512 MB durante o job, o que pesa no servidor de
   4 GB.
+- O Apache Hop orquestra a carga e o Apache Beam refaz a agregação mensal dos atendimentos, os dois
+  sob demanda e fora do servidor de demonstração. Nenhum é exigido pelo volume. Nos 116.878
+  atendimentos, o Beam levou 1,5 segundo no DirectRunner e 17,8 no Spark local com 2 núcleos, com
+  resultado igual ao da `gold`. O Beam 2.78 não roda no cluster do projeto, que é Spark 4.3: usa o
+  4.0.2 que traz embutido. O Hop não tem agendamento. Os testes do Beam e do Spark não rodam no
+  GitHub Actions, só nas imagens deles.
 - O acervo tem 53 documentos e 47 entram na busca. Ficam fora a LC 810/2024 (a AL-MT devolve
   uma página de verificação em vez do PDF), a Portaria 473/2026 e a IN 04/2023
   (períodos encerrados, fora de propósito) e três PDFs só imagem, que dependem do OCR do acervo

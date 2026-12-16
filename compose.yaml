@@ -26,7 +26,7 @@ x-backend: &backend
 # Sem o .env: mestre e trabalhadores aceitam job sem senha na rede interna, e quem conecta ao banco
 # recebe a credencial do driver, no próprio job.
 x-spark: &spark
-  profiles: [spark]
+  profiles: [spark, hop]
   build:
     context: ./backend
     dockerfile: Dockerfile.spark
@@ -187,6 +187,43 @@ services:
       spark-mestre:
         condition: service_started
 
+  # Orquestração da carga com Apache Hop, sob demanda (infra/hop). O `run` sobe o cluster do Spark.
+  hop:
+    profiles: [hop]
+    build:
+      context: ./infra/hop
+      additional_contexts:
+        spark: service:spark-mestre
+    env_file: .env
+    environment:
+      <<: *ambiente_backend
+      SPARK_MESTRE: spark://spark-mestre:7077
+    volumes:
+      - ./backend:/app
+      - ./dominio:/dominio:ro
+      - ./dados:/dados:ro
+      - ./infra/hop/projeto:/hop:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      spark-trabalhador-1:
+        condition: service_started
+      spark-trabalhador-2:
+        condition: service_started
+
+  # Agregação em Apache Beam, sob demanda (beam/agregar.py). Só a credencial do banco, sem o .env.
+  beam:
+    profiles: [beam]
+    build: ./beam
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    volumes:
+      - ./beam:/app
+      - camadas:/camadas
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 networks:
   ponte:
     name: mtprev-ponte
@@ -194,5 +231,6 @@ networks:
 volumes:
   pgdata:
   arquivos:
+  camadas:
   evolution_pgdata:
   evolution_instancias:

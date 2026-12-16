@@ -16,7 +16,10 @@ Como o sistema funciona no código. As escolhas de ferramenta e as camadas de da
 | `redis` | Fila do worker, cota do chatbot e a memória do canal WhatsApp (sempre com prazo). |
 | `evolution` | Evolution API com Postgres próprio, sem porta publicada (no `compose.yaml`, só no profile `whatsapp`): liga um número de WhatsApp à API pelo webhook ([contrato](contratos/whatsapp.md)). |
 | `spark-mestre`, `spark-trabalhador-1` e `-2`, `spark` | Só no profile `spark`: cluster Apache Spark simulado numa máquina, e o driver que roda o refino bronze → silver nele (`camadas/spark.py`). A tela do mestre fica em `127.0.0.1:8090`. Mesma imagem do backend, com Java e PySpark (`backend/Dockerfile.spark`). |
+| `hop` | Só no profile `hop`, sob demanda e sem porta: Apache Hop com o workflow `infra/hop/projeto/carga.hwf`, que coleta ou carrega, refina e confere, nesta ordem. Cada etapa é um comando de `plataforma.camadas`. Imagem do Spark com o Hop dentro. |
+| `beam` | Só no profile `beam`, sob demanda: agregação mensal dos atendimentos em Apache Beam (`beam/agregar.py`), conferida com a `gold`. Dependências separadas das do backend. |
 | volume `arquivos` | Anexos dos pedidos, guardados pelo sha256, e os arquivos do acervo. |
+| volume `camadas` | O Parquet que o Beam lê e grava. Ninguém mais o lê; pode ser apagado. |
 
 ## Fronteiras de confiança
 

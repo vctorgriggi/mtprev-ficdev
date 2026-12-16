@@ -125,6 +125,14 @@ vezes fica de fora; rodar de novo tenta só as que faltam.
    python -m plataforma.camadas refinar rpps_segurados --motor spark`. A tela do cluster fica em
    http://localhost:8090; desligue com `docker compose --profile spark stop
    spark-mestre spark-trabalhador-1 spark-trabalhador-2` (sem os nomes, ele para o projeto inteiro).
+   O Apache Hop roda a carga inteira em ordem (coletar, refinar no Spark e conferir):
+   `docker compose --profile hop run --rm hop`. Outro conjunto vem de arquivo, numa pasta montada:
+   `docker compose --profile hop run --rm -v "$PWD/pasta:/entrada:ro" hop
+   --parameters=CONJUNTO=atendimentos,ARQUIVO=/entrada/arquivo.jsonl`. Etapa que falha para o fluxo
+   com erro; corrija e rode de novo. No log, vale o `result=[true]` de cada etapa: o Hop marca como
+   `ERROR` todo aviso do Spark. O Apache Beam refaz a agregação mensal a partir de Parquet e a
+   confere com a `gold`: `docker compose --profile beam run --rm beam python agregar.py --executor
+   spark` (ou `direct`). As imagens do Spark com o Hop e do Beam ocupam cerca de 13 GB.
 10. **Auditoria.** Troque para Controle interno e abra a ficha de um pedido que o agente já
     processou: a "Trilha de auditoria" mostra cada execução (tentativa, tempo, modelo, versão do
     prompt, tokens, custo, fontes, erro e hash da entrada e da saída) e as decisões da equipe,

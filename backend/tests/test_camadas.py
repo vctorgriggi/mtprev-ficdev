@@ -9,6 +9,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from plataforma.camadas import bronze, silver
+from plataforma.camadas.__main__ import contar
 from plataforma.camadas.conjuntos import CONJUNTOS
 from plataforma.persistencia.modelos import (
     AtendimentoSilverModelo,
@@ -157,3 +158,19 @@ async def test_gold_explicita_os_denominadores(sessao: AsyncSession) -> None:
         # Ninguém avaliou: a taxa fica nula, não zero.
         ("2026-08", "digital", 1, 1, 1, d("1.0000"), 0, 0, None),
     ]
+
+
+async def test_conferencia_reprova_bronze_vazia_e_registro_sem_destino(
+    sessao: AsyncSession,
+) -> None:
+    assert not (await contar(sessao, ATENDIMENTOS)).confere
+
+    await _carregar(sessao, EXEMPLO.read_bytes())
+    antes = await contar(sessao, ATENDIMENTOS)
+    assert antes.pendentes == antes.recebidos > 0
+    assert not antes.confere
+
+    await silver.refinar(sessao, ATENDIMENTOS)
+    depois = await contar(sessao, ATENDIMENTOS)
+    assert depois.rejeitados > 0
+    assert depois.confere
