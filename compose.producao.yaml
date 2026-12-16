@@ -150,6 +150,57 @@ services:
       - web
       - dashboard
 
+  # Ferramentas de dados, só sob demanda: o `up` não as sobe nem as constrói (docs/deploy.md). O
+  # servidor tem 4 GB e 1 CPU, então o Spark roda num processo só, sem o cluster do compose.yaml, e
+  # cada uma tem teto de memória: se faltar, cai ela, e não o site ou o banco.
+  spark: &spark
+    profiles: [dados]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.spark
+    env_file: .env
+    environment: &ambiente_spark
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      DOMINIO_DIR: /dominio/mtprev
+      SPARK_MESTRE: local[1]
+    volumes:
+      - ./dominio:/dominio:ro
+      - ./dados:/dados:ro
+    mem_limit: 1300m
+    memswap_limit: 1300m
+    # Peso menor que o padrão (1024): com um processador só, o site passa na frente.
+    cpu_shares: 256
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  hop:
+    <<: *spark
+    build:
+      context: ./infra/hop
+      additional_contexts:
+        spark: service:spark
+    environment:
+      <<: *ambiente_spark
+      # O padrão do Hop é 2 GB; aqui ele só chama os comandos.
+      HOP_OPTIONS: -Xmx256m
+
+  beam:
+    profiles: [dados]
+    build: ./beam
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      # Sem isto o Java usa 1/4 do teto do contêiner, menos que o mínimo do Spark.
+      JAVA_TOOL_OPTIONS: -Xmx640m
+    volumes:
+      - camadas:/camadas
+    mem_limit: 1300m
+    memswap_limit: 1300m
+    cpu_shares: 256
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 networks:
   ponte:
     name: mtprev-ponte
@@ -158,6 +209,7 @@ volumes:
   pgdata:
   redis:
   arquivos:
+  camadas:
   caddy_data:
   caddy_config:
   evolution_pgdata:

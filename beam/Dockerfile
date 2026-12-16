@@ -13,6 +13,7 @@ ADD --checksum=sha256:b04246cd42cf8881e7ee27ece7371a6ee73a60ec0c53cd28386ea3aa44
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \
+    UV_NO_CACHE=1 \
     PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     BEAM_SPARK_JAR=/opt/jars/beam-spark.jar
