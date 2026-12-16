@@ -1,0 +1,17 @@
+{
+  "engineRunConfiguration": {
+    "Local": {
+      "rowset_size": "10000",
+      "safe_mode": false,
+      "feedback_size": "50000",
+      "show_feedback": false,
+      "topo_sort": false,
+      "gather_metrics": false,
+      "sample_size": "100",
+      "sample_type_in_gui": "Last"
+    }
+  },
+  "name": "local",
+  "description": "",
+  "defaultSelection": true
+}
