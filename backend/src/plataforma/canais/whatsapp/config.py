@@ -18,6 +18,9 @@ class ConfigWhatsApp(BaseSettings):
     whatsapp_segredo: SecretStr | None = None
     # Para onde a Evolution manda as mensagens, dentro da rede do Docker.
     whatsapp_url_webhook: str = "http://api:8000/canais/whatsapp"
+    # Com o n8n no meio (infra/n8n), o texto vai a este webhook dele em vez de ir à Evolution.
+    # Vazio, ou com o n8n fora do ar, vai direto.
+    whatsapp_url_envio: str | None = None
     # Os links das mensagens apontam para o site público.
     whatsapp_url_site: str = "http://localhost:3000"
     # A conversa e o protocolo conferido valem por 30 min; o pedido de aviso, por 30 dias.

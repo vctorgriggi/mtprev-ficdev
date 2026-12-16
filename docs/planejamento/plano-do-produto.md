@@ -143,7 +143,7 @@ das camadas: o RF11 exige que a mudança de situação seja transação da aplic
 | API OpenAI (LLM, embeddings, STT, TTS) | Sim | Chave do usuário; `gpt-6-luna` no agente (escolha medida com `python -m plataforma.agente.comparar`); `text-embedding-3-large` reduzido a 1536 dimensões, com trechos de 1200 caracteres e 200 de sobreposição (escolha medida com `python -m plataforma.acervo.avaliar`) |
 | Streamlit | Sim | Exigência da disciplina para o dashboard (RF07), sobre as mesmas views `gold`, só leitura: lê `/indicadores` da API com o token do painel, e o perfil é decidido pela API. A revisão da minuta (RF09) fica no painel |
 | Superset | Não | O dashboard é em Streamlit, exigência da disciplina |
-| n8n | Não | O worker do arq cobre a fila e a varredura; não há canal externo para integrar |
+| n8n | Sim, no WhatsApp | Entrega as mensagens entre a Evolution e a API ([guia](../../infra/n8n/README.md)); a fila, a varredura e as regras seguem no arq e no código |
 | MongoDB, Hop, Beam, OpenMetadata | Não | JSONB no Postgres cobre o semiestruturado; as camadas de dados são schemas do Postgres e um comando Python, sem orquestrador |
 
 ## 7. Cobertura dos requisitos

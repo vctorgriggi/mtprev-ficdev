@@ -1,6 +1,7 @@
 """Canal WhatsApp sem WhatsApp: a Evolution e a memória são falsas, o chatbot é o falso do teste da
 orientação, e o banco e a barreira são de verdade. Dados fictícios: o número é inventado."""
 
+import json
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -546,6 +547,61 @@ async def test_evolution_fora_do_ar_tenta_de_novo_e_desiste(
         {"whatsapp": canal.d, "job_try": 3}, criada["protocolo"]
     )
     assert ultima == "falhou" and canal.memoria.aberturas == {}
+
+
+async def test_envio_vai_direto_ou_pelo_n8n() -> None:
+    pedidos: list[httpx.Request] = []
+
+    def responder(pedido: httpx.Request) -> httpx.Response:
+        pedidos.append(pedido)
+        return httpx.Response(200, json={})
+
+    def cliente(**opcoes: Any) -> httpx.AsyncClient:
+        return httpx.AsyncClient(transport=httpx.MockTransport(responder), **opcoes)
+
+    def evolution(cfg: ConfigWhatsApp) -> ClienteEvolution:
+        direto = cliente(base_url="http://evolution:8080", headers={"apikey": "chave-de-teste"})
+        return ClienteEvolution(cfg, direto, cliente())
+
+    await evolution(_cfg()).enviar_texto(JID, "Oi")
+    n8n = "http://n8n:5678/webhook/mtprev-saida"
+    await evolution(_cfg(whatsapp_url_envio=n8n)).enviar_texto(JID, "Oi")
+
+    direto, pelo_n8n = pedidos
+    assert direto.url == "http://evolution:8080/message/sendText/mtprev"
+    assert pelo_n8n.url == n8n and pelo_n8n.headers["x-mtprev-segredo"] == SEGREDO
+    assert json.loads(pelo_n8n.content) == {"instancia": "mtprev", "number": JID, "text": "Oi"}
+    # O n8n guarda os cabeçalhos de cada execução: a chave da Evolution não passa por ele.
+    assert "apikey" not in pelo_n8n.headers
+
+
+@pytest.mark.parametrize(("n8n", "diretos"), [("fora", 1), (404, 1), (500, 0)])
+async def test_n8n_fora_do_ar_vai_direto_sem_repetir(n8n: str | int, diretos: int) -> None:
+    enviados: list[str] = []
+
+    def no_n8n(pedido: httpx.Request) -> httpx.Response:
+        if isinstance(n8n, str):
+            raise httpx.ConnectError("fora do ar")
+        return httpx.Response(n8n)
+
+    def na_evolution(pedido: httpx.Request) -> httpx.Response:
+        enviados.append(str(pedido.url))
+        return httpx.Response(201, json={})
+
+    evolution = ClienteEvolution(
+        _cfg(whatsapp_url_envio="http://n8n:5678/webhook/mtprev-saida"),
+        httpx.AsyncClient(
+            base_url="http://evolution:8080", transport=httpx.MockTransport(na_evolution)
+        ),
+        httpx.AsyncClient(transport=httpx.MockTransport(no_n8n)),
+    )
+    if diretos:
+        await evolution.enviar_texto(JID, "Oi")
+    else:
+        # O erro veio do fluxo: a Evolution pode ter enviado antes de falhar.
+        with pytest.raises(httpx.HTTPStatusError):
+            await evolution.enviar_texto(JID, "Oi")
+    assert len(enviados) == diretos
 
 
 async def test_avisa_que_falta_complementar_e_segue_avisando(

@@ -125,4 +125,7 @@ saiu do repositório (menos o `.env`) e reconstrói. As migrações rodam quando
   conectados; o QR vale uns 30 s. `... exec api python -m plataforma.canais.whatsapp estado` deve
   dizer `open`. Antes, desligue a Evolution local que usa o mesmo número, ou as duas respondem.
 
+- **n8n:** fica entre a Evolution e a API, num projeto Docker à parte, ligado por duas variáveis do
+  `.env`. Ligar, abrir a tela por túnel e voltar atrás: `infra/n8n/README.md`.
+
 - **Sem `OPENAI_API_KEY`:** o site abre, o pedido para em "Em análise" e o chatbot fica fora do ar.
