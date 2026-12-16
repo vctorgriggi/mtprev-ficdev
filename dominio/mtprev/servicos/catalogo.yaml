@@ -205,11 +205,12 @@ servicos:
     quem_pode: null
     documentos: []
     como_pedir:
+      - Aberto até 30/11/2026, pelo sistema anterior, em mtprev.mt.gov.br/consultadeprocessos
       - Aberto a partir de 01/12/2026, Portal do Segurado em "Meus Processos"
       - "Informe o número do protocolo ou o CPF e verifique o andamento no campo 'Histórico'."
     prazo: null
     canais: [Portal do Segurado, WhatsApp (65) 3363-5300]
-    documentos_acervo: [MTPREV-DOC-01, MTPREV-DOC-08]
+    documentos_acervo: [MTPREV-DOC-01, MTPREV-DOC-08, MTPREV-DOC-52]
     urls:
       - https://www.mtprev.mt.gov.br/consultadeprocessos
     cobertura: parcial
