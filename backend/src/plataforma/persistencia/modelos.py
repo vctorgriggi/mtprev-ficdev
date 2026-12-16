@@ -40,6 +40,7 @@ from plataforma.contratos.enums import (
     StatusEvento,
     TipoAtor,
 )
+from plataforma.contratos.rpps_segurados import GrupoSegurados, MassaRpps, PlanoRpps
 
 CONVENCAO_NOMES = {
     "ix": "ix_%(column_0_label)s",
@@ -436,6 +437,25 @@ class SolicitacaoSilverModelo(SilverModelo):
     concluida_em: Mapped[date | None] = mapped_column(Date)
     complementacoes: Mapped[int] = mapped_column(Integer)
     reprovacoes: Mapped[int] = mapped_column(Integer)
+
+
+class RppsSeguradosSilverModelo(SilverModelo):
+    """`contratos.rpps_segurados.RegistroRppsSegurados` validado: dado público real (CADPREV)."""
+
+    __tablename__ = "rpps_segurados"
+    __table_args__ = {"schema": SILVER}
+
+    identificador: Mapped[str] = mapped_column(CHAR(24), unique=True)
+    exercicio: Mapped[int] = mapped_column(Integer, index=True)
+    enviado_em: Mapped[date] = mapped_column(Date)
+    plano: Mapped[PlanoRpps] = mapped_column(_enum(PlanoRpps, "plano"))
+    massa: Mapped[MassaRpps] = mapped_column(_enum(MassaRpps, "massa"))
+    orgao_cnpj: Mapped[str] = mapped_column(CHAR(14))
+    orgao: Mapped[str] = mapped_column(String(200))
+    grupo: Mapped[GrupoSegurados] = mapped_column(_enum(GrupoSegurados, "grupo"))
+    categoria: Mapped[str] = mapped_column(String(120))
+    quantidade_masculina: Mapped[int] = mapped_column(Integer)
+    quantidade_feminina: Mapped[int] = mapped_column(Integer)
 
 
 class EventoAuditoriaModelo(Base):

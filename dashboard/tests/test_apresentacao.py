@@ -1,7 +1,9 @@
 from api import Coluna, Quadro
 from apresentacao import (
+    ABA_DO_DADO_REAL,
     AJUDA_DOS_CARTOES,
     CARTOES,
+    ORIGEM_DAS_ABAS,
     SEM_VALOR,
     ajuda_do_cartao,
     colunas_em_cartao,
@@ -115,3 +117,11 @@ def test_todo_cartao_tem_explicacao_e_nao_so_o_proprio_nome() -> None:
 def test_ajuda_sem_explicacao_escrita_cai_no_titulo_da_coluna() -> None:
     coluna: Coluna = {"nome": "nova", "titulo": "Coluna nova", "tipo": "inteiro"}
     assert ajuda_do_cartao({**QUADRO, "nome": "resumo_atendimentos"}, coluna) == "Coluna nova"
+
+
+def test_cada_aba_diz_se_o_dado_e_real_ou_sintetico() -> None:
+    for aba, origem in ORIGEM_DAS_ABAS.items():
+        if aba == ABA_DO_DADO_REAL:
+            assert "real" in origem and "CADPREV" in origem and "sintético" not in origem
+        else:
+            assert origem.startswith("Dados sintéticos")
