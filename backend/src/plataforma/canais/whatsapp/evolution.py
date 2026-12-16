@@ -4,11 +4,14 @@ manda mensagem de verdade.
 Corpos e rotas como no código da Evolution 2.3.8 (`docs/pesquisa/canal-whatsapp.md` §2 a §4)."""
 
 import base64
+import logging
 from typing import Any, Protocol
 
 import httpx
 
 from plataforma.canais.whatsapp.config import ConfigWhatsApp
+
+log = logging.getLogger(__name__)
 
 
 class Evolution(Protocol):
@@ -20,7 +23,12 @@ class Evolution(Protocol):
 
 
 class ClienteEvolution:
-    def __init__(self, cfg: ConfigWhatsApp, cliente: httpx.AsyncClient | None = None) -> None:
+    def __init__(
+        self,
+        cfg: ConfigWhatsApp,
+        cliente: httpx.AsyncClient | None = None,
+        cliente_envio: httpx.AsyncClient | None = None,
+    ) -> None:
         assert cfg.evolution_url and cfg.evolution_chave
         self.instancia = cfg.evolution_instancia
         self.cfg = cfg
@@ -29,6 +37,7 @@ class ClienteEvolution:
             headers={"apikey": cfg.evolution_chave.get_secret_value()},
             timeout=30,
         )
+        self.http_envio = cliente_envio or httpx.AsyncClient(timeout=httpx.Timeout(40, connect=5))
 
     async def localizar(self, numero: str) -> str | None:
         """O JID de um número com DDI, ou None se não tem WhatsApp. Conta brasileira antiga fica
@@ -41,10 +50,32 @@ class ClienteEvolution:
         return str(achado["jid"]) if achado and achado.get("exists") else None
 
     async def enviar_texto(self, jid: str, texto: str) -> None:
-        resposta = await self.http.post(
-            f"/message/sendText/{self.instancia}", json={"number": jid, "text": texto}
-        )
+        corpo = {"number": jid, "text": texto}
+        if self.cfg.whatsapp_url_envio is not None and await self._pelo_n8n(corpo):
+            return
+        resposta = await self.http.post(f"/message/sendText/{self.instancia}", json=corpo)
         resposta.raise_for_status()
+
+    async def _pelo_n8n(self, corpo: dict[str, str]) -> bool:
+        """False só quando o n8n com certeza não recebeu: fora do ar, ou sem o fluxo publicado
+        (404). Nos outros erros a mensagem pode ter saído, e o envio direto a repetiria."""
+        assert self.cfg.whatsapp_url_envio and self.cfg.whatsapp_segredo
+        try:
+            # Cliente próprio: o outro leva a chave da Evolution em todo pedido, e o n8n guarda os
+            # cabeçalhos que recebe.
+            resposta = await self.http_envio.post(
+                self.cfg.whatsapp_url_envio,
+                json={"instancia": self.instancia, **corpo},
+                headers={"x-mtprev-segredo": self.cfg.whatsapp_segredo.get_secret_value()},
+            )
+        except httpx.ConnectError, httpx.ConnectTimeout:
+            log.warning("whatsapp: n8n fora do ar; envio direto")
+            return False
+        if resposta.status_code == httpx.codes.NOT_FOUND:
+            log.warning("whatsapp: fluxo do n8n não publicado; envio direto")
+            return False
+        resposta.raise_for_status()
+        return True
 
     async def baixar_midia(self, midia: dict[str, Any]) -> bytes:
         resposta = await self.http.post(

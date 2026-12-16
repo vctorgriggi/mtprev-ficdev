@@ -12,6 +12,8 @@ celular ⇄ Evolution API ── webhook (rede do Docker) ──▶ API POST /ca
 O webhook só confere o segredo, descarta o que não é para atender e enfileira: o modelo leva
 segundos, e a Evolution reenviaria a mensagem se a resposta demorasse. Quem responde é o worker.
 
+O n8n pode ficar no meio das duas pontas, ligado por variável: `infra/n8n/README.md`.
+
 ## O que o canal faz
 
 | A pessoa manda | O canal faz |

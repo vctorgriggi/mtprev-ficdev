@@ -1,0 +1,43 @@
+# n8n entre a Evolution e a API, num projeto Docker à parte (guia em infra/n8n/README.md):
+# `docker compose -f compose.n8n.yaml up -d`, depois do compose principal, que cria a rede. Serve
+# ao desenvolvimento e ao servidor.
+name: mtprev-n8n
+
+services:
+  n8n:
+    image: n8nio/n8n:3.6.4
+    restart: unless-stopped
+    # No servidor ele divide 4 GB com o resto: se vazar memória, cai sozinho, e o envio vai direto.
+    mem_limit: 900m
+    environment:
+      # Só para o `carregar.sh`, que as grava como credenciais cifradas. Os fluxos não leem o
+      # ambiente: o n8n bloqueia isso por padrão, e aqui continua bloqueado.
+      WHATSAPP_SEGREDO: ${WHATSAPP_SEGREDO:?defina WHATSAPP_SEGREDO no .env}
+      EVOLUTION_CHAVE: ${EVOLUTION_CHAVE:?defina EVOLUTION_CHAVE no .env}
+      GENERIC_TIMEZONE: America/Cuiaba
+      # A execução guarda a mensagem e o número: fica um dia, para mostrar o fluxo na tela.
+      EXECUTIONS_DATA_MAX_AGE: 24
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+    volumes:
+      - n8n_dados:/home/node/.n8n
+      - ./infra/n8n:/mtprev:ro
+    # Só na própria máquina (no servidor, por túnel SSH): quem entra no n8n vê as mensagens e edita os fluxos.
+    ports:
+      - "127.0.0.1:5678:5678"
+    networks: [ponte]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
+      interval: 5s
+      retries: 30
+
+networks:
+  # Criada pelo compose principal. Nela estão a API, o worker e a Evolution; o banco e o Redis não.
+  ponte:
+    name: mtprev-ponte
+    external: true
+
+volumes:
+  n8n_dados:

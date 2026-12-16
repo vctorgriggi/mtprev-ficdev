@@ -1,0 +1,90 @@
+{
+  "id": "mtprevSaida",
+  "name": "MTPrev: mensagem enviada",
+  "active": false,
+  "nodes": [
+    {
+      "id": "mtprev-saida",
+      "name": "O MTPrev quer enviar",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "mtprev-saida",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mtprev-saida",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mtprevSegredo",
+          "name": "MTPrev: segredo do canal"
+        }
+      }
+    },
+    {
+      "id": "enviar",
+      "name": "Enviar pela Evolution",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://evolution:8080/message/sendText/{{ $json.body.instancia }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $json.body.number, text: $json.body.text }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mtprevEvolution",
+          "name": "Evolution: chave"
+        }
+      }
+    },
+    {
+      "id": "nota-saida",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -240
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 180,
+        "content": "## Do MTPrev para o WhatsApp\nO worker chama este fluxo com o texto pronto. Se o envio falhar, o erro volta ao worker, que tenta de novo."
+      }
+    }
+  ],
+  "connections": {
+    "O MTPrev quer enviar": {
+      "main": [
+        [
+          {
+            "node": "Enviar pela Evolution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

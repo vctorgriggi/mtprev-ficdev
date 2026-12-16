@@ -1,0 +1,90 @@
+{
+  "id": "mtprevEntrada",
+  "name": "MTPrev: mensagem recebida",
+  "active": false,
+  "nodes": [
+    {
+      "id": "mtprev-entrada",
+      "name": "Chegou do WhatsApp",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "mtprev-entrada",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mtprev-entrada",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mtprevSegredo",
+          "name": "MTPrev: segredo do canal"
+        }
+      }
+    },
+    {
+      "id": "entregar",
+      "name": "Entregar à API do MTPrev",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/canais/whatsapp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mtprevSegredo",
+          "name": "MTPrev: segredo do canal"
+        }
+      }
+    },
+    {
+      "id": "nota-entrada",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -240
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 180,
+        "content": "## Do WhatsApp para o MTPrev\nA Evolution chama este fluxo a cada mensagem. Ele só entrega: quem confere protocolo e código, limita, responde e atende o SAIR é a API, com testes."
+      }
+    }
+  ],
+  "connections": {
+    "Chegou do WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Entregar à API do MTPrev",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
