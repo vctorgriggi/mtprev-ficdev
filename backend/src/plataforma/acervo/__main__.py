@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from plataforma.acervo import coleta, indice, operacoes
 from plataforma.acervo.curadoria import carregar_curadoria
 from plataforma.acervo.embeddings import embutidor_configurado
-from plataforma.acervo.manifesto import carregar_manifesto
+from plataforma.acervo.manifesto import carregar_manifesto, hoje
 from plataforma.acervo.trechos import Parametros
 from plataforma.contratos.acervo import DocumentoAcervo
 from plataforma.persistencia.modelos import AcervoDocumentoModelo
@@ -80,6 +80,7 @@ async def buscar(sessao: AsyncSession, pergunta: str, k: int) -> None:
 
 
 async def situacao(sessao: AsyncSession) -> None:
+    manifesto = carregar_manifesto()
     docs = (
         await sessao.scalars(
             select(AcervoDocumentoModelo).order_by(AcervoDocumentoModelo.identificador)
@@ -87,8 +88,13 @@ async def situacao(sessao: AsyncSession) -> None:
     ).all()
     for d in docs:
         suspenso = "suspenso  " if d.suspenso else ""
+        doc = manifesto.por_id(d.identificador)
+        vigencia = "fora de vigência  " if doc and doc.fora_de_vigencia(hoje()) else ""
         motivo = d.motivo or ""
-        print(f"{d.identificador}  {d.situacao:<13} {d.trechos:>4} trechos  {suspenso}{motivo}")
+        print(
+            f"{d.identificador}  {d.situacao:<13} {d.trechos:>4} trechos  "
+            f"{suspenso}{vigencia}{motivo}"
+        )
 
 
 def main() -> None:

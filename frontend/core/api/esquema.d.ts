@@ -1210,11 +1210,8 @@ export interface components {
             data_acesso: string;
             /** Versao */
             versao?: string | null;
-            /**
-             * Vigencia
-             * @description Texto como consta; None se não há
-             */
-            vigencia?: string | null;
+            /** @description None se a fonte nada diz */
+            vigencia?: components["schemas"]["Vigencia"] | null;
             /**
              * Servicos Relacionados
              * @description Vazio para documento só institucional
@@ -1300,6 +1297,11 @@ export interface components {
              * @description Tirado da busca pelo curador; o índice fica
              */
             suspenso: boolean;
+            /**
+             * Fora De Vigencia
+             * @description Revogado ou com o fim da vigência passado, no manifesto: a busca o ignora
+             */
+            fora_de_vigencia: boolean;
             /**
              * Na Fila
              * @description Há coleta ou indexação pedida e ainda não concluída
@@ -2200,6 +2202,11 @@ export interface components {
          * @enum {string}
          */
         SituacaoSolicitacao: "recebida" | "em_processamento" | "aguardando_complementacao" | "aguardando_revisao" | "em_correcao" | "reprovada" | "aprovada" | "respondida" | "erro_processamento";
+        /**
+         * SituacaoVigencia
+         * @enum {string}
+         */
+        SituacaoVigencia: "vigente" | "revogado";
         /** SolicitacaoDetalhe */
         SolicitacaoDetalhe: {
             /** Protocolo */
@@ -2368,6 +2375,24 @@ export interface components {
              * Format: date-time
              */
             criada_em: string;
+        };
+        /**
+         * Vigencia
+         * @description Situação e fim só quando alguém conferiu: sem eles o documento continua na busca.
+         */
+        Vigencia: {
+            /**
+             * Texto
+             * @description Como consta na fonte
+             */
+            texto?: string | null;
+            /** @description None se não informada */
+            situacao?: components["schemas"]["SituacaoVigencia"] | null;
+            /**
+             * Fim
+             * @description Último dia em vigor
+             */
+            fim?: string | null;
         };
     };
     responses: never;

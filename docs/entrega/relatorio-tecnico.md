@@ -126,8 +126,6 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 **Dados**
 - A base operacional é sintética, calibrada pelos números públicos de 2025 (60.177 atendimentos).
   Os indicadores do dashboard mostram a mecânica, não a realidade do MTPrev.
-- A vigência do documento é texto livre no manifesto e não filtra a busca: documento revogado
-  continua respondendo até o curador suspendê-lo.
 - O dashboard e o relatório gerencial leem só esse histórico: um pedido feito na plataforma fica
   na base operacional e não muda nenhum quadro. Levá-lo às camadas pede outra forma de carga: o
   contrato do histórico (`RegistroSolicitacao`) aceita só o protocolo `SOL-`, e a silver guarda
@@ -170,7 +168,7 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 | Instrução maliciosa no pedido, no histórico ou num documento (prompt injection) | Resposta fora da regra ou decisão anunciada | Texto entra como conteúdo; saída estruturada; barreira; histórico do navegador não é fonte; casos adversariais no placar | Ataque novo, fora dos casos medidos |
 | Dado pessoal no provedor de modelos | Exposição de dado do segurado | CPF, e-mail, telefone e números longos mascarados; `store=False`; OCR local por padrão | Nomes não são mascarados; o áudio vai inteiro à transcrição; OCR em nuvem, se ligado, manda a imagem sem máscara |
 | Indisponibilidade, mudança de preço ou retirada de modelo | Chatbot fora do ar, pedido parado, custo maior | Tempo limite, 3 tentativas, `erro_processamento` com botão Reprocessar; modelos configuráveis no `.env` | A OpenAI desliga o `gpt-4o-mini-tts` em 06/01/2027, e a voz para até se trocar `MODELO_VOZ` |
-| Fonte oficial desatualizada ou contraditória | Resposta com regra antiga | Divergências registradas na ficha, com abstenção; vigência no manifesto; curador suspende documento | Depende de reconferência periódica; nada avisa quando o site do MTPrev muda; a vigência não filtra a busca |
+| Fonte oficial desatualizada ou contraditória | Resposta com regra antiga | Divergências registradas na ficha, com abstenção; documento marcado no manifesto como revogado, ou com a vigência encerrada, sai da busca; curador suspende documento | Depende de reconferência periódica: nada avisa quando o site do MTPrev muda, e a revogação precisa ser registrada no manifesto |
 | Uso abusivo do chatbot ou do pedido sem login | Custo e fila cheia | Cotas por cliente e por dia; contagem pelo `X-Forwarded-For` que só o Caddy reescreve | Sem o Caddy na frente, o navegador forja o endereço (por isso o compose de produção não publica as portas) |
 | Segredo exposto | Uso indevido da chave da OpenAI | Chave só no `.env`, fora do git; `.env.example` só com exemplos | Chave colada em conversa, e-mail ou captura de tela precisa ser revogada no painel da OpenAI |
 | Separação de funções incompleta | Uma pessoa decide sozinha o que outra deveria conferir | Só o `analista_beneficios` aprova resposta e só o `analista_gestao` aprova relatório, imposto pela API; cada ação fica registrada com a conta que a fez | Quem gera o relatório pode aprová-lo. As contas de demonstração trocam de perfil sem senha, inclusive para `admin`: na demonstração, os perfis não separam pessoas, e num uso real essas contas não poderiam existir |
