@@ -16,12 +16,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from plataforma.acervo import coleta, indice
 from plataforma.acervo.manifesto import carregar_manifesto
 from plataforma.aplicacao import acervo
+from plataforma.contratos.acervo import SituacaoVigencia, Vigencia
 from plataforma.contratos.enums import Perfil
 from plataforma.persistencia.modelos import UsuarioModelo
 from plataforma.persistencia.sessao import fabrica_sessoes
 from plataforma.worker import atualizar_acervo
 from tests.conftest import FilaFalsa
-from tests.test_acervo import EmbutidorFalso, _indexar_dois
+from tests.test_acervo import EmbutidorFalso, _com_vigencia, _indexar_dois
 
 Entrar = Callable[[Perfil], Awaitable[dict[str, str]]]
 
@@ -79,6 +80,7 @@ async def test_curador_ve_o_manifesto_com_o_estado_do_indice(
         "paginas": 0,
         "trechos": 0,
         "suspenso": False,
+        "fora_de_vigencia": False,
         "na_fila": False,
         "arquivo": None,
         "coletado_em": None,
@@ -91,6 +93,27 @@ async def test_curador_ve_o_manifesto_com_o_estado_do_indice(
     analista = await entrar_como(Perfil.ANALISTA_BENEFICIOS)
     assert (await cliente.get("/acervo", headers=analista)).status_code == 403
     assert (await cliente.get("/acervo/MTPREV-DOC-99", headers=curador)).status_code == 404
+
+
+async def test_ficha_diz_que_o_documento_revogado_esta_fora_da_busca(
+    cliente: AsyncClient,
+    sessao: AsyncSession,
+    entrar_como: Entrar,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    await _indexar_dois(sessao)
+    revogado = Vigencia(texto="Revogada pela LC 1/2026", situacao=SituacaoVigencia.REVOGADO)
+    manifesto = _com_vigencia("MTPREV-DOC-02", revogado)
+    monkeypatch.setattr("plataforma.aplicacao.acervo.carregar_manifesto", lambda: manifesto)
+    curador = await entrar_como(Perfil.CURADOR_ACERVO)
+    ficha = (await cliente.get("/acervo/MTPREV-DOC-02", headers=curador)).json()
+    assert ficha["estado"]["situacao"] == "indexado"
+    assert ficha["estado"]["fora_de_vigencia"] is True
+    assert ficha["documento"]["vigencia"] == {
+        "texto": "Revogada pela LC 1/2026",
+        "situacao": "revogado",
+        "fim": None,
+    }
 
 
 async def test_suspender_tira_da_busca_e_autorizar_devolve_sem_reindexar(

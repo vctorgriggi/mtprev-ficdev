@@ -20,9 +20,11 @@ export const metadata: Metadata = { title: 'Acervo' };
 function Resumo({ documentos }: { documentos: DocumentoNoAcervo[] }) {
   const contar = (e: ReturnType<typeof estadoDe>) =>
     documentos.filter((d) => estadoDe(d.estado) === e).length;
+  const semVigencia = contar('sem_vigencia');
   const partes = [
     `${numero(contar('na_busca'))} na busca`,
     plural(contar('suspenso'), 'suspenso', 'suspensos'),
+    ...(semVigencia > 0 ? [`${numero(semVigencia)} fora de vigência`] : []),
     plural(contar('pendente'), 'pendente', 'pendentes'),
   ];
   return (
