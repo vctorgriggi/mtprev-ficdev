@@ -136,12 +136,12 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
   trabalhadores numa máquina só (`--motor spark`). O volume de hoje não o exige. O tempo depende
   da máquina e, no conjunto pequeno, é quase todo partida do cluster: os 521 registros do CADPREV
   levaram de 10 segundos a 1 min 48 s em duas máquinas, contra até 6 segundos no refino em Python.
-  Nos 117.480 atendimentos, na mais rápida das duas, foram 10 segundos no Spark e 13 no Python. Ele entra como escolha de
-  tecnologia do projeto e roda sob demanda: mestre e trabalhadores ocupam cerca de 600 MB
-  parados, e cada executor e o driver reservam 512 MB durante o job, o que pesa no servidor de
-  4 GB.
+  Nos 117.480 atendimentos, na mais rápida das duas, foram 10 segundos no Spark e 13 no Python. Ele
+  entra como escolha de tecnologia do projeto e roda sob demanda: mestre e trabalhadores ocupam
+  cerca de 600 MB parados, e cada executor e o driver reservam 512 MB durante o job. O cluster não
+  cabe no servidor de demonstração, de 4 GB e 1 CPU: lá o Spark roda num processo só.
 - O Apache Hop orquestra a carga e o Apache Beam refaz a agregação mensal dos atendimentos, os dois
-  sob demanda e fora do servidor de demonstração. Nenhum é exigido pelo volume. Nos 116.878
+  sob demanda. Nenhum é exigido pelo volume. Nos 116.878
   atendimentos, o Beam levou 1,5 segundo no DirectRunner e 17,8 no Spark local com 2 núcleos, com
   resultado igual ao da `gold`. O Beam 2.78 não roda no cluster do projeto, que é Spark 4.3: usa o
   4.0.2 que traz embutido. O Hop não tem agendamento. Os testes do Beam e do Spark não rodam no

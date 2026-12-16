@@ -101,6 +101,19 @@ muda com uma coleta nova, pelos dois comandos de "Primeira vez".
   docker compose -f compose.producao.yaml logs -f --tail 100 api worker
   ```
 
+- **Spark, Hop e Beam:** o `up` não os constrói nem os sobe. Cada comando roda a ferramenta e a
+  desliga no fim:
+
+  ```bash
+  docker compose -f compose.producao.yaml --profile dados build spark && docker compose -f compose.producao.yaml --profile dados build hop beam
+  docker compose -f compose.producao.yaml --profile dados run --rm hop
+  docker compose -f compose.producao.yaml --profile dados run --rm beam python agregar.py --executor spark
+  ```
+
+  Rode um por vez: o Hop chega a 1,1 GB, e cada um tem teto de 1,3 GB. Aqui o Spark roda num
+  processo só; o cluster simulado do `compose.yaml` não cabe na memória. As imagens ocupam uns
+  8 GB: construa de novo só quando o código das camadas mudar.
+
 - **Cópia do banco:**
 
   ```bash
