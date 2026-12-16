@@ -34,6 +34,7 @@ import {
 } from './mapper';
 import {
   type Andamento,
+  type AvisoNoWhatsapp,
   type Decisao,
   type NovaComplementacao,
   type NovaSolicitacao,
@@ -196,6 +197,12 @@ export const COMPLEMENTACAO_FORA_DE_HORA =
 const PEDIDOS_DEMAIS =
   'Recebemos muitos pedidos em pouco tempo. Tente de novo mais tarde.';
 
+export const avisoDoEnvio = (
+  whatsapp: string | null,
+  cru: RegistradaCru,
+): AvisoNoWhatsapp | undefined =>
+  whatsapp ? (cru.aviso_whatsapp ? 'a_caminho' : 'nao_saiu') : undefined;
+
 export async function enviarSolicitacao(
   nova: NovaSolicitacao,
   chaveIdempotencia: string,
@@ -204,7 +211,7 @@ export async function enviarSolicitacao(
   const campos: Omit<NovaSolicitacaoCru, 'arquivos'> = {
     servico: nova.servico,
     texto: nova.texto,
-    cpf: nova.cpf,
+    whatsapp: nova.whatsapp,
   };
   const r = await chamarApi<RegistradaCru>('/solicitacoes', {
     method: 'POST',
@@ -219,6 +226,7 @@ export async function enviarSolicitacao(
   return paraEnvio(r, (cru) => ({
     protocolo: cru.protocolo,
     codigo: cru.codigo_acompanhamento,
+    avisoNoWhatsapp: avisoDoEnvio(nova.whatsapp, cru),
   }));
 }
 

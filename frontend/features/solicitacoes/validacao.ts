@@ -14,9 +14,18 @@ const TEXTO_LONGO = 'Use no máximo 5.000 caracteres.';
 export interface CamposPedido {
   servico: string;
   texto: string;
-  cpf: string;
+  whatsapp: string;
 }
 export type ErrosPedido = Partial<Record<keyof CamposPedido, string>>;
+
+// DDD sem zero e nove dígitos começando por 9 (`CelularBrasileiro` na API).
+const CELULAR = /^[1-9]{2}9\d{8}$/;
+
+/** Só os dígitos, sem o +55 que o preenchimento automático do celular põe na frente. */
+const soCelular = (valor: string) => {
+  const digitos = valor.replace(/\D/g, '');
+  return digitos.length > 11 ? digitos.replace(/^55/, '') : digitos;
+};
 
 /** As mesmas regras da API (`NovaSolicitacao`), com a frase de cada campo para a tela. */
 export function validarPedido(
@@ -27,7 +36,7 @@ export function validarPedido(
   | { ok: false; erros: ErrosPedido } {
   const erros: ErrosPedido = {};
   const texto = campos.texto.trim();
-  const cpf = campos.cpf.replace(/\D/g, '');
+  const whatsapp = soCelular(campos.whatsapp);
 
   if (!ehCodigoServico(campos.servico)) erros.servico = 'Escolha o serviço.';
   else if (!viraPedido(campos.servico))
@@ -38,13 +47,19 @@ export function validarPedido(
   else if (texto && texto.length < 3)
     erros.texto = 'Conte em poucas palavras o que você precisa.';
   else if (texto.length > TEXTO_MAXIMO) erros.texto = TEXTO_LONGO;
-  if (cpf && cpf.length !== 11) erros.cpf = 'O CPF tem 11 números.';
+  // Pelo que foi digitado: só letras viraria vazio, e o número sumiria sem aviso.
+  if (campos.whatsapp.trim() && !CELULAR.test(whatsapp))
+    erros.whatsapp = 'Informe o celular com DDD, como (65) 90000-0000.';
 
   if (Object.keys(erros).length > 0 || !ehCodigoServico(campos.servico))
     return { ok: false, erros };
   return {
     ok: true,
-    dados: { servico: campos.servico, texto, cpf: cpf || null },
+    dados: {
+      servico: campos.servico,
+      texto,
+      whatsapp: whatsapp || null,
+    },
   };
 }
 

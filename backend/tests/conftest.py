@@ -54,6 +54,7 @@ class FilaFalsa:
         self.rodadas: list[int] = []
         self.entregas: list[str] = []
         self.acervo: list[tuple[str, bool]] = []
+        self.avisos: list[str] = []
 
     async def processar(self, protocolo: str, rodada: int) -> None:
         self.protocolos.append(protocolo)
@@ -61,6 +62,9 @@ class FilaFalsa:
 
     async def entregar(self, protocolo: str, rodada: int) -> None:
         self.entregas.append(protocolo)
+
+    async def avisar(self, protocolo: str, rodada: int) -> None:
+        self.avisos.append(protocolo)
 
     async def atualizar_acervo(self, identificador: str, coletar: bool, pedido: int) -> None:
         self.acervo.append((identificador, coletar))

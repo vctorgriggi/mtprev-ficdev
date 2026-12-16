@@ -47,6 +47,7 @@ from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.armazenamento import Armazenamento
 from plataforma.auditoria import consultas, passos, passos_publicos
 from plataforma.auditoria.esquemas import ExecucaoDoAgente
+from plataforma.canais.whatsapp.rotas import EntradaWhatsApp, obter_aviso_de_abertura
 from plataforma.config import configuracao
 from plataforma.contratos.anexos import AnexoRecusado, MotivoRecusa, RecusaDeAnexos
 from plataforma.contratos.enums import Canal, CodigoServico, Perfil, SituacaoSolicitacao
@@ -106,6 +107,8 @@ async def abrir_solicitacao(
     chave_idempotencia: str | None,
     cpf: str | None = None,
     segurado_id: int | None = None,
+    whatsapp: str | None = None,
+    avisos: EntradaWhatsApp | None = None,
 ) -> SolicitacaoRegistrada:
     """Grava os anexos, abre o pedido e o põe na fila; o reenvio com a mesma chave responde 200."""
     recebidos = await receber_anexos(arquivos)
@@ -135,11 +138,18 @@ async def abrir_solicitacao(
         await fila.processar(solicitacao.protocolo, solicitacoes.rodada(solicitacao))
     else:
         resposta.status_code = status.HTTP_200_OK
+    avisado = False
+    if whatsapp is not None and avisos is not None:
+        # Na área o pedido se abre pelo login; o código dele não é mostrado em lugar nenhum.
+        avisado = await avisos.avisar_abertura(
+            solicitacao.protocolo, whatsapp, codigo if canal is Canal.PORTAL else None
+        )
     return SolicitacaoRegistrada(
         protocolo=solicitacao.protocolo,
         situacao=solicitacao.situacao,
         criada_em=solicitacao.criada_em,
         codigo_acompanhamento=codigo,
+        aviso_whatsapp=avisado,
     )
 
 
@@ -236,6 +246,7 @@ async def criar_solicitacao(
     resposta: Response,
     cota: Annotated[Cota, Depends(obter_cota_de_pedidos)],
     cliente: Annotated[str, Depends(obter_cliente)],
+    avisos: Annotated[EntradaWhatsApp | None, Depends(obter_aviso_de_abertura)],
     chave_idempotencia: Annotated[str | None, Header(max_length=80)] = None,
 ) -> SolicitacaoRegistrada:
     if not await cota.consumir(cliente):
@@ -251,6 +262,8 @@ async def criar_solicitacao(
         texto=dados.texto,
         canal=Canal.PORTAL,
         cpf=dados.cpf,
+        whatsapp=dados.whatsapp,
+        avisos=avisos,
         arquivos=dados.arquivos,
         chave_idempotencia=chave_idempotencia,
     )
@@ -447,6 +460,8 @@ async def revisar_minuta(
         await fila.entregar(protocolo, solicitacoes.rodada(solicitacao))
     elif decisao.decisao == "em_correcao":
         await fila.processar(protocolo, solicitacoes.rodada(solicitacao))
+    elif decisao.decisao == "aguardando_complementacao":
+        await fila.avisar(protocolo, solicitacoes.rodada(solicitacao))
 
 
 @roteador.post("/{protocolo}/reprocessamento", status_code=status.HTTP_204_NO_CONTENT)
