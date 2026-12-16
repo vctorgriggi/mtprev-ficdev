@@ -5350,7 +5350,8 @@
             "type": "string",
             "enum": [
               "atendimentos",
-              "solicitacoes"
+              "solicitacoes",
+              "rpps_segurados"
             ],
             "title": "Conjunto"
           },
@@ -5744,7 +5745,8 @@
             "type": "string",
             "enum": [
               "atendimentos",
-              "solicitacoes"
+              "solicitacoes",
+              "rpps_segurados"
             ],
             "title": "Conjunto"
           },
