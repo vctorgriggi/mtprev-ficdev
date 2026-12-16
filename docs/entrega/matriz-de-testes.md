@@ -28,7 +28,7 @@ Rodada de 2026-12-16, com a `develop` em `572c5ce`; a do site e painel, no GitHu
 |---|---|---|
 | API e worker | `ruff check . && mypy src tests && pytest -q` | ruff e mypy sem problemas; 582 testes passaram |
 | Dashboard | `ruff check . && mypy . && pytest -q` | ruff e mypy sem problemas; 26 testes passaram |
-| Site e painel | `pnpm check` | tipos gerados; 32 arquivos e 167 testes passaram |
+| Site e painel | `pnpm check` | tipos gerados; 32 arquivos e 169 testes passaram |
 | Gabarito | `python -m plataforma.agente.gabarito` | conjunto de avaliação sem problemas |
 
 No Windows, com `core.autocrlf=true`, o `pnpm check` acusa formatação em arquivo convertido para
