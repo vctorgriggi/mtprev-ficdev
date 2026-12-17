@@ -17,7 +17,14 @@ class SituacaoAtendimento(StrEnum):
     NAO_INFORMADO = "nao_informado"
 
 
-# rpps_segurados é o único conjunto real (CADPREV); os outros dois são sintéticos.
+class OrigemSolicitacao(StrEnum):
+    # As duas nunca se somam: o histórico é sintético, e os pedidos sumiriam nele.
+    HISTORICO = "historico"
+    PLATAFORMA = "plataforma"
+
+
+# rpps_segurados é o único conjunto real (CADPREV). `solicitacoes` tem duas origens, escolhidas no
+# filtro: o histórico sintético e os pedidos feitos na plataforma.
 ConjuntoDoQuadro = Literal["atendimentos", "solicitacoes", "rpps_segurados"]
 
 
@@ -34,12 +41,23 @@ class Filtros(BaseModel):
     situacao: SituacaoAtendimento | None = None
     servico: CodigoServico | None = Field(default=None, description="Serviço da solicitação")
     situacao_solicitacao: SituacaoSolicitacao | None = None
+    origem: OrigemSolicitacao | None = Field(
+        default=None, description="De onde vêm as solicitações; vazia vale `historico`"
+    )
 
     def do_conjunto(self, conjunto: ConjuntoDoQuadro) -> Self:
         """Só o período e o par do conjunto: o quadro não anuncia um recorte que não aplicou."""
         if conjunto == "atendimentos":
-            return self.model_copy(update={"servico": None, "situacao_solicitacao": None})
-        return self.model_copy(update={"categoria": None, "situacao": None})
+            return self.model_copy(
+                update={"servico": None, "situacao_solicitacao": None, "origem": None}
+            )
+        return self.model_copy(
+            update={"categoria": None, "situacao": None, "origem": self.origem_das_solicitacoes}
+        )
+
+    @property
+    def origem_das_solicitacoes(self) -> OrigemSolicitacao:
+        return self.origem or OrigemSolicitacao.HISTORICO
 
     @model_validator(mode="after")
     def _periodo_em_ordem(self) -> Self:

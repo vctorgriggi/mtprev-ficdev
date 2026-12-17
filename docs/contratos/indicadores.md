@@ -1,18 +1,19 @@
 # Contrato: indicadores do dashboard (RF07)
 
 Dono: trilha C. Código em `backend/src/plataforma/indicadores/`; views nas migrações `0014`
-(atendimentos) e `0018` (solicitações).
+(atendimentos) e `0024` (solicitações, com a origem).
 
 ## Rotas
 
 - `GET /indicadores` → lista de `{nome, titulo, descricao, usa_filtros, conjunto, forma}`.
   `conjunto` é `atendimentos` ou `solicitacoes`; `forma` é `destaque` (uma linha só, para
   cartões) ou `detalhe` (tabela e gráfico).
-- `GET /indicadores/{nome}?de=AAAA-MM-DD&ate=AAAA-MM-DD&categoria=<assunto>&situacao=<s>&servico=<MTPnn>&situacao_solicitacao=<s>`
+- `GET /indicadores/{nome}?de=AAAA-MM-DD&ate=AAAA-MM-DD&categoria=<assunto>&situacao=<s>&servico=<MTPnn>&situacao_solicitacao=<s>&origem=<o>`
   → um `Quadro`. `situacao` aceita `resolvido`, `nao_resolvido` ou `nao_informado`;
-  `situacao_solicitacao`, uma `SituacaoSolicitacao`; `servico`, um `CodigoServico`.
-- Cada quadro usa o período e só o par de filtros do seu conjunto (`categoria` e `situacao` nos
-  de atendimento; `servico` e `situacao_solicitacao` nos de solicitação). O que não se aplica é
+  `situacao_solicitacao`, uma `SituacaoSolicitacao`; `servico`, um `CodigoServico`; `origem`,
+  `historico` (o padrão, sintético) ou `plataforma` (pedidos feitos no sistema), nunca os dois.
+- Cada quadro usa o período e só os filtros do seu conjunto (`categoria` e `situacao` nos
+  de atendimento; `servico`, `situacao_solicitacao` e `origem` nos de solicitação). O que não se aplica é
   ignorado e não volta em `filtros`, para a mesma chamada servir à tela inteira.
 - Perfis: `gestor` e `analista_gestao`. Nome desconhecido: 404. `de` depois de `ate` ou categoria
   fora de `^[a-z0-9_]{1,60}$`: 422.
@@ -27,7 +28,7 @@ Dono: trilha C. Código em `backend/src/plataforma/indicadores/`; views nas migr
 | `denominador` | A fórmula de cada taxa, em texto |
 | `tratamento` | Como duplicados e ausentes entraram na conta |
 | `filtros` | Os filtros aplicados (vazios em quadro que não usa filtros) |
-| `versao_dados` | Ex.: `solicitacoes: 1 lote(s), último a1b2c3d4e5f6`; o relatório junta os conjuntos com `; ` |
+| `versao_dados` | Ex.: `solicitacoes: 1 lote(s), último a1b2c3d4e5f6`; o relatório junta os conjuntos com `; `. Com `origem=plataforma`, o conjunto é `pedidos` |
 | `calculado_em` | Data e hora com fuso |
 
 ## Os quadros

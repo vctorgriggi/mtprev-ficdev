@@ -7,7 +7,8 @@ Os números do dashboard, calculados só a partir das views da `gold`, que por s
 | Arquivo | O que faz |
 | --- | --- |
 | `../../../migrations/versions/0014_indicadores_gold.py` | Views `gold.atendimentos_agregados`, `qualidade_dos_dados`, `versao_dos_dados` |
-| `../../../migrations/versions/0018_solicitacoes_nas_camadas.py` | `silver.solicitacoes` e as views `gold.solicitacoes_agregadas` e `solicitacoes_tempos` |
+| `../../../migrations/versions/0018_solicitacoes_nas_camadas.py` | `silver.solicitacoes` e a primeira forma das duas views de solicitações |
+| `../../../migrations/versions/0024_pedidos_da_plataforma.py` | `silver.pedidos` e as views `gold.solicitacoes_agregadas` e `solicitacoes_tempos`, com a coluna `origem` |
 | `quadros.py` | Os quadros: SQL, colunas, denominador, tratamento, conjunto e forma de cada um |
 | `prazos.py` | O prazo da Carta em dias, quando ela o escreve em dias corridos |
 | `consultas.py` | `calcular(sessao, nome, filtros)` e `catalogo()` |

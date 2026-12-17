@@ -439,6 +439,27 @@ class SolicitacaoSilverModelo(SilverModelo):
     reprovacoes: Mapped[int] = mapped_column(Integer)
 
 
+class PedidoSilverModelo(SilverModelo):
+    """`contratos.registro_pedido.RegistroPedido` validado: uma linha por versão do pedido."""
+
+    __tablename__ = "pedidos"
+    __table_args__ = (
+        Index("ix_pedidos_protocolo_versao", "protocolo", "versao"),
+        {"schema": SILVER},
+    )
+
+    identificador: Mapped[str] = mapped_column(String(40), unique=True)
+    protocolo: Mapped[str] = mapped_column(String(20))
+    versao: Mapped[int] = mapped_column(Integer)
+    servico: Mapped[CodigoServico] = mapped_column(_enum(CodigoServico, "servico"))
+    canal: Mapped[Canal] = mapped_column(_enum(Canal, "canal"))
+    recebida_em: Mapped[date] = mapped_column(Date)
+    situacao: Mapped[SituacaoSolicitacao] = mapped_column(_enum(SituacaoSolicitacao, "situacao"))
+    concluida_em: Mapped[date | None] = mapped_column(Date)
+    complementacoes: Mapped[int] = mapped_column(Integer)
+    reprovacoes: Mapped[int] = mapped_column(Integer)
+
+
 class RppsSeguradosSilverModelo(SilverModelo):
     """`contratos.rpps_segurados.RegistroRppsSegurados` validado: dado público real (CADPREV)."""
 

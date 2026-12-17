@@ -13,6 +13,7 @@ from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.indicadores.esquemas import (
     ConjuntoDoQuadro,
     Filtros,
+    OrigemSolicitacao,
     Quadro,
     ResumoQuadro,
     Valor,
@@ -55,6 +56,8 @@ def _onde(filtros: Filtros, conjunto: ConjuntoDoQuadro) -> tuple[str, dict[str, 
             partes.append("situacao = :situacao")
             parametros["situacao"] = filtros.situacao.value
     elif conjunto == "solicitacoes":
+        partes.append("origem = :origem")
+        parametros["origem"] = filtros.origem_das_solicitacoes.value
         if filtros.servico:
             partes.append("servico = :servico")
             parametros["servico"] = filtros.servico.value
@@ -82,7 +85,7 @@ def _valor(bruto: object, tipo: str) -> Valor:
 
 
 async def versao_dos_dados(
-    sessao: AsyncSession, conjuntos: tuple[ConjuntoDoQuadro, ...] = ("atendimentos",)
+    sessao: AsyncSession, conjuntos: tuple[str, ...] = ("atendimentos",)
 ) -> str:
     """O que identifica os dados usados: quantos lotes e o começo do sha do último, por conjunto."""
     linhas = {
@@ -105,11 +108,21 @@ async def versao_dos_dados(
     return "; ".join(partes)
 
 
-def conjuntos_usados(nomes: Iterable[str]) -> tuple[ConjuntoDoQuadro, ...]:
+def _das_camadas(conjunto: ConjuntoDoQuadro, filtros: Filtros) -> str:
+    """O conjunto de que os números saíram: as solicitações da plataforma são o `pedidos`."""
+    if (
+        conjunto == "solicitacoes"
+        and filtros.origem_das_solicitacoes is OrigemSolicitacao.PLATAFORMA
+    ):
+        return "pedidos"
+    return conjunto
+
+
+def conjuntos_usados(nomes: Iterable[str], filtros: Filtros) -> tuple[str, ...]:
     usados = {QUADROS[n].conjunto for n in nomes}
     # Na ordem do tipo, e não na dos quadros: a versão gravada no relatório não muda de forma
     # quando um quadro muda de lugar.
-    return tuple(c for c in get_args(ConjuntoDoQuadro) if c in usados)
+    return tuple(_das_camadas(c, filtros) for c in get_args(ConjuntoDoQuadro) if c in usados)
 
 
 async def calcular(sessao: AsyncSession, nome: str, filtros: Filtros | None = None) -> Quadro:
@@ -132,7 +145,7 @@ async def calcular(sessao: AsyncSession, nome: str, filtros: Filtros | None = No
         # Quadro que não usa filtros devolve os filtros vazios, e o que usa devolve só os do seu
         # conjunto: a tela não sugere um recorte que não se aplicou.
         filtros=filtros.do_conjunto(definicao.conjunto) if definicao.usa_filtros else Filtros(),
-        versao_dados=await versao_dos_dados(sessao, (definicao.conjunto,)),
+        versao_dados=await versao_dos_dados(sessao, (_das_camadas(definicao.conjunto, filtros),)),
         calculado_em=datetime.now(UTC),
     )
 

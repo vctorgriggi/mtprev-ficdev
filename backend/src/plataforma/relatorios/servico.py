@@ -85,7 +85,7 @@ async def _calcular(
     async with auditar("relatorio.calcular", relatorio_id=relatorio_id) as execucao:
         quadros = [await consultas.calcular(sessao, nome, filtros) for nome in QUADROS_DO_RELATORIO]
         versao = await consultas.versao_dos_dados(
-            sessao, consultas.conjuntos_usados(QUADROS_DO_RELATORIO)
+            sessao, consultas.conjuntos_usados(QUADROS_DO_RELATORIO, filtros)
         )
         execucao.resumo = {
             "geracao": geracao,

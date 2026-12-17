@@ -2172,6 +2172,22 @@
               ],
               "title": "Situacao Solicitacao"
             }
+          },
+          {
+            "name": "origem",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/OrigemSolicitacao"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origem"
+            }
           }
         ],
         "responses": {
@@ -4391,6 +4407,17 @@
                 "type": "null"
               }
             ]
+          },
+          "origem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrigemSolicitacao"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "De onde vêm as solicitações; vazia vale `historico`"
           }
         },
         "type": "object",
@@ -5023,6 +5050,14 @@
           "tipo"
         ],
         "title": "Origem"
+      },
+      "OrigemSolicitacao": {
+        "type": "string",
+        "enum": [
+          "historico",
+          "plataforma"
+        ],
+        "title": "OrigemSolicitacao"
       },
       "PaginaSolicitacoes": {
         "properties": {
