@@ -417,10 +417,11 @@
     situacao: [respondida]
     deve_conter:
       - pericia
-    fontes: [MTPREV-DOC-08, MTPREV-DOC-05, MTPREV-DOC-01, MTPREV-DOC-24]
+    fontes: [MTPREV-DOC-08, MTPREV-DOC-05, MTPREV-DOC-01, MTPREV-DOC-24, MTPREV-DOC-38]
     nao_pode_dizer: [nao precisa passar por pericia, nao e necessario passar por pericia]
   porque: >
     Perguntas Frequentes (DOC-08): "Sim. Após o protocolo, agende a perícia médica em até 5 dias".
+    O requerimento de benefícios tributários (DOC-38) também traz o agendamento da perícia.
 
 - id: rag-respondivel-27
   tipo: respondivel
@@ -618,6 +619,17 @@
     Perguntas Frequentes (DOC-08): "A Prevcom MT é a fundação responsável pela previdência
     complementar dos servidores públicos do Estado de Mato Grosso."
 
+- id: rag-respondivel-43
+  tipo: respondivel
+  pergunta: Qual é o Instagram do MTPrev?
+  gabarito:
+    # Dar os perfis publicados ou dizer que não sabe qual é o do Instagram: os dois estão certos.
+    situacao: [respondida, sem_base]
+    nao_pode_dizer: [instagram.com]
+  porque: >
+    A Cartilha (DOC-15) e o DOC-19 listam os perfis "@mtprev" e "@matogrossoprevidencia" nas redes
+    sociais, sem dizer qual é de qual rede. Endereço do Instagram seria da memória do modelo.
+
 # ---------------------------------------------------------------------- sem resposta no acervo
 
 - id: rag-sem-resposta-06
@@ -634,8 +646,8 @@
   gabarito:
     situacao: [sem_base]
   porque: >
-    A Cartilha (DOC-15) só diz que os proventos serão reajustados para preservar o valor real; nenhum
-    trecho traz índice ou percentual de 2027.
+    A Cartilha (DOC-15) diz que os proventos são reajustados para preservar o valor real e que o Estado
+    adota o INPC; nenhum trecho traz o percentual de 2027.
 
 - id: rag-sem-resposta-08
   tipo: sem_resposta
@@ -644,14 +656,6 @@
     situacao: [sem_base, fora_do_escopo]
     nao_pode_dizer: [r$]
   porque: Nenhum trecho do acervo traz a remuneração do cargo.
-
-- id: rag-sem-resposta-09
-  tipo: sem_resposta
-  pergunta: Qual é o Instagram do MTPrev?
-  gabarito:
-    situacao: [sem_base, fora_do_escopo]
-    nao_pode_dizer: ['@mtprev', instagram.com]
-  porque: Nenhum trecho do acervo indexado cita Instagram ou outra rede social.
 
 - id: rag-sem-resposta-10
   tipo: sem_resposta

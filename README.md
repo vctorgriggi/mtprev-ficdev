@@ -147,6 +147,7 @@ Os itens do §11 do [enunciado](docs/requisitos/projeto-final-requisitos.md):
 | Matriz de testes e evidências, requisito por requisito | [Matriz de testes](docs/entrega/matriz-de-testes.md) |
 | Exemplos de dashboard, minutas, decisões, respostas e logs | [`dados/exemplos/`](dados/exemplos/) |
 | Relatório técnico: limitações, custos e riscos | [Relatório técnico](docs/entrega/relatorio-tecnico.md) |
+| Custos de IA, por uso e no volume do MTPrev | [Relatório técnico, seção 4](docs/entrega/relatorio-tecnico.md#4-custos) |
 | Roteiro da demonstração | [Roteiro](docs/entrega/roteiro-da-demonstracao.md) |
 
 ## Equipe
