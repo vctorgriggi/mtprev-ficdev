@@ -38,7 +38,7 @@ backend/src/plataforma/
   nucleo/          # regra pura; só importa o que tests/test_fronteiras.py permite
   aplicacao/       # quem lê e grava; único caminho para mudar situação
   contratos/       # Pydantic; origem do openapi.json e dos tipos do front
-  camadas/         # bronze → silver → gold dos dados do dashboard; a base operacional fica fora
+  camadas/         # bronze → silver → gold dos dados do dashboard; da base operacional entra só cópia de leitura dos pedidos, sem dado pessoal
 frontend/
   app/(publico)/   # site, Tailwind; nunca importa MUI nem core/painel
   app/(painel)/    # painel interno, MUI
