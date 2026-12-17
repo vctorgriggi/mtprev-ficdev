@@ -91,7 +91,7 @@ vêm da pesquisa.
 | Atendimentos (metadados e avaliação) | 24 meses, por canal, assunto e desfecho | 60.177 em 2025, divididos por canal e por assunto; satisfação publicada por canal |
 | Solicitações com histórico | 24 meses, por serviço e situação | Concessões por tipo, revisões, CTC e averbações por trimestre |
 | Casos com arquivos | 60 por padrão: o pedido de um segurado da massa e os formulários oficiais do serviço preenchidos, digitalizados (PDF ou PNG) ou fotografados (JPEG) | Formulários e checklists de cada serviço |
-| Conjunto de avaliação com gabarito | 22 pedidos e 25 perguntas de RAG (`dados/avaliacao/`): completos, incompletos, ambíguos, adversariais, sem resposta e com conflito | Gabarito escrito antes de rodar o modelo (IA Gen 2 §6) |
+| Conjunto de avaliação com gabarito | 22 pedidos e 61 perguntas de RAG (`dados/avaliacao/`): completos, incompletos, ambíguos, adversariais, sem resposta e com conflito | Gabarito escrito antes de rodar o modelo (IA Gen 2 §6) |
 
 Vida funcional e dependentes não são gerados: o tempo de contribuição e o tipo de dependente são
 lacunas da pesquisa.

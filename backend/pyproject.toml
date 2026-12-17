@@ -47,6 +47,7 @@ dev = [
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
+    "coverage>=7.10",
     "httpx>=0.29.0",
     "types-pyyaml",
 ]
@@ -89,8 +90,18 @@ ignore_missing_imports = true
 
 # O PyMuPDF traz tipos parciais: as chamadas sem anotação ficam liberadas só onde ele é usado.
 [[tool.mypy.overrides]]
-module = ["plataforma.ingestao.pdf", "tests.test_ingestao"]
+module = ["plataforma.ingestao.pdf", "tests.test_ingestao", "tests.test_leitura_de_anexos"]
 disallow_untyped_calls = false
+
+[tool.coverage.run]
+branch = true
+source = ["src/plataforma"]
+
+# O piso conta o código inteiro, inclusive o que os testes da API não alcançam: comandos de terminal
+# e o refino no Spark, que tem imagem própria.
+[tool.coverage.report]
+fail_under = 80
+skip_covered = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

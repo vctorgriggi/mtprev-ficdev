@@ -51,19 +51,19 @@ embedding e o tamanho dos trechos com `python -m plataforma.acervo.avaliar` (pla
 ### 3.2 Na avaliação
 
 O conjunto de avaliação (`dados/avaliacao/`) foi escrito antes de rodar o modelo, com o gabarito
-e a fonte de cada caso: 22 casos de pedido e 25 perguntas do chatbot, cobrindo respondíveis, sem
+e a fonte de cada caso: 22 casos de pedido e 61 perguntas do chatbot, cobrindo respondíveis, sem
 resposta, conflito entre fontes, ambíguos e adversariais. O placar (`python -m
 plataforma.agente.placar`) compara a saída com o gabarito.
 
 | Conjunto | Última medição | Fonte |
 |---|---|---|
 | Pedidos | 22 de 22 certos em uma rodada | 2026-12-16, `gpt-6-luna` |
-| Chatbot | 67 de 75 certos em três rodadas das 25 perguntas (22, 23 e 22) | idem |
+| Chatbot | 70 de 75 certos em três rodadas de 25 perguntas (23, 25 e 22) | idem |
 
-Sete perguntas falharam ao menos uma vez. Lidas uma a uma, quatro são do chatbot e três são do
-gabarito; o número acima não foi ajustado (com dois gabaritos corrigidos, as mesmas respostas dão 70
-de 75). A [matriz de
-testes](matriz-de-testes.md#avaliação-contra-o-modelo) traz cada caso.
+Dos cinco erros, três são abstenção em pergunta que tem resposta, um é resposta geral onde cabia
+abstenção e um é do gabarito; o número acima não foi ajustado. As outras 36 perguntas do conjunto
+ainda não foram rodadas. A [matriz de testes](matriz-de-testes.md#avaliação-contra-o-modelo) traz
+cada caso.
 
 ### 3.3 No desenvolvimento
 
@@ -93,7 +93,7 @@ Tabela Standard da OpenAI, em US$ por milhão de tokens, consultada em 2026-12-0
 
 | O que | Consumo registrado | Custo estimado | Conta |
 |---|---|---|---|
-| Chatbot, três rodadas do placar | 81 chamadas; 857.590 tokens de entrada e 43.863 de saída (2026-12-16) | US$ 0,108 nas três, cerca de US$ 0,0013 por chamada | 857.590 × 0,10 + 43.863 × 0,50, por milhão, sem desconto de cache |
+| Chatbot, três rodadas do placar | 81 chamadas; 853.634 tokens de entrada e 43.042 de saída (2026-12-16) | US$ 0,107 nas três, cerca de US$ 0,0013 por chamada | 853.634 × 0,10 + 43.042 × 0,50, por milhão, sem desconto de cache |
 | Agente de pedidos, rodada do placar | 25 chamadas; 199.561 tokens de entrada e 42.606 de saída (2026-12-16) | US$ 0,041 na rodada, cerca de US$ 0,0017 por chamada | 199.561 × 0,10 + 42.606 × 0,50, por milhão |
 | Indexar o acervo inteiro | 1.136.885 caracteres extraídos dos 48 documentos na busca | Cerca de US$ 0,05, uma vez por versão do acervo | Cerca de 3,5 caracteres por token e 17% de sobreposição entre trechos (200 de 1200) dão perto de 380 mil tokens × 0,13 por milhão |
 
