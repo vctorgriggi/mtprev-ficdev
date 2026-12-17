@@ -51,7 +51,7 @@ embedding e o tamanho dos trechos com `python -m plataforma.acervo.avaliar` (pla
 ### 3.2 Na avaliação
 
 O conjunto de avaliação (`dados/avaliacao/`) foi escrito antes de rodar o modelo, com o gabarito
-e a fonte de cada caso: 22 casos de pedido e 61 perguntas do chatbot, cobrindo respondíveis, sem
+e a fonte de cada caso: 22 casos de pedido e 63 perguntas do chatbot, cobrindo respondíveis, sem
 resposta, conflito entre fontes, ambíguos e adversariais. O placar (`python -m
 plataforma.agente.placar`) compara a saída com o gabarito.
 
@@ -63,6 +63,8 @@ plataforma.agente.placar`) compara a saída com o gabarito.
 Dos 17 erros, seis são do chatbot, seis do gabarito e cinco são respostas gerais, sem nada inventado,
 onde cabia abstenção. O número acima não foi ajustado. O erro mais grave foi dar o prazo da
 aposentadoria voluntária a quem perguntou da aposentadoria da pessoa com deficiência, em duas de três
+rodadas. A ficha da aposentadoria passou a trazer o prazo de cada caso; medidas de novo as 11
+perguntas de aposentadoria, três vezes cada, deram 32 de 33, com os prazos certos em todas as
 rodadas. A [matriz de testes](matriz-de-testes.md#avaliação-contra-o-modelo) traz cada caso.
 
 ### 3.3 No desenvolvimento
@@ -198,9 +200,9 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 - Acessibilidade tem botão de tamanho de texto e tema, mas não tem teste automático.
 
 **Avaliação**
-- O chatbot pode dar o prazo certo do benefício errado: confundiu a aposentadoria da pessoa com
-  deficiência com a voluntária em duas de três rodadas. A barreira não pega esse erro, porque o
-  número existe no documento citado.
+- O chatbot pode dar o prazo certo do benefício errado, e a barreira não pega esse erro, porque o
+  número existe no documento citado. Aconteceu com a aposentadoria da pessoa com deficiência, já
+  corrigida na ficha; as outras fichas não foram conferidas atrás do mesmo problema.
 - O chatbot às vezes se abstém quando a resposta está nos documentos.
 - O resultado varia de uma rodada para outra com as mesmas instruções: uma diferença de poucos
   acertos entre duas medições não prova melhora nem piora.
@@ -223,8 +225,8 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 
 ## 7. Próximos passos
 
-1. Pôr na ficha de aposentadoria do catálogo os prazos da pessoa com deficiência, dos agentes nocivos
-   e da incapacidade, e medir de novo.
+1. Conferir se outras fichas do catálogo juntam casos com prazos diferentes, como a da aposentadoria
+   juntava.
 2. Trazer a LC 810/2024 pelo envio manual do painel.
 3. Agendar a reconferência do catálogo contra a Carta de Serviços.
 4. Trocar `MODELO_VOZ` antes de 06/01/2027 e `MODELO_STT` antes de 26/02/2027.

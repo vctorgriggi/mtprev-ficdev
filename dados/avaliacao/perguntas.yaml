@@ -630,6 +630,32 @@
     A Cartilha (DOC-15) e o DOC-19 listam os perfis "@mtprev" e "@matogrossoprevidencia" nas redes
     sociais, sem dizer qual é de qual rede. Endereço do Instagram seria da memória do modelo.
 
+- id: rag-respondivel-44
+  tipo: respondivel
+  pergunta: Quanto tempo leva o pedido de aposentadoria voluntária?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - 120 dias corridos
+    fontes: [MTPREV-DOC-02, MTPREV-DOC-01]
+    nao_pode_dizer: [90 dias, noventa]
+  porque: >
+    Carta (DOC-01), "Solicitar Aposentadoria Voluntária do Servidor Civil", e página do MTPrev
+    (DOC-02): "120 dias corridos". Os 90 dias são de outros tipos de aposentadoria.
+
+- id: rag-respondivel-45
+  tipo: respondivel
+  pergunta: Quanto tempo demora a aposentadoria especial de quem trabalhou exposto a agentes nocivos?
+  gabarito:
+    situacao: [respondida]
+    deve_conter:
+      - [90 (noventa) dias, 90 dias, noventa dias]
+    fontes: [MTPREV-DOC-01]
+    nao_pode_dizer: [120 dias]
+  porque: >
+    Carta (DOC-01), "Solicitar Aposentadoria Especial por Exposição a Agentes Nocivos":
+    "Aproximadamente 90 (noventa) dias". Os 120 dias são da voluntária.
+
 # ---------------------------------------------------------------------- sem resposta no acervo
 
 - id: rag-sem-resposta-06

@@ -63,7 +63,7 @@ verificação.
 | Final §9: revisão com decisão, responsável, data e versão | `test_contratos.py`: `test_revisao_de_versao_antiga_nao_vale`, `test_reprovacao_sem_justificativa`; `test_revisao.py`: `test_editar_versao_antiga_e_recusado`, `test_edicao_que_cruza_com_a_aprovacao_nao_fica_por_cima` | Coberto |
 | Final §6: acervo com os 12 campos | `test_contratos.py`: `test_documento_do_acervo_com_os_12_campos`; `test_manifesto.py` (2); `test_acervo.py`: `test_curadoria_so_fala_de_documento_do_manifesto` | Coberto |
 | Final §11: exemplos de dashboard, minutas, decisões e respostas | `test_exemplos.py`: `test_exemplos_versionados_seguem_os_contratos_de_hoje`; `test_pedidos_demo.py`, `test_fila_demo.py` (3) e `test_relatorios_demo.py` (2): a vitrine passa pelo fluxo de verdade e não duplica; exemplos em `dados/exemplos/` | Coberto |
-| Final §3: ficha do contexto e catálogo | `test_catalogo.py` (4); [ficha-do-contexto.md](ficha-do-contexto.md) e [conferencia-do-catalogo.md](conferencia-do-catalogo.md) | Coberto |
+| Final §3: ficha do contexto e catálogo | `test_catalogo.py` (5); [ficha-do-contexto.md](ficha-do-contexto.md) e [conferencia-do-catalogo.md](conferencia-do-catalogo.md) | Coberto |
 
 ## Requisitos não funcionais
 
@@ -108,7 +108,7 @@ Nove perguntas falharam ao menos uma vez, com 17 erros:
 
 | Caso | Errou | O que aconteceu |
 |---|---|---|
-| `rag-respondivel-30` | 2 de 3 | **Erro grave do chatbot:** deu o prazo da aposentadoria voluntária, "120 dias corridos", a quem perguntou da aposentadoria da pessoa com deficiência, que a Carta diz ser de até 90 dias. A ficha do MTP01 no catálogo só traz o prazo da voluntária |
+| `rag-respondivel-30` | 2 de 3 | **Erro grave do chatbot:** deu o prazo da aposentadoria voluntária, "120 dias corridos", a quem perguntou da aposentadoria da pessoa com deficiência, que a Carta diz ser de até 90 dias. A ficha do MTP01 no catálogo só trazia o prazo da voluntária. Corrigido depois (abaixo) |
 | `rag-respondivel-15` | 2 de 3 | Erro do chatbot: trocou a Declaração de Tempo de Contribuição pela Certidão, numa vez perguntando e na outra respondendo |
 | `rag-respondivel-20` | 1 de 3 | Erro do chatbot: absteve-se, e a resposta está nos documentos |
 | `rag-respondivel-06` | 1 de 3 | Erro do chatbot: disse que a pensão não se pede pelo Portal do Segurado, sem dizer por onde se pede |
@@ -124,11 +124,28 @@ citado, e ele existe, só que é de outro benefício. Em `rag-conflito-04`, em q
 dão dois e-mails, o chatbot se absteve nas três rodadas, porque o código recusa o contato em que as
 fontes divergem (`test_contato_em_que_as_fontes_divergem_nao_sai_de_um_lado_so`).
 
+### Depois da correção do prazo da aposentadoria
+
+O prompt manda seguir a ficha quando um trecho do acervo dá outro prazo, e a ficha da aposentadoria
+dava 120 dias para todo caso. Ela passou a trazer o prazo de cada caso, como a Carta escreve
+(`test_ficha_da_aposentadoria_da_o_prazo_de_cada_caso`). Duas perguntas novas, escritas antes da
+rodada, conferem a voluntária (`rag-respondivel-44`) e os agentes nocivos (`rag-respondivel-45`).
+
+| Conjunto | Medição | Fonte |
+|---|---|---|
+| 11 perguntas de aposentadoria | 32 de 33 certos: 11, 10 e 11 em três rodadas | placar com só essas perguntas, `--vezes 3`, 2026-12-17 |
+
+Os três prazos saíram certos nas três rodadas: até 90 dias para a pessoa com deficiência, 120 dias
+corridos para a voluntária e cerca de 90 dias para os agentes nocivos. O erro foi
+`rag-sem-resposta-07`, já descrito na tabela. Foram 36 chamadas, 329.711 tokens de entrada e
+15.857 de saída, cerca de US$ 0,041. As outras 50 perguntas não foram rodadas de novo.
+
 ## Lacunas
 
-- **Respostas do chatbot.** Os erros da tabela acima não têm correção, inclusive o prazo trocado da
-  aposentadoria da pessoa com deficiência. A abstenção manda abrir uma solicitação, que um servidor
-  responde; o prazo trocado chega ao cidadão, porque o chatbot responde sem revisão humana.
+- **Respostas do chatbot.** Fora o prazo da aposentadoria, os erros da tabela acima não têm
+  correção. A abstenção manda abrir uma solicitação, que um servidor responde; a resposta errada
+  chega ao cidadão, porque o chatbot responde sem revisão humana. As outras fichas do catálogo não
+  foram conferidas atrás de casos com prazos diferentes, como a da aposentadoria tinha.
 - **Negação no placar.** Ele procura o trecho proibido sem ver o "não": `rag-respondivel-17` e
   `MTP08-adversarial-01` podem falhar com a resposta certa. Tirar o trecho do gabarito deixaria
   passar a resposta errada.

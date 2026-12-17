@@ -40,6 +40,7 @@ def _texto(s: ServicoCatalogo) -> str:
     linhas += _lista("Documentos", s.documentos)
     linhas += _lista("Como pedir", s.como_pedir)
     linhas.append(f"Prazo: {s.prazo}" if s.prazo else "Prazo: não informado pela fonte")
+    linhas += _lista("Prazo de cada caso", s.prazo_por_caso)
     linhas += _lista("Canais", s.canais)
     linhas += _lista("Lacunas da fonte", s.lacunas)
     linhas += _lista("Divergências entre fontes oficiais, sem resolução", s.divergencias)
