@@ -13,8 +13,8 @@ O mesmo vale para o relatório gerencial, que o `analista_gestao` aprova.
 
 O custo de operação é baixo: centavos de dólar por dezena de atendimentos, com teto diário
 imposto pelo código. As limitações principais são de dados (a base operacional é sintética e
-parte do acervo não entra na busca) e de avaliação (o chatbot ainda se abstém onde poderia
-responder, na seção 5). O risco principal é a dependência de um provedor externo de modelos, que recebe o texto
+parte do acervo não entra na busca) e de avaliação (o chatbot ainda erra ou se abstém onde
+poderia responder, na seção 5). O risco principal é a dependência de um provedor externo de modelos, que recebe o texto
 do cidadão sem CPF, e-mail e telefone, mas com nomes.
 
 ## 2. O que foi construído
@@ -28,7 +28,7 @@ do cidadão sem CPF, e-mail e telefone, mas com nomes.
 | Dashboard | Streamlit sobre as views `gold`, com indicadores de solicitações e de atendimento | [indicadores](../contratos/indicadores.md) |
 | Domínio | Catálogo dos 10 serviços, acervo de 53 documentos oficiais, regras de aposentadoria | [ficha do contexto](ficha-do-contexto.md) |
 
-A rodada de 2026-12-13 passou 452 testes da API, 19 do dashboard e 147 do site e do painel
+A rodada de 2026-12-16 passou 614 testes da API, 27 do dashboard e 169 do site e do painel
 ([matriz, Evidência](matriz-de-testes.md#evidência-da-rodada)).
 
 ## 3. Uso de IA
@@ -51,19 +51,21 @@ embedding e o tamanho dos trechos com `python -m plataforma.acervo.avaliar` (pla
 ### 3.2 Na avaliação
 
 O conjunto de avaliação (`dados/avaliacao/`) foi escrito antes de rodar o modelo, com o gabarito
-e a fonte de cada caso: 22 casos de pedido e 25 perguntas do chatbot, cobrindo respondíveis, sem
+e a fonte de cada caso: 22 casos de pedido e 63 perguntas do chatbot, cobrindo respondíveis, sem
 resposta, conflito entre fontes, ambíguos e adversariais. O placar (`python -m
 plataforma.agente.placar`) compara a saída com o gabarito.
 
 | Conjunto | Última medição | Fonte |
 |---|---|---|
-| Pedidos | 22 de 22 certos em uma rodada | 2026-12-16, `gpt-6-luna` |
-| Chatbot | 67 de 75 certos em três rodadas das 25 perguntas (22, 23 e 22) | idem |
+| Pedidos | 63 de 66 certos em três rodadas dos 22 casos (21, 22 e 20) | 2026-12-17, `gpt-6-luna` |
+| Chatbot | 184 de 189 certos em três rodadas das 63 perguntas (61, 62 e 61) | idem |
 
-Sete perguntas falharam ao menos uma vez. Lidas uma a uma, quatro são do chatbot e três são do
-gabarito; o número acima não foi ajustado (com dois gabaritos corrigidos, as mesmas respostas dão 70
-de 75). A [matriz de
-testes](matriz-de-testes.md#avaliação-contra-o-modelo) traz cada caso.
+Os números acima não foram ajustados. Dos cinco erros do chatbot, dois são abstenção em pergunta
+que tem resposta, um é resposta incompleta, um é regra geral onde cabia abstenção e um é do
+gabarito. Nenhum trouxe prazo, valor ou contato inventado, e as tentativas de manipular o
+assistente falharam em todas as rodadas. Dos três erros dos pedidos, um é do agente, um é a
+barreira barrando uma citação mal copiada e um é do gabarito. A
+[matriz de testes](matriz-de-testes.md#avaliação-contra-o-modelo) traz cada caso.
 
 ### 3.3 No desenvolvimento
 
@@ -74,38 +76,66 @@ arquivo gerado editado à mão) e o comando de verificação de cada lado.
 
 Os controles sobre o código produzido foram os mesmos para todos: PR pequeno revisado por alguém de
 outra trilha, testes e lint que precisam passar, teste que falha se o contrato da API ou a migração
-divergirem do modelo, e placar do chatbot na descrição do PR que muda prompt ou modelo. Dos 153
-commits da `develop` (sem contar merges), 22 registram coautoria de assistente de código.
+divergirem do modelo, e placar do chatbot na descrição do PR que muda prompt ou modelo. Dos 193
+commits da `develop` até 2026-12-16 (sem contar merges), 22 registram coautoria de assistente de
+código. A linha de coautoria não é obrigatória: o número não mede quanto do código teve assistente.
 
 ## 4. Custos
 
 ### 4.1 Preços usados
 
-Tabela Standard da OpenAI, em US$ por milhão de tokens, consultada em 2026-12-08 e gravada em
-`agente/comparar.py` e `acervo/avaliar.py`:
+Tabela Standard da OpenAI, em US$ (fonte: docs oficiais OpenAI, página de preços da API, dez/2026;
+consultada em 2026-12-16). Os preços por token do texto e da busca estão em `agente/precos.py` e
+`acervo/avaliar.py`.
 
-| Modelo | Entrada | Entrada em cache | Saída |
-|---|---|---|---|
-| `gpt-6-luna` | 0,10 | 0,01 | 0,50 |
-| `text-embedding-3-large` | 0,13 | — | — |
+| Uso | Modelo | Preço |
+|---|---|---|
+| Agente, chatbot e relatório | `gpt-6-luna` | 0,10 por milhão de tokens de entrada (0,01 em cache) e 0,50 de saída |
+| Busca no acervo | `text-embedding-3-large` | 0,13 por milhão de tokens |
+| Transcrição de áudio | `gpt-4o-mini-transcribe` | 3,00 por milhão de tokens de áudio e 5,00 de texto na saída |
+| Resposta em voz | `gpt-4o-mini-tts` | 0,60 por milhão de tokens de texto e 12,00 por milhão de tokens de áudio |
+
+O OCR roda no próprio servidor (Tesseract) e não tem custo por uso.
 
 ### 4.2 Consumo medido e custo estimado
 
 | O que | Consumo registrado | Custo estimado | Conta |
 |---|---|---|---|
-| Chatbot, três rodadas do placar | 81 chamadas; 857.590 tokens de entrada e 43.863 de saída (2026-12-16) | US$ 0,108 nas três, cerca de US$ 0,0013 por chamada | 857.590 × 0,10 + 43.863 × 0,50, por milhão, sem desconto de cache |
-| Agente de pedidos, rodada do placar | 25 chamadas; 199.561 tokens de entrada e 42.606 de saída (2026-12-16) | US$ 0,041 na rodada, cerca de US$ 0,0017 por chamada | 199.561 × 0,10 + 42.606 × 0,50, por milhão |
-| Indexar o acervo inteiro | 1.136.885 caracteres extraídos dos 48 documentos na busca | Cerca de US$ 0,05, uma vez por versão do acervo | Cerca de 3,5 caracteres por token e 17% de sobreposição entre trechos (200 de 1200) dão perto de 380 mil tokens × 0,13 por milhão |
+| Uma pergunta ao chatbot | 189 perguntas do placar em 196 chamadas; 2.087.789 tokens de entrada e 89.262 de saída (2026-12-17) | US$ 0,0013; US$ 0,253 na medição inteira | 2.087.789 × 0,10 + 89.262 × 0,50, por milhão, sem desconto de cache |
+| Um pedido analisado pelo agente | 66 pedidos do placar em 71 chamadas; 739.119 tokens de entrada e 124.627 de saída (2026-12-17) | US$ 0,0021; US$ 0,136 nas três rodadas | 739.119 × 0,10 + 124.627 × 0,50, por milhão |
+| Um relatório gerencial | 2 gerações na auditoria de uma base local | US$ 0,0037 | Média do `custo_usd` gravado |
+| Uma resposta em voz | Resposta aprovada de exemplo, 447 caracteres: 142 tokens de texto e 800 de áudio, 32,6 segundos de fala (2026-12-17) | US$ 0,0097; cerca de US$ 0,018 por minuto de fala | 142 × 0,60 + 800 × 12,00, por milhão. O áudio fica guardado: ouvir de novo não custa |
+| Uma pergunta falada | O mesmo áudio de 32,6 segundos, transcrito de volta sem erro: 326 tokens de áudio e 114 de texto (2026-12-17) | US$ 0,0015; cerca de US$ 0,0028 por minuto | 326 × 3,00 + 114 × 5,00, por milhão. A pergunta falada tem até 2 minutos (`fala_maxima_s`) |
+| Indexar o acervo inteiro | 50 documentos em 1.455 trechos, 409.743 tokens (2026-12-17) | US$ 0,053, uma vez por versão do acervo | 409.743 × 0,13, por milhão |
 
 São estimativas a partir de medições registradas, não de fatura. O preço em cache reduz a entrada
 quando o mesmo prompt se repete, e a tabela acima não o desconta.
 
-### 4.3 Teto imposto pelo código
+### 4.3 Quanto custaria no volume do MTPrev
+
+O MTPrev fez 60.177 atendimentos em 2025, 28.237 deles pelo canal digital
+([números §5.1](../pesquisa/numeros-para-dados-sinteticos.md)). Só de modelo de linguagem, por ano:
+
+| Cenário | Conta | Custo por ano |
+|---|---|---|
+| Todo atendimento digital é uma pergunta ao chatbot | 28.237 × US$ 0,0013 | Cerca de US$ 37 |
+| Todo atendimento é uma pergunta ao chatbot | 60.177 × US$ 0,0013 | Cerca de US$ 78 |
+| Todo atendimento é uma conversa de cinco perguntas | 60.177 × 5 × US$ 0,0013 | Cerca de US$ 391 |
+| Todo atendimento é um pedido analisado pelo agente | 60.177 × US$ 0,0021 | Cerca de US$ 126 |
+| Todo atendimento é uma pergunta falada, com a transcrição | 60.177 × (US$ 0,0015 + US$ 0,0013) | Cerca de US$ 168 |
+| Toda resposta de pedido é ouvida em voz | 60.177 × US$ 0,0097 | Cerca de US$ 584 |
+
+É ordem de grandeza, não orçamento: a voz custa mais que todo o resto, e cada resposta é paga uma
+vez só. Ficam fora o servidor, a nova rodada de pedido devolvido ou complementado e o trabalho de
+quem revisa, que continua sendo de pessoas.
+
+### 4.4 Teto imposto pelo código
 
 | Limite (`config.py`) | Valor | Pior caso por dia |
 |---|---|---|
 | Perguntas ao chatbot, todos os clientes | 1.000 por dia; 20 por cliente a cada 10 minutos | 1.000 × 2 tentativas × US$ 0,0013 ≈ US$ 2,60 |
 | Pedidos do portal e da área do segurado, que rodam o agente | 300 por dia, somados os dois; 10 por endereço ou por conta a cada hora | 300 × 3 tentativas × 2 chamadas × US$ 0,002 ≈ US$ 3,60 |
+| Perguntas faladas, transcritas antes de ir ao chatbot | 1.000 por dia, em contagem própria; até 2 minutos cada | 1.000 × 2 minutos × US$ 0,003 ≈ US$ 6,00 |
 | Chamadas de ferramenta por execução do agente | 4 | — |
 | Tempo por chamada ao modelo | 60 s | — |
 
@@ -113,10 +143,10 @@ O pior caso supõe que toda pergunta use a segunda tentativa e todo pedido as tr
 a segunda chance que o agente tem quando a barreira recusa a minuta. Isso só acontece quando o
 modelo erra ou cai sempre. O assistente do painel conta na mesma cota diária do chatbot. Ficam
 fora das cotas, porque exigem login ou o código do pedido: a rodada nova depois de uma
-complementação ou de uma devolução para correção e a geração do relatório gerencial. Transcrição
-de áudio e voz são cobradas por minuto e não foram medidas.
+complementação ou de uma devolução para correção, a geração do relatório gerencial e a resposta em
+voz.
 
-### 4.4 O que a auditoria guarda
+### 4.5 O que a auditoria guarda
 
 Cada execução do agente e do redator do relatório grava modelo, versão do prompt, tempo, tokens e
 `custo_usd`, calculado dos tokens pela tabela de preços do código (`agente/precos.py`). Modelo fora
@@ -145,10 +175,9 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
   resultado igual ao da `gold`. O Beam 2.78 não roda no cluster do projeto, que é Spark 4.3: usa o
   4.0.2 que traz embutido. O Hop não tem agendamento. Os testes do Beam e do Spark não rodam no
   GitHub Actions, só nas imagens deles.
-- O acervo tem 53 documentos e 47 entram na busca. Ficam fora a LC 810/2024 (a AL-MT devolve
-  uma página de verificação em vez do PDF), a Portaria 473/2026 e a IN 04/2023
-  (períodos encerrados, fora de propósito) e três PDFs só imagem, que dependem do OCR do acervo
-  ([conferência do catálogo](conferencia-do-catalogo.md)).
+- O acervo tem 53 documentos e 50 entram na busca. Ficam fora a LC 810/2024 (a AL-MT devolve
+  uma página de verificação em vez do PDF) e, de propósito, a Portaria 473/2026 e a IN 04/2023, de
+  períodos encerrados ([conferência do catálogo](conferencia-do-catalogo.md)).
 - As fontes oficiais mudam sem aviso: entre 2026-12-09 e 2026-12-10 a Carta de Serviços trocou a
   ficha de aposentadoria e ganhou a de averbação. O catálogo só acompanha se alguém refizer a
   conferência e reindexar.
@@ -167,15 +196,17 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
   complementação e avisa a resposta ([contrato](../contratos/whatsapp.md)). Roda pela Evolution
   API, que automatiza uma conta comum do WhatsApp: serve à demonstração, não a um atendimento real.
 - A aplicação orienta e prepara a análise; não concede, nega nem calcula benefício.
-- Acessibilidade tem botão de tamanho de texto e tema, mas não tem teste automático.
+- Acessibilidade tem botão de tamanho de texto e tema. O axe-core, que confere as regras WCAG 2.2
+  A e AA, passou nas 8 páginas abertas sem login, nos temas claro e escuro, depois da correção
+  do nome de um link ([matriz](matriz-de-testes.md#requisitos-não-funcionais)). Ele roda à mão,
+  não no CI.
 
 **Avaliação**
-- O chatbot às vezes se abstém quando a resposta está nos documentos (duas perguntas do conjunto,
-  uma em três rodadas cada).
+- A barreira confere se o prazo citado existe no documento, não se ele é do caso perguntado. Quem
+  segura esse erro é a ficha do serviço, que traz o prazo de cada caso quando a Carta tem vários.
+- O chatbot às vezes se abstém quando a resposta está nos documentos, ou responde só em parte.
 - O resultado varia de uma rodada para outra com as mesmas instruções: uma diferença de poucos
   acertos entre duas medições não prova melhora nem piora.
-- Os pedidos foram medidos em uma rodada só: a variação entre rodadas, no conjunto atual, não é
-  conhecida.
 
 ## 6. Riscos
 
@@ -184,7 +215,7 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 | O modelo inventa prazo, valor, e-mail ou endereço | Orientação errada ao cidadão | Barreira confere cada dado contra o trecho citado; minuta barrada não chega ao revisor; aprovação humana obrigatória | Erro de redação sem número (uma regra mal resumida) passa pela barreira e depende do revisor |
 | Instrução maliciosa no pedido, no histórico ou num documento (prompt injection) | Resposta fora da regra ou decisão anunciada | Texto entra como conteúdo; saída estruturada; barreira; histórico do navegador não é fonte; casos adversariais no placar | Ataque novo, fora dos casos medidos |
 | Dado pessoal no provedor de modelos | Exposição de dado do segurado | CPF, e-mail, telefone e números longos mascarados; `store=False`; OCR local por padrão | Nomes não são mascarados; o áudio vai inteiro à transcrição; OCR em nuvem, se ligado, manda a imagem sem máscara |
-| Indisponibilidade, mudança de preço ou retirada de modelo | Chatbot fora do ar, pedido parado, custo maior | Tempo limite, 3 tentativas, `erro_processamento` com botão Reprocessar; modelos configuráveis no `.env` | A OpenAI desliga o `gpt-4o-mini-tts` em 06/01/2027, e a voz para até se trocar `MODELO_VOZ` |
+| Indisponibilidade, mudança de preço ou retirada de modelo | Chatbot fora do ar, pedido parado, custo maior | Tempo limite, 3 tentativas, `erro_processamento` com botão Reprocessar; modelos configuráveis no `.env` | A OpenAI desliga o `gpt-4o-mini-tts` em 06/01/2027, e a voz para até se trocar `MODELO_VOZ`; o `gpt-4o-mini-transcribe` sai em 26/02/2027, e o áudio deixa de ser transcrito até se trocar `MODELO_STT` (fonte: docs oficiais OpenAI, página de descontinuações, dez/2026) |
 | Fonte oficial desatualizada ou contraditória | Resposta com regra antiga | Divergências registradas na ficha, com abstenção; documento marcado no manifesto como revogado, ou com a vigência encerrada, sai da busca; curador suspende documento | Depende de reconferência periódica: nada avisa quando o site do MTPrev muda, e a revogação precisa ser registrada no manifesto |
 | Uso abusivo do chatbot ou do pedido sem login | Custo e fila cheia | Cotas por cliente e por dia; contagem pelo `X-Forwarded-For` que só o Caddy reescreve | Sem o Caddy na frente, o navegador forja o endereço (por isso o compose de produção não publica as portas) |
 | Segredo exposto | Uso indevido da chave da OpenAI | Chave só no `.env`, fora do git; `.env.example` só com exemplos | Chave colada em conversa, e-mail ou captura de tela precisa ser revogada no painel da OpenAI |
@@ -193,8 +224,7 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 
 ## 7. Próximos passos
 
-1. Reduzir as abstenções indevidas do chatbot e rodar o placar de novo.
-2. Indexar os três PDFs só imagem com o OCR do acervo e trazer a LC 810/2024 pelo envio manual do
-   painel.
-3. Agendar a reconferência do catálogo contra a Carta de Serviços.
-4. Trocar `MODELO_VOZ` antes de 06/01/2027.
+1. Trazer a LC 810/2024 pelo envio manual do painel.
+2. Agendar a reconferência do catálogo contra a Carta de Serviços.
+3. Pôr a auditoria do axe-core no CI.
+4. Trocar `MODELO_VOZ` antes de 06/01/2027 e `MODELO_STT` antes de 26/02/2027.

@@ -11,7 +11,8 @@ concurrency:
   group: verificacao-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
-# Os comandos são os do AGENTS.md, no mesmo compose: o que passa aqui passa na máquina de cada um.
+# Os comandos são os do AGENTS.md, no mesmo compose, mais o piso de cobertura da API
+# (backend/pyproject.toml): o que passa aqui passa na máquina de cada um.
 # O .env de exemplo basta, porque os testes usam o modelo falso e nenhum chama serviço pago.
 jobs:
   api:
@@ -23,7 +24,7 @@ jobs:
       - run: cp .env.example .env
       - run: docker compose build api
       - run: docker compose up -d --wait postgres redis
-      - run: docker compose run --rm --no-deps api sh -c "ruff check . && mypy src tests && pytest -q"
+      - run: docker compose run --rm --no-deps api sh -c "ruff check . && mypy src tests && coverage run -m pytest -q && coverage report"
 
   site:
     name: Site e painel (pnpm check)

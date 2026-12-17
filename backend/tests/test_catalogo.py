@@ -1,3 +1,5 @@
+import pytest
+
 from plataforma.agente.ferramentas import consultar_servico
 from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.contratos.enums import CodigoServico
@@ -33,3 +35,38 @@ def test_ficha_leva_ao_modelo_as_divergencias_conhecidas() -> None:
         assert "Divergências entre fontes oficiais" in ficha.texto
         for divergencia in servico.divergencias:
             assert f"- {divergencia}" in ficha.texto
+
+
+def test_ficha_da_aposentadoria_da_o_prazo_de_cada_caso() -> None:
+    # Só com os 120 dias da voluntária, o chatbot deu esse prazo à pessoa com deficiência.
+    ficha = consultar_servico(CodigoServico.MTP01)
+    assert ficha is not None
+    assert "Prazo: 120 dias corridos" in ficha.texto
+    pcd = "- Aposentadoria especial de pessoa com deficiência (PcD): até 90 (noventa) dias"
+    assert pcd in ficha.texto
+
+
+@pytest.mark.parametrize(
+    ("codigo", "caso"),
+    [
+        (
+            CodigoServico.MTP03,
+            "- Reversão de cota de pensão por morte: aproximadamente de 30 a 60 dias",
+        ),
+        (
+            CodigoServico.MTP09,
+            "- Declaração de Tempo de Contribuição para o INSS: 60 dias corridos",
+        ),
+    ],
+)
+def test_ficha_separa_o_prazo_de_servico_que_junta_casos(codigo: CodigoServico, caso: str) -> None:
+    ficha = consultar_servico(codigo)
+    assert ficha is not None
+    assert caso in ficha.texto
+
+
+def test_ficha_da_ctc_aponta_a_declaracao_para_o_inss() -> None:
+    # Nome parecido: o chatbot respondia com o prazo da CTC a quem pedia a declaração.
+    ficha = consultar_servico(CodigoServico.MTP05)
+    assert ficha is not None
+    assert "MTP09" in ficha.texto

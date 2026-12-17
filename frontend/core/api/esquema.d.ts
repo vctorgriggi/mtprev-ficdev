@@ -2112,6 +2112,11 @@ export interface components {
              * @description Como a fonte escreve; None se não localizado
              */
             prazo: string | null;
+            /**
+             * Prazo Por Caso
+             * @description Prazo de cada caso que a Carta trata em ficha própria, como ela escreve
+             */
+            prazo_por_caso?: string[];
             /** Canais */
             canais: string[];
             /** Documentos Acervo */

@@ -91,7 +91,7 @@ vêm da pesquisa.
 | Atendimentos (metadados e avaliação) | 24 meses, por canal, assunto e desfecho | 60.177 em 2025, divididos por canal e por assunto; satisfação publicada por canal |
 | Solicitações com histórico | 24 meses, por serviço e situação | Concessões por tipo, revisões, CTC e averbações por trimestre |
 | Casos com arquivos | 60 por padrão: o pedido de um segurado da massa e os formulários oficiais do serviço preenchidos, digitalizados (PDF ou PNG) ou fotografados (JPEG) | Formulários e checklists de cada serviço |
-| Conjunto de avaliação com gabarito | 22 pedidos e 25 perguntas de RAG (`dados/avaliacao/`): completos, incompletos, ambíguos, adversariais, sem resposta e com conflito | Gabarito escrito antes de rodar o modelo (IA Gen 2 §6) |
+| Conjunto de avaliação com gabarito | 22 pedidos e 63 perguntas de RAG (`dados/avaliacao/`): completos, incompletos, ambíguos, adversariais, sem resposta e com conflito | Gabarito escrito antes de rodar o modelo (IA Gen 2 §6) |
 
 Vida funcional e dependentes não são gerados: o tempo de contribuição e o tipo de dependente são
 lacunas da pesquisa.
@@ -143,23 +143,23 @@ cópia dos pedidos feitos na plataforma (`camadas/pedidos.py`), e o filtro de or
 ### Ferramentas do curso: o que entra
 
 De onde veio cada uma: o módulo, a aula e o item do desafio, conferidos nos enunciados originais.
-Um intervalo, como "aulas 1 a 8", é o que o enunciado informa quando não separa por aula. O
-material das aulas em si não foi conferido.
+Um intervalo, como "aulas 1 a 8", é o que o enunciado informa quando não separa por aula. Caminho
+sem pasta é de `backend/src/plataforma/`.
 
-| Ferramenta | Entra? | De onde veio no curso | Motivo |
-|---|---|---|---|
-| PostgreSQL + pgvector | Sim | Dados, aulas 1 a 8 (Desafio 1, RF06, RF08 e RF09); IA Generativa, aula 11 (Desafio 2, RF17) | Base operacional e índice vetorial no mesmo lugar |
-| Agno | Sim | Agentes, aulas 06 e 07 (Desafio 1, Etapas 2 a 4) | Agente com ferramentas, limite de chamadas e saída estruturada. O filtro de dados pessoais é código próprio (`nucleo/minimizacao.py`) |
-| Pydantic / JSON Schema | Sim | IA Generativa, aula 08 (Desafio 2, RF14); Agentes, aula 02 (Desafio 1, Etapa 3) | Dicionário de resposta e contratos das ferramentas |
-| API OpenAI (LLM, embeddings, STT, TTS) | Sim | IA Generativa, aulas 01 a 07 (Desafio 1, RF04, RF06 e RF07) e aula 11 (Desafio 2, RF17) | Chave do usuário; `gpt-6-luna` no agente (escolha medida com `python -m plataforma.agente.comparar`); `text-embedding-3-large` reduzido a 1536 dimensões, com trechos de 1200 caracteres e 200 de sobreposição (escolha medida com `python -m plataforma.acervo.avaliar`) |
-| Streamlit | Sim | IA Generativa, aula 13 (Desafio 2, RF20); Agentes, aula 06 (Desafio 1, Etapa 5) | Exigência da disciplina para o dashboard (RF07), sobre as mesmas views `gold`, só leitura: lê `/indicadores` da API com o token do painel, e o perfil é decidido pela API. A revisão da minuta (RF09) fica no painel |
-| Superset | Não | Dados, aulas 1 a 17 (Desafio 1, RF13; Desafio 2, RF17 e RF18) | O dashboard é em Streamlit, exigência da disciplina |
-| OCR (Tesseract) | Sim | IA Generativa, aulas 01 a 07 (Desafio 1, RF08) | Lê localmente o PDF digitalizado e a imagem; o enunciado pede OCR, não cita o Tesseract |
-| n8n | Sim, no WhatsApp | Agentes, aulas 13 a 16 (Desafio 2, Etapa 1); daqui saem só o Webhook e o HTTP Request | Entrega as mensagens entre a Evolution e a API ([guia](../../infra/n8n/README.md)); a fila, a varredura e as regras seguem no arq e no código |
-| Apache Spark | Sim, como opção | Dados, aulas 9 a 17 (Desafio 2, RF25, que o pede como motor do Beam) | Refino bronze → silver num cluster simulado no Docker (um mestre e dois trabalhadores, profile `spark`), com `refinar CONJUNTO --motor spark`. O volume (cerca de 130 mil registros) não exige Spark: é escolha de tecnologia do projeto. A validação continua no contrato Pydantic, e o resultado é o mesmo do refino em Python, que segue o padrão (issue #96) |
-| Apache Hop | Sim, sob demanda | Dados, aulas 9 a 17 (Desafio 2, RF20, RF22 e RF23) | Orquestra a carga (`infra/hop`, profile `hop`): coletar ou carregar, refinar no Spark e conferir, parando na etapa que falha. Só orquestra: a regra de dados fica nos comandos do backend, com teste, e por isso não há pipeline `.hpl`. Sem agendamento (issue #97) |
-| Apache Beam | Sim, sob demanda | Dados, aulas 9 a 17 (Desafio 2, RF25) | Agregação mensal dos atendimentos, de Parquet para Parquet, com DirectRunner e Spark (`beam/`, profile `beam`). É demonstração: o dashboard segue na `gold`, e a conferência com a view impede a regra de divergir. Usa o Spark 4.0.2 embutido no Beam, porque o 2.78 não conversa com o cluster 4.3 |
-| MongoDB, OpenMetadata | Não | Dados: MongoDB, aulas 1 a 8 (Desafio 1, RF07); OpenMetadata, aulas 9 a 17 (Desafio 2, RF27) | JSONB no Postgres cobre o semiestruturado; as camadas de dados são schemas do Postgres |
+| Ferramenta | Entra? | De onde veio no curso | Onde está | Motivo |
+|---|---|---|---|---|
+| PostgreSQL + pgvector | Sim | Dados, aulas 1 a 8 (Desafio 1, RF06, RF08 e RF09); IA Generativa, aula 11 (Desafio 2, RF17) | `persistencia/`, `acervo/indice.py`, `infra/postgres/` | Base operacional e índice vetorial no mesmo lugar |
+| Agno | Sim | Agentes, aulas 06 e 07 (Desafio 1, Etapas 2 a 4) | `agente/modelo.py` | Agente com ferramentas, limite de chamadas e saída estruturada. O filtro de dados pessoais é código próprio (`nucleo/minimizacao.py`) |
+| Pydantic / JSON Schema | Sim | IA Generativa, aula 08 (Desafio 2, RF14); Agentes, aula 02 (Desafio 1, Etapa 3) | `contratos/` | Dicionário de resposta e contratos das ferramentas |
+| API OpenAI (LLM, embeddings, STT, TTS) | Sim | IA Generativa, aulas 01 a 07 (Desafio 1, RF04, RF06 e RF07) e aula 11 (Desafio 2, RF17) | `agente/modelo.py`, `acervo/`, `ingestao/audio.py`, `aplicacao/voz.py` | Chave do usuário; `gpt-6-luna` no agente (escolha medida com `python -m plataforma.agente.comparar`); `text-embedding-3-large` reduzido a 1536 dimensões, com trechos de 1200 caracteres e 200 de sobreposição (escolha medida com `python -m plataforma.acervo.avaliar`) |
+| Streamlit | Sim | IA Generativa, aula 13 (Desafio 2, RF20); Agentes, aula 06 (Desafio 1, Etapa 5) | `dashboard/` | Exigência da disciplina para o dashboard (RF07), sobre as mesmas views `gold`, só leitura: lê `/indicadores` da API com o token do painel, e o perfil é decidido pela API. A revisão da minuta (RF09) fica no painel |
+| Superset | Não | Dados, aulas 1 a 17 (Desafio 1, RF13; Desafio 2, RF17 e RF18) | — | O dashboard é em Streamlit, exigência da disciplina |
+| OCR (Tesseract) | Sim | IA Generativa, aulas 01 a 07 (Desafio 1, RF08) | `ingestao/ocr.py` | Lê localmente o PDF digitalizado e a imagem; o enunciado pede OCR, não cita o Tesseract |
+| n8n | Sim, no WhatsApp | Agentes, aulas 13 a 16 (Desafio 2, Etapa 1); daqui saem só o Webhook e o HTTP Request | `infra/n8n/` | Entrega as mensagens entre a Evolution e a API ([guia](../../infra/n8n/README.md)); a fila, a varredura e as regras seguem no arq e no código |
+| Apache Spark | Sim, como opção | Dados, aulas 9 a 17 (Desafio 2, RF25, que o pede como motor do Beam) | `camadas/spark.py`, `backend/Dockerfile.spark` | Refino bronze → silver num cluster simulado no Docker (um mestre e dois trabalhadores, profile `spark`), com `refinar CONJUNTO --motor spark`. O volume (cerca de 130 mil registros) não exige Spark: é escolha de tecnologia do projeto. A validação continua no contrato Pydantic, e o resultado é o mesmo do refino em Python, que segue o padrão (issue #96) |
+| Apache Hop | Sim, sob demanda | Dados, aulas 9 a 17 (Desafio 2, RF20, RF22 e RF23) | `infra/hop/` | Orquestra a carga (`infra/hop`, profile `hop`): coletar ou carregar, refinar no Spark e conferir, parando na etapa que falha. Só orquestra: a regra de dados fica nos comandos do backend, com teste, e por isso não há pipeline `.hpl`. Sem agendamento (issue #97) |
+| Apache Beam | Sim, sob demanda | Dados, aulas 9 a 17 (Desafio 2, RF25) | `beam/` | Agregação mensal dos atendimentos, de Parquet para Parquet, com DirectRunner e Spark (`beam/`, profile `beam`). É demonstração: o dashboard segue na `gold`, e a conferência com a view impede a regra de divergir. Usa o Spark 4.0.2 embutido no Beam, porque o 2.78 não conversa com o cluster 4.3 |
+| MongoDB, OpenMetadata | Não | Dados: MongoDB, aulas 1 a 8 (Desafio 1, RF07); OpenMetadata, aulas 9 a 17 (Desafio 2, RF27) | — | JSONB no Postgres cobre o semiestruturado; as camadas de dados são schemas do Postgres |
 
 As práticas do curso que o projeto segue, e onde elas aparecem:
 
@@ -174,10 +174,18 @@ As práticas do curso que o projeto segue, e onde elas aparecem:
 | Reenvio que não duplica | Agentes, aula 15 (Desafio 2, Etapa 1) | `aplicacao/solicitacoes.py`, `auditoria/idempotencia.py` |
 | Medição contra gabarito | IA Generativa, aulas 08 a 14 (Desafio 2, RF23); Agentes, aula 03 (Desafio 1, critério "Medição e falhas") | `dados/avaliacao/`, `agente/placar.py` |
 
-Estas não aparecem como conteúdo nos enunciados: FastAPI, SQLAlchemy e Alembic, Redis com arq,
-Next.js com MUI e Tailwind, Evolution API e Docker Compose. Podem ter sido vistas em aula, sobretudo
-no módulo Python para IA, que o enunciado do Final cita e de que o grupo não tem desafio: **não
-conferido**.
+Estas são escolha do grupo. Os enunciados dos desafios não as ensinam nem as pedem; se alguma foi
+vista em aula, sobretudo no módulo Python para IA, que o enunciado do Final cita e de que o grupo
+não tem desafio, está **não conferido**.
+
+| Ferramenta | O que os enunciados dizem | Onde está |
+|---|---|---|
+| FastAPI | Não citam | `api/` |
+| SQLAlchemy e Alembic | Agentes (Desafio 1, ambiente sugerido) pede o SQLAlchemy só como dependência do Agno; Alembic, não citam | `persistencia/`, `backend/migrations/` |
+| Redis com arq | Não citam | `worker.py` |
+| Next.js, MUI e Tailwind | Não citam | `frontend/` |
+| Evolution API | Agentes (Desafio 2) cita o WhatsApp como canal de origem, sem a ferramenta | `canais/whatsapp/` |
+| Docker Compose | Não citam | `compose.yaml`, `compose.producao.yaml` |
 
 ## 7. Cobertura dos requisitos
 

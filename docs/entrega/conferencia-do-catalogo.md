@@ -17,14 +17,13 @@ as frases entre aspas do catálogo, sem diferenciar acento, caixa e espaços. A 
 
 ## Estado do acervo em 2026-12-16
 
-47 dos 53 documentos do manifesto entram na busca. Ficam fora:
+50 dos 53 documentos do manifesto entram na busca. Ficam fora:
 
 | Documento | Motivo |
 |---|---|
 | MTPREV-DOC-10 (LC 810/2024) | A AL-MT devolve uma página de verificação em vez do PDF |
 | MTPREV-DOC-26 (Portaria 473/2026) | Recadastramento de 2026 encerrado; fora da busca de propósito |
 | MTPREV-DOC-28 (IN 04/2023) | Censo de 2023 encerrado; fora da busca de propósito |
-| MTPREV-DOC-32, 39 e 42 | PDF só imagem; entram na próxima indexação, com o OCR do acervo (#157) |
 
 Nenhum deles é citado pelo catálogo.
 
@@ -57,7 +56,7 @@ documentos. O que mudou na Carta:
 
 A coleta de 2026-12-16 parou no portal do governo, que respondeu "502 Bad Gateway"; a Carta
 conferida é a de 2026-12-15. Os documentos MTPREV-DOC-32, 39 e 42 passaram a entrar na busca, com
-o OCR do acervo: são 51 dos 53. O índice só reflete a coleta nova depois de `indexar`, que chama a
+o OCR do acervo. O índice só reflete a coleta nova depois de `indexar`, que chama a
 OpenAI.
 
 ## O que mudou junto
