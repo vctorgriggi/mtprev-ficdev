@@ -23,6 +23,14 @@ servicos:
       - Compulsória (75 anos) é aberta de ofício pelo MTPrev
       - Processo protocolado antes de 01/12/2026 se consulta no sistema anterior
     prazo: "120 dias corridos"
+    # O prompt manda seguir a ficha quando o acervo diz outro prazo: sem os casos aqui, os 120 dias
+    # da voluntária valiam para todos.
+    prazo_por_caso:
+      - "Aposentadoria voluntária do servidor civil: 120 dias corridos"
+      - "Reserva remunerada a pedido, do militar: 120 dias"
+      - "Aposentadoria especial de pessoa com deficiência (PcD): até 90 (noventa) dias"
+      - "Aposentadoria especial por exposição a agentes nocivos: aproximadamente 90 (noventa) dias"
+      - "Aposentadoria por incapacidade permanente: aproximadamente de 30 a 90 dias após todas as informações e documentos solicitados serem fornecidos para análise jurídica"
     canais: [Portal do Segurado, Presencial, Telefone e WhatsApp (65) 3363-5300, E-mail atendimento@mtprev.mt.gov.br]
     documentos_acervo: [MTPREV-DOC-02, MTPREV-DOC-01, MTPREV-DOC-15, MTPREV-DOC-49, MTPREV-DOC-52]
     urls:

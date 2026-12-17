@@ -17,6 +17,10 @@ class ServicoCatalogo(BaseModel):
     documentos: list[str]
     como_pedir: list[str]
     prazo: str | None = Field(description="Como a fonte escreve; None se não localizado")
+    prazo_por_caso: list[str] = Field(
+        default_factory=list,
+        description="Prazo de cada caso que a Carta trata em ficha própria, como ela escreve",
+    )
     canais: list[str]
     documentos_acervo: list[str] = Field(default_factory=list)
     urls: list[HttpUrl] = Field(min_length=1)

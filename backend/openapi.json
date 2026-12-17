@@ -6045,6 +6045,14 @@
             "title": "Prazo",
             "description": "Como a fonte escreve; None se não localizado"
           },
+          "prazo_por_caso": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Prazo Por Caso",
+            "description": "Prazo de cada caso que a Carta trata em ficha própria, como ela escreve"
+          },
           "canais": {
             "items": {
               "type": "string"

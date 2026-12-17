@@ -33,3 +33,12 @@ def test_ficha_leva_ao_modelo_as_divergencias_conhecidas() -> None:
         assert "Divergências entre fontes oficiais" in ficha.texto
         for divergencia in servico.divergencias:
             assert f"- {divergencia}" in ficha.texto
+
+
+def test_ficha_da_aposentadoria_da_o_prazo_de_cada_caso() -> None:
+    # Só com os 120 dias da voluntária, o chatbot deu esse prazo à pessoa com deficiência.
+    ficha = consultar_servico(CodigoServico.MTP01)
+    assert ficha is not None
+    assert "Prazo: 120 dias corridos" in ficha.texto
+    pcd = "- Aposentadoria especial de pessoa com deficiência (PcD): até 90 (noventa) dias"
+    assert pcd in ficha.texto

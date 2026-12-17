@@ -110,8 +110,8 @@ falhar, siga com o pedido digitado.
   ([plano do produto](../planejamento/plano-do-produto.md#ferramentas-do-curso-o-que-entra)).
 - O custo de IA é baixo: cerca de US$ 0,0012 por pergunta e US$ 0,0019 por pedido
   ([relatório, Custos](relatorio-tecnico.md#4-custos)).
-- O que ainda não está pronto fica dito: o chatbot às vezes se abstém quando poderia responder, pode
-  confundir prazos de benefícios parecidos, e acessibilidade não tem teste automático
+- O que ainda não está pronto fica dito: o chatbot às vezes se abstém quando poderia responder, e
+  acessibilidade não tem teste automático
   ([matriz, Lacunas](matriz-de-testes.md#lacunas)).
 
 ## Plano B
