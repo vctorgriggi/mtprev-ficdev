@@ -82,7 +82,7 @@ uma pergunta falada: o worker o transcreve, repete o que entendeu e responde. N�
 procura pedido pelo número. Depois da entrega, quem consultou o pedido pelo WhatsApp recebe um
 aviso com o link do site ([contrato](contratos/whatsapp.md)).
 
-**Relatório gerencial.** O `analista_gestao` gera o relatório com um recorte. A API calcula os 5
+**Relatório gerencial.** O `analista_gestao` gera o relatório com um recorte. A API calcula os 10
 quadros na `gold`, congela-os no relatório e o modelo redige só a partir deles, sem ferramentas.
 A barreira dos números (`relatorios/verificacao.py`) recusa número sem origem nos quadros, com
 uma segunda chance; recusada de novo, nada é gravado. O analista edita, regera, aprova, reprova ou
