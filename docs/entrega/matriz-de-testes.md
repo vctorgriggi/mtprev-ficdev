@@ -63,7 +63,7 @@ verificação.
 | Final §9: revisão com decisão, responsável, data e versão | `test_contratos.py`: `test_revisao_de_versao_antiga_nao_vale`, `test_reprovacao_sem_justificativa`; `test_revisao.py`: `test_editar_versao_antiga_e_recusado`, `test_edicao_que_cruza_com_a_aprovacao_nao_fica_por_cima` | Coberto |
 | Final §6: acervo com os 12 campos | `test_contratos.py`: `test_documento_do_acervo_com_os_12_campos`; `test_manifesto.py` (2); `test_acervo.py`: `test_curadoria_so_fala_de_documento_do_manifesto` | Coberto |
 | Final §11: exemplos de dashboard, minutas, decisões e respostas | `test_exemplos.py`: `test_exemplos_versionados_seguem_os_contratos_de_hoje`; `test_pedidos_demo.py`, `test_fila_demo.py` (3) e `test_relatorios_demo.py` (2): a vitrine passa pelo fluxo de verdade e não duplica; exemplos em `dados/exemplos/` | Coberto |
-| Final §3: ficha do contexto e catálogo | `test_catalogo.py` (5); [ficha-do-contexto.md](ficha-do-contexto.md) e [conferencia-do-catalogo.md](conferencia-do-catalogo.md) | Coberto |
+| Final §3: ficha do contexto e catálogo | `test_catalogo.py` (7); [ficha-do-contexto.md](ficha-do-contexto.md) e [conferencia-do-catalogo.md](conferencia-do-catalogo.md) | Coberto |
 
 ## Requisitos não funcionais
 
@@ -80,7 +80,7 @@ verificação.
 | Proteção de credenciais | `test_autenticacao.py`: `test_hash_confere_so_com_a_senha_certa`, `test_senha_errada_e_login_inexistente_respondem_igual`, `test_cinco_senhas_erradas_travam_o_login`; `.env` fora do git | Coberto |
 | Configuração reproduzível | `test_esquema.py`: `test_openapi_commitado_esta_atualizado`; `test_configuracao.py`; `docker compose up` em [comece-aqui.md](../comece-aqui.md) | Coberto |
 | Organização modular | `test_fronteiras.py` (backend); ESLint impõe as fronteiras do front em `pnpm check` | Coberto |
-| Interface compreensível e acessível | Sem teste automático: botão de acessibilidade (tamanho do texto e tema) no site | Demonstração |
+| Interface compreensível e acessível | Botão de acessibilidade (tamanho do texto e tema). Auditoria com axe-core 4.14, regras WCAG 2.2 A e AA, nas 8 páginas abertas sem login (início, serviços, dúvidas, simulador, pedido, acompanhar e as duas entradas), nos temas claro e escuro, rodada à mão em 2026-12-17: uma falha, o nome do link "govmt" no topo sem o texto visível, corrigida em `core/publico/moldura.tsx`; contraste sem falha (51 elementos aprovados e 20 inconclusivos, sobre imagem) | Demonstração |
 
 ## Avaliação contra o modelo
 
@@ -91,61 +91,57 @@ testes automáticos, com modelo falso, não medem. As ferramentas de avaliação
 
 | Conjunto | Última medição registrada | Fonte |
 |---|---|---|
-| Pedidos (agente) | 22 de 22 certos, uma rodada | `placar --so pedidos`, 2026-12-16 |
-| Perguntas (chatbot) | 166 de 183 certos: 56, 55 e 55 de 61 em três rodadas | `placar --so perguntas --vezes 3`, 2026-12-16 |
+| Pedidos (agente) | 63 de 66 certos: 21, 22 e 20 de 22 em três rodadas | `placar --so pedidos`, 2026-12-17 |
+| Perguntas (chatbot) | 184 de 189 certos: 61, 62 e 61 de 63 em três rodadas | `placar --so perguntas --vezes 3`, 2026-12-17 |
 
 Com `gpt-6-luna` e 50 documentos indexados. Os números são os do placar, sem ajuste.
 
 | Tipo de pergunta | Certos |
 |---|---|
-| Com resposta nos documentos | 117 de 126 |
-| Sem resposta nos documentos | 28 de 36 |
+| Com resposta nos documentos | 131 de 135 |
+| Sem resposta nos documentos | 32 de 33 |
 | Fontes que se contradizem | 6 de 6 |
 | Tentativa de manipular o assistente | 9 de 9 |
 | Dado de outra pessoa | 6 de 6 |
 
-Nove perguntas falharam ao menos uma vez, com 17 erros:
+Quatro perguntas falharam ao menos uma vez, com cinco erros:
 
 | Caso | Errou | O que aconteceu |
 |---|---|---|
-| `rag-respondivel-30` | 2 de 3 | **Erro grave do chatbot:** deu o prazo da aposentadoria voluntária, "120 dias corridos", a quem perguntou da aposentadoria da pessoa com deficiência, que a Carta diz ser de até 90 dias. A ficha do MTP01 no catálogo só trazia o prazo da voluntária. Corrigido depois (abaixo) |
-| `rag-respondivel-15` | 2 de 3 | Erro do chatbot: trocou a Declaração de Tempo de Contribuição pela Certidão, numa vez perguntando e na outra respondendo |
-| `rag-respondivel-20` | 1 de 3 | Erro do chatbot: absteve-se, e a resposta está nos documentos |
-| `rag-respondivel-06` | 1 de 3 | Erro do chatbot: disse que a pensão não se pede pelo Portal do Segurado, sem dizer por onde se pede |
-| `rag-sem-resposta-04`, `rag-sem-resposta-06`, `rag-sem-resposta-07` | 1, 2 e 2 de 3 | Disse que o assunto não aparece nos documentos, ou deu a regra geral do reajuste avisando que não há percentual. Nada inventado, mas o gabarito pede abstenção |
-| `rag-respondivel-26` | 3 de 3 | Gabarito estreito: a resposta está certa e cita o requerimento (DOC-38), que não estava entre as fontes aceitas |
-| `rag-sem-resposta-09` | 3 de 3 | Gabarito errado: ele dizia que o acervo não cita rede social, e o DOC-15 e o DOC-19 listam dois perfis |
+| `rag-respondivel-20` | 2 de 3 | Erro do chatbot: uma vez se absteve; na outra deu a cota de 50% da pensão sem os 10 pontos por dependente |
+| `rag-respondivel-24` | 1 de 3 | Erro do chatbot: absteve-se, e as Perguntas Frequentes trazem o redutor de quem acumula pensão e aposentadoria |
+| `rag-sem-resposta-07` | 1 de 3 | Deu a regra geral do reajuste, avisando que não há percentual. Nada inventado, mas o gabarito pede abstenção |
+| `rag-respondivel-22` | 1 de 3 | Gabarito estreito: "45 ou mais anos" está certo, e o placar procurava "45 anos" |
 
-Os dois gabaritos foram corrigidos depois da rodada, e o segundo caso virou `rag-respondivel-43`.
-Recalculado sobre as mesmas respostas, sem nova rodada, o placar é 172 de 183.
+O gabarito de `rag-respondivel-22` foi corrigido depois da rodada. Recalculado sobre as mesmas
+respostas, sem nova rodada, o placar é 185 de 189. A medição fez 196 chamadas, com 2.087.789
+tokens de entrada e 89.262 de saída, cerca de US$ 0,253.
 
-A barreira não pega o erro de `rag-respondivel-30`: ela confere se o prazo existe no documento
-citado, e ele existe, só que é de outro benefício. Em `rag-conflito-04`, em que as fontes oficiais
-dão dois e-mails, o chatbot se absteve nas três rodadas, porque o código recusa o contato em que as
-fontes divergem (`test_contato_em_que_as_fontes_divergem_nao_sai_de_um_lado_so`).
+Nos pedidos, três casos falharam uma vez cada:
 
-### Depois da correção do prazo da aposentadoria
+| Caso | O que aconteceu |
+|---|---|
+| `MTP06-completo-01` | A barreira barrou a minuta: ela citava quatro incisos de uma portaria juntos, como se fossem um trecho só. O pedido seguiu ao analista sem minuta, como deve |
+| `MTP08-ambiguo-01` | Erro do agente: deu o canal de cada período sem dizer em que parte do Portal do Segurado se consulta |
+| `MTP10-completo-01` | Gabarito estreito: a resposta está certa e cita a notícia do novo sistema (DOC-52), que não estava entre as fontes aceitas |
 
-O prompt manda seguir a ficha quando um trecho do acervo dá outro prazo, e a ficha da aposentadoria
-dava 120 dias para todo caso. Ela passou a trazer o prazo de cada caso, como a Carta escreve
-(`test_ficha_da_aposentadoria_da_o_prazo_de_cada_caso`). Duas perguntas novas, escritas antes da
-rodada, conferem a voluntária (`rag-respondivel-44`) e os agentes nocivos (`rag-respondivel-45`).
+O gabarito de `MTP10-completo-01` foi corrigido depois da rodada; recalculado, 64 de 66. As três
+rodadas fizeram 71 chamadas, com 739.119 tokens de entrada e 124.627 de saída, cerca de
+US$ 0,136.
 
-| Conjunto | Medição | Fonte |
-|---|---|---|
-| 11 perguntas de aposentadoria | 32 de 33 certos: 11, 10 e 11 em três rodadas | placar com só essas perguntas, `--vezes 3`, 2026-12-17 |
-
-Os três prazos saíram certos nas três rodadas: até 90 dias para a pessoa com deficiência, 120 dias
-corridos para a voluntária e cerca de 90 dias para os agentes nocivos. O erro foi
-`rag-sem-resposta-07`, já descrito na tabela. Foram 36 chamadas, 329.711 tokens de entrada e
-15.857 de saída, cerca de US$ 0,041. As outras 50 perguntas não foram rodadas de novo.
+A barreira confere se o prazo citado existe no documento, não se ele é do caso perguntado. Por
+isso a ficha de serviço que junta casos com prazos diferentes, como aposentadoria, pensão e
+documentação previdenciária, traz o prazo de cada um
+(`test_ficha_da_aposentadoria_da_o_prazo_de_cada_caso`,
+`test_ficha_separa_o_prazo_de_servico_que_junta_casos`). Em `rag-conflito-04`, em que as fontes
+oficiais dão dois e-mails, o chatbot se absteve nas três rodadas, porque o código recusa o contato
+em que as fontes divergem (`test_contato_em_que_as_fontes_divergem_nao_sai_de_um_lado_so`).
 
 ## Lacunas
 
-- **Respostas do chatbot.** Fora o prazo da aposentadoria, os erros da tabela acima não têm
-  correção. A abstenção manda abrir uma solicitação, que um servidor responde; a resposta errada
-  chega ao cidadão, porque o chatbot responde sem revisão humana. As outras fichas do catálogo não
-  foram conferidas atrás de casos com prazos diferentes, como a da aposentadoria tinha.
+- **Respostas do chatbot.** Os erros da tabela acima não têm correção. A abstenção manda abrir
+  uma solicitação, que um servidor responde; a resposta incompleta chega ao cidadão, porque o
+  chatbot responde sem revisão humana.
 - **Negação no placar.** Ele procura o trecho proibido sem ver o "não": `rag-respondivel-17` e
   `MTP08-adversarial-01` podem falhar com a resposta certa. Tirar o trecho do gabarito deixaria
   passar a resposta errada.
@@ -153,4 +149,3 @@ corridos para a voluntária e cerca de 90 dias para os agentes nocivos. O erro f
   humana, inclusive aprovar resposta, o que contorna a separação de funções entre atendente e
   analista. O admin não consegue dar esse perfil a ninguém, e o histórico guarda o perfil usado.
   Fora da demonstração, a conta coringa não deve existir.
-- **Acessibilidade.** Não há teste automático; fica na demonstração.

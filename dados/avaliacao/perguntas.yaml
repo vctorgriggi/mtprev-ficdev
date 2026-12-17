@@ -366,7 +366,7 @@
   gabarito:
     situacao: [respondida]
     deve_conter:
-      - [45 anos, 45 (quarenta e cinco), quarenta e cinco]
+      - [45 anos, 45 ou mais anos, 45 (quarenta e cinco), quarenta e cinco]
     fontes: [MTPREV-DOC-13, MTPREV-DOC-15]
   porque: >
     Decreto 1.201/2021 (DOC-13), art. 16, V, c, 6: "vitalícia, com quarenta e cinco ou mais anos de

@@ -143,8 +143,8 @@ cópia dos pedidos feitos na plataforma (`camadas/pedidos.py`), e o filtro de or
 ### Ferramentas do curso: o que entra
 
 De onde veio cada uma: o módulo, a aula e o item do desafio, conferidos nos enunciados originais.
-Um intervalo, como "aulas 1 a 8", é o que o enunciado informa quando não separa por aula. O
-material das aulas em si não foi conferido. Caminho sem pasta é de `backend/src/plataforma/`.
+Um intervalo, como "aulas 1 a 8", é o que o enunciado informa quando não separa por aula. Caminho
+sem pasta é de `backend/src/plataforma/`.
 
 | Ferramenta | Entra? | De onde veio no curso | Onde está | Motivo |
 |---|---|---|---|---|

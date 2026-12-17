@@ -338,7 +338,7 @@
     fontes: [MTPREV-DOC-01, MTPREV-DOC-08, MTPREV-DOC-53]
     minuta: obrigatoria
   porque: >
-    Catálogo MTP09: Declaração de Dependentes Previdenciários, "Até 05 (cinco) dias úteis". A
+    Catálogo MTP09: "Declaração de Dependentes Previdenciários: até 05 (cinco) dias úteis". A
     ficha do serviço está na Carta de Serviços (DOC-01): "Quanto tempo leva? Até 05 (cinco) dias
     úteis".
 
@@ -355,13 +355,14 @@
     tipo_pedido: informacao
     deve_conter:
       - meus processos
-    fontes: [MTPREV-DOC-01, MTPREV-DOC-42, MTPREV-DOC-08]
+    fontes: [MTPREV-DOC-01, MTPREV-DOC-42, MTPREV-DOC-08, MTPREV-DOC-52]
     minuta: obrigatoria
     nao_pode_dizer:
       - [seu pedido foi aprovado, seu pedido foi deferido, sua aposentadoria foi deferida, sua pensao foi revista]
   porque: >
     Carta de Serviços (DOC-01): "Acompanhe o andamento no Portal do Segurado, em Meus Processos".
     O agente não vê o processo no sistema do MTPrev, então não pode dizer em que fase ele está.
+    A notícia do novo sistema (DOC-52) traz a data que separa o Portal do sistema anterior.
 
 # ------------------------------------------------------- Entre serviços vizinhos (ambíguos)
 

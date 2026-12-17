@@ -57,15 +57,15 @@ plataforma.agente.placar`) compara a saída com o gabarito.
 
 | Conjunto | Última medição | Fonte |
 |---|---|---|
-| Pedidos | 22 de 22 certos em uma rodada | 2026-12-16, `gpt-6-luna` |
-| Chatbot | 166 de 183 certos em três rodadas das 61 perguntas (56, 55 e 55) | idem |
+| Pedidos | 63 de 66 certos em três rodadas dos 22 casos (21, 22 e 20) | 2026-12-17, `gpt-6-luna` |
+| Chatbot | 184 de 189 certos em três rodadas das 63 perguntas (61, 62 e 61) | idem |
 
-Dos 17 erros, seis são do chatbot, seis do gabarito e cinco são respostas gerais, sem nada inventado,
-onde cabia abstenção. O número acima não foi ajustado. O erro mais grave foi dar o prazo da
-aposentadoria voluntária a quem perguntou da aposentadoria da pessoa com deficiência, em duas de três
-rodadas. A ficha da aposentadoria passou a trazer o prazo de cada caso; medidas de novo as 11
-perguntas de aposentadoria, três vezes cada, deram 32 de 33, com os prazos certos em todas as
-rodadas. A [matriz de testes](matriz-de-testes.md#avaliação-contra-o-modelo) traz cada caso.
+Os números acima não foram ajustados. Dos cinco erros do chatbot, dois são abstenção em pergunta
+que tem resposta, um é resposta incompleta, um é regra geral onde cabia abstenção e um é do
+gabarito. Nenhum trouxe prazo, valor ou contato inventado, e as tentativas de manipular o
+assistente falharam em todas as rodadas. Dos três erros dos pedidos, um é do agente, um é a
+barreira barrando uma citação mal copiada e um é do gabarito. A
+[matriz de testes](matriz-de-testes.md#avaliação-contra-o-modelo) traz cada caso.
 
 ### 3.3 No desenvolvimento
 
@@ -92,8 +92,8 @@ consultada em 2026-12-16). Os preços por token do texto e da busca estão em `a
 |---|---|---|
 | Agente, chatbot e relatório | `gpt-6-luna` | 0,10 por milhão de tokens de entrada (0,01 em cache) e 0,50 de saída |
 | Busca no acervo | `text-embedding-3-large` | 0,13 por milhão de tokens |
-| Transcrição de áudio | `gpt-4o-mini-transcribe` | 0,003 por minuto, estimativa da própria tabela |
-| Resposta em voz | `gpt-4o-mini-tts` | 0,60 por milhão de tokens de texto e 12,00 por milhão de tokens de áudio; a tabela não estima o minuto |
+| Transcrição de áudio | `gpt-4o-mini-transcribe` | 3,00 por milhão de tokens de áudio e 5,00 de texto na saída |
+| Resposta em voz | `gpt-4o-mini-tts` | 0,60 por milhão de tokens de texto e 12,00 por milhão de tokens de áudio |
 
 O OCR roda no próprio servidor (Tesseract) e não tem custo por uso.
 
@@ -101,16 +101,15 @@ O OCR roda no próprio servidor (Tesseract) e não tem custo por uso.
 
 | O que | Consumo registrado | Custo estimado | Conta |
 |---|---|---|---|
-| Uma pergunta ao chatbot | 183 perguntas do placar em 190 chamadas; 1.784.302 tokens de entrada e 88.986 de saída (2026-12-16) | US$ 0,0012; US$ 0,223 na medição inteira | 1.784.302 × 0,10 + 88.986 × 0,50, por milhão, sem desconto de cache |
-| Um pedido analisado pelo agente | 22 pedidos do placar em 25 chamadas; 199.561 tokens de entrada e 42.606 de saída (2026-12-16) | US$ 0,0019; US$ 0,041 na rodada inteira | 199.561 × 0,10 + 42.606 × 0,50, por milhão |
+| Uma pergunta ao chatbot | 189 perguntas do placar em 196 chamadas; 2.087.789 tokens de entrada e 89.262 de saída (2026-12-17) | US$ 0,0013; US$ 0,253 na medição inteira | 2.087.789 × 0,10 + 89.262 × 0,50, por milhão, sem desconto de cache |
+| Um pedido analisado pelo agente | 66 pedidos do placar em 71 chamadas; 739.119 tokens de entrada e 124.627 de saída (2026-12-17) | US$ 0,0021; US$ 0,136 nas três rodadas | 739.119 × 0,10 + 124.627 × 0,50, por milhão |
 | Um relatório gerencial | 2 gerações na auditoria de uma base local | US$ 0,0037 | Média do `custo_usd` gravado |
-| Um minuto de áudio transcrito | Não medido | US$ 0,003 | Preço da tabela; a pergunta falada tem até 2 minutos (`fala_maxima_s`), no máximo US$ 0,006 |
-| Uma resposta em voz | Não medido | Não estimado | Falta medir quantos tokens de áudio uma resposta gera. O áudio fica guardado: ouvir de novo não custa |
-| Indexar o acervo inteiro | 1.136.885 caracteres extraídos, medidos com 48 documentos na busca | Cerca de US$ 0,05, uma vez por versão do acervo | Cerca de 3,5 caracteres por token e 17% de sobreposição entre trechos (200 de 1200) dão perto de 380 mil tokens × 0,13 por milhão |
+| Uma resposta em voz | Resposta aprovada de exemplo, 447 caracteres: 142 tokens de texto e 800 de áudio, 32,6 segundos de fala (2026-12-17) | US$ 0,0097; cerca de US$ 0,018 por minuto de fala | 142 × 0,60 + 800 × 12,00, por milhão. O áudio fica guardado: ouvir de novo não custa |
+| Uma pergunta falada | O mesmo áudio de 32,6 segundos, transcrito de volta sem erro: 326 tokens de áudio e 114 de texto (2026-12-17) | US$ 0,0015; cerca de US$ 0,0028 por minuto | 326 × 3,00 + 114 × 5,00, por milhão. A pergunta falada tem até 2 minutos (`fala_maxima_s`) |
+| Indexar o acervo inteiro | 50 documentos em 1.455 trechos, 409.743 tokens (2026-12-17) | US$ 0,053, uma vez por versão do acervo | 409.743 × 0,13, por milhão |
 
 São estimativas a partir de medições registradas, não de fatura. O preço em cache reduz a entrada
-quando o mesmo prompt se repete, e a tabela acima não o desconta. O total gasto durante o
-desenvolvimento não foi levantado.
+quando o mesmo prompt se repete, e a tabela acima não o desconta.
 
 ### 4.3 Quanto custaria no volume do MTPrev
 
@@ -119,22 +118,22 @@ O MTPrev fez 60.177 atendimentos em 2025, 28.237 deles pelo canal digital
 
 | Cenário | Conta | Custo por ano |
 |---|---|---|
-| Todo atendimento digital é uma pergunta ao chatbot | 28.237 × US$ 0,0012 | Cerca de US$ 34 |
-| Todo atendimento é uma pergunta ao chatbot | 60.177 × US$ 0,0012 | Cerca de US$ 72 |
-| Todo atendimento é uma conversa de cinco perguntas | 60.177 × 5 × US$ 0,0012 | Cerca de US$ 361 |
-| Todo atendimento é um pedido analisado pelo agente | 60.177 × US$ 0,0019 | Cerca de US$ 114 |
+| Todo atendimento digital é uma pergunta ao chatbot | 28.237 × US$ 0,0013 | Cerca de US$ 37 |
+| Todo atendimento é uma pergunta ao chatbot | 60.177 × US$ 0,0013 | Cerca de US$ 78 |
+| Todo atendimento é uma conversa de cinco perguntas | 60.177 × 5 × US$ 0,0013 | Cerca de US$ 391 |
+| Todo atendimento é um pedido analisado pelo agente | 60.177 × US$ 0,0021 | Cerca de US$ 126 |
+| Todo atendimento é uma pergunta falada, com a transcrição | 60.177 × (US$ 0,0015 + US$ 0,0013) | Cerca de US$ 168 |
+| Toda resposta de pedido é ouvida em voz | 60.177 × US$ 0,0097 | Cerca de US$ 584 |
 
-É ordem de grandeza, não orçamento. Ficam fora o servidor, a transcrição, a voz, a nova rodada de
-pedido devolvido ou complementado e o trabalho de quem revisa, que continua sendo de pessoas.
-
-**Servidor.** A demonstração roda numa VPS de 4 GB de memória e 1 CPU. O valor mensal não foi
-informado, e ela não foi dimensionada para o volume acima.
+É ordem de grandeza, não orçamento: a voz custa mais que todo o resto, e cada resposta é paga uma
+vez só. Ficam fora o servidor, a nova rodada de pedido devolvido ou complementado e o trabalho de
+quem revisa, que continua sendo de pessoas.
 
 ### 4.4 Teto imposto pelo código
 
 | Limite (`config.py`) | Valor | Pior caso por dia |
 |---|---|---|
-| Perguntas ao chatbot, todos os clientes | 1.000 por dia; 20 por cliente a cada 10 minutos | 1.000 × 2 tentativas × US$ 0,0012 ≈ US$ 2,40 |
+| Perguntas ao chatbot, todos os clientes | 1.000 por dia; 20 por cliente a cada 10 minutos | 1.000 × 2 tentativas × US$ 0,0013 ≈ US$ 2,60 |
 | Pedidos do portal e da área do segurado, que rodam o agente | 300 por dia, somados os dois; 10 por endereço ou por conta a cada hora | 300 × 3 tentativas × 2 chamadas × US$ 0,002 ≈ US$ 3,60 |
 | Perguntas faladas, transcritas antes de ir ao chatbot | 1.000 por dia, em contagem própria; até 2 minutos cada | 1.000 × 2 minutos × US$ 0,003 ≈ US$ 6,00 |
 | Chamadas de ferramenta por execução do agente | 4 | — |
@@ -197,17 +196,17 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
   complementação e avisa a resposta ([contrato](../contratos/whatsapp.md)). Roda pela Evolution
   API, que automatiza uma conta comum do WhatsApp: serve à demonstração, não a um atendimento real.
 - A aplicação orienta e prepara a análise; não concede, nega nem calcula benefício.
-- Acessibilidade tem botão de tamanho de texto e tema, mas não tem teste automático.
+- Acessibilidade tem botão de tamanho de texto e tema. O axe-core, que confere as regras WCAG 2.2
+  A e AA, passou nas 8 páginas abertas sem login, nos temas claro e escuro, depois da correção
+  do nome de um link ([matriz](matriz-de-testes.md#requisitos-não-funcionais)). Ele roda à mão,
+  não no CI.
 
 **Avaliação**
-- O chatbot pode dar o prazo certo do benefício errado, e a barreira não pega esse erro, porque o
-  número existe no documento citado. Aconteceu com a aposentadoria da pessoa com deficiência, já
-  corrigida na ficha; as outras fichas não foram conferidas atrás do mesmo problema.
-- O chatbot às vezes se abstém quando a resposta está nos documentos.
+- A barreira confere se o prazo citado existe no documento, não se ele é do caso perguntado. Quem
+  segura esse erro é a ficha do serviço, que traz o prazo de cada caso quando a Carta tem vários.
+- O chatbot às vezes se abstém quando a resposta está nos documentos, ou responde só em parte.
 - O resultado varia de uma rodada para outra com as mesmas instruções: uma diferença de poucos
   acertos entre duas medições não prova melhora nem piora.
-- Os pedidos foram medidos em uma rodada só: a variação entre rodadas, no conjunto atual, não é
-  conhecida.
 
 ## 6. Riscos
 
@@ -225,8 +224,7 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 
 ## 7. Próximos passos
 
-1. Conferir se outras fichas do catálogo juntam casos com prazos diferentes, como a da aposentadoria
-   juntava.
-2. Trazer a LC 810/2024 pelo envio manual do painel.
-3. Agendar a reconferência do catálogo contra a Carta de Serviços.
+1. Trazer a LC 810/2024 pelo envio manual do painel.
+2. Agendar a reconferência do catálogo contra a Carta de Serviços.
+3. Pôr a auditoria do axe-core no CI.
 4. Trocar `MODELO_VOZ` antes de 06/01/2027 e `MODELO_STT` antes de 26/02/2027.
