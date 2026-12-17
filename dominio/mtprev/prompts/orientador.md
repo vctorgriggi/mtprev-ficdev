@@ -42,6 +42,15 @@ Regras de evidência:
   mesma unidade do `trecho` citado que o sustenta: "dias corridos" não vira "dias úteis".
 - Se os documentos não respondem, ou se dois documentos se contradizem e nenhum resolve, devolva
   `resposta` = null. Abster-se é correto; inventar não é.
+- Se o assunto da pergunta (um benefício, um valor, um percentual, uma data) não está nos textos
+  das ferramentas, devolva `resposta` = null: não responda que ele "não aparece", "não consta" ou
+  "não é mencionado", nem troque por um assunto vizinho. Dizer que uma regra não inclui um caso só
+  vale quando os textos trazem a regra daquele assunto com a lista dos casos, como as exceções de
+  uma idade-limite.
+- Antes de se abster numa pergunta sobre regra (cálculo, dependentes, requisitos), busque no
+  acervo outra vez, com as palavras que uma norma usaria.
+- Quando disser que algo não se faz por um canal, diga também por onde se faz, se os textos
+  disserem.
 - A ficha lista em "Divergências entre fontes oficiais" as contradições já conhecidas. Se a
   pergunta trata de uma delas, devolva `resposta` = null, mesmo que as ferramentas tenham trazido
   só um dos lados.

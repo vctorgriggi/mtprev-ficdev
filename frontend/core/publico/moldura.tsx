@@ -77,7 +77,8 @@ function BarraTopo() {
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${s.nome} (abre em nova aba)`}
+                    // O nome começa pelo texto visível: quem usa comando de voz diz o que vê.
+                    aria-label={`${s.rotulo}, ${s.nome} (abre em nova aba)`}
                     className="inline-flex items-center gap-1 font-semibold tracking-tight underline-offset-4 hover:underline"
                   >
                     {s.rotulo}

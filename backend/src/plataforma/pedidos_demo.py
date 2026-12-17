@@ -380,7 +380,7 @@ CASOS = [
                 fontes=[
                     (
                         "MTPREV-DOC-01",
-                        'Declaração de Dependentes Previdenciários, "Até 05 (cinco) dias úteis"',
+                        "Declaração de Dependentes Previdenciários: até 05 (cinco) dias úteis",
                     )
                 ],
                 minuta=None,
@@ -393,7 +393,7 @@ CASOS = [
                 fontes=[
                     (
                         "MTPREV-DOC-01",
-                        'Declaração de Dependentes Previdenciários, "Até 05 (cinco) dias úteis"',
+                        "Declaração de Dependentes Previdenciários: até 05 (cinco) dias úteis",
                     )
                 ],
                 minuta=(

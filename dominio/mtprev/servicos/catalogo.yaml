@@ -71,6 +71,9 @@ servicos:
       - A Carta tem checklist por tipo de requerente (cônjuge, companheiro, filho, pai ou mãe, irmão)
       - Desde 01/12/2026 a pensão está temporariamente indisponível no Portal do Segurado; o pedido vai por e-mail ou é presencial
     prazo: "Até 30 dias corridos"
+    prazo_por_caso:
+      - "Pensão por morte: até 30 dias corridos"
+      - "Reversão de cota de pensão por morte: aproximadamente de 30 a 60 dias"
     canais: [E-mail gpa@mtprev.mt.gov.br, Presencial com agendamento, App MT Cidadão]
     documentos_acervo: [MTPREV-DOC-03, MTPREV-DOC-35, MTPREV-DOC-12, MTPREV-DOC-13, MTPREV-DOC-15, MTPREV-DOC-52]
     urls:
@@ -119,6 +122,7 @@ servicos:
     como_pedir:
       - Portal do Segurado > Novo Pedido > Outros Serviços
       - App MT Cidadão ou presencial
+      - A Declaração de Tempo de Contribuição para o INSS não é a CTC; ela é pedida à SEPLAG e está no serviço MTP09, Documentação previdenciária
     prazo: "Até 30 dias corridos (ex-servidor); 60 dias corridos (aposentados); de 15 a 30 dias (2ª via)"
     canais: [Portal do Segurado, App MT Cidadão, Presencial]
     documentos_acervo: [MTPREV-DOC-04, MTPREV-DOC-01, MTPREV-DOC-52]
@@ -190,14 +194,19 @@ servicos:
     quem_pode: Varia por documento
     documentos: []
     como_pedir:
-      - Declaração de Dependentes Previdenciários, "Até 05 (cinco) dias úteis"
-      - Declaração de Tempo de Contribuição Intra-Regime (DTCI), "De 15 a 30 dias"
+      - Declaração de Dependentes Previdenciários
+      - Declaração de Tempo de Contribuição Intra-Regime (DTCI)
       # Reconferido em 2026-12-16: a ficha saiu da Carta do MTPrev e passou à SEPLAG em 2026-12-11,
       # com o mesmo prazo; o acervo, que é do MTPrev, já não a traz.
-      - Declaração de Tempo de Contribuição para o INSS, desde 11/12/2026 pedida à SEPLAG, em "60 dias corridos"
+      - Declaração de Tempo de Contribuição para o INSS, desde 11/12/2026 pedida à SEPLAG
       - Certidão de Vínculo Previdenciário, emissão online pela SEPLAG
       - Cópia de processo e juntada de documentos, por e-mail ou presencial
     prazo: null
+    prazo_por_caso:
+      - "Declaração de Dependentes Previdenciários: até 05 (cinco) dias úteis"
+      - "Declaração de Tempo de Contribuição Intra-Regime (DTCI): de 15 a 30 dias"
+      - "Declaração de Tempo de Contribuição para o INSS: 60 dias corridos"
+      - "Cópia de processo e juntada de documentos: 5 dias úteis para os processos que estejam arquivados no MTPrev"
     canais: [Portal do Segurado, E-mail, Presencial]
     documentos_acervo: [MTPREV-DOC-01, MTPREV-DOC-53]
     urls:
