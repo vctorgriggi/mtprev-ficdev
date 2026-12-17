@@ -68,6 +68,11 @@ docker compose exec api python -m plataforma.acervo indexar
 docker compose exec api python -m plataforma.acervo situacao   # confere o que entrou
 ```
 
+O `situacao` mostra 50 documentos indexados e 3 pendentes. Dois saem da busca de propósito, por
+estarem vencidos. O terceiro, a Lei Complementar 202/2004, fica no site da SEFAZ, que costuma
+recusar a coleta automática: baixe o arquivo no navegador e envie pelo painel, em Acervo →
+Atualizar → Enviar arquivo baixado. O chatbot funciona sem ele.
+
 **5. Encher a demonstração (opcional).** Os dois primeiros chamam a OpenAI. Os dois últimos são de
 graça e trazem o dado público real do dashboard.
 
