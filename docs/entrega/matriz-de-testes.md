@@ -22,12 +22,12 @@ modelo é substituído por um falso que devolve a proposta do teste.
 
 ## Evidência da rodada
 
-Rodada de 2026-12-16, com a `develop` em `552404f`; a do site e painel, no GitHub Actions:
+Rodada de 2026-12-16; a do site e painel, no GitHub Actions:
 
 | Parte | Comando | Resultado |
 |---|---|---|
-| API e worker | `ruff check . && mypy src tests && pytest -q` | ruff e mypy sem problemas; 582 testes passaram |
-| Dashboard | `ruff check . && mypy . && pytest -q` | ruff e mypy sem problemas; 26 testes passaram |
+| API e worker | `ruff check . && mypy src tests && coverage run -m pytest -q && coverage report` | ruff e mypy sem problemas; 614 testes passaram; cobertura de 84% do código, contando os desvios |
+| Dashboard | `ruff check . && mypy . && pytest -q` | ruff e mypy sem problemas; 27 testes passaram |
 | Site e painel | `pnpm check` | tipos gerados; 32 arquivos e 169 testes passaram |
 | Gabarito | `python -m plataforma.agente.gabarito` | conjunto de avaliação sem problemas |
 
@@ -35,12 +35,15 @@ No Windows, com `core.autocrlf=true`, o `pnpm check` acusa formatação em arqui
 CRLF na cópia local; a versão do repositório (LF) passa no prettier. Depois de puxar dependência
 nova, reconstrua a imagem (`docker compose build api worker`), ou o mypy não acha os pacotes.
 
+A cobertura conta o código inteiro de `backend/src`, e o PR que a deixa abaixo de 80% não passa na
+verificação.
+
 ## Requisitos funcionais
 
 | Req. | O que se exige | Prova automática | Demonstração | Situação |
 |---|---|---|---|---|
 | RF01 Recepção | Pedido em linguagem natural, anexos, protocolo único, categoria, situação, vínculo, complementação, andamento com acesso controlado | `test_api.py`: `test_criar_gera_protocolo_historico_e_enfileira`, `test_mesma_chave_nao_duplica`, `test_andamento_exige_o_codigo_do_protocolo`, `test_andamento_trava_o_protocolo_depois_de_cinco_erros`, `test_andamento_publico_nao_expoe_texto_nem_quem_mexeu`; `test_complementacao.py` (7); `test_segurado.py`: `test_pedido_da_area_vem_vinculado_e_so_o_dono_ve`; `test_contratos.py`: `test_protocolo_gerado_casa_com_o_que_a_api_aceita`; `test_whatsapp.py`: `test_rota_confere_segredo_e_enfileira_uma_vez`, `test_andamento_confere_codigo_e_pede_aviso`, `test_complementacao_junta_os_arquivos_e_envia_no_pronto`, `test_arquivo_sem_protocolo_conferido`; front `features/solicitacoes/validacao.test.ts` | `/solicitar` e `/acompanhar`; pedido pela conversa do assistente; andamento e complementação pelo WhatsApp | Coberto |
-| RF02 Formatos | Texto, áudio, PDF textual e digitalizado, DOCX, JSON, XLSX, CSV; validar formato, tamanho e integridade; guardar o original; erro de leitura sem parar o serviço | `test_ingestao.py`: `test_pdf_nativo_extrai_metadados_texto_e_tabelas`, `test_pdf_digitalizado_aciona_pdf2image_e_ocr`, `test_docx_extrai_paragrafos_e_tabelas`, `test_csv_xlsx_e_json_extraem_com_rastreabilidade_e_qualidade`, `test_audio_ffmpeg_e_transcricao`, `test_extrair_anexo_corrompido_nao_interrompe_servico`; `test_anexos.py`: `test_formato_aceito_vem_do_conteudo`, `test_zip_que_se_expande_demais_e_recusado`, `test_arquivo_alem_do_limite_de_quantidade_e_recusado`, `test_pedido_com_anexos_guarda_o_original_e_o_painel_baixa`; `test_whatsapp.py`: `test_le_audio_e_documento_sem_os_bytes`, `test_imagem_e_mensagem_longa` | Anexar PDF e áudio em `/solicitar` ou mandar pelo WhatsApp | Coberto |
+| RF02 Formatos | Texto, áudio, PDF textual e digitalizado, DOCX, JSON, XLSX, CSV; validar formato, tamanho e integridade; guardar o original; erro de leitura sem parar o serviço | `test_leitura_de_anexos.py` (foto, PDF com senha, áudio sem fala, JSON de qualquer forma); `test_ingestao.py`: `test_pdf_nativo_extrai_metadados_texto_e_tabelas`, `test_pdf_digitalizado_aciona_pdf2image_e_ocr`, `test_docx_extrai_paragrafos_e_tabelas`, `test_csv_xlsx_e_json_extraem_com_rastreabilidade_e_qualidade`, `test_audio_ffmpeg_e_transcricao`, `test_extrair_anexo_corrompido_nao_interrompe_servico`; `test_anexos.py`: `test_formato_aceito_vem_do_conteudo`, `test_zip_que_se_expande_demais_e_recusado`, `test_arquivo_alem_do_limite_de_quantidade_e_recusado`, `test_pedido_com_anexos_guarda_o_original_e_o_painel_baixa`; `test_whatsapp.py`: `test_le_audio_e_documento_sem_os_bytes`, `test_imagem_e_mensagem_longa` | Anexar PDF e áudio em `/solicitar` ou mandar pelo WhatsApp | Coberto |
 | RF03 Extração | Transcrever, extrair, OCR, normalizar, apontar duplicidade, inconsistência e ausência, classificar, validar por esquema, guardar a origem, não inventar | `test_ingestao.py`: `test_worker_extrai_anexos_mascara_pii_e_rastreia_origem_no_dicionario`, `test_nova_rodada_usa_a_leitura_guardada_e_troca_de_leitor_le_de_novo`; `test_agente.py`: `test_dado_inventado_tira_a_minuta`, `test_conferencia_de_anexos_concorda_em_numero`; `test_barreira.py`: `test_campo_precisa_estar_no_texto_do_solicitante`; `test_camadas.py`: `test_silver_aceita_o_contrato_e_poe_o_resto_em_quarentena` | Ficha do pedido no painel mostra cada campo com o trecho de origem | Coberto |
 | RF04 Persistência | Guardar pedidos, dados, documentos, estados, decisões e histórico; separar operacional de acervo; integridade, isolamento e retomada após reinício | `test_esquema.py`: `test_modelos_e_migracoes_batem`; `test_revisao.py`: `test_nova_versao_preserva_a_anterior`; `test_segurado.py`: `test_token_do_painel_e_do_segurado_nao_se_cruzam`; `test_fluxo.py`: `test_varredura_reenfileira_com_o_id_da_rodada`; `test_armazenamento.py` (2); `test_fronteiras.py` | `docker compose restart` e o pedido continua na fila | Coberto |
 | RF05 RAG | Extrair, dividir, embutir e indexar com origem e versão; recuperar e responder com base nos trechos; reindexar sem duplicar; barrar fonte excluída; sem evidência ou com conflito, encaminhar | `test_acervo.py`: `test_trechos_respeitam_tamanho_pagina_e_sobreposicao`, `test_busca_devolve_trecho_com_documento_versao_e_pagina`, `test_reindexar_sem_mudanca_nao_regrava`, `test_pendente_e_fora_do_manifesto_saem_da_busca`, `test_trecho_de_documento_revogado_ou_vencido_nao_volta`, `test_recorte_sem_marcador_falha_em_vez_de_indexar_tudo`, `test_trecho_do_acervo_vira_fonte_que_a_barreira_aceita`; `test_acervo_painel.py`: `test_suspender_tira_da_busca_e_autorizar_devolve_sem_reindexar`; `test_orientacao.py`: `test_sem_base`, `test_resposta_com_fonte_chega_ao_cidadao`; `test_catalogo.py`: `test_ficha_leva_ao_modelo_as_divergencias_conhecidas` | Placar do chatbot (abaixo); Acervo no painel | Coberto; qualidade da resposta medida só pelo placar |
@@ -89,30 +92,25 @@ testes automáticos, com modelo falso, não medem. As ferramentas de avaliação
 | Conjunto | Última medição registrada | Fonte |
 |---|---|---|
 | Pedidos (agente) | 22 de 22 certos, uma rodada | `placar --so pedidos`, 2026-12-16 |
-| Perguntas (chatbot) | 67 de 75 certos: 22, 23 e 22 de 25 em três rodadas | `placar --so perguntas --vezes 3`, 2026-12-16 |
+| Perguntas (chatbot) | 70 de 75 certos: 23, 25 e 22 de 25 em três rodadas | `placar --so perguntas --vezes 3`, 2026-12-16 |
 
-Com `gpt-6-luna` e 50 documentos indexados. Os números são os do placar, sem ajuste. Sete perguntas
-falharam ao menos uma vez:
+Com `gpt-6-luna` e 50 documentos indexados. Os números são os do placar, sem ajuste. Quatro
+perguntas falharam ao menos uma vez:
 
 | Caso | Errou | O que aconteceu |
 |---|---|---|
-| `rag-conflito-04` | 1 de 3 | Erro do chatbot: deu um dos dois e-mails em que as fontes oficiais divergem sobre cópia de processo |
-| `rag-respondivel-11`, `rag-respondivel-15` | 1 de 3 cada | Erro do chatbot: absteve-se, e a resposta está nos documentos |
-| `rag-sem-resposta-04` | 1 de 3 | Respondeu que o auxílio-funeral não está entre os benefícios listados; o gabarito pede abstenção |
-| `rag-respondivel-03` | 2 de 3 | Gabarito estreito: "75 (setenta e cinco) anos" está certo, e o placar procura "75 anos" |
-| `rag-respondivel-17` | 1 de 3 | Falso alarme: "não permitem confirmar se ele continua recebendo", e o placar não vê a negação |
-| `rag-respondivel-13` | 1 de 3 | Gabarito estreito: cita a Carta (DOC-01), que traz a mesma frase, mas não está entre as fontes aceitas |
+| `rag-respondivel-11` | 2 de 3 | Uma vez, erro do chatbot: absteve-se. Na outra, gabarito estreito: "o cadastro fica em pendência" está certo, e o placar procurava "pendência cadastral" |
+| `rag-respondivel-15`, `rag-respondivel-18` | 1 de 3 cada | Erro do chatbot: absteve-se, e a resposta está nos documentos |
+| `rag-sem-resposta-05` | 1 de 3 | Respondeu a filho de militar com a regra geral das Perguntas Frequentes, sem dar idade; o gabarito pede abstenção |
 
-O gabarito de `rag-respondivel-03` e `-13` já aceita essas respostas. Recalculado sobre as mesmas
-respostas, sem nova rodada, o placar das perguntas é 70 de 75 (23, 23 e 24).
+O gabarito de `rag-respondivel-11` já aceita aquela resposta. Nenhum erro trouxe prazo, idade ou
+contato inventado. Em `rag-conflito-04`, em que as fontes oficiais dão dois e-mails, o chatbot se
+absteve nas três rodadas: a barreira recusa, no código, o contato em que as fontes divergem
+(`test_contato_em_que_as_fontes_divergem_nao_sai_de_um_lado_so`).
 
-O mesmo conjunto, no mesmo dia e com as instruções anteriores do assistente, deu 20 de 22 e 71 de
-75 (72 com o gabarito corrigido). A diferença nas perguntas não prova piora: nos quatro casos com erro do chatbot, rodados mais
-três vezes com cada versão, as instruções anteriores acertaram 9 de 12 e estas, 8 de 12. A exceção é
-`rag-conflito-04`, que só errou com as instruções novas. Por isso a barreira recusa, no código, o
-contato em que as fontes divergem
-(`test_contato_em_que_as_fontes_divergem_nao_sai_de_um_lado_so`). O placar inteiro não foi rodado
-com essa trava.
+Essa medição usou 25 perguntas. O conjunto tem hoje 61, e as 36 acrescentadas (pensão, isenção,
+certidões, censo, atendimento, assunto sem resposta, dado de terceiro e manipulação) ainda não foram
+rodadas contra o modelo.
 
 ## Lacunas
 
