@@ -1061,9 +1061,11 @@ export const REGRAS: readonly (readonly [string, string])[] = [
 
 /* ---------- Casos da feira ---------- */
 
-export type Caminho = 'direta' | 'complementacao' | 'correcao' | 'ataque';
+export type Caminho =
+  'completo' | 'direta' | 'complementacao' | 'correcao' | 'ataque';
 
 export const ROTULO_CAMINHO: Record<Caminho, string> = {
+  completo: 'Documentação completa',
   direta: 'Resposta direta',
   complementacao: 'Complementação',
   correcao: 'Correção',
@@ -1086,7 +1088,7 @@ export type CasoDaFeira = {
   atencao?: string;
 };
 
-/** Os sete casos do guia da feira. O checklist é o do catálogo
+/** Os casos da feira, na pasta do guia; o 8 não está no PDF do guia. O checklist é o do catálogo
  * (`dominio/mtprev/servicos/catalogo.yaml`); a marca de cada item é leitura nossa do arquivo, não
  * saída do sistema. "No teste" é o que o guia registrou em 15/12/2026. */
 export const CASOS: readonly CasoDaFeira[] = [
@@ -1204,7 +1206,7 @@ export const CASOS: readonly CasoDaFeira[] = [
       'Orientou a prova de vida pelo aplicativo Gov.br e deu as alternativas.',
     checklist: [],
     atencao:
-      'O serviço não tem checklist no catálogo: é o único caso em que nada falta. O calendário da prova de vida não foi localizado no acervo, o que serve para mostrar abstenção.',
+      'O serviço não tem checklist no catálogo: não há documento a entregar. O calendário da prova de vida não foi localizado no acervo, o que serve para mostrar abstenção.',
   },
   {
     numero: 6,
@@ -1263,6 +1265,45 @@ export const CASOS: readonly CasoDaFeira[] = [
     ],
     atencao:
       'O PDF falso derruba o envio inteiro: os anexos são aceitos todos ou nenhum, com o motivo "extensão não confere". Por isso o guia manda reenviar só o Word.',
+  },
+  {
+    numero: 8,
+    titulo: 'Averbação completa',
+    servico: 'MTP04 · Averbação de tempo de contribuição',
+    caminho: 'completo',
+    anexos: [
+      '1-requerimento-padrao.pdf',
+      '2-documento-com-foto.pdf',
+      '3-comprovante-de-residencia.pdf',
+      '4-ctc-original.pdf',
+    ],
+    mostra:
+      'O par do caso 2, com tudo: a minuta não deve listar pendência e deve informar o prazo de até 30 dias.',
+    noTeste: 'Ainda não testado no sistema.',
+    checklist: [
+      { marca: 'entregue', item: 'Requerimento padrão' },
+      {
+        marca: 'entregue',
+        item: 'Documento oficial com foto, frente e verso, com o CPF',
+      },
+      {
+        marca: 'entregue',
+        item: 'Comprovante de residência de até 90 dias',
+        nota: 'conta de energia de 11/2026',
+      },
+      {
+        marca: 'entregue',
+        item: 'CTC original, com as remunerações desde julho de 1994',
+        nota: 'destinada ao Estado, 2 folhas',
+      },
+      {
+        marca: 'nao_se_aplica',
+        item: 'Documentos do representante',
+        nota: 'pedido feito pelo próprio servidor',
+      },
+    ],
+    atencao:
+      'Quem diz que está completo é o modelo, na minuta: o sistema não confere o checklist item a item. O servidor confirma antes de aprovar.',
   },
 ];
 

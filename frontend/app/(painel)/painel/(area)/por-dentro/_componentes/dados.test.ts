@@ -38,10 +38,11 @@ describe('por dentro', () => {
     ]);
   });
 
-  it('nenhum caso da feira cobre o checklist inteiro', () => {
+  it('só o caso marcado como completo cobre o checklist inteiro', () => {
     for (const c of CASOS) {
       const k = cobertura(c);
-      if (k.total) expect(k.entregues, c.titulo).toBeLessThan(k.total);
+      const inteiro = k.total > 0 && k.entregues === k.total;
+      expect(inteiro, c.titulo).toBe(c.caminho === 'completo');
     }
   });
 

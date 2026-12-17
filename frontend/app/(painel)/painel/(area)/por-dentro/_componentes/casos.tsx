@@ -41,8 +41,12 @@ const ROTULO_MARCA: Record<Marca, string> = {
   nao_se_aplica: 'Não se aplica',
 };
 
-const COR_CAMINHO: Record<Caminho, 'success' | 'warning' | 'info' | 'error'> = {
-  direta: 'success',
+const COR_CAMINHO: Record<
+  Caminho,
+  'success' | 'warning' | 'info' | 'error' | 'primary'
+> = {
+  completo: 'success',
+  direta: 'primary',
   complementacao: 'warning',
   correcao: 'info',
   ataque: 'error',
@@ -139,19 +143,19 @@ export function Casos() {
         }}
       >
         <Alert
-          severity="warning"
+          severity="info"
           variant="outlined"
           sx={{ bgcolor: 'background.paper' }}
         >
           <AlertTitle>
-            Nenhum dos sete casos traz a documentação completa do catálogo
+            Só o caso 8 traz a documentação completa do catálogo
           </AlertTitle>
           <Typography variant="body2" sx={{ mb: 1 }}>
-            Os casos mostram orientação: a resposta aprovada diz o que falta e o
-            prazo. O caminho feliz da demonstração é a resposta chegar ao
-            cidadão, não o benefício sair. Só o recado de voz não exige
-            documento, e falta um caso com tudo em ordem, que mostraria o agente
-            dizendo que nada falta.
+            O caso 8 é a averbação do caso 2 com os quatro documentos e mostra a
+            minuta sem pendência. O recado de voz não exige documento. Os casos
+            1, 2, 3, 4 e 6 mostram orientação: a resposta aprovada diz o que
+            falta e o prazo, e o caminho feliz é ela chegar ao cidadão, não o
+            benefício sair. O caso 7 é ataque.
           </Typography>
           <Typography variant="body2">
             O código não confere o checklist item a item:{' '}
