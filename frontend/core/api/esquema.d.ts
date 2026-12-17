@@ -1468,6 +1468,8 @@ export interface components {
             /** @description Serviço da solicitação */
             servico?: components["schemas"]["CodigoServico"] | null;
             situacao_solicitacao?: components["schemas"]["SituacaoSolicitacao"] | null;
+            /** @description De onde vêm as solicitações; vazia vale `historico` */
+            origem?: components["schemas"]["OrigemSolicitacao"] | null;
         };
         /** FonteCitada */
         FonteCitada: {
@@ -1700,6 +1702,11 @@ export interface components {
             /** Trecho */
             trecho?: string | null;
         };
+        /**
+         * OrigemSolicitacao
+         * @enum {string}
+         */
+        OrigemSolicitacao: "historico" | "plataforma";
         /**
          * PaginaSolicitacoes
          * @description Uma página da fila e quantas solicitações o filtro encontrou ao todo.
@@ -3811,6 +3818,7 @@ export interface operations {
                 situacao?: components["schemas"]["SituacaoAtendimento"] | null;
                 servico?: components["schemas"]["CodigoServico"] | null;
                 situacao_solicitacao?: components["schemas"]["SituacaoSolicitacao"] | null;
+                origem?: components["schemas"]["OrigemSolicitacao"] | null;
             };
             header?: never;
             path: {

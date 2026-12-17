@@ -113,8 +113,9 @@ vezes fica de fora; rodar de novo tenta só as que faltam.
    "Dashboard", na seção Gestão do menu: cartões de solicitações e de atendimento na Visão geral;
    solicitações por serviço e situação, mês a mês e tempo até a resposta contra o prazo da Carta;
    atendimentos por canal e assunto, satisfação, canal digital e qualidade dos dados. Os filtros
-   de período, serviço, situação, assunto e desfecho recortam cada um o seu tema. Ele lê só a
-   `gold`. A subida do compose já carrega 24 meses de atendimentos e de solicitações sintéticos
+   de período, serviço, situação, assunto e desfecho recortam cada um o seu tema. Em Origem, "Pedidos da
+   plataforma" troca o histórico sintético pelos pedidos feitos aqui, com até um minuto de atraso.
+   Ele lê só a `gold`. A subida do compose já carrega 24 meses de atendimentos e de solicitações sintéticos
    (`python -m plataforma.geradores semear`), com uma fração defeituosa de propósito para o
    quadro de qualidade. Outro arquivo JSONL no formato de
    `backend/src/plataforma/contratos/atendimento.py` (ou `registro_solicitacao.py`) entra por

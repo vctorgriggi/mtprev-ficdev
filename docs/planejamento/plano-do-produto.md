@@ -131,9 +131,12 @@ Os dados que alimentam dashboard e relatório passam por três schemas do mesmo 
 | `gold` | Views dos indicadores do RF07, com o denominador em coluna própria | Migrações da trilha C |
 
 Dashboard e relatório leem só a `gold`. A base operacional (pedidos, estados, revisão) fica fora
-das camadas: o RF11 exige que a mudança de situação seja transação da aplicação.
+das camadas: o RF11 exige que a mudança de situação seja transação da aplicação. O que entra nelas
+é uma cópia só de leitura, sem dado pessoal: a cada minuto o worker leva à `bronze` os pedidos que
+mudaram, uma versão por registro, e a `gold` conta a mais recente de cada um.
 
-Conjuntos: `atendimentos` e `solicitacoes` são sintéticos (`plataforma.geradores`);
+Conjuntos: `atendimentos` e `solicitacoes` são sintéticos (`plataforma.geradores`); `pedidos` é a
+cópia dos pedidos feitos na plataforma (`camadas/pedidos.py`), e o filtro de origem separa os dois;
 `rpps_segurados` é dado público real, baixado da API CADPREV por
 `python -m plataforma.camadas coletar rpps_segurados` ([contrato](../contratos/rpps-segurados.md)).
 

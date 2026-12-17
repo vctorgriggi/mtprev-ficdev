@@ -61,6 +61,7 @@ class Filtros:
     situacao: str | None = None
     servico: str | None = None
     situacao_solicitacao: str | None = None
+    origem: str | None = None
 
     def parametros(self) -> dict[str, str]:
         valores = {
@@ -70,6 +71,7 @@ class Filtros:
             "situacao": self.situacao,
             "servico": self.servico,
             "situacao_solicitacao": self.situacao_solicitacao,
+            "origem": self.origem,
         }
         return {k: v for k, v in valores.items() if v}
 

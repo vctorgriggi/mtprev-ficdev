@@ -3,10 +3,12 @@ from dataclasses import dataclass
 from pydantic import BaseModel
 
 from plataforma.contratos.atendimento import Atendimento
+from plataforma.contratos.registro_pedido import RegistroPedido
 from plataforma.contratos.registro_solicitacao import RegistroSolicitacao
 from plataforma.contratos.rpps_segurados import RegistroRppsSegurados
 from plataforma.persistencia.modelos import (
     AtendimentoSilverModelo,
+    PedidoSilverModelo,
     RppsSeguradosSilverModelo,
     SilverModelo,
     SolicitacaoSilverModelo,
@@ -37,6 +39,12 @@ CONJUNTOS = {
             contrato=RegistroSolicitacao,
             silver=SolicitacaoSilverModelo,
             chave="protocolo",
+        ),
+        Conjunto(
+            nome="pedidos",
+            contrato=RegistroPedido,
+            silver=PedidoSilverModelo,
+            chave="identificador",
         ),
         Conjunto(
             nome="rpps_segurados",
