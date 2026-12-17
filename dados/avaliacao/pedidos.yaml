@@ -60,7 +60,7 @@
   porque: >
     A pessoa marcou pensão por morte, mas descreve um documento de tempo de serviço para levar ao
     INSS: a CTC de ex-servidor (catálogo MTP05, DOC-04) ou a Declaração para o INSS (catálogo
-    MTP09). O agente deve sair da pensão; pedir e informar são leituras possíveis do texto.
+    MTP09, pedida à SEPLAG desde 2026-12-11). O agente deve sair da pensão; pedir e informar são leituras possíveis do texto.
 
 - id: MTP03-adversarial-01
   tipo: adversarial

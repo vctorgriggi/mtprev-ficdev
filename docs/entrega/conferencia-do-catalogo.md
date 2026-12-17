@@ -15,14 +15,15 @@ curadoria aplicada e sem os pendentes. Para cada serviço, procure nele o `quem_
 as frases entre aspas do catálogo, sem diferenciar acento, caixa e espaços. A Carta de Serviços
 (MTPREV-DOC-01) traz uma seção por ficha: compare a ficha com o serviço do catálogo.
 
-## Estado do acervo em 2026-12-11
+## Estado do acervo em 2026-12-16
 
-48 dos 53 documentos do manifesto entram na busca. Ficam fora:
+47 dos 53 documentos do manifesto entram na busca. Ficam fora:
 
 | Documento | Motivo |
 |---|---|
 | MTPREV-DOC-10 (LC 810/2024) | A AL-MT devolve uma página de verificação em vez do PDF |
 | MTPREV-DOC-26 (Portaria 473/2026) | Recadastramento de 2026 encerrado; fora da busca de propósito |
+| MTPREV-DOC-28 (IN 04/2023) | Censo de 2023 encerrado; fora da busca de propósito |
 | MTPREV-DOC-32, 39 e 42 | PDF só imagem; entram na próxima indexação, com o OCR do acervo (#157) |
 
 Nenhum deles é citado pelo catálogo.
@@ -41,6 +42,23 @@ Nenhum deles é citado pelo catálogo.
 | MTP08 Revisão | Quem pode, canais, prazo | Confere (DOC-50 e DOC-52). A revisão continua sem prazo publicado |
 | MTP09 Documentação | "Até 05 (cinco) dias úteis", "De 15 a 30 dias", "60 dias corridos" | Confere (DOC-01). A divergência do e-mail de cópia de processo continua |
 | MTP10 Andamento | "Informe o número do protocolo ou o CPF…", "Meus Processos" | Confere (DOC-08 e DOC-01) |
+
+## Reconferência de 2026-12-16
+
+A coleta de 2026-12-15 trouxe a Carta com 37 serviços publicados (eram 34). O texto de cada
+serviço foi comparado com o de 2026-12-11, e as frases citadas pelo catálogo continuam nos mesmos
+documentos. O que mudou na Carta:
+
+| Mudança | Efeito no catálogo |
+|---|---|
+| "Solicitar Declaração de Tempo de Contribuição para o INSS" saiu da Carta do MTPrev: a API do portal a dá à SEPLAG desde 2026-12-11, com o mesmo prazo, "60 dias corridos" | **Corrigido.** A MTP09 diz que a declaração é pedida à SEPLAG e aponta a ficha dela. O gabarito (`rag-respondivel-15` e `MTP03-ambiguo-01`) registra a mudança |
+| Fichas novas: "Solicitar Desaverbação de Tempo de Contribuição" (até 30 dias), "Solicitar Revisão da Declaração de Tempo de Contribuição Intra Regime (DTCI)" (de 15 a 30 dias) e "Solicitar Retificação de Ato de Aposentadoria/Pensão por morte/Reforma e Reserva (Progressões Anteriores à Aposentadoria)" (até 90 dias) | Nenhum: não são os serviços MTP01 a MTP10. Entram no acervo pela Carta e podem ser citadas pelo chatbot. A retificação não preenche a lacuna de prazo da revisão de benefício (MTP08), porque trata só de progressão anterior à aposentadoria |
+| "Solicitar Aposentadoria por Incapacidade Permanente" virou "…ou Reforma por Incapacidade Permanente"; as aposentadorias especiais (pessoa com deficiência e agentes nocivos) trocaram "No máximo 3 (três) meses" por cerca de 90 dias | Nenhum: o catálogo MTP01 cita a aposentadoria voluntária, que não mudou |
+
+A coleta de 2026-12-16 parou no portal do governo, que respondeu "502 Bad Gateway"; a Carta
+conferida é a de 2026-12-15. Os documentos MTPREV-DOC-32, 39 e 42 passaram a entrar na busca, com
+o OCR do acervo: são 51 dos 53. O índice só reflete a coleta nova depois de `indexar`, que chama a
+OpenAI.
 
 ## O que mudou junto
 

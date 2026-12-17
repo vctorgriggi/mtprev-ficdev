@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workflow>
+  <name>carga</name>
+  <name_sync_with_filename>Y</name_sync_with_filename>
+  <description>Leva um conjunto à bronze e à silver e confere as contagens. Só chama os comandos de plataforma.camadas: a regra de dados fica no código.</description>
+  <extended_description/>
+  <workflow_version/>
+  <parameters>
+    <parameter>
+      <name>CONJUNTO</name>
+      <default_value>rpps_segurados</default_value>
+      <description>Conjunto das camadas</description>
+    </parameter>
+    <parameter>
+      <name>ARQUIVO</name>
+      <default_value></default_value>
+      <description>Arquivo JSONL a carregar; vazio, coleta da fonte pública</description>
+    </parameter>
+    <parameter>
+      <name>MOTOR</name>
+      <default_value>spark</default_value>
+      <description>Motor do refino: spark ou python</description>
+    </parameter>
+  </parameters>
+  <actions>
+    <action>
+      <repeat>N</repeat>
+      <schedulerType>0</schedulerType>
+      <intervalSeconds>0</intervalSeconds>
+      <intervalMinutes>60</intervalMinutes>
+      <DayOfMonth>1</DayOfMonth>
+      <weekDay>1</weekDay>
+      <minutes>0</minutes>
+      <hour>12</hour>
+      <doNotWaitOnFirstExecution>N</doNotWaitOnFirstExecution>
+      <name>Início</name>
+      <description/>
+      <type>SPECIAL</type>
+      <attributes/>
+      <parallel>N</parallel>
+      <xloc>80</xloc>
+      <yloc>160</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <valuetype>variable</valuetype>
+      <fieldname/>
+      <variablename>${ARQUIVO}</variablename>
+      <fieldtype>string</fieldtype>
+      <mask/>
+      <comparevalue/>
+      <minvalue/>
+      <maxvalue/>
+      <successcondition>different</successcondition>
+      <successnumbercondition>equal</successnumbercondition>
+      <successbooleancondition>false</successbooleancondition>
+      <successwhenvarset>N</successwhenvarset>
+      <name>Veio arquivo?</name>
+      <description/>
+      <type>SIMPLE_EVAL</type>
+      <attributes/>
+      <parallel>N</parallel>
+      <xloc>240</xloc>
+      <yloc>160</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <filename/>
+      <work_directory>/app</work_directory>
+      <arguments/>
+      <arg_from_previous>N</arg_from_previous>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <exec_per_row>N</exec_per_row>
+      <set_append_logfile>N</set_append_logfile>
+      <insertScript>Y</insertScript>
+      <script>exec python -m plataforma.camadas carregar "${CONJUNTO}" "${ARQUIVO}"</script>
+      <name>Carregar o arquivo na bronze</name>
+      <description/>
+      <type>SHELL</type>
+      <attributes/>
+      <parallel>N</parallel>
+      <xloc>420</xloc>
+      <yloc>80</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <filename/>
+      <work_directory>/app</work_directory>
+      <arguments/>
+      <arg_from_previous>N</arg_from_previous>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <exec_per_row>N</exec_per_row>
+      <set_append_logfile>N</set_append_logfile>
+      <insertScript>Y</insertScript>
+      <script>exec python -m plataforma.camadas coletar "${CONJUNTO}"</script>
+      <name>Coletar da fonte para a bronze</name>
+      <description/>
+      <type>SHELL</type>
+      <attributes/>
+      <parallel>N</parallel>
+      <xloc>420</xloc>
+      <yloc>240</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <filename/>
+      <work_directory>/app</work_directory>
+      <arguments/>
+      <arg_from_previous>N</arg_from_previous>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <exec_per_row>N</exec_per_row>
+      <set_append_logfile>N</set_append_logfile>
+      <insertScript>Y</insertScript>
+      <script>exec python -m plataforma.camadas refinar "${CONJUNTO}" --motor "${MOTOR}"</script>
+      <name>Refinar para a silver</name>
+      <description/>
+      <type>SHELL</type>
+      <attributes/>
+      <parallel>N</parallel>
+      <xloc>640</xloc>
+      <yloc>160</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <filename/>
+      <work_directory>/app</work_directory>
+      <arguments/>
+      <arg_from_previous>N</arg_from_previous>
+      <set_logfile>N</set_logfile>
+      <logfile/>
+      <logext/>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <exec_per_row>N</exec_per_row>
+      <set_append_logfile>N</set_append_logfile>
+      <insertScript>Y</insertScript>
+      <script>exec python -m plataforma.camadas conferir "${CONJUNTO}"</script>
+      <name>Conferir as contagens</name>
+      <description/>
+      <type>SHELL</type>
+      <attributes/>
+      <parallel>N</parallel>
+      <xloc>840</xloc>
+      <yloc>160</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Sucesso</name>
+      <description/>
+      <type>SUCCESS</type>
+      <attributes/>
+      <parallel>N</parallel>
+      <xloc>1020</xloc>
+      <yloc>160</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <message>A carga parou. Corrija e rode de novo: o que já entrou não duplica.</message>
+      <loglevel>Error</loglevel>
+      <name>Falha</name>
+      <description/>
+      <type>ABORT</type>
+      <attributes/>
+      <parallel>N</parallel>
+      <xloc>640</xloc>
+      <yloc>380</yloc>
+      <attributes_hac/>
+    </action>
+  </actions>
+  <hops>
+    <hop>
+      <from>Início</from>
+      <to>Veio arquivo?</to>
+      <evaluation>Y</evaluation>
+      <unconditional>Y</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Veio arquivo?</from>
+      <to>Carregar o arquivo na bronze</to>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Veio arquivo?</from>
+      <to>Coletar da fonte para a bronze</to>
+      <evaluation>N</evaluation>
+      <unconditional>N</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Carregar o arquivo na bronze</from>
+      <to>Refinar para a silver</to>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Coletar da fonte para a bronze</from>
+      <to>Refinar para a silver</to>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Refinar para a silver</from>
+      <to>Conferir as contagens</to>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Conferir as contagens</from>
+      <to>Sucesso</to>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Carregar o arquivo na bronze</from>
+      <to>Falha</to>
+      <evaluation>N</evaluation>
+      <unconditional>N</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Coletar da fonte para a bronze</from>
+      <to>Falha</to>
+      <evaluation>N</evaluation>
+      <unconditional>N</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Refinar para a silver</from>
+      <to>Falha</to>
+      <evaluation>N</evaluation>
+      <unconditional>N</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Conferir as contagens</from>
+      <to>Falha</to>
+      <evaluation>N</evaluation>
+      <unconditional>N</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+  </hops>
+  <notepads/>
+  <attributes/>
+</workflow>

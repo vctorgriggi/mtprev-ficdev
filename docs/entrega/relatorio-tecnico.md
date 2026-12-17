@@ -13,8 +13,8 @@ O mesmo vale para o relatório gerencial, que o `analista_gestao` aprova.
 
 O custo de operação é baixo: centavos de dólar por dezena de atendimentos, com teto diário
 imposto pelo código. As limitações principais são de dados (a base operacional é sintética e
-parte do acervo não entra na busca) e de avaliação (o placar contra o modelo precisa ser rodado
-de novo). O risco principal é a dependência de um provedor externo de modelos, que recebe o texto
+parte do acervo não entra na busca) e de avaliação (o chatbot ainda se abstém onde poderia
+responder, na seção 5). O risco principal é a dependência de um provedor externo de modelos, que recebe o texto
 do cidadão sem CPF, e-mail e telefone, mas com nomes.
 
 ## 2. O que foi construído
@@ -57,11 +57,13 @@ plataforma.agente.placar`) compara a saída com o gabarito.
 
 | Conjunto | Última medição | Fonte |
 |---|---|---|
-| Pedidos | 20 de 20 certos em 5 rodadas, sem variação de serviço | Comentário da issue de avaliação no repositório anterior |
-| Chatbot | 17 de 23 certos em uma rodada | PR 135 do repositório anterior |
+| Pedidos | 22 de 22 certos em uma rodada | 2026-12-16, `gpt-6-luna` |
+| Chatbot | 67 de 75 certos em três rodadas das 25 perguntas (22, 23 e 22) | idem |
 
-As 6 falhas do chatbot viraram correções: documento encerrado fora da busca, divergências
-registradas na ficha do serviço e a regra do filho estudante decidida com fonte.
+Sete perguntas falharam ao menos uma vez. Lidas uma a uma, quatro são do chatbot e três são do
+gabarito; o número acima não foi ajustado (com dois gabaritos corrigidos, as mesmas respostas dão 70
+de 75). A [matriz de
+testes](matriz-de-testes.md#avaliação-contra-o-modelo) traz cada caso.
 
 ### 3.3 No desenvolvimento
 
@@ -91,8 +93,8 @@ Tabela Standard da OpenAI, em US$ por milhão de tokens, consultada em 2026-12-0
 
 | O que | Consumo registrado | Custo estimado | Conta |
 |---|---|---|---|
-| Chatbot, rodada do placar | 25 chamadas; 231.381 tokens de entrada e 13.749 de saída (PR 135) | US$ 0,030 na rodada, cerca de US$ 0,0012 por chamada | 231.381 × 0,10 + 13.749 × 0,50, por milhão, sem desconto de cache |
-| Agente de pedidos, rodada do placar | 21 chamadas; cerca de 203 mil tokens de entrada e 40 mil de saída | US$ 0,040 na rodada, cerca de US$ 0,002 por chamada | 203.000 × 0,10 + 40.000 × 0,50, por milhão |
+| Chatbot, três rodadas do placar | 81 chamadas; 857.590 tokens de entrada e 43.863 de saída (2026-12-16) | US$ 0,108 nas três, cerca de US$ 0,0013 por chamada | 857.590 × 0,10 + 43.863 × 0,50, por milhão, sem desconto de cache |
+| Agente de pedidos, rodada do placar | 25 chamadas; 199.561 tokens de entrada e 42.606 de saída (2026-12-16) | US$ 0,041 na rodada, cerca de US$ 0,0017 por chamada | 199.561 × 0,10 + 42.606 × 0,50, por milhão |
 | Indexar o acervo inteiro | 1.136.885 caracteres extraídos dos 48 documentos na busca | Cerca de US$ 0,05, uma vez por versão do acervo | Cerca de 3,5 caracteres por token e 17% de sobreposição entre trechos (200 de 1200) dão perto de 380 mil tokens × 0,13 por milhão |
 
 São estimativas a partir de medições registradas, não de fatura. O preço em cache reduz a entrada
@@ -102,7 +104,7 @@ quando o mesmo prompt se repete, e a tabela acima não o desconta.
 
 | Limite (`config.py`) | Valor | Pior caso por dia |
 |---|---|---|
-| Perguntas ao chatbot, todos os clientes | 1.000 por dia; 20 por cliente a cada 10 minutos | 1.000 × 2 tentativas × US$ 0,0012 ≈ US$ 2,40 |
+| Perguntas ao chatbot, todos os clientes | 1.000 por dia; 20 por cliente a cada 10 minutos | 1.000 × 2 tentativas × US$ 0,0013 ≈ US$ 2,60 |
 | Pedidos do portal e da área do segurado, que rodam o agente | 300 por dia, somados os dois; 10 por endereço ou por conta a cada hora | 300 × 3 tentativas × 2 chamadas × US$ 0,002 ≈ US$ 3,60 |
 | Chamadas de ferramenta por execução do agente | 4 | — |
 | Tempo por chamada ao modelo | 60 s | — |
@@ -130,9 +132,23 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
   na base operacional e não muda nenhum quadro. Levá-lo às camadas pede outra forma de carga: o
   contrato do histórico (`RegistroSolicitacao`) aceita só o protocolo `SOL-`, e a silver guarda
   uma linha por protocolo, sem acompanhar a mudança de situação.
-- O acervo tem 53 documentos e 48 entram na busca. Ficam fora a LC 810/2024 (a AL-MT devolve
-  uma página de verificação em vez do PDF), a Portaria 473/2026 (período encerrado, fora de
-  propósito) e três PDFs só imagem, que dependem do OCR do acervo
+- O Apache Spark refina as camadas num cluster simulado no Docker, um mestre e dois
+  trabalhadores numa máquina só (`--motor spark`). O volume de hoje não o exige. O tempo depende
+  da máquina e, no conjunto pequeno, é quase todo partida do cluster: os 521 registros do CADPREV
+  levaram de 10 segundos a 1 min 48 s em duas máquinas, contra até 6 segundos no refino em Python.
+  Nos 117.480 atendimentos, na mais rápida das duas, foram 10 segundos no Spark e 13 no Python. Ele
+  entra como escolha de tecnologia do projeto e roda sob demanda: mestre e trabalhadores ocupam
+  cerca de 600 MB parados, e cada executor e o driver reservam 512 MB durante o job. O cluster não
+  cabe no servidor de demonstração, de 4 GB e 1 CPU: lá o Spark roda num processo só.
+- O Apache Hop orquestra a carga e o Apache Beam refaz a agregação mensal dos atendimentos, os dois
+  sob demanda. Nenhum é exigido pelo volume. Nos 116.878
+  atendimentos, o Beam levou 1,5 segundo no DirectRunner e 17,8 no Spark local com 2 núcleos, com
+  resultado igual ao da `gold`. O Beam 2.78 não roda no cluster do projeto, que é Spark 4.3: usa o
+  4.0.2 que traz embutido. O Hop não tem agendamento. Os testes do Beam e do Spark não rodam no
+  GitHub Actions, só nas imagens deles.
+- O acervo tem 53 documentos e 47 entram na busca. Ficam fora a LC 810/2024 (a AL-MT devolve
+  uma página de verificação em vez do PDF), a Portaria 473/2026 e a IN 04/2023
+  (períodos encerrados, fora de propósito) e três PDFs só imagem, que dependem do OCR do acervo
   ([conferência do catálogo](conferencia-do-catalogo.md)).
 - As fontes oficiais mudam sem aviso: entre 2026-12-09 e 2026-12-10 a Carta de Serviços trocou a
   ficha de aposentadoria e ganhou a de averbação. O catálogo só acompanha se alguém refizer a
@@ -155,10 +171,12 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 - Acessibilidade tem botão de tamanho de texto e tema, mas não tem teste automático.
 
 **Avaliação**
-- O placar do chatbot e do agente é anterior às últimas correções de domínio e ao conjunto
-  atual (25 perguntas e 22 pedidos). Precisa ser rodado de novo com uma chave válida.
-- O placar é uma rodada por caso no chatbot: não mede a variação entre rodadas, que o agente de
-  pedidos mostrou no tamanho do texto (de 860 a 4.045 tokens de saída no mesmo caso).
+- O chatbot às vezes se abstém quando a resposta está nos documentos (duas perguntas do conjunto,
+  uma em três rodadas cada).
+- O resultado varia de uma rodada para outra com as mesmas instruções: uma diferença de poucos
+  acertos entre duas medições não prova melhora nem piora.
+- Os pedidos foram medidos em uma rodada só: a variação entre rodadas, no conjunto atual, não é
+  conhecida.
 
 ## 6. Riscos
 
@@ -176,7 +194,7 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 
 ## 7. Próximos passos
 
-1. Rodar o placar com uma chave válida e atualizar a seção 3.2 e a matriz.
+1. Reduzir as abstenções indevidas do chatbot e rodar o placar de novo.
 2. Indexar os três PDFs só imagem com o OCR do acervo e trazer a LC 810/2024 pelo envio manual do
    painel.
 3. Agendar a reconferência do catálogo contra a Carta de Serviços.

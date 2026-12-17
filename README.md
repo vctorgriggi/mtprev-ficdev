@@ -27,6 +27,10 @@ docker compose exec api python -m plataforma.camadas refinar rpps_segurados
   painel de `gestor` ou `analista_gestao`; em produção, `/painel/dashboard` no mesmo endereço
 - Postgres no host: porta 55432 (troque com `POSTGRES_PORTA_HOST` no `.env`)
 
+Sob demanda, fora da subida normal: `docker compose --profile hop run --rm hop` roda a carga pública
+pelo Apache Hop, com o refino no Spark. Esse, o cluster do Spark e o Apache Beam estão no passo 9 de
+[`docs/comece-aqui.md`](docs/comece-aqui.md).
+
 A API aplica as migrações ao subir e grava os dados sintéticos de `dados/geradores/` (88.371
 segurados fictícios e 24 meses de atendimentos); na primeira vez isso leva uns 20 s. O worker
 consome a fila do Redis.

@@ -22,6 +22,7 @@ from plataforma.agente.orientar import (
     PEDIDO,
     PEDIDO_SEM_SERVICO,
     SEM_BASE,
+    conferir,
     guia_do_catalogo,
 )
 from plataforma.api.app import criar_app
@@ -36,7 +37,7 @@ from plataforma.api.dependencias import (
 from plataforma.aplicacao.catalogo import carregar_catalogo
 from plataforma.canais.whatsapp.textos import ao_whatsapp
 from plataforma.contratos.enums import CodigoServico, Perfil
-from plataforma.contratos.orientacao import PERGUNTA_MAXIMA
+from plataforma.contratos.orientacao import PERGUNTA_MAXIMA, SituacaoOrientacao
 from plataforma.ingestao.contratos import ResultadoTranscricao
 from plataforma.logs import mostrar_logs
 from plataforma.nucleo.minimizacao import mascarar
@@ -617,3 +618,26 @@ async def test_assistente_do_painel_respeita_a_cota(
     r = await painel.post("/orientacao/painel", json={"pergunta": "E a CTC?"}, headers=cabecalho)
     assert r.status_code == 429
     assert consultor.consultas == []
+
+
+def test_contato_em_que_as_fontes_divergem_nao_sai_de_um_lado_so() -> None:
+    ficha = consultar_servico(CodigoServico.MTP09)
+    assert ficha is not None
+    carta, faq = "copia.emprestimodeprocesso@mtprev.mt.gov.br", "gpa@mtprev.mt.gov.br"
+    trecho = next(linha for linha in ficha.texto.splitlines() if carta in linha)
+
+    def conferida(resposta: str) -> tuple[SituacaoOrientacao, list[str]]:
+        orientacao = _orientacao(
+            servico=CodigoServico.MTP09,
+            resposta=resposta,
+            fontes=[TrechoCitado(documento_id=ficha.documentos[0], trecho=trecho)],
+        )
+        r, problemas = conferir(Orientada(orientacao=orientacao, evidencias=[ficha.evidencia()]))
+        return r.situacao, problemas
+
+    situacao, problemas = conferida(f"Envie o pedido de cópia do processo para {carta}.")
+    assert situacao is SituacaoOrientacao.SEM_BASE
+    assert len(problemas) == 1 and "divergem" in problemas[0]
+    # Os dois lados à vista, ou o endereço que é canal de outro serviço: não há o que barrar.
+    assert conferida(f"As fontes indicam {carta} e {faq}.")[0] is SituacaoOrientacao.RESPONDIDA
+    assert conferida(f"Envie para {faq}.")[0] is SituacaoOrientacao.RESPONDIDA
