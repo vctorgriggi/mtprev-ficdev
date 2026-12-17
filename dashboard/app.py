@@ -12,6 +12,7 @@ from api import COOKIE_SESSAO, Cliente, Falha, FalhaDaApi, Filtros, Quadro, Resu
 from apresentacao import (
     ABA_DO_DADO_REAL,
     ORIGEM_DAS_ABAS,
+    ORIGENS,
     SITUACOES,
     SITUACOES_SOLICITACAO,
     ajuda_do_cartao,
@@ -19,6 +20,7 @@ from apresentacao import (
     colunas_numericas,
     destaque,
     link_na_mesma_aba,
+    origem_da_aba,
     tabela,
     texto,
 )
@@ -69,6 +71,16 @@ def filtros(assuntos: list[str], servicos: dict[str, str]) -> Filtros:
         de = st.date_input("De", value=None, format="DD/MM/YYYY")
         ate = st.date_input("Até", value=None, format="DD/MM/YYYY")
         st.subheader("Solicitações")
+        # No endereço, e não só na sessão: recarregar a página para ver a mudança mantém a escolha.
+        na_url = st.query_params.get("origem")
+        origem = st.radio(
+            "Origem",
+            list(ORIGENS),
+            index=list(ORIGENS).index(na_url) if na_url in ORIGENS else 0,
+            format_func=lambda o: ORIGENS[o],
+            key="origem",
+        )
+        st.query_params["origem"] = origem
         servico = st.selectbox(
             "Serviço",
             [None, *servicos],
@@ -103,6 +115,7 @@ def filtros(assuntos: list[str], servicos: dict[str, str]) -> Filtros:
         situacao=situacao,
         servico=servico,
         situacao_solicitacao=situacao_solicitacao,
+        origem=origem,
     )
 
 
@@ -199,7 +212,7 @@ for nome, lugar in abas.items():
     if nome == ABA_DO_DADO_REAL:
         lugar.success(ORIGEM_DAS_ABAS[nome])
     else:
-        lugar.caption(ORIGEM_DAS_ABAS[nome])
+        lugar.caption(origem_da_aba(nome, escolhidos.origem or "historico"))
 versoes: dict[str, str] = {}
 calculado: str | None = None
 for resumo in catalogo:

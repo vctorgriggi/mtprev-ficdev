@@ -10,6 +10,7 @@ from apresentacao import (
     colunas_numericas,
     destaque,
     link_na_mesma_aba,
+    origem_da_aba,
     tabela,
     texto,
 )
@@ -125,3 +126,11 @@ def test_cada_aba_diz_se_o_dado_e_real_ou_sintetico() -> None:
             assert "real" in origem and "CADPREV" in origem and "sintético" not in origem
         else:
             assert origem.startswith("Dados sintéticos")
+
+
+def test_aba_com_pedidos_da_plataforma_nao_se_diz_sintetica() -> None:
+    assert origem_da_aba("Solicitações", "historico") == ORIGEM_DAS_ABAS["Solicitações"]
+    assert "sintético" not in origem_da_aba("Solicitações", "plataforma")
+    # A Visão geral junta os dois temas: os atendimentos continuam sintéticos.
+    assert "sintéticos" in origem_da_aba("Visão geral", "plataforma")
+    assert origem_da_aba("Atendimentos", "plataforma") == ORIGEM_DAS_ABAS["Atendimentos"]

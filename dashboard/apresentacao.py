@@ -99,6 +99,21 @@ ORIGEM_DAS_ABAS = {
 }
 ABA_DO_DADO_REAL = "Dado público real"
 
+# O filtro das solicitações. Uma origem por vez: somadas, as poucas da plataforma sumiriam.
+ORIGENS = {"historico": "Histórico sintético", "plataforma": "Pedidos da plataforma"}
+_DA_PLATAFORMA = {
+    "Solicitações": "Pedidos feitos neste sistema, na situação em que estão agora. Uma mudança "
+    "leva até um minuto para aparecer; recarregue a página para ver.",
+    "Visão geral": "Solicitações: pedidos feitos neste sistema, com até um minuto de atraso. "
+    "Atendimentos: dados sintéticos de demonstração.",
+}
+
+
+def origem_da_aba(aba: str, origem: str) -> str:
+    if origem == "plataforma" and aba in _DA_PLATAFORMA:
+        return _DA_PLATAFORMA[aba]
+    return ORIGEM_DAS_ABAS[aba]
+
 
 def mes(iso: str) -> str:
     """2026-07-01 → 07/2026."""

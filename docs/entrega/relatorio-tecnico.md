@@ -128,10 +128,9 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 **Dados**
 - A base operacional é sintética, calibrada pelos números públicos de 2025 (60.177 atendimentos).
   Os indicadores do dashboard mostram a mecânica, não a realidade do MTPrev.
-- O dashboard e o relatório gerencial leem só esse histórico: um pedido feito na plataforma fica
-  na base operacional e não muda nenhum quadro. Levá-lo às camadas pede outra forma de carga: o
-  contrato do histórico (`RegistroSolicitacao`) aceita só o protocolo `SOL-`, e a silver guarda
-  uma linha por protocolo, sem acompanhar a mudança de situação.
+- O pedido feito na plataforma chega ao dashboard em até um minuto, pelo filtro "Pedidos da
+  plataforma". Ele nunca é somado ao histórico sintético, em que sumiria. O relatório gerencial
+  gerado pelo painel comenta só o histórico.
 - O Apache Spark refina as camadas num cluster simulado no Docker, um mestre e dois
   trabalhadores numa máquina só (`--motor spark`). O volume de hoje não o exige. O tempo depende
   da máquina e, no conjunto pequeno, é quase todo partida do cluster: os 521 registros do CADPREV

@@ -10,7 +10,7 @@ Como o sistema funciona no código. As escolhas de ferramenta e as camadas de da
 |---|---|
 | `web` | Next.js: site público e área do segurado (Tailwind), painel interno (MUI). Só o servidor do Next chama a API. O navegador recebe HTML e envia server actions. |
 | `api` | FastAPI: login do painel e da área do segurado, solicitações, revisão, chatbot do site e assistente do painel, simulador, catálogo de serviços, acervo, indicadores, relatório gerencial e trilha de auditoria. Aplica as migrações ao subir. |
-| `worker` | arq sobre o Redis. Roda o agente num pedido, entrega a resposta aprovada, coleta e indexa um documento do acervo a pedido do painel e, a cada minuto, reenfileira o pedido parado. |
+| `worker` | arq sobre o Redis. Roda o agente num pedido, entrega a resposta aprovada, coleta e indexa um documento do acervo a pedido do painel e, a cada minuto, reenfileira o pedido parado e copia para as camadas os pedidos que mudaram. |
 | `dashboard` | Streamlit, em `/painel/dashboard`: os indicadores da `gold`, só leitura. É cliente da API como o `web`, com o token do cookie do painel. |
 | `postgres` | PostgreSQL com pgvector: base operacional, índice do acervo e os schemas `bronze`, `silver` e `gold`. |
 | `redis` | Fila do worker, cota do chatbot e a memória do canal WhatsApp (sempre com prazo). |
@@ -118,5 +118,5 @@ da busca sem apagar o índice.
 
 - Pedido novo pelo WhatsApp: o canal orienta, consulta e complementa, mas o pedido se abre no
   site ([limitações do canal](../backend/src/plataforma/canais/whatsapp/README.md#limitações-conhecidas)).
-- Pedido da plataforma nas camadas: o dashboard e o relatório gerencial leem só o histórico
-  sintético ([limitações](entrega/relatorio-tecnico.md#5-limitações)).
+- Pedido da plataforma no relatório gerencial: pelo painel, ele comenta só o histórico sintético
+  ([limitações](entrega/relatorio-tecnico.md#5-limitações)). O dashboard mostra os dois.

@@ -9,7 +9,13 @@ from pydantic import ValidationError
 from plataforma.api.dependencias import Sessao, exigir_perfil
 from plataforma.contratos.enums import CodigoServico, Perfil, SituacaoSolicitacao
 from plataforma.indicadores import consultas
-from plataforma.indicadores.esquemas import Filtros, Quadro, ResumoQuadro, SituacaoAtendimento
+from plataforma.indicadores.esquemas import (
+    Filtros,
+    OrigemSolicitacao,
+    Quadro,
+    ResumoQuadro,
+    SituacaoAtendimento,
+)
 from plataforma.persistencia.modelos import UsuarioModelo
 
 roteador = APIRouter(prefix="/indicadores", tags=["indicadores"])
@@ -36,6 +42,7 @@ async def ler_quadro(
     situacao: SituacaoAtendimento | None = None,
     servico: CodigoServico | None = None,
     situacao_solicitacao: SituacaoSolicitacao | None = None,
+    origem: OrigemSolicitacao | None = None,
 ) -> Quadro:
     try:
         filtros = Filtros(
@@ -45,6 +52,7 @@ async def ler_quadro(
             situacao=situacao,
             servico=servico,
             situacao_solicitacao=situacao_solicitacao,
+            origem=origem,
         )
     except ValidationError as erro:
         detalhe = [e["msg"] for e in erro.errors(include_url=False, include_input=False)]

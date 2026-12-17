@@ -17,6 +17,7 @@ from plataforma.api.fila import FilaArq
 from plataforma.aplicacao import acervo, revisao, solicitacoes
 from plataforma.armazenamento import dos_anexos
 from plataforma.auditoria.registro import auditar
+from plataforma.camadas import pedidos
 from plataforma.canais.whatsapp.config import config_whatsapp
 from plataforma.canais.whatsapp.tarefas import (
     atender_whatsapp,
@@ -181,6 +182,12 @@ async def varrer_parados(ctx: dict[str, Any]) -> int:
     return len(parados)
 
 
+async def copiar_pedidos(ctx: dict[str, Any]) -> int:
+    """O pedido feito na plataforma chega ao dashboard em até um minuto."""
+    async with fabrica_sessoes()() as sessao:
+        return (await pedidos.copiar(sessao)).aceitos
+
+
 class Configuracoes:
     functions: ClassVar = [
         iniciar_processamento,
@@ -190,7 +197,10 @@ class Configuracoes:
         avisar_whatsapp,
         avisar_abertura_whatsapp,
     ]
-    cron_jobs: ClassVar = [cron(varrer_parados, second=0, run_at_startup=True)]
+    cron_jobs: ClassVar = [
+        cron(varrer_parados, second=0, run_at_startup=True),
+        cron(copiar_pedidos, second=30, run_at_startup=True),
+    ]
     on_startup = ao_iniciar
     redis_settings = RedisSettings.from_dsn(configuracao().redis_url)
     max_tries = TENTATIVAS
