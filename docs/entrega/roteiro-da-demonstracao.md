@@ -87,15 +87,16 @@ detalhe (qual ficha, o que buscou no acervo). O pedido feito ao vivo no passo 1 
 Fale durante os passos 2 a 5: o agente propõe, o código confere, e só um humano aprova.
 Nenhum caminho entrega resposta sem essa aprovação.
 
-O áudio e o PDF escaneado do passo 1 ainda não foram ensaiados com o cartão do agente: ensaie na
-véspera e, se a leitura do áudio não aparecer como passo, siga com o pedido digitado.
+O áudio e o PDF escaneado do passo 1 aparecem no cartão do agente como "Leu 2 anexos: áudio
+transcrito; PDF lido por OCR", numa base local. Ensaie na véspera no servidor e, se a leitura
+falhar, siga com o pedido digitado.
 
 ## Parte 2: do dashboard ao relatório aprovado (cerca de 8 minutos)
 
 | Passo | Perfil e tela | O que fazer e mostrar | Prova |
 |---|---|---|---|
 | 9. O dashboard | `coringa`, Dashboard | A visão geral em cartões: solicitações recebidas, pendentes, reprovação, tempo mediano e parcela no prazo da Carta; volume de atendimentos, resolução, satisfação e participação do digital. Abra "Como se calcula" em um cartão. Em Origem, escolha "Pedidos da plataforma": o pedido da parte 1 aparece na situação em que está, com até um minuto de atraso | RF07 |
-| 10. Os detalhes | `coringa`, abas Solicitações, Atendimentos e Qualidade dos dados | Cada quadro tem tabela e gráfico. Use os filtros de período, serviço e situação. Em Qualidade dos dados, mostre os registros recusados por duplicidade, campo ausente e valor inválido. O rodapé diz a versão dos dados | RF07 |
+| 10. Os detalhes | `coringa`, abas Solicitações, Atendimentos, Qualidade dos dados e Dado público real | Cada quadro tem tabela e gráfico. Use os filtros de período, serviço e situação. Em Qualidade dos dados, mostre os registros recusados por duplicidade, campo ausente e valor inválido. Em Dado público real, os segurados do RPPS de Mato Grosso por ano, baixados do CADPREV. O rodapé diz a versão dos dados | RF07 |
 | 11. A minuta | `coringa`, Relatórios, "Gerar relatório" | Escolha o recorte. O diálogo mostra o agente trabalhando: os 10 quadros calculados, o modelo redigindo, a conferência de cada número (se ele inventar um, a conferência recusa e ele refaz ali, na frente da banca) e a versão gravada. Causalidade sem base vira alerta | RF08 |
 | 12. A revisão | `coringa`, ficha do relatório | O texto, os alertas da conferência e os 10 quadros que o modelo recebeu, com gráfico e tabela. O cartão "O que o agente fez" reproduz a geração. Peça correção com uma observação e regere: o diálogo mostra o modelo refazendo com os mesmos números. Quem gera não aprova: aprove como `analista_gestao`, na janela anônima. Reprovar e pedir correção exigem justificativa | RF09 |
 | 13. A publicação | `gestor`, Relatórios | Entre como `gestor` numa janela anônima: ele vê só o relatório aprovado. Aprovar o relatório não aprova nenhum pedido: são perfis e tabelas diferentes | RF09 |

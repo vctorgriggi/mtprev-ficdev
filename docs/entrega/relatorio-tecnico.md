@@ -28,7 +28,7 @@ do cidadão sem CPF, e-mail e telefone, mas com nomes.
 | Dashboard | Streamlit sobre as views `gold`, com indicadores de solicitações e de atendimento | [indicadores](../contratos/indicadores.md) |
 | Domínio | Catálogo dos 10 serviços, acervo de 53 documentos oficiais, regras de aposentadoria | [ficha do contexto](ficha-do-contexto.md) |
 
-A rodada de 2026-12-13 passou 452 testes da API, 19 do dashboard e 147 do site e do painel
+A rodada de 2026-12-16 passou 614 testes da API, 27 do dashboard e 169 do site e do painel
 ([matriz, Evidência](matriz-de-testes.md#evidência-da-rodada)).
 
 ## 3. Uso de IA
@@ -74,8 +74,9 @@ arquivo gerado editado à mão) e o comando de verificação de cada lado.
 
 Os controles sobre o código produzido foram os mesmos para todos: PR pequeno revisado por alguém de
 outra trilha, testes e lint que precisam passar, teste que falha se o contrato da API ou a migração
-divergirem do modelo, e placar do chatbot na descrição do PR que muda prompt ou modelo. Dos 153
-commits da `develop` (sem contar merges), 22 registram coautoria de assistente de código.
+divergirem do modelo, e placar do chatbot na descrição do PR que muda prompt ou modelo. Dos 193
+commits da `develop` até 2026-12-16 (sem contar merges), 22 registram coautoria de assistente de
+código. A linha de coautoria não é obrigatória: o número não mede quanto do código teve assistente.
 
 ## 4. Custos
 
@@ -95,7 +96,7 @@ Tabela Standard da OpenAI, em US$ por milhão de tokens, consultada em 2026-12-0
 |---|---|---|---|
 | Chatbot, três rodadas do placar | 81 chamadas; 853.634 tokens de entrada e 43.042 de saída (2026-12-16) | US$ 0,107 nas três, cerca de US$ 0,0013 por chamada | 853.634 × 0,10 + 43.042 × 0,50, por milhão, sem desconto de cache |
 | Agente de pedidos, rodada do placar | 25 chamadas; 199.561 tokens de entrada e 42.606 de saída (2026-12-16) | US$ 0,041 na rodada, cerca de US$ 0,0017 por chamada | 199.561 × 0,10 + 42.606 × 0,50, por milhão |
-| Indexar o acervo inteiro | 1.136.885 caracteres extraídos dos 48 documentos na busca | Cerca de US$ 0,05, uma vez por versão do acervo | Cerca de 3,5 caracteres por token e 17% de sobreposição entre trechos (200 de 1200) dão perto de 380 mil tokens × 0,13 por milhão |
+| Indexar o acervo inteiro | 1.136.885 caracteres extraídos, medidos com 48 documentos na busca | Cerca de US$ 0,05, uma vez por versão do acervo | Cerca de 3,5 caracteres por token e 17% de sobreposição entre trechos (200 de 1200) dão perto de 380 mil tokens × 0,13 por milhão |
 
 São estimativas a partir de medições registradas, não de fatura. O preço em cache reduz a entrada
 quando o mesmo prompt se repete, e a tabela acima não o desconta.
@@ -145,10 +146,9 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
   resultado igual ao da `gold`. O Beam 2.78 não roda no cluster do projeto, que é Spark 4.3: usa o
   4.0.2 que traz embutido. O Hop não tem agendamento. Os testes do Beam e do Spark não rodam no
   GitHub Actions, só nas imagens deles.
-- O acervo tem 53 documentos e 47 entram na busca. Ficam fora a LC 810/2024 (a AL-MT devolve
-  uma página de verificação em vez do PDF), a Portaria 473/2026 e a IN 04/2023
-  (períodos encerrados, fora de propósito) e três PDFs só imagem, que dependem do OCR do acervo
-  ([conferência do catálogo](conferencia-do-catalogo.md)).
+- O acervo tem 53 documentos e 50 entram na busca. Ficam fora a LC 810/2024 (a AL-MT devolve
+  uma página de verificação em vez do PDF) e, de propósito, a Portaria 473/2026 e a IN 04/2023, de
+  períodos encerrados ([conferência do catálogo](conferencia-do-catalogo.md)).
 - As fontes oficiais mudam sem aviso: entre 2026-12-09 e 2026-12-10 a Carta de Serviços trocou a
   ficha de aposentadoria e ganhou a de averbação. O catálogo só acompanha se alguém refizer a
   conferência e reindexar.
@@ -170,8 +170,8 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 - Acessibilidade tem botão de tamanho de texto e tema, mas não tem teste automático.
 
 **Avaliação**
-- O chatbot às vezes se abstém quando a resposta está nos documentos (duas perguntas do conjunto,
-  uma em três rodadas cada).
+- O chatbot às vezes se abstém quando a resposta está nos documentos (três das 25 perguntas
+  medidas, uma em três rodadas cada).
 - O resultado varia de uma rodada para outra com as mesmas instruções: uma diferença de poucos
   acertos entre duas medições não prova melhora nem piora.
 - Os pedidos foram medidos em uma rodada só: a variação entre rodadas, no conjunto atual, não é
@@ -193,8 +193,7 @@ do relatório) entram na mesma trilha, com a conta de quem decidiu.
 
 ## 7. Próximos passos
 
-1. Reduzir as abstenções indevidas do chatbot e rodar o placar de novo.
-2. Indexar os três PDFs só imagem com o OCR do acervo e trazer a LC 810/2024 pelo envio manual do
-   painel.
+1. Reduzir as abstenções indevidas do chatbot e rodar o placar com as 61 perguntas.
+2. Trazer a LC 810/2024 pelo envio manual do painel.
 3. Agendar a reconferência do catálogo contra a Carta de Serviços.
 4. Trocar `MODELO_VOZ` antes de 06/01/2027.
