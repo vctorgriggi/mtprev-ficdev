@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import { PAPEIS, type Papel } from './dados';
+import { passoVisivel } from './reproducao';
 
 /** Cor de cada papel, nos dois temas; o SVG e os selos leem a variável. */
 export const VARIAVEIS_DOS_PAPEIS =
@@ -105,24 +106,26 @@ export function useReproducao(
   const [passo, setPasso] = useState(0);
   const [modo, setModo] = useState<Modo>('auto');
   const [chaveVista, setChaveVista] = useState(chave);
-  if (chave !== chaveVista) {
+  const trocou = chave !== chaveVista;
+  if (trocou) {
     setChaveVista(chave);
     setPasso(0);
   }
+  const atual = passoVisivel(passo, total, trocou);
   const tocando = modo === 'auto' ? !reduzido : modo === 'tocando';
 
   useEffect(() => {
     if (!tocando) return;
-    const ultimo = passo >= total - 1;
+    const ultimo = atual >= total - 1;
     const id = setTimeout(
-      () => setPasso(ultimo ? 0 : passo + 1),
+      () => setPasso(ultimo ? 0 : atual + 1),
       ultimo ? intervaloMs * 1.8 : intervaloMs,
     );
     return () => clearTimeout(id);
-  }, [tocando, passo, total, intervaloMs]);
+  }, [tocando, atual, total, intervaloMs]);
 
   return {
-    passo,
+    passo: atual,
     tocando,
     ir: (p: number) => {
       setModo('pausado');
