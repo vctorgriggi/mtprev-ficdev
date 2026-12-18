@@ -2,28 +2,20 @@
 
 import { useState } from 'react';
 
-import {
-  ROTULO_ETAPA,
-  type Situacao,
-  SITUACOES,
-} from '@/features/solicitacoes/tipos';
+import { ROTULO_ETAPA, SITUACOES } from '@/features/solicitacoes/tipos';
 
 import {
   corDoPapel,
   Escolha,
-  fundoDoPapel,
   Legenda,
   PassoAtual,
   useMovimentoReduzido,
   useReproducao,
 } from './comum';
 import {
-  ALTURA_DA_SITUACAO,
   CAIXA_DA_SITUACAO,
-  caminhoSvg,
   CENARIOS,
   ETAPA_DA_SITUACAO,
-  larguraDa,
   NOME_DA_SITUACAO,
   type Papel,
   papelDoPasso,
@@ -31,64 +23,27 @@ import {
   transicaoDoPasso,
   TRANSICOES,
 } from './dados';
-import { comprimento } from './geometria';
-import { Brilho, FiltroDoBrilho, Trilho } from './trilho';
+import {
+  type CaixaDoDiagrama,
+  Diagrama,
+  type LigacaoDoDiagrama,
+} from './diagrama';
 
-function Estado({
-  s,
-  atual,
-  visto,
-  cor,
-  papel,
-  reduzido,
-}: {
-  s: Situacao;
-  atual: boolean;
-  visto: boolean;
-  cor: string;
-  papel: Papel;
-  reduzido: boolean;
-}) {
-  const [x, y] = CAIXA_DA_SITUACAO[s];
-  const w = larguraDa(s);
-  const cx = x + w / 2;
-  return (
-    <g>
-      {atual && !reduzido && (
-        <Brilho x={x} y={y} w={w} h={ALTURA_DA_SITUACAO} cor={cor} />
-      )}
-      <rect
-        x={x}
-        y={y}
-        width={w}
-        height={ALTURA_DA_SITUACAO}
-        rx={12}
-        style={{
-          fill: atual ? fundoDoPapel(papel, 14) : 'var(--surface)',
-          stroke: atual ? cor : visto ? 'var(--text-muted)' : 'var(--border)',
-          strokeWidth: atual ? 3 : visto ? 2 : 1.5,
-          transition: 'fill .4s, stroke .4s',
-        }}
-      />
-      <text
-        x={cx}
-        y={y + 25}
-        textAnchor="middle"
-        style={{ fill: 'var(--text-strong)', fontSize: 15, fontWeight: 700 }}
-      >
-        {NOME_DA_SITUACAO[s]}
-      </text>
-      <text
-        x={cx}
-        y={y + 44}
-        textAnchor="middle"
-        style={{ fill: 'var(--text-muted)', fontSize: 12.5 }}
-      >
-        {ROTULO_ETAPA[ETAPA_DA_SITUACAO[s]]}
-      </text>
-    </g>
-  );
-}
+const CAIXAS: readonly CaixaDoDiagrama[] = SITUACOES.map((s) => ({
+  id: s,
+  ...CAIXA_DA_SITUACAO[s],
+  titulo: NOME_DA_SITUACAO[s],
+  sub: ROTULO_ETAPA[ETAPA_DA_SITUACAO[s]],
+}));
+
+const idDa = (t: { de: string; para: string }) => `${t.de}>${t.para}`;
+
+const LIGACOES: readonly LigacaoDoDiagrama[] = TRANSICOES.map((t) => ({
+  id: idDa(t),
+  pontos: t.pontos,
+  rotulo: t.rotulo,
+  posicao: t.posicao,
+}));
 
 export function Percurso() {
   const [idCenario, setIdCenario] = useState(CENARIOS[0].id);
@@ -96,16 +51,14 @@ export function Percurso() {
   const r = useReproducao(cenario.passos.length, 3200, cenario.id);
   const reduzido = useMovimentoReduzido();
   const atual = cenario.passos[r.passo];
-  const papel = papelDoPasso(cenario, r.passo);
-  const cor = corDoPapel(papel);
+  const cor = corDoPapel(papelDoPasso(cenario, r.passo));
+  const ate = cenario.passos.slice(0, r.passo + 1);
   const feitas = new Set(
-    cenario.passos
-      .slice(0, r.passo + 1)
-      .map((_, i) => transicaoDoPasso(cenario, i)),
+    ate
+      .map((_, i) => transicaoDoPasso(cenario, i))
+      .filter((t) => t !== undefined),
   );
-  const vistos = new Set(
-    cenario.passos.slice(0, r.passo + 1).map((p) => p.situacao),
-  );
+  const vistas = new Set<string>(ate.map((p) => p.situacao));
   const agora = transicaoDoPasso(cenario, r.passo);
   const passos = cenario.passos.map((p, i) => ({
     ...p,
@@ -129,105 +82,34 @@ export function Percurso() {
         <p className="px-5 pt-3 text-sm text-text-muted md:hidden">
           Arraste o diagrama para o lado.
         </p>
-        <div className="overflow-x-auto px-3 pt-4 sm:px-5">
-          <svg
-            viewBox="0 0 1040 450"
-            role="img"
-            aria-label={`Situações do pedido. Agora: ${NOME_DA_SITUACAO[atual.situacao]}.`}
-            className="block h-auto w-full min-w-[760px]"
-          >
-            <defs>
-              <marker
-                id="cf-seta-e"
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="7"
-                markerHeight="7"
-                orient="auto"
-              >
-                <path
-                  d="M0,0L10,5L0,10z"
-                  style={{ fill: 'var(--control-border)' }}
-                />
-              </marker>
-              <FiltroDoBrilho />
-            </defs>
-            {TRANSICOES.map((t) => {
-              const d = caminhoSvg(t.pontos);
-              const feita = feitas.has(t);
-              const eAgora = t === agora;
-              const corT = corDoPapel(t.papel);
-              return (
-                <g key={`${t.de}-${t.para}`}>
-                  <path
-                    d={d}
-                    markerEnd="url(#cf-seta-e)"
-                    style={{
-                      fill: 'none',
-                      stroke: 'var(--control-border)',
-                      strokeWidth: 1.5,
-                      opacity: feita ? 0 : 0.4,
-                      transition: 'opacity .3s',
-                    }}
-                  />
-                  {feita && (
-                    <Trilho
-                      key={eAgora ? `agora-${cenario.id}-${r.passo}` : 'feita'}
-                      pontos={t.pontos}
-                      cor={corT}
-                      espessura={eAgora ? 3.5 : 2.5}
-                      desenho={
-                        eAgora && !reduzido
-                          ? { atraso: 0, duracao: 0.6 }
-                          : undefined
-                      }
-                      pulso={
-                        eAgora && !reduzido
-                          ? {
-                              atraso: 0.8,
-                              duracao: Math.max(
-                                0.7,
-                                comprimento(t.pontos) / 260,
-                              ),
-                              intervalo: 0.9,
-                            }
-                          : undefined
-                      }
-                      suavizarPulso
-                    />
-                  )}
-                  <text
-                    x={t.rotuloEm[0]}
-                    y={t.rotuloEm[1]}
-                    textAnchor={t.ancora ?? 'middle'}
-                    style={{
-                      fill: feita ? corT : 'var(--text-muted)',
-                      fontSize: 12.5,
-                      fontWeight: feita ? 700 : 400,
-                      paintOrder: 'stroke',
-                      stroke: 'var(--surface)',
-                      strokeWidth: 5,
-                      strokeLinejoin: 'round',
-                    }}
-                  >
-                    {t.rotulo}
-                  </text>
-                </g>
-              );
-            })}
-            {SITUACOES.map((s) => (
-              <Estado
-                key={s}
-                s={s}
-                atual={s === atual.situacao}
-                visto={vistos.has(s)}
-                cor={cor}
-                papel={papel}
-                reduzido={reduzido}
-              />
-            ))}
-          </svg>
+        <div className="overflow-x-auto px-3 py-6 sm:px-5">
+          <Diagrama
+            largura={1080}
+            altura={460}
+            rotulo={`Situações do pedido. Agora: ${NOME_DA_SITUACAO[atual.situacao]}.`}
+            caixas={CAIXAS}
+            ligacoes={LIGACOES}
+            estadoDaCaixa={(id) =>
+              id === atual.situacao
+                ? { modo: 'ativa', cor }
+                : vistas.has(id)
+                  ? { modo: 'vista' }
+                  : { modo: 'normal' }
+            }
+            estadoDaLigacao={(id) => {
+              const t = TRANSICOES.find((x) => idDa(x) === id);
+              if (!t || !feitas.has(t)) return undefined;
+              return {
+                modo: t === agora ? 'ativa' : 'feita',
+                cor: corDoPapel(t.papel),
+                pontos: t.pontos,
+                ordem: 0,
+              };
+            }}
+            rotulos="sempre"
+            chave={`${cenario.id}-${r.passo}`}
+            reduzido={reduzido}
+          />
         </div>
         <PassoAtual
           passos={passos}

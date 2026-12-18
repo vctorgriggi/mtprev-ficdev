@@ -1,5 +1,7 @@
 import type { Etapa, Situacao } from '@/features/solicitacoes/tipos';
 
+import type { PosicaoDoRotulo } from './geometria';
+
 /** Conteúdo da página "Como funciona": peças, fluxos, situações e casos da feira. Texto fixo, sem
  * API. As transições espelham `backend/src/plataforma/nucleo/estados.py`; mudou lá, mude aqui. */
 
@@ -50,10 +52,10 @@ export type Peca = {
 
 export const PECAS: Record<IdPeca, Peca> = {
   cid: {
-    x: 20,
-    y: 40,
-    w: 150,
-    h: 60,
+    x: 0,
+    y: 30,
+    w: 130,
+    h: 64,
     titulo: 'Cidadão',
     sub: 'no site',
     papel: 'pessoa',
@@ -61,10 +63,10 @@ export const PECAS: Record<IdPeca, Peca> = {
       'Pergunta ao assistente, faz pedidos com texto, áudio e anexos e acompanha pelo protocolo.',
   },
   serv: {
-    x: 20,
+    x: 0,
     y: 150,
-    w: 150,
-    h: 60,
+    w: 130,
+    h: 64,
     titulo: 'Servidor',
     sub: 'no painel',
     papel: 'pessoa',
@@ -72,10 +74,10 @@ export const PECAS: Record<IdPeca, Peca> = {
       'Confere cada proposta, edita, pede o que falta e aprova. Nenhuma resposta sai sem essa decisão.',
   },
   zap: {
-    x: 20,
-    y: 440,
-    w: 150,
-    h: 60,
+    x: 0,
+    y: 520,
+    w: 130,
+    h: 64,
     titulo: 'Cidadão',
     sub: 'no WhatsApp',
     papel: 'pessoa',
@@ -83,22 +85,22 @@ export const PECAS: Record<IdPeca, Peca> = {
       'Pergunta por texto ou áudio e consulta um pedido com protocolo e código.',
   },
   caddy: {
-    x: 220,
-    y: 40,
+    x: 210,
+    y: 30,
     w: 130,
-    h: 170,
+    h: 184,
     titulo: 'Caddy',
-    sub: 'porta de entrada',
+    sub: 'proxy HTTPS',
     papel: 'codigo',
     versao: 'Caddy 2.11',
     texto:
       'O único ponto aberto à internet: cuida do HTTPS e da senha do protótipo e encaminha cada endereço ao serviço certo.',
   },
   web: {
-    x: 400,
-    y: 40,
-    w: 160,
-    h: 60,
+    x: 420,
+    y: 30,
+    w: 150,
+    h: 64,
     titulo: 'Site e painel',
     sub: 'Next.js',
     papel: 'codigo',
@@ -107,10 +109,10 @@ export const PECAS: Record<IdPeca, Peca> = {
       'Monta as páginas no servidor. Só ele conversa com a API; o navegador nunca vê o endereço dela.',
   },
   dash: {
-    x: 400,
+    x: 420,
     y: 150,
-    w: 160,
-    h: 60,
+    w: 150,
+    h: 64,
     titulo: 'Dashboard',
     sub: 'Streamlit',
     papel: 'codigo',
@@ -119,10 +121,10 @@ export const PECAS: Record<IdPeca, Peca> = {
       'Indicadores para a gestão, só leitura, com o mesmo login do painel.',
   },
   evo: {
-    x: 220,
-    y: 440,
+    x: 210,
+    y: 520,
     w: 130,
-    h: 60,
+    h: 64,
     titulo: 'Evolution',
     sub: 'WhatsApp',
     papel: 'externo',
@@ -130,22 +132,22 @@ export const PECAS: Record<IdPeca, Peca> = {
     texto: 'Liga um número de WhatsApp à plataforma.',
   },
   n8n: {
-    x: 400,
-    y: 440,
-    w: 160,
-    h: 60,
+    x: 420,
+    y: 520,
+    w: 150,
+    h: 64,
     titulo: 'n8n',
-    sub: 'entrega mensagens',
+    sub: 'mensagens',
     papel: 'codigo',
     versao: 'n8n 3.6',
     texto:
       'Leva as mensagens entre o WhatsApp e a API, nos dois sentidos. Não decide nada.',
   },
   api: {
-    x: 620,
-    y: 70,
-    w: 170,
-    h: 80,
+    x: 650,
+    y: 30,
+    w: 160,
+    h: 184,
     titulo: 'API',
     sub: 'FastAPI · Python',
     papel: 'codigo',
@@ -154,9 +156,9 @@ export const PECAS: Record<IdPeca, Peca> = {
       'Guarda as regras: valida pedidos e anexos, controla quem pode o quê e registra cada mudança de situação.',
   },
   worker: {
-    x: 620,
-    y: 270,
-    w: 170,
+    x: 650,
+    y: 290,
+    w: 160,
     h: 64,
     titulo: 'Worker',
     sub: 'fila de tarefas',
@@ -166,9 +168,9 @@ export const PECAS: Record<IdPeca, Peca> = {
       'Faz o trabalho demorado em segundo plano: lê os anexos, chama a IA, confere a resposta e entrega.',
   },
   ia: {
-    x: 620,
-    y: 380,
-    w: 170,
+    x: 660,
+    y: 420,
+    w: 150,
     h: 64,
     titulo: 'Agente de IA',
     sub: 'Agno',
@@ -178,20 +180,20 @@ export const PECAS: Record<IdPeca, Peca> = {
       'Lê o pedido, consulta o serviço e as normas e escreve uma proposta de resposta. Não muda a situação do pedido nem responde sozinho.',
   },
   dados: {
-    x: 850,
-    y: 20,
-    w: 220,
-    h: 300,
+    x: 890,
+    y: 4,
+    w: 210,
+    h: 366,
     titulo: 'Dados',
     papel: 'codigo',
     grupo: true,
     texto: 'Banco, fila e arquivos, na rede interna.',
   },
   pg: {
-    x: 865,
-    y: 55,
-    w: 190,
-    h: 70,
+    x: 905,
+    y: 42,
+    w: 180,
+    h: 64,
     titulo: 'PostgreSQL',
     sub: 'com pgvector',
     papel: 'codigo',
@@ -200,10 +202,10 @@ export const PECAS: Record<IdPeca, Peca> = {
       'Pedidos, histórico, auditoria e o índice das normas usado na busca.',
   },
   redis: {
-    x: 865,
-    y: 135,
-    w: 190,
-    h: 70,
+    x: 905,
+    y: 166,
+    w: 180,
+    h: 64,
     titulo: 'Redis',
     sub: 'fila e limites',
     papel: 'codigo',
@@ -211,20 +213,20 @@ export const PECAS: Record<IdPeca, Peca> = {
     texto: 'A fila do worker e os limites de uso por pessoa.',
   },
   vol: {
-    x: 865,
-    y: 215,
-    w: 190,
-    h: 70,
+    x: 905,
+    y: 290,
+    w: 180,
+    h: 64,
     titulo: 'Arquivos',
     sub: 'anexos originais',
     papel: 'codigo',
     texto: 'Cada anexo guardado como chegou.',
   },
   openai: {
-    x: 850,
-    y: 400,
-    w: 220,
-    h: 80,
+    x: 890,
+    y: 420,
+    w: 210,
+    h: 64,
     titulo: 'OpenAI',
     sub: 'modelo de linguagem',
     papel: 'externo',
@@ -260,162 +262,142 @@ export type Ligacao = {
   id: IdLigacao;
   pontos: readonly Ponto[];
   rotulo: string;
-  rotuloEm: Ponto;
-  ancora?: 'start' | 'middle' | 'end';
+  posicao?: PosicaoDoRotulo;
   duasMaos?: boolean;
 };
 
-/** Na ordem de desenho: a ligação de baixo é cortada pela que vem depois, como uma ponte. */
+/** Na ordem de desenho: onde duas se cruzam, a de cima abre um vão na de baixo. */
 export const LIGACOES: readonly Ligacao[] = [
   {
     id: 'e1',
     pontos: [
-      [170, 70],
-      [220, 70],
+      [130, 62],
+      [210, 62],
     ],
     rotulo: 'HTTPS',
-    rotuloEm: [195, 55],
   },
   {
     id: 'e2',
     pontos: [
-      [170, 180],
-      [220, 180],
+      [130, 182],
+      [210, 182],
     ],
     rotulo: 'HTTPS',
-    rotuloEm: [195, 170],
   },
   {
     id: 'e3',
     pontos: [
-      [350, 70],
-      [400, 70],
+      [340, 62],
+      [420, 62],
     ],
     rotulo: 'páginas',
-    rotuloEm: [375, 55],
   },
   {
     id: 'e4',
     pontos: [
-      [350, 180],
-      [400, 180],
+      [340, 182],
+      [420, 182],
     ],
     rotulo: 'dashboard',
-    rotuloEm: [375, 200],
   },
   {
     id: 'e5',
     pontos: [
-      [560, 70],
-      [590, 70],
-      [590, 95],
-      [620, 95],
+      [570, 62],
+      [650, 62],
     ],
     rotulo: 'API',
-    rotuloEm: [605, 60],
   },
   {
     id: 'e6',
     pontos: [
-      [560, 180],
-      [590, 180],
-      [590, 125],
-      [620, 125],
+      [570, 182],
+      [650, 182],
     ],
     rotulo: 'indicadores',
-    rotuloEm: [596, 200],
-    ancora: 'start',
   },
   {
     id: 'ao',
     pontos: [
-      [790, 140],
-      [825, 140],
-      [825, 425],
-      [850, 425],
+      [810, 190],
+      [850, 190],
+      [850, 396],
+      [995, 396],
+      [995, 420],
     ],
     rotulo: 'pergunta',
-    rotuloEm: [819, 390],
-    ancora: 'end',
+    posicao: { trecho: 2 },
   },
   {
     id: 'ad',
     pontos: [
-      [790, 105],
-      [850, 105],
+      [810, 74],
+      [905, 74],
     ],
     rotulo: 'grava',
-    rotuloEm: [820, 95],
   },
   {
     id: 'wd',
     pontos: [
-      [790, 300],
-      [850, 300],
+      [810, 322],
+      [905, 322],
     ],
     rotulo: 'lê e grava',
-    rotuloEm: [820, 290],
   },
   {
     id: 'wi',
     pontos: [
-      [705, 334],
-      [705, 380],
+      [740, 354],
+      [740, 420],
     ],
     rotulo: 'chama',
-    rotuloEm: [713, 362],
-    ancora: 'start',
   },
   {
     id: 'io',
     pontos: [
-      [790, 455],
-      [850, 455],
+      [810, 452],
+      [890, 452],
     ],
     rotulo: 'modelo',
-    rotuloEm: [820, 475],
   },
   {
     id: 'ze',
     pontos: [
-      [170, 470],
-      [220, 470],
+      [130, 552],
+      [210, 552],
     ],
     rotulo: 'mensagem',
-    rotuloEm: [195, 455],
   },
   {
     id: 'en',
     pontos: [
-      [350, 470],
-      [400, 470],
+      [340, 552],
+      [420, 552],
     ],
     rotulo: 'webhook',
-    rotuloEm: [375, 455],
     duasMaos: true,
   },
   {
     id: 'na',
     pontos: [
-      [560, 450],
-      [600, 450],
-      [600, 140],
-      [620, 140],
+      [570, 536],
+      [612, 536],
+      [612, 200],
+      [650, 200],
     ],
     rotulo: 'mensagem',
-    rotuloEm: [594, 300],
-    ancora: 'end',
+    posicao: { trecho: 1, lado: 'esquerda' },
   },
   {
     id: 'wn',
     pontos: [
-      [640, 334],
-      [640, 490],
-      [560, 490],
+      [650, 334],
+      [628, 334],
+      [628, 566],
+      [570, 566],
     ],
     rotulo: 'resposta',
-    rotuloEm: [646, 470],
-    ancora: 'start',
+    posicao: { em: [636, 387], lado: 'direita' },
   },
 ];
 
@@ -688,26 +670,18 @@ export const NOME_DA_SITUACAO: Record<Situacao, string> = {
   em_correcao: 'Em correção',
 };
 
-export const LARGURA_DA_SITUACAO = 160;
+export type Caixa = { x: number; y: number; w: number; h: number };
 
-/** Largura de cada caixa: as de baixo levam o nome da etapa pública mais longo. */
-export function larguraDa(s: Situacao): number {
-  if (s === 'respondida') return 140;
-  if (s === 'aguardando_complementacao' || s === 'em_correcao') return 190;
-  return LARGURA_DA_SITUACAO;
-}
-export const ALTURA_DA_SITUACAO = 56;
-
-export const CAIXA_DA_SITUACAO: Record<Situacao, Ponto> = {
-  recebida: [20, 170],
-  em_processamento: [230, 170],
-  aguardando_revisao: [470, 170],
-  aprovada: [700, 170],
-  respondida: [890, 170],
-  erro_processamento: [230, 40],
-  reprovada: [470, 40],
-  aguardando_complementacao: [305, 300],
-  em_correcao: [305, 380],
+export const CAIXA_DA_SITUACAO: Record<Situacao, Caixa> = {
+  recebida: { x: 0, y: 170, w: 150, h: 60 },
+  em_processamento: { x: 210, y: 170, w: 180, h: 60 },
+  aguardando_revisao: { x: 470, y: 170, w: 190, h: 60 },
+  aprovada: { x: 740, y: 170, w: 150, h: 60 },
+  respondida: { x: 950, y: 170, w: 130, h: 60 },
+  erro_processamento: { x: 210, y: 30, w: 180, h: 60 },
+  reprovada: { x: 470, y: 30, w: 190, h: 60 },
+  aguardando_complementacao: { x: 290, y: 300, w: 230, h: 60 },
+  em_correcao: { x: 290, y: 390, w: 230, h: 60 },
 };
 
 export type Transicao = {
@@ -716,8 +690,7 @@ export type Transicao = {
   papel: Papel;
   rotulo: string;
   pontos: readonly Ponto[];
-  rotuloEm: Ponto;
-  ancora?: 'start' | 'middle' | 'end';
+  posicao?: PosicaoDoRotulo;
 };
 
 /** Só as que algum código percorre: a tabela do backend tem mais uma, do agente para aguardando
@@ -729,10 +702,9 @@ export const TRANSICOES: readonly Transicao[] = [
     papel: 'codigo',
     rotulo: 'worker',
     pontos: [
-      [180, 198],
-      [230, 198],
+      [150, 200],
+      [210, 200],
     ],
-    rotuloEm: [205, 190],
   },
   {
     de: 'recebida',
@@ -740,11 +712,10 @@ export const TRANSICOES: readonly Transicao[] = [
     papel: 'codigo',
     rotulo: 'falha',
     pontos: [
-      [100, 170],
-      [100, 68],
-      [230, 68],
+      [75, 170],
+      [75, 60],
+      [210, 60],
     ],
-    rotuloEm: [165, 60],
   },
   {
     de: 'em_processamento',
@@ -752,10 +723,9 @@ export const TRANSICOES: readonly Transicao[] = [
     papel: 'agente',
     rotulo: 'IA propõe',
     pontos: [
-      [390, 198],
-      [470, 198],
+      [390, 200],
+      [470, 200],
     ],
-    rotuloEm: [430, 190],
   },
   {
     de: 'em_processamento',
@@ -763,11 +733,10 @@ export const TRANSICOES: readonly Transicao[] = [
     papel: 'codigo',
     rotulo: '3 falhas',
     pontos: [
-      [290, 170],
-      [290, 96],
+      [280, 170],
+      [280, 90],
     ],
-    rotuloEm: [284, 137],
-    ancora: 'end',
+    posicao: { lado: 'esquerda' },
   },
   {
     de: 'erro_processamento',
@@ -775,11 +744,10 @@ export const TRANSICOES: readonly Transicao[] = [
     papel: 'pessoa',
     rotulo: 'reprocessar',
     pontos: [
-      [330, 96],
-      [330, 170],
+      [320, 90],
+      [320, 170],
     ],
-    rotuloEm: [336, 137],
-    ancora: 'start',
+    posicao: { lado: 'direita' },
   },
   {
     de: 'aguardando_complementacao',
@@ -787,12 +755,11 @@ export const TRANSICOES: readonly Transicao[] = [
     papel: 'pessoa',
     rotulo: 'cidadão responde',
     pontos: [
-      [305, 328],
-      [275, 328],
-      [275, 226],
+      [290, 330],
+      [255, 330],
+      [255, 230],
     ],
-    rotuloEm: [281, 266],
-    ancora: 'start',
+    posicao: { trecho: 1, lado: 'esquerda' },
   },
   {
     de: 'aguardando_revisao',
@@ -800,10 +767,9 @@ export const TRANSICOES: readonly Transicao[] = [
     papel: 'pessoa',
     rotulo: 'aprova',
     pontos: [
-      [630, 198],
-      [700, 198],
+      [660, 200],
+      [740, 200],
     ],
-    rotuloEm: [665, 190],
   },
   {
     de: 'aguardando_revisao',
@@ -811,11 +777,10 @@ export const TRANSICOES: readonly Transicao[] = [
     papel: 'pessoa',
     rotulo: 'reprova',
     pontos: [
-      [520, 170],
-      [520, 96],
+      [530, 170],
+      [530, 90],
     ],
-    rotuloEm: [526, 137],
-    ancora: 'start',
+    posicao: { lado: 'esquerda' },
   },
   {
     de: 'aguardando_revisao',
@@ -823,11 +788,11 @@ export const TRANSICOES: readonly Transicao[] = [
     papel: 'pessoa',
     rotulo: 'devolve',
     pontos: [
-      [590, 226],
-      [590, 408],
-      [495, 408],
+      [640, 230],
+      [640, 420],
+      [520, 420],
     ],
-    rotuloEm: [535, 400],
+    posicao: { trecho: 1, lado: 'acima' },
   },
   {
     de: 'aguardando_revisao',
@@ -835,12 +800,11 @@ export const TRANSICOES: readonly Transicao[] = [
     papel: 'pessoa',
     rotulo: 'pede documento',
     pontos: [
-      [510, 226],
-      [510, 328],
-      [495, 328],
+      [550, 230],
+      [550, 330],
+      [520, 330],
     ],
-    rotuloEm: [504, 280],
-    ancora: 'end',
+    posicao: { trecho: 0, lado: 'esquerda' },
   },
   {
     de: 'reprovada',
@@ -848,11 +812,10 @@ export const TRANSICOES: readonly Transicao[] = [
     papel: 'codigo',
     rotulo: 'volta sem proposta',
     pontos: [
-      [600, 96],
+      [600, 90],
       [600, 170],
     ],
-    rotuloEm: [606, 137],
-    ancora: 'start',
+    posicao: { lado: 'direita' },
   },
   {
     de: 'em_correcao',
@@ -860,12 +823,11 @@ export const TRANSICOES: readonly Transicao[] = [
     papel: 'agente',
     rotulo: 'IA refaz',
     pontos: [
-      [305, 408],
-      [250, 408],
-      [250, 226],
+      [290, 420],
+      [235, 420],
+      [235, 230],
     ],
-    rotuloEm: [244, 345],
-    ancora: 'end',
+    posicao: { trecho: 1, lado: 'esquerda' },
   },
   {
     de: 'aprovada',
@@ -873,10 +835,9 @@ export const TRANSICOES: readonly Transicao[] = [
     papel: 'codigo',
     rotulo: 'entrega',
     pontos: [
-      [860, 198],
-      [890, 198],
+      [890, 200],
+      [950, 200],
     ],
-    rotuloEm: [875, 160],
   },
 ];
 
@@ -1244,16 +1205,39 @@ export function cobertura(caso: CasoDaFeira): {
   };
 }
 
+function caixaNoPonto([x, y]: Ponto): IdPeca | undefined {
+  return (Object.keys(PECAS) as IdPeca[]).find((id) => {
+    const p = PECAS[id];
+    return (
+      !p.grupo &&
+      x >= p.x - 1 &&
+      x <= p.x + p.w + 1 &&
+      y >= p.y - 1 &&
+      y <= p.y + p.h + 1
+    );
+  });
+}
+
+/** As caixas que acendem no passo: as que ele nomeia e as das pontas de cada ligação ativa. */
+export function pecasDoPasso(passo: PassoDoFluxo): Set<IdPeca> {
+  const acesas = new Set<IdPeca>(passo.pecas);
+  for (const id of passo.ligacoes) {
+    const l = LIGACOES.find((x) => x.id === id);
+    if (!l) continue;
+    for (const ponto of [l.pontos[0], l.pontos[l.pontos.length - 1]]) {
+      const caixa = caixaNoPonto(ponto);
+      if (caixa) acesas.add(caixa);
+    }
+  }
+  return acesas;
+}
+
 /** Os pontos da ligação no sentido em que o passo a percorre. */
 export function pontosNoPasso(
   l: Ligacao,
   passo: PassoDoFluxo,
 ): readonly Ponto[] {
   return passo.volta?.includes(l.id) ? [...l.pontos].reverse() : l.pontos;
-}
-
-export function caminhoSvg(pontos: readonly Ponto[]): string {
-  return `M${pontos.map(([x, y]) => `${x},${y}`).join('L')}`;
 }
 
 /** A transição que leva de um passo do cenário ao seguinte; undefined no primeiro passo. */

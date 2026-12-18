@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { agendar, comprimento, encurtar, ponta } from './geometria';
+import {
+  caminhoArredondado,
+  comprimento,
+  encurtar,
+  ponta,
+  posicaoDoRotulo,
+} from './geometria';
 
-describe('geometria das setas', () => {
+describe('geometria dos diagramas', () => {
   it('mede o caminho somando os trechos', () => {
     expect(
       comprimento([
@@ -45,17 +51,64 @@ describe('geometria das setas', () => {
     ).toBe(180);
   });
 
-  it('desenha em sequência e o brilho começa depois do último desenho', () => {
-    const { desenhos, pulsos } = agendar([100, 400]);
-    expect(desenhos[1].atraso).toBeGreaterThan(desenhos[0].atraso);
-    const fim = desenhos[1].atraso + desenhos[1].duracao;
-    expect(pulsos[0].atraso).toBeGreaterThanOrEqual(fim);
-    expect(pulsos[1].atraso).toBeCloseTo(pulsos[0].atraso + pulsos[0].duracao);
+  it('arredonda a quina sem passar da metade do trecho curto', () => {
+    expect(
+      caminhoArredondado(
+        [
+          [0, 0],
+          [100, 0],
+          [100, 100],
+        ],
+        10,
+      ),
+    ).toBe('M0,0 L90,0 Q100,0 100,10 L100,100');
+    expect(
+      caminhoArredondado(
+        [
+          [0, 0],
+          [8, 0],
+          [8, 100],
+        ],
+        10,
+      ),
+    ).toBe('M0,0 L4,0 Q8,0 8,4 L8,100');
   });
 
-  it('todas as ligações recomeçam o brilho no mesmo ciclo', () => {
-    const { pulsos } = agendar([60, 250, 120]);
-    const ciclos = pulsos.map((p) => p.duracao + p.intervalo);
-    expect(new Set(ciclos.map((c) => c.toFixed(6))).size).toBe(1);
+  it('põe o rótulo acima de trecho horizontal curto e sobre os outros', () => {
+    expect(
+      posicaoDoRotulo([
+        [0, 50],
+        [80, 50],
+      ]),
+    ).toEqual({ x: 40, y: 50, lado: 'acima' });
+    expect(
+      posicaoDoRotulo([
+        [0, 0],
+        [0, 60],
+        [200, 60],
+      ]),
+    ).toEqual({
+      x: 100,
+      y: 60,
+      lado: 'sobre',
+    });
+  });
+
+  it('respeita trecho, lado e ponto escolhidos', () => {
+    const pontos = [
+      [0, 0],
+      [0, 100],
+      [50, 100],
+    ] as const;
+    expect(posicaoDoRotulo(pontos, { trecho: 1, lado: 'abaixo' })).toEqual({
+      x: 25,
+      y: 100,
+      lado: 'abaixo',
+    });
+    expect(posicaoDoRotulo(pontos, { em: [7, 9], lado: 'direita' })).toEqual({
+      x: 7,
+      y: 9,
+      lado: 'direita',
+    });
   });
 });
