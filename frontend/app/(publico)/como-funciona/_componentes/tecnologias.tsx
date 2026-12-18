@@ -1,11 +1,10 @@
 'use client';
 
+import { motion } from 'motion/react';
 import { useState } from 'react';
 
 import {
-  AoMontar,
   corDoPapel,
-  Corredor,
   Escolha,
   fundoDoPapel,
   Legenda,
@@ -17,13 +16,23 @@ import {
 import {
   caminhoSvg,
   FLUXOS,
+  type IdLigacao,
   type IdPeca,
+  type Ligacao,
   LIGACOES,
   ORDEM_DAS_PECAS,
   type Papel,
   PECAS,
   PILHA,
+  pontosNoPasso,
 } from './dados';
+import { agendar, comprimento } from './geometria';
+import { Brilho, FiltroDoBrilho, Trilho } from './trilho';
+
+const POR_ID = Object.fromEntries(LIGACOES.map((l) => [l.id, l])) as Record<
+  IdLigacao,
+  Ligacao
+>;
 
 function Peca({
   id,
@@ -81,29 +90,7 @@ function Peca({
       className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-[var(--focus)]"
     >
       {ativa && !reduzido && (
-        <rect
-          x={p.x}
-          y={p.y}
-          width={p.w}
-          height={p.h}
-          rx={12}
-          style={{ fill: 'none', stroke: corAtiva, strokeWidth: 3 }}
-        >
-          <AoMontar
-            atributo="stroke-width"
-            de="3"
-            para="14"
-            duracao={1.5}
-            repetir
-          />
-          <AoMontar
-            atributo="stroke-opacity"
-            de="0.5"
-            para="0"
-            duracao={1.5}
-            repetir
-          />
-        </rect>
+        <Brilho x={p.x} y={p.y} w={p.w} h={p.h} cor={corAtiva} />
       )}
       <rect
         x={p.x}
@@ -158,6 +145,11 @@ export function Tecnologias() {
   const [escolhida, setEscolhida] = useState<IdPeca | null>(null);
   const peca = escolhida ? PECAS[escolhida] : null;
   const chave = `${fluxo.id}-${r.passo}`;
+  const ativas = passo.ligacoes.map((id) => ({
+    l: POR_ID[id],
+    pontos: pontosNoPasso(POR_ID[id], passo),
+  }));
+  const agenda = agendar(ativas.map((a) => comprimento(a.pontos)));
   const papeis: readonly Papel[] = ['pessoa', 'agente', 'codigo', 'externo'];
 
   return (
@@ -197,17 +189,7 @@ export function Tecnologias() {
                   style={{ fill: 'var(--control-border)' }}
                 />
               </marker>
-              <marker
-                id="cf-seta-on"
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path d="M0,0L10,5L0,10z" style={{ fill: cor }} />
-              </marker>
+              <FiltroDoBrilho />
             </defs>
             {ORDEM_DAS_PECAS.map((id) => (
               <Peca
@@ -241,59 +223,44 @@ export function Tecnologias() {
                       stroke: 'var(--control-border)',
                       strokeWidth: 1.5,
                       opacity: on ? 0 : 0.45,
+                      transition: 'opacity .3s',
                     }}
                   />
                 </g>
               );
             })}
-            {LIGACOES.filter((l) => passo.ligacoes.includes(l.id)).map((l) => {
-              const d = caminhoSvg(l.pontos);
-              return (
-                <g key={`${chave}-${l.id}`}>
-                  <path
-                    d={d}
-                    pathLength={1}
-                    markerEnd="url(#cf-seta-on)"
-                    markerStart={l.duasMaos ? 'url(#cf-seta-on)' : undefined}
-                    style={{
-                      fill: 'none',
-                      stroke: cor,
-                      strokeWidth: 3.5,
-                      strokeDasharray: 1,
-                      strokeDashoffset: reduzido ? 0 : 1,
-                    }}
-                  >
-                    {!reduzido && (
-                      <AoMontar
-                        atributo="stroke-dashoffset"
-                        de="1"
-                        para="0"
-                        duracao={0.7}
-                      />
-                    )}
-                  </path>
-                  <text
-                    x={l.rotuloEm[0]}
-                    y={l.rotuloEm[1]}
-                    textAnchor={l.ancora ?? 'middle'}
-                    style={{
-                      fill: 'var(--text-strong)',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      paintOrder: 'stroke',
-                      stroke: 'var(--surface)',
-                      strokeWidth: 5,
-                      strokeLinejoin: 'round',
-                    }}
-                  >
-                    {l.rotulo}
-                  </text>
-                  {!reduzido && (
-                    <Corredor d={d} cor={cor} repetir duracao={1.5} />
-                  )}
-                </g>
-              );
-            })}
+            {ativas.map(({ l, pontos }, n) => (
+              <g key={`${chave}-${l.id}`}>
+                <Trilho
+                  pontos={pontos}
+                  cor={cor}
+                  desenho={reduzido ? undefined : agenda.desenhos[n]}
+                  pulso={reduzido ? undefined : agenda.pulsos[n]}
+                />
+                <motion.text
+                  x={l.rotuloEm[0]}
+                  y={l.rotuloEm[1]}
+                  textAnchor={l.ancora ?? 'middle'}
+                  style={{
+                    fill: 'var(--text-strong)',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    paintOrder: 'stroke',
+                    stroke: 'var(--surface)',
+                    strokeWidth: 5,
+                    strokeLinejoin: 'round',
+                  }}
+                  initial={reduzido ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{
+                    duration: 0.3,
+                    delay: agenda.desenhos[n].atraso + 0.15,
+                  }}
+                >
+                  {l.rotulo}
+                </motion.text>
+              </g>
+            ))}
           </svg>
         </div>
         <PassoAtual passos={fluxo.passos} r={r} />

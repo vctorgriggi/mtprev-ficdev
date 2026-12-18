@@ -1,9 +1,9 @@
 'use client';
 
+import { motion } from 'motion/react';
 import {
   type ReactNode,
   useEffect,
-  useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
@@ -137,68 +137,6 @@ export function useReproducao(
 
 export type Reproducao = ReturnType<typeof useReproducao>;
 
-/** Um ponto que corre pelo caminho do SVG, do começo, toda vez que monta. */
-export function Corredor({
-  d,
-  cor,
-  repetir,
-  duracao = 1.2,
-}: {
-  d: string;
-  cor: string;
-  repetir?: boolean;
-  duracao?: number;
-}) {
-  const ref = useRef<SVGAnimateMotionElement>(null);
-  useEffect(() => {
-    ref.current?.beginElement();
-  }, []);
-  return (
-    <circle r={6} style={{ fill: cor }}>
-      <animateMotion
-        ref={ref}
-        path={d}
-        dur={`${duracao}s`}
-        begin="indefinite"
-        fill="freeze"
-        repeatCount={repetir ? 'indefinite' : undefined}
-      />
-    </circle>
-  );
-}
-
-/** Uma animação SMIL que começa do zero quando monta: `<animate>` dentro do elemento animado. */
-export function AoMontar({
-  atributo,
-  de,
-  para,
-  duracao,
-  repetir,
-}: {
-  atributo: string;
-  de: string;
-  para: string;
-  duracao: number;
-  repetir?: boolean;
-}) {
-  const ref = useRef<SVGAnimateElement>(null);
-  useEffect(() => {
-    ref.current?.beginElement();
-  }, []);
-  return (
-    <animate
-      ref={ref}
-      attributeName={atributo}
-      from={de}
-      to={para}
-      dur={`${duracao}s`}
-      begin="indefinite"
-      fill="freeze"
-      repeatCount={repetir ? 'indefinite' : undefined}
-    />
-  );
-}
-
 const BOTAO_CONTROLE =
   'rounded-btn border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-strong hover:border-primary disabled:opacity-40';
 
@@ -215,10 +153,13 @@ export function PassoAtual({
   const p = passos[r.passo];
   return (
     <div className="border-t border-border p-5 sm:p-6">
-      <div
+      <motion.div
         key={r.passo}
         aria-live="polite"
-        className="rise-in flex min-h-24 items-start gap-4"
+        className="flex min-h-24 items-start gap-4"
+        initial={{ opacity: 0, y: 10, filter: 'blur(3px)' }}
+        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       >
         <span
           className="grid size-10 shrink-0 place-items-center rounded-full text-base font-bold text-white"
@@ -237,7 +178,7 @@ export function PassoAtual({
           </p>
           {extra}
         </div>
-      </div>
+      </motion.div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
         <ol className="flex flex-wrap items-center gap-1.5" aria-label="Passos">
           {passos.map((q, i) => (
