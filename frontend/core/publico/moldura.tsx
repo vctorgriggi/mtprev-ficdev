@@ -193,6 +193,10 @@ function Rodape() {
         <div className="container-page flex flex-col items-center gap-2 py-4 text-sm sm:flex-row sm:justify-between">
           <p>Mato Grosso Previdência · Governo de Mato Grosso</p>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+            <Link href="/como-funciona" className={LINK_BARRA}>
+              <Icone nome="etapas" className="size-3.5" />
+              Como funciona
+            </Link>
             <a href="/painel" className={LINK_BARRA}>
               <Icone nome="cadeado" className="size-3.5" />
               Área restrita
