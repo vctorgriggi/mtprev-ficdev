@@ -274,7 +274,7 @@ export const LIGACOES: readonly Ligacao[] = [
       [220, 70],
     ],
     rotulo: 'HTTPS',
-    rotuloEm: [195, 60],
+    rotuloEm: [195, 55],
   },
   {
     id: 'e2',
@@ -292,7 +292,7 @@ export const LIGACOES: readonly Ligacao[] = [
       [400, 70],
     ],
     rotulo: 'páginas',
-    rotuloEm: [375, 60],
+    rotuloEm: [375, 55],
   },
   {
     id: 'e4',
@@ -382,7 +382,7 @@ export const LIGACOES: readonly Ligacao[] = [
       [220, 470],
     ],
     rotulo: 'mensagem',
-    rotuloEm: [195, 460],
+    rotuloEm: [195, 455],
   },
   {
     id: 'en',
@@ -391,7 +391,7 @@ export const LIGACOES: readonly Ligacao[] = [
       [400, 470],
     ],
     rotulo: 'webhook',
-    rotuloEm: [375, 460],
+    rotuloEm: [375, 455],
     duasMaos: true,
   },
   {
@@ -424,6 +424,8 @@ export type PassoDoFluxo = {
   quem: string;
   texto: string;
   ligacoes: readonly IdLigacao[];
+  /** Ligações percorridas no sentido contrário ao desenhado, como a resposta que volta. */
+  volta?: readonly IdLigacao[];
   pecas: readonly IdPeca[];
 };
 
@@ -473,6 +475,7 @@ export const FLUXOS: readonly Fluxo[] = [
         texto:
           'Cada número, citação e link precisa ter fonte. O que não tem não passa.',
         ligacoes: ['wi'],
+        volta: ['wi'],
         pecas: ['worker'],
       },
       {
@@ -488,6 +491,7 @@ export const FLUXOS: readonly Fluxo[] = [
         quem: 'Worker',
         texto: 'Entrega a resposta e avisa pelo WhatsApp.',
         ligacoes: ['wn', 'en', 'ze'],
+        volta: ['en', 'ze'],
         pecas: ['worker', 'n8n', 'zap'],
       },
       {
@@ -495,6 +499,7 @@ export const FLUXOS: readonly Fluxo[] = [
         quem: 'Cidadão',
         texto: 'Lê a resposta, com as fontes, em Acompanhar pedido.',
         ligacoes: ['e3', 'e1'],
+        volta: ['e3', 'e1'],
         pecas: ['cid'],
       },
     ],
@@ -543,6 +548,7 @@ export const FLUXOS: readonly Fluxo[] = [
         quem: 'Cidadão',
         texto: 'Recebe a resposta com o trecho citado.',
         ligacoes: ['e5', 'e3', 'e1'],
+        volta: ['e5', 'e3', 'e1'],
         pecas: ['cid'],
       },
     ],
@@ -584,6 +590,7 @@ export const FLUXOS: readonly Fluxo[] = [
         quem: 'Worker',
         texto: 'Confere e devolve pelo mesmo caminho.',
         ligacoes: ['wn', 'en', 'ze'],
+        volta: ['en', 'ze'],
         pecas: ['n8n', 'evo', 'zap'],
       },
     ],
@@ -1235,6 +1242,14 @@ export function cobertura(caso: CasoDaFeira): {
     entregues: aplicaveis.filter((i) => i.marca === 'entregue').length,
     emParte: aplicaveis.filter((i) => i.marca === 'parte').length,
   };
+}
+
+/** Os pontos da ligação no sentido em que o passo a percorre. */
+export function pontosNoPasso(
+  l: Ligacao,
+  passo: PassoDoFluxo,
+): readonly Ponto[] {
+  return passo.volta?.includes(l.id) ? [...l.pontos].reverse() : l.pontos;
 }
 
 export function caminhoSvg(pontos: readonly Ponto[]): string {

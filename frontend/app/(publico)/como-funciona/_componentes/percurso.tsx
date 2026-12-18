@@ -9,9 +9,7 @@ import {
 } from '@/features/solicitacoes/tipos';
 
 import {
-  AoMontar,
   corDoPapel,
-  Corredor,
   Escolha,
   fundoDoPapel,
   Legenda,
@@ -33,6 +31,8 @@ import {
   transicaoDoPasso,
   TRANSICOES,
 } from './dados';
+import { comprimento } from './geometria';
+import { Brilho, FiltroDoBrilho, Trilho } from './trilho';
 
 function Estado({
   s,
@@ -55,29 +55,7 @@ function Estado({
   return (
     <g>
       {atual && !reduzido && (
-        <rect
-          x={x}
-          y={y}
-          width={w}
-          height={ALTURA_DA_SITUACAO}
-          rx={12}
-          style={{ fill: 'none', stroke: cor, strokeWidth: 3 }}
-        >
-          <AoMontar
-            atributo="stroke-width"
-            de="3"
-            para="14"
-            duracao={1.5}
-            repetir
-          />
-          <AoMontar
-            atributo="stroke-opacity"
-            de="0.5"
-            para="0"
-            duracao={1.5}
-            repetir
-          />
-        </rect>
+        <Brilho x={x} y={y} w={w} h={ALTURA_DA_SITUACAO} cor={cor} />
       )}
       <rect
         x={x}
@@ -173,20 +151,7 @@ export function Percurso() {
                   style={{ fill: 'var(--control-border)' }}
                 />
               </marker>
-              {(['pessoa', 'agente', 'codigo'] as const).map((p) => (
-                <marker
-                  key={p}
-                  id={`cf-seta-${p}`}
-                  viewBox="0 0 10 10"
-                  refX="9"
-                  refY="5"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto"
-                >
-                  <path d="M0,0L10,5L0,10z" style={{ fill: corDoPapel(p) }} />
-                </marker>
-              ))}
+              <FiltroDoBrilho />
             </defs>
             {TRANSICOES.map((t) => {
               const d = caminhoSvg(t.pontos);
@@ -203,31 +168,34 @@ export function Percurso() {
                       stroke: 'var(--control-border)',
                       strokeWidth: 1.5,
                       opacity: feita ? 0 : 0.4,
+                      transition: 'opacity .3s',
                     }}
                   />
                   {feita && (
-                    <path
+                    <Trilho
                       key={eAgora ? `agora-${cenario.id}-${r.passo}` : 'feita'}
-                      d={d}
-                      pathLength={1}
-                      markerEnd={`url(#cf-seta-${t.papel})`}
-                      style={{
-                        fill: 'none',
-                        stroke: corT,
-                        strokeWidth: eAgora ? 3.5 : 2.5,
-                        strokeDasharray: 1,
-                        strokeDashoffset: eAgora && !reduzido ? 1 : 0,
-                      }}
-                    >
-                      {eAgora && !reduzido && (
-                        <AoMontar
-                          atributo="stroke-dashoffset"
-                          de="1"
-                          para="0"
-                          duracao={0.8}
-                        />
-                      )}
-                    </path>
+                      pontos={t.pontos}
+                      cor={corT}
+                      espessura={eAgora ? 3.5 : 2.5}
+                      desenho={
+                        eAgora && !reduzido
+                          ? { atraso: 0, duracao: 0.6 }
+                          : undefined
+                      }
+                      pulso={
+                        eAgora && !reduzido
+                          ? {
+                              atraso: 0.8,
+                              duracao: Math.max(
+                                0.7,
+                                comprimento(t.pontos) / 260,
+                              ),
+                              intervalo: 0.9,
+                            }
+                          : undefined
+                      }
+                      suavizarPulso
+                    />
                   )}
                   <text
                     x={t.rotuloEm[0]}
@@ -245,14 +213,6 @@ export function Percurso() {
                   >
                     {t.rotulo}
                   </text>
-                  {eAgora && !reduzido && (
-                    <Corredor
-                      key={`corredor-${cenario.id}-${r.passo}`}
-                      d={d}
-                      cor={corT}
-                      duracao={0.8}
-                    />
-                  )}
                 </g>
               );
             })}
