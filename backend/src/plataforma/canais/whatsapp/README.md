@@ -104,4 +104,4 @@ A sessão fica no banco da Evolution: reiniciar os contêineres não pede QR nov
 - **Produção:** a Evolution sobe no `compose.producao.yaml`, sem porta publicada; ligar o número
   no servidor está em `docs/deploy.md`. Um número só pode estar ligado a uma Evolution: com a do
   servidor conectada, a local fica desligada, ou as duas respondem.
-- **Links das mensagens:** apontam para o site, que no servidor pede a senha do Caddy antes.
+- **Links das mensagens:** apontam para o site, que abre sem senha; a área do segurado pede login.
