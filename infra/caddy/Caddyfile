@@ -3,10 +3,11 @@
 {$DOMINIO} {
 	encode
 
-	# Protótipo fechado: uma senha na frente de tudo, antes dos logins do painel e da área.
-	basic_auth {
-		{$ACESSO_USUARIO} {$ACESSO_SENHA_HASH}
-	}
+	# Site aberto para a feira: o painel e a área do segurado seguem com login próprio. Para fechar
+	# de novo com uma senha na frente de tudo, devolva este bloco (o .env já traz as variáveis):
+	# basic_auth {
+	# 	{$ACESSO_USUARIO} {$ACESSO_SENHA_HASH}
+	# }
 
 	# O dashboard (Streamlit) fica debaixo de /painel para receber o cookie da sessão do painel.
 	handle /painel/dashboard* {

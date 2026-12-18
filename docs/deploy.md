@@ -1,14 +1,15 @@
 # Servidor de demonstração
 
 O protótipo roda numa VPS Debian com `compose.producao.yaml`. Na frente de tudo fica o Caddy, que
-cuida de três coisas:
+cuida de duas coisas:
 
 - emite o certificado HTTPS;
-- pede uma senha única antes de qualquer página;
 - põe no `X-Forwarded-For` o endereço real de quem acessa.
 
-O site imita o atendimento do MTPrev, então não fica aberto. Cada página leva o aviso de protótipo
-e o `noindex`, e a senha do Caddy só vai para o grupo e para a banca.
+O site está aberto, sem senha na frente, para a feira: quem escaneia o QR code chega direto. O painel
+e a área do segurado continuam com login próprio. O site imita o atendimento do MTPrev, então cada
+página leva o aviso de protótipo e o `noindex`. Para fechar de novo com uma senha única, devolva o
+bloco `basic_auth` comentado em `infra/caddy/Caddyfile` e implante.
 
 Endereço: https://mtprev.ficdev.tech (registro A para o IP da VPS).
 
@@ -48,7 +49,8 @@ Endereço: https://mtprev.ficdev.tech (registro A para o IP da VPS).
 
 3. **O `.env` em `/opt/mtprev`**:
    - comece pelo `.env.example`, com senhas novas para o banco e para a `SENHA_DEMO`;
-   - preencha `DOMINIO`, `ACESSO_USUARIO` e `ACESSO_SENHA_HASH`, este entre aspas simples;
+   - preencha `DOMINIO`; `ACESSO_USUARIO` e `ACESSO_SENHA_HASH` (entre aspas simples) só valem
+     com o `basic_auth` ligado no `Caddyfile`;
    - o hash sai de `docker compose -f compose.producao.yaml run --rm caddy caddy hash-password`,
      que pede a senha sem ecoá-la;
    - a `OPENAI_API_KEY` quem cola é o dono da chave.
