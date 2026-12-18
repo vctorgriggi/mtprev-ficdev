@@ -1,6 +1,6 @@
 import type { Ponto } from './dados';
 
-/** Contas das setas animadas: comprimento, ponta e quando cada ligação se desenha e brilha. */
+/** Contas dos diagramas: comprimento, ponta da seta, cantos arredondados e onde vai o rótulo. */
 
 export function comprimento(pontos: readonly Ponto[]): number {
   let total = 0;
@@ -35,35 +35,66 @@ export function ponta(pontos: readonly Ponto[]): {
   return { x, y, angulo: (Math.atan2(y - y0, x - x0) * 180) / Math.PI };
 }
 
-export type Desenho = { atraso: number; duracao: number };
-export type Pulso = { atraso: number; duracao: number; intervalo: number };
-
-const VELOCIDADE_DO_DESENHO = 520;
-const VELOCIDADE_DO_PULSO = 340;
-
-/** As ligações de um passo se desenham uma depois da outra; depois um brilho percorre todas, em
- * sequência, e recomeça junto: cada uma espera as outras passarem (`intervalo`). */
-export function agendar(comprimentos: readonly number[]): {
-  desenhos: Desenho[];
-  pulsos: Pulso[];
-} {
-  const desenhos: Desenho[] = [];
-  let t = 0;
-  for (const c of comprimentos) {
-    const duracao = Math.min(0.65, Math.max(0.35, c / VELOCIDADE_DO_DESENHO));
-    desenhos.push({ atraso: t, duracao });
-    t += duracao - 0.08;
+/** Caminho SVG com as quinas arredondadas; o raio encolhe em trecho curto. */
+export function caminhoArredondado(
+  pontos: readonly Ponto[],
+  raio = 10,
+): string {
+  const partes = [`M${pontos[0][0]},${pontos[0][1]}`];
+  for (let i = 1; i < pontos.length - 1; i++) {
+    const [ax, ay] = pontos[i - 1];
+    const [bx, by] = pontos[i];
+    const [cx, cy] = pontos[i + 1];
+    const antes = Math.hypot(bx - ax, by - ay);
+    const depois = Math.hypot(cx - bx, cy - by);
+    const r = Math.min(raio, antes / 2, depois / 2);
+    const x1 = bx - ((bx - ax) / antes) * r;
+    const y1 = by - ((by - ay) / antes) * r;
+    const x2 = bx + ((cx - bx) / depois) * r;
+    const y2 = by + ((cy - by) / depois) * r;
+    partes.push(`L${x1},${y1}`, `Q${bx},${by} ${x2},${y2}`);
   }
-  const inicio = t + 0.25;
-  const duracoes = comprimentos.map((c) =>
-    Math.max(0.3, c / VELOCIDADE_DO_PULSO),
-  );
-  const ciclo = duracoes.reduce((a, b) => a + b, 0) + 0.7;
-  let atraso = inicio;
-  const pulsos = duracoes.map((duracao) => {
-    const p = { atraso, duracao, intervalo: ciclo - duracao };
-    atraso += duracao;
-    return p;
-  });
-  return { desenhos, pulsos };
+  const [xf, yf] = pontos[pontos.length - 1];
+  partes.push(`L${xf},${yf}`);
+  return partes.join(' ');
+}
+
+export type Lado = 'acima' | 'abaixo' | 'esquerda' | 'direita' | 'sobre';
+export type PosicaoDoRotulo = { trecho?: number; lado?: Lado; em?: Ponto };
+
+const CURTO = 120;
+
+/** Onde fica o rótulo: no meio do trecho mais longo (ou do escolhido). Em trecho horizontal curto
+ * vai acima da linha, para não cobrir a seta; nos outros, sobre ela. */
+export function posicaoDoRotulo(
+  pontos: readonly Ponto[],
+  posicao: PosicaoDoRotulo = {},
+): { x: number; y: number; lado: Lado } {
+  if (posicao.em) {
+    return {
+      x: posicao.em[0],
+      y: posicao.em[1],
+      lado: posicao.lado ?? 'sobre',
+    };
+  }
+  let escolhido = posicao.trecho ?? 0;
+  if (posicao.trecho === undefined) {
+    let maior = -1;
+    for (let i = 0; i < pontos.length - 1; i++) {
+      const c = comprimento([pontos[i], pontos[i + 1]]);
+      if (c > maior) {
+        maior = c;
+        escolhido = i;
+      }
+    }
+  }
+  const [ax, ay] = pontos[escolhido];
+  const [bx, by] = pontos[escolhido + 1];
+  const horizontal = ay === by;
+  const curto = Math.abs(bx - ax) < CURTO;
+  return {
+    x: (ax + bx) / 2,
+    y: (ay + by) / 2,
+    lado: posicao.lado ?? (horizontal && curto ? 'acima' : 'sobre'),
+  };
 }
