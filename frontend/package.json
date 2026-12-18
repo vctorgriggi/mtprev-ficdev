@@ -23,6 +23,7 @@
     "@mui/material-nextjs": "9.6.0",
     "@mui/x-charts": "9.19.0",
     "@mui/x-data-grid": "9.19.0",
+    "motion": "^15.0.3",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
